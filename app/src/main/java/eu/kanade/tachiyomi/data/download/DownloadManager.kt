@@ -71,6 +71,11 @@ class DownloadManager(
     fun downloaderStart() = downloader.start()
     fun downloaderStop(reason: String? = null) = downloader.stop(reason)
 
+    // ANK -->
+    val downloaderRunId: Long
+        get() = downloader.runId
+    // ANK <--
+
     val isDownloaderRunning
         get() = DownloadJob.isRunningFlow(context)
 
@@ -80,11 +85,9 @@ class DownloadManager(
     fun startDownloads() {
         if (downloader.isRunning) return
 
-        if (DownloadJob.isRunning(context)) {
-            downloader.start()
-        } else {
-            DownloadJob.start(context)
-        }
+        // ANK --> The worker owns the downloader lifecycle
+        DownloadJob.start(context)
+        // ANK <--
     }
 
     /**
@@ -175,7 +178,9 @@ class DownloadManager(
             addAll(0, downloads)
             reorderQueue(this)
         }
-        if (!DownloadJob.isRunning(context)) startDownloads()
+        // ANK -->
+        startDownloads()
+        // ANK <--
     }
 
     /**
@@ -365,7 +370,9 @@ class DownloadManager(
             if (queueState.value.isEmpty()) {
                 downloader.stop()
             } else if (queueState.value.isNotEmpty()) {
-                downloader.start()
+                // ANK --> Restart through the worker so the run keeps a foreground owner
+                startDownloads()
+                // ANK <--
             }
         }
     }

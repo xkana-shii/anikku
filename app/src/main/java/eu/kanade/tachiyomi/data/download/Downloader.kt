@@ -37,6 +37,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -56,9 +57,11 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okhttp3.Headers
 import okhttp3.OkHttpClient
@@ -122,6 +125,13 @@ class Downloader(
      * Job object for download queue management
      */
     private var downloaderJob: Job? = null
+
+    // ANK -->
+    /** Identifies the current run so a replaced worker cannot stop a newer one. */
+    @Volatile
+    var runId = 0L
+        private set
+    // ANK <--
 
     /**
      * Preference for user's choice of external downloader
@@ -189,8 +199,6 @@ class Downloader(
         } else {
             notifier.onComplete()
         }
-
-        DownloadJob.stop(context)
     }
 
     /**
@@ -219,7 +227,12 @@ class Downloader(
     private fun launchDownloaderJob() {
         if (isRunning) return
 
+        // ANK --> A cancelled job can still be writing files this run would start on (mihonapp/mihon 6490c41e6)
+        val previousJob = downloaderJob
+        runId++
         downloaderJob = scope.launch {
+            withContext(NonCancellable) { previousJob?.join() }
+            // ANK <--
             val activeDownloadsFlow = combine(
                 queueState,
                 downloadPreferences.parallelSourceLimit().changes(),
@@ -280,6 +293,9 @@ class Downloader(
             if (download.status == Download.State.DOWNLOADED) {
                 removeFromQueue(download)
             }
+            // ANK --> A job finishing after cancellation must not stop a newer run
+            ensureActive()
+            // ANK <--
             if (areAllDownloadsFinished()) {
                 if (queueState.value.isEmpty()) {
                     Injekt.get<WebhookNotifier>().notify(WebhookEvent.DOWNLOADS_FINISHED, download.manga)
@@ -290,7 +306,9 @@ class Downloader(
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
             notifier.onError(e.message)
-            stop()
+            // ANK -->
+            if (isActive) stop()
+            // ANK <--
         }
     }
 
@@ -298,8 +316,9 @@ class Downloader(
      * Destroys the downloader subscriptions.
      */
     private fun cancelDownloaderJob() {
+        // ANK --> The reference is kept so the next run can wait for this job to finish
         downloaderJob?.cancel()
-        downloaderJob = null
+        // ANK <--
     }
 
     /**
@@ -361,7 +380,9 @@ class Downloader(
                         ),
                     )
                 }
-                DownloadJob.start(context)
+                // ANK --> Replacing the worker of an active run would stop that run
+                if (!isRunning) DownloadJob.start(context)
+                // ANK <--
             }
         }
     }

@@ -17,18 +17,15 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.NetworkState
 import eu.kanade.tachiyomi.util.system.activeNetworkState
-import eu.kanade.tachiyomi.util.system.networkStateFlow
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combineTransform
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import tachiyomi.domain.download.service.DownloadPreferences
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * This worker is used to manage the downloader. The system can decide to stop the worker, in
@@ -58,50 +55,45 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
     }
 
     override suspend fun doWork(): Result {
-        var networkCheck = checkNetworkState(
-            applicationContext.activeNetworkState(),
-            downloadPreferences.downloadOnlyOverWifi().get(),
-        )
-        var active = networkCheck && downloadManager.downloaderStart()
-
-        if (!active) {
+        // ANK --> The worker owns the downloader run, adapted from mihonapp/mihon 01d302feb
+        var networkIssue = networkIssue()
+        if (networkIssue != null) {
+            downloadManager.downloaderStop(networkIssue)
             return Result.failure()
         }
 
-        setForegroundSafely()
+        if (!downloadManager.downloaderStart()) return Result.failure()
+        val runId = downloadManager.downloaderRunId
+        // A replacement worker may already have started a newer run, which this one must not stop
+        val ownsRun = { downloadManager.isRunning && downloadManager.downloaderRunId == runId }
 
-        coroutineScope {
-            combineTransform(
-                applicationContext.networkStateFlow(),
-                downloadPreferences.downloadOnlyOverWifi().changes(),
-                transform = { a, b -> emit(checkNetworkState(a, b)) },
-            )
-                .onEach { networkCheck = it }
-                .launchIn(this)
-        }
+        try {
+            setForegroundSafely()
 
-        // Keep the worker running when needed
-        while (active) {
-            active = !isStopped && downloadManager.isRunning && networkCheck
+            while (networkIssue == null && ownsRun()) {
+                delay(1.seconds)
+                networkIssue = networkIssue()
+            }
+        } finally {
+            if (ownsRun() && (networkIssue != null || isStopped)) {
+                downloadManager.downloaderStop(networkIssue)
+            }
         }
 
         return Result.success()
+        // ANK <--
     }
 
-    private fun checkNetworkState(state: NetworkState, requireWifi: Boolean): Boolean {
-        return if (state.isOnline) {
-            val noWifi = requireWifi && !state.isWifi && /* KMK --> */ !state.isEthernet /* KMK <-- */
-            if (noWifi) {
-                downloadManager.downloaderStop(
-                    applicationContext.getString(R.string.download_notifier_text_only_wifi),
-                )
-            }
-            !noWifi
-        } else {
-            downloadManager.downloaderStop(applicationContext.getString(R.string.download_notifier_no_network))
-            false
+    // ANK -->
+    private fun networkIssue(): String? {
+        val state = applicationContext.activeNetworkState()
+        return when (state.downloadBlock(downloadPreferences.downloadOnlyOverWifi().get())) {
+            DownloadNetworkBlock.OFFLINE -> applicationContext.getString(R.string.download_notifier_no_network)
+            DownloadNetworkBlock.WIFI_REQUIRED -> applicationContext.getString(R.string.download_notifier_text_only_wifi)
+            null -> null
         }
     }
+    // ANK <--
 
     companion object {
         private const val TAG = "Downloader"
@@ -114,18 +106,6 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
                 .enqueueUniqueWork(TAG, ExistingWorkPolicy.REPLACE, request)
         }
 
-        fun stop(context: Context) {
-            WorkManager.getInstance(context)
-                .cancelUniqueWork(TAG)
-        }
-
-        fun isRunning(context: Context): Boolean {
-            return WorkManager.getInstance(context)
-                .getWorkInfosForUniqueWork(TAG)
-                .get()
-                .let { list -> list.count { it.state == WorkInfo.State.RUNNING } == 1 }
-        }
-
         fun isRunningFlow(context: Context): Flow<Boolean> {
             return WorkManager.getInstance(context)
                 .getWorkInfosForUniqueWorkLiveData(TAG)
@@ -134,3 +114,14 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
         }
     }
 }
+
+// ANK -->
+internal enum class DownloadNetworkBlock { OFFLINE, WIFI_REQUIRED }
+
+/** Why downloads cannot run on this network, or null if they can. Ethernet counts like Wi-Fi. */
+internal fun NetworkState.downloadBlock(requireWifi: Boolean): DownloadNetworkBlock? = when {
+    !isOnline -> DownloadNetworkBlock.OFFLINE
+    requireWifi && !isWifi && !isEthernet -> DownloadNetworkBlock.WIFI_REQUIRED
+    else -> null
+}
+// ANK <--
