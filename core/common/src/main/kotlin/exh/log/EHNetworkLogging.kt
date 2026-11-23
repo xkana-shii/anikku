@@ -1,6 +1,7 @@
 package exh.log
 
 import com.elvishew.xlog.XLog
+import eu.kanade.tachiyomi.network.redactSensitiveHeaders
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -18,7 +19,14 @@ fun OkHttpClient.Builder.maybeInjectEHLogger(): OkHttpClient.Builder {
                 xlogNoBorder.d(message)
             }
         }
-        return addInterceptor(HttpLoggingInterceptor(logger).apply { level = HttpLoggingInterceptor.Level.BODY })
+        return addInterceptor(
+            HttpLoggingInterceptor(logger).apply {
+                level = HttpLoggingInterceptor.Level.BODY
+                // ANK -->
+                redactSensitiveHeaders()
+                // ANK <--
+            },
+        )
     }
     return this
 }

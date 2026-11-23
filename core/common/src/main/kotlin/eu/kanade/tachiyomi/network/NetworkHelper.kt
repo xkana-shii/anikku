@@ -61,6 +61,9 @@ import kotlin.random.Random
         if (isDebugBuild) {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.HEADERS
+                // ANK -->
+                redactSensitiveHeaders()
+                // ANK <--
             }
             builder.addNetworkInterceptor(httpLoggingInterceptor)
         }
