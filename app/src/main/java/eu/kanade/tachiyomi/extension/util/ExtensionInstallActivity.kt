@@ -42,8 +42,22 @@ class ExtensionInstallActivity : Activity() {
             // Either install package can't be found (probably bots) or there's a security exception
             // with the download manager. Nothing we can workaround.
             toast(error.message)
+            // ANK --> Report the failure so the extension does not stay in the installing state
+            checkInstallationResult(RESULT_FIRST_USER)
+            finish()
+            // ANK <--
         }
     }
+
+    // ANK -->
+    override fun onDestroy() {
+        super.onDestroy()
+        // The system installer may still be reading the file across a configuration change
+        if (isFinishing) {
+            intent.data?.let { contentResolver.delete(it, null, null) }
+        }
+    }
+    // ANK <--
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (ignoreResult && System.nanoTime() < ignoreUntil) {

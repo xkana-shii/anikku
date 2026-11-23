@@ -82,6 +82,9 @@ class PackageInstallerInstaller(private val service: Service) : Installer(servic
                     inputStream.copyTo(outputStream)
                     session.fsync(outputStream)
                 }
+                // ANK -->
+                service.contentResolver.delete(entry.uri, null, null)
+                // ANK <--
 
                 val intentSender = PendingIntent.getBroadcast(
                     service,

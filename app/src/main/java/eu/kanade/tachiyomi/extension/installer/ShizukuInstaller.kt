@@ -124,6 +124,10 @@ class ShizukuInstaller(private val service: Service) : Installer(service) {
             service.contentResolver.openAssetFileDescriptor(entry.uri, "r")?.use {
                 installer.install(it)
             }
+                // ANK -->
+                ?: throw IllegalStateException("Failed to open asset file descriptor")
+            service.contentResolver.delete(entry.uri, null, null)
+            // ANK <--
             // KMK <--
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to install extension ${entry.downloadId} ${entry.uri}" }
