@@ -9,6 +9,10 @@ class GetDuplicateLibraryManga(
 ) {
 
     suspend operator fun invoke(manga: Manga): List<MangaWithChapterCount> {
-        return mangaRepository.getDuplicateLibraryManga(manga.id, manga.title.lowercase())
+        // ANK --> A blank title becomes LIKE '%%', which matches the entire library
+        val title = manga.title
+        if (title.isBlank()) return emptyList()
+        // ANK <--
+        return mangaRepository.getDuplicateLibraryManga(manga.id, title.lowercase())
     }
 }
