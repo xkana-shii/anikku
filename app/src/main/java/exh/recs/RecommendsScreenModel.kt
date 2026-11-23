@@ -10,7 +10,6 @@ import exh.recs.sources.RecommendationPagingSource
 import exh.recs.sources.RecommendationSource
 import exh.recs.sources.StaticResultPagingSource
 import kotlinx.collections.immutable.PersistentMap
-import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentMap
@@ -128,10 +127,12 @@ open class RecommendsScreenModel(
     }
 
     private fun updateItem(source: RecommendationPagingSource, result: RecommendationItemResult) {
-        val newItems = state.value.items.mutate {
-            it[source] = result
+        // ANK --> Applied atomically so concurrent results cannot overwrite each other (mihonapp/mihon#4037)
+        mutableState.update { current ->
+            val newItems = current.items.put(source, result)
+            current.copy(items = newItems.toSortedMap(sortComparator(newItems)).toPersistentMap())
         }
-        updateItems(newItems)
+        // ANK <--
     }
 
     @Immutable

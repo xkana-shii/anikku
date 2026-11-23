@@ -18,7 +18,8 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
@@ -53,7 +54,6 @@ import tachiyomi.domain.source.service.SourceManager
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import xyz.nulldev.ts.api.http.serializer.FilterSerializer
-import java.util.concurrent.Executors
 import tachiyomi.domain.manga.model.Manga as DomainManga
 
 /**
@@ -78,7 +78,9 @@ open class FeedScreenModel(
     private val _events = Channel<Event>(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
 
-    private val coroutineDispatcher = Executors.newFixedThreadPool(1).asCoroutineDispatcher()
+    // ANK --> Keeps feed requests serial without owning a dedicated thread
+    private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(1)
+    // ANK <--
     private var requestGeneration = 0L
     var pushed: Boolean = false
 
@@ -312,6 +314,10 @@ open class FeedScreenModel(
                         } else {
                             itemUI.copy(results = emptyList())
                         }
+                        // ANK -->
+                    } catch (e: CancellationException) {
+                        throw e
+                        // ANK <--
                     } catch (e: Exception) {
                         itemUI.copy(
                             results = emptyList(),
@@ -357,10 +363,6 @@ open class FeedScreenModel(
                     value = manga
                 }
         }
-    }
-    override fun onDispose() {
-        super.onDispose()
-        coroutineDispatcher.close()
     }
 
     // KMK -->

@@ -27,7 +27,8 @@ import exh.util.nullIfBlank
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -64,7 +65,6 @@ import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import xyz.nulldev.ts.api.http.serializer.FilterSerializer
-import java.util.concurrent.Executors
 import tachiyomi.domain.manga.model.Manga as DomainManga
 
 open class SourceFeedScreenModel(
@@ -90,7 +90,9 @@ open class SourceFeedScreenModel(
 
     var source = sourceManager.getOrStub(sourceId)
 
-    private val coroutineDispatcher = Executors.newFixedThreadPool(5).asCoroutineDispatcher()
+    // ANK -->
+    private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)
+    // ANK <--
 
     val startExpanded by uiPreferences.expandFilters().asState(screenModelScope)
 
@@ -243,6 +245,10 @@ open class SourceFeedScreenModel(
                                 )
                             }
                         }.mangas
+                        // ANK -->
+                    } catch (e: CancellationException) {
+                        throw e
+                        // ANK <--
                     } catch (e: Exception) {
                         emptyList()
                     }
@@ -434,11 +440,6 @@ open class SourceFeedScreenModel(
             val feedItem: SourceFeedUI.SourceSavedSearch,
         ) : Dialog()
         // KMK <--
-    }
-
-    override fun onDispose() {
-        super.onDispose()
-        coroutineDispatcher.close()
     }
 }
 

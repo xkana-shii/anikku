@@ -11,12 +11,12 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.getSearchManga
 import kotlinx.collections.immutable.PersistentMap
-import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.collectLatest
@@ -36,7 +36,6 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import java.util.concurrent.Executors
 
 abstract class SearchScreenModel(
     initialState: State = State(),
@@ -48,8 +47,15 @@ abstract class SearchScreenModel(
     private val preferences: SourcePreferences = Injekt.get(),
 ) : StateScreenModel<SearchScreenModel.State>(initialState) {
 
-    private val coroutineDispatcher = Executors.newFixedThreadPool(5).asCoroutineDispatcher()
+    // ANK --> Shared IO pool: a dedicated executor was never closed and leaked its threads (mihonapp/mihon#4036)
+    private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)
+    // ANK <--
     private var searchJob: Job? = null
+
+    // ANK --> Identifies the current search so a superseded request cannot publish its results
+    @Volatile
+    private var searchGeneration = 0L
+    // ANK <--
 
     private val enabledLanguages = sourcePreferences.enabledLanguages().get()
     private val disabledSources = sourcePreferences.disabledSources().get()
@@ -159,6 +165,9 @@ abstract class SearchScreenModel(
         this.lastSourceFilter = sourceFilter
 
         searchJob?.cancel()
+        // ANK -->
+        val generation = ++searchGeneration
+        // ANK <--
 
         val sources = getSelectedSources()
 
@@ -196,13 +205,22 @@ abstract class SearchScreenModel(
                             .let { networkToLocalManga(it) }
 
                         if (isActive) {
-                            updateItem(source, SearchItemResult.Success(titles))
+                            updateItem(generation, source, SearchItemResult.Success(titles))
                         }
+                        // ANK -->
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         if (isActive) {
-                            updateItem(source, SearchItemResult.Error(e))
+                            updateItem(generation, source, SearchItemResult.Error(e))
+                        }
+                    } catch (e: LinkageError) {
+                        // An outdated extension must fail alone instead of cancelling every other source
+                        if (isActive) {
+                            updateItem(generation, source, SearchItemResult.Error(e))
                         }
                     }
+                    // ANK <--
                 }
             }
                 .awaitAll()
@@ -210,21 +228,19 @@ abstract class SearchScreenModel(
     }
 
     private fun updateItems(items: PersistentMap<CatalogueSource, SearchItemResult>) {
-        mutableState.update {
-            it.copy(
-                items = items
-                    .toSortedMap(sortComparator(items))
-                    .toPersistentMap(),
-            )
-        }
+        // ANK -->
+        mutableState.update { it.copy(items = sortSearchItems(items, sortComparator(items))) }
+        // ANK <--
     }
 
-    private fun updateItem(source: CatalogueSource, result: SearchItemResult) {
-        val newItems = state.value.items.mutate {
-            it[source] = result
+    // ANK --> Applied atomically so concurrent results cannot overwrite each other (mihonapp/mihon#4037)
+    private fun updateItem(generation: Long, source: CatalogueSource, result: SearchItemResult) {
+        mutableState.update { current ->
+            if (generation != searchGeneration) return@update current
+            current.copy(items = current.items.withSearchResult(source, result, sortComparator))
         }
-        updateItems(newItems)
     }
+    // ANK <--
 
     fun setMigrateDialog(currentId: Long, target: Manga) {
         screenModelScope.launchIO {
