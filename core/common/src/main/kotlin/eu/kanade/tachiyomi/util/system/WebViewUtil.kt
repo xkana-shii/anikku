@@ -8,7 +8,9 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import kotlinx.coroutines.suspendCancellableCoroutine
 import logcat.LogPriority
+import okhttp3.Headers
 import tachiyomi.core.common.util.system.logcat
+import java.util.Locale
 import kotlin.coroutines.resume
 
 object WebViewUtil {
@@ -112,6 +114,31 @@ private fun WebView.getWebViewMajorVersion(): Int {
 }
 
 // Based on https://stackoverflow.com/a/29218966
+// ANK -->
+/** Headers a WebView can send. Unsafe ones fail the load, and a mismatched Origin kills the renderer. */
+fun Headers.toWebViewHeaders(): Map<String, String> {
+    return this
+        .filter { (name, value) -> isRequestHeaderSafe(name, value) }
+        .groupBy(keySelector = { (name, _) -> name }) { (_, value) -> value }
+        .mapValues { it.value.getOrNull(0).orEmpty() }
+}
+
+// Based on [IsRequestHeaderSafe] in
+// https://source.chromium.org/chromium/chromium/src/+/main:services/network/public/cpp/header_util.cc
+private fun isRequestHeaderSafe(_name: String, _value: String): Boolean {
+    val name = _name.lowercase(Locale.ENGLISH)
+    val value = _value.lowercase(Locale.ENGLISH)
+    if (name in unsafeHeaderNames || name.startsWith("proxy-")) return false
+    if (name == "connection" && value == "upgrade") return false
+    return true
+}
+
+private val unsafeHeaderNames = listOf(
+    "content-length", "host", "trailer", "te", "upgrade", "cookie2", "keep-alive", "transfer-encoding", "set-cookie",
+    "origin",
+)
+// ANK <--
+
 private fun WebView.getDefaultUserAgentString(): String {
     val originalUA: String = settings.userAgentString
 
