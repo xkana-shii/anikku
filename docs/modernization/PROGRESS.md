@@ -6,8 +6,8 @@ from a fresh session. Per-commit upstream status lives in [`cherrypick_log.md`](
 ## Current state
 
 - **Branch:** `feat/upstream-modernization`, created from `masters` at `08f53d49ae` (local only, not pushed)
-- **Current phase:** 2.2, immediate stability fixes
-- **Last verified:** `spotlessApply` and `:app:testDebugUnitTest` pass (49 tests, 0 failures)
+- **Current phase:** 1, feature inventory and PR audit, before starting Phase 3
+- **Last verified:** `spotlessCheck assemblePreview testReleaseUnitTest` passes at `9161c765ac` (app 60 tests, domain 65 tests, 0 failures)
 
 ## Baseline (2026-11-23)
 
@@ -44,7 +44,7 @@ Reference clones are blobless and live outside this repository.
 |---|---|---|
 | 1 | Audit and inventory | In progress: baseline and log started, feature inventory and PR audit not done |
 | 2.1 | Global search | Code done and unit tested, TV navigation not checked on a device |
-| 2.2 | Other immediate fixes | In progress: HTTP log redaction and install cancellation done, 11 items remain. Next: install stuck at pending (komikku `bad1dd264d`), then migration edge cases (`12883ac684`) |
+| 2.2 | Other immediate fixes | Code done except Cloudflare concurrency (moved to Phase 12) and the per-tracker timezone audit (Phase 13). Install, WebView and download lifecycle paths still need a device |
 | 3 | ViewModel, Metro, lifecycle, coroutines | Not started |
 | 4 | Database and persistence | Not started |
 | 5 | SyncYomi v2 | Not started |

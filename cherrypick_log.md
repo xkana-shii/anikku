@@ -27,10 +27,45 @@ Pending prerequisite · Blocked · Needs verification
 | Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
 |---|---|---|---|---|---|---|---|---|---|
 | komikku-app/komikku | #1649 | `94eac94ce7` | Fix cancelling unrelated install and duplicate queue entries | Extension installer | Adapted | `1a8ad4273f` | None | Logging changes not taken; queue iteration also synchronized | `InstallerCancelTest` |
-| mihonapp/mihon | #3000 | via komikku `bad1dd264d` | Fix install stuck at pending | Extension installer | Pending prerequisite | None | None | Not yet compared with Anikku | None |
+| mihonapp/mihon | #3000 | via komikku #1630 `bad1dd264d` | Fix install stuck at pending | Extension installer | Adapted | `15c79bb034` | None | Keeps the existing install key; adds unique IDs, real download cancellation and a completing flow; the APK survives configuration changes | `InstallStepFlowTest`; install paths need a device |
 
 ## Database
 
 | Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
 |---|---|---|---|---|---|---|---|---|---|
-| komikku-app/komikku | #1673 | `12883ac684` | Fix migrations failing on older databases | Migrations | Needs verification | None | None | Anikku's migration set differs (1, 2, 39-46), so applicability is unconfirmed | None |
+| komikku-app/komikku | #1673 | `12883ac684` | Fix migrations failing on older databases | Migrations | Not applicable | None | None | Anikku has migrations 1, 2 and 39-46 only, with no `history_temp` or `COL_MANGA_SOURCE` | None |
+
+## Library
+
+| Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
+|---|---|---|---|---|---|---|---|---|---|
+| Anikku | None | None | Blank titles matching every favorite | Duplicate detection | Adapted | `6771c89499` | None | Guarded in the interactor; wider duplicate work stays in Phase 7 | `GetDuplicateLibraryMangaTest` |
+
+## Trackers
+
+| Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
+|---|---|---|---|---|---|---|---|---|---|
+| xkana-shii/komikku | Unknown | Current `MyAnimeListApi` | MAL partial dates | MyAnimeList | Adapted | `5d29d90530` | None | Malformed dates keep the existing value instead of failing the sync | `MALDateTest` |
+| Anikku | None | None | MAL refresh response leak and token visibility | MyAnimeList | Adapted | `5d29d90530` | None | Expiry handling itself was already present | Compile only |
+| Upstream forks | Unknown | Unknown | Tracker date timezone offsets | Trackers | Needs verification | None | None | `TrackInfoDialog` and `UnifiedTrackEditor` convert local and UTC; each tracker not yet audited | None |
+
+## WebView
+
+| Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
+|---|---|---|---|---|---|---|---|---|---|
+| xkana-shii/komikku | Unknown | Current WebView and Cloudflare code | Handle renderer crashes | WebView | Adapted | `938ee31542` | None | Covers the screen and Cloudflare bypass | Needs a device |
+| mihonapp/mihon | Unknown | via komikku `2efaafe97b` | Source header isolation and unsafe headers | WebView | Adapted | `8a66b4fd9b` | None | Headers go only to the source host; `Origin` is filtered | `WebViewHeadersTest`; navigation needs a device |
+| xkana-shii/komikku | Unknown | `31e050e5c`, `b48576815`, `01f0511cd`, `6d42bfb3c` | Interactive Cloudflare and challenge concurrency | Cloudflare | Pending prerequisite | None | Phase 12 | Large state machine, scheduled with Phase 12 | None |
+
+## Downloads
+
+| Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
+|---|---|---|---|---|---|---|---|---|---|
+| mihonapp/mihon | Unknown | `01d302feb` | Let DownloadJob own the downloader lifecycle | Downloads | Adapted | `9161c765ac` | None | Adds a run ID so a replaced worker cannot stop a newer run; Ethernet still counts as Wi-Fi | `DownloadNetworkBlockTest`; lifecycle needs a device |
+| mihonapp/mihon | Unknown | `6490c41e6` | Wait for a cancelled downloader job | Downloads | Adapted | `9161c765ac` | `01d302feb` | Per-source parallel page slots not taken | Compile only |
+
+## Filters
+
+| Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
+|---|---|---|---|---|---|---|---|---|---|
+| Upstream forks | Unknown | Unknown | Invalid extension filters causing crashes | Browse | Already present | None | None | All three saved-filter deserialization sites are guarded by `runCatching` | None |
