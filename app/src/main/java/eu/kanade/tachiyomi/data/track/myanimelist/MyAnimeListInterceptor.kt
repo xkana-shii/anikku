@@ -12,7 +12,10 @@ class MyAnimeListInterceptor(private val myanimelist: MyAnimeList) : Interceptor
 
     private val json: Json by injectLazy()
 
+    // ANK --> Read outside the refresh lock by concurrent requests
+    @Volatile
     private var oauth: MALOAuth? = myanimelist.loadOAuth()
+    // ANK <--
     private val tokenExpired get() = myanimelist.getIfAuthExpired()
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -58,6 +61,9 @@ class MyAnimeListInterceptor(private val myanimelist: MyAnimeList) : Interceptor
         }
 
         if (response.code == 401) {
+            // ANK -->
+            response.close()
+            // ANK <--
             myanimelist.setAuthExpired()
             throw MALTokenExpired()
         }

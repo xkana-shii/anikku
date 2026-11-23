@@ -302,8 +302,10 @@ class MyAnimeListApi(
             status = if (isRewatching) MyAnimeList.REWATCHING else getStatus(listStatus.status)
             last_episode_seen = listStatus.numEpisodesWatched
             score = listStatus.score.toDouble()
-            listStatus.startDate?.let { started_watching_date = parseDate(it) }
-            listStatus.finishDate?.let { finished_watching_date = parseDate(it) }
+            // ANK --> A date MAL sends in an unknown format keeps the existing value
+            listStatus.startDate?.let(::parseMalDate)?.let { started_watching_date = it }
+            listStatus.finishDate?.let(::parseMalDate)?.let { finished_watching_date = it }
+            // ANK <--
         }
     }
 
@@ -322,10 +324,6 @@ class MyAnimeListApi(
             authors = searchItem.studios
                 .map { it.name }
         }
-    }
-
-    private fun parseDate(isoDate: String): Long {
-        return SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(isoDate)?.time ?: 0L
     }
 
     private fun convertToIsoDate(epochTime: Long): String? {
