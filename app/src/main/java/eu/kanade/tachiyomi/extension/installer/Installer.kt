@@ -24,7 +24,9 @@ abstract class Installer(private val service: Service) {
     private val extensionManager: ExtensionManager by injectLazy()
 
     private var waitingInstall = AtomicReference<Entry?>(null)
-    private val queue = Collections.synchronizedList(mutableListOf<Entry>())
+    // ANK --> Insertion-ordered set: the same install cannot be queued twice (komikku-app/komikku#1649)
+    private val queue = Collections.synchronizedSet(linkedSetOf<Entry>())
+    // ANK <--
 
     private val cancelReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -98,15 +100,17 @@ abstract class Installer(private val service: Service) {
         if (!ready) {
             return
         }
-        if (queue.isEmpty()) {
+        // ANK -->
+        val nextEntry = synchronized(queue) { queue.firstOrNull() }
+        if (nextEntry == null) {
             service.stopSelf()
             return
         }
-        val nextEntry = queue.first()
         if (waitingInstall.compareAndSet(null, nextEntry)) {
-            queue.removeAt(0)
+            queue.remove(nextEntry)
             processEntry(nextEntry)
         }
+        // ANK <--
     }
 
     /**
@@ -115,8 +119,10 @@ abstract class Installer(private val service: Service) {
     @CallSuper
     open fun onDestroy() {
         LocalBroadcastManager.getInstance(service).unregisterReceiver(cancelReceiver)
-        queue.forEach { extensionManager.updateInstallStep(it.downloadId, InstallStep.Error) }
-        queue.clear()
+        // ANK -->
+        val pending = synchronized(queue) { queue.toList().also { queue.clear() } }
+        pending.forEach { extensionManager.updateInstallStep(it.downloadId, InstallStep.Error) }
+        // ANK <--
         waitingInstall.store(null)
     }
 
@@ -129,7 +135,10 @@ abstract class Installer(private val service: Service) {
      */
     private fun cancelQueue(downloadId: Long) {
         val waitingInstall = this.waitingInstall.load()
-        val toCancel = queue.find { it.downloadId == downloadId } ?: waitingInstall ?: return
+        // ANK -->
+        val queued = synchronized(queue) { queue.toList() }
+        val toCancel = findEntryToCancel(queued, waitingInstall, downloadId) ?: return
+        // ANK <--
         if (cancelEntry(toCancel)) {
             queue.remove(toCancel)
             if (waitingInstall == toCancel) {
@@ -157,6 +166,13 @@ abstract class Installer(private val service: Service) {
     companion object {
         private const val ACTION_CANCEL_QUEUE = "Installer.action.CANCEL_QUEUE"
         private const val EXTRA_DOWNLOAD_ID = "Installer.extra.DOWNLOAD_ID"
+
+        // ANK -->
+        /** Only ever matches [downloadId], so cancelling one install cannot abort an unrelated active one. */
+        internal fun findEntryToCancel(queued: Collection<Entry>, active: Entry?, downloadId: Long): Entry? {
+            return queued.find { it.downloadId == downloadId } ?: active?.takeIf { it.downloadId == downloadId }
+        }
+        // ANK <--
 
         /**
          * Attempts to cancel the installation entry for the provided download ID.
