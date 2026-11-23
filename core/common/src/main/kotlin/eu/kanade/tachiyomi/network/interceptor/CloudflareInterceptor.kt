@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.network.interceptor
 
 import android.content.Context
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -10,6 +11,7 @@ import androidx.core.content.ContextCompat
 import eu.kanade.tachiyomi.network.AndroidCookieJar
 import eu.kanade.tachiyomi.util.system.isOutdated
 import eu.kanade.tachiyomi.util.system.toast
+import logcat.LogPriority
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
@@ -17,6 +19,7 @@ import okhttp3.Request
 import okhttp3.Response
 import org.jsoup.Jsoup
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -79,6 +82,10 @@ class CloudflareInterceptor(
         var cloudflareBypassed = false
         var isWebViewOutdated = false
 
+        // ANK --> Only touched on the main thread
+        var rendererGone = false
+        // ANK <--
+
         val origRequestUrl = originalRequest.url.toString()
         val headers = parseHeaders(originalRequest.headers)
 
@@ -119,6 +126,17 @@ class CloudflareInterceptor(
                         }
                     }
                 }
+
+                // ANK --> Unhandled, a renderer crash kills the app. Failing the bypass is enough.
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    logcat(LogPriority.ERROR) {
+                        "WebView renderer gone during Cloudflare bypass: crashed=${detail.didCrash()}"
+                    }
+                    rendererGone = true
+                    latch.countDown()
+                    return true
+                }
+                // ANK <--
             }
 
             webview.loadUrl(origRequestUrl, headers)
@@ -127,14 +145,16 @@ class CloudflareInterceptor(
         latch.awaitFor30Seconds()
 
         executor.execute {
-            if (!cloudflareBypassed) {
+            // ANK --> Only destroy() is safe on a WebView whose renderer has gone
+            if (!cloudflareBypassed && !rendererGone) {
                 isWebViewOutdated = webview?.isOutdated() == true
             }
 
             webview?.run {
-                stopLoading()
+                if (!rendererGone) stopLoading()
                 destroy()
             }
+            // ANK <--
         }
 
         // Throw exception if we failed to bypass Cloudflare
