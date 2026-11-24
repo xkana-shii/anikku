@@ -6,6 +6,9 @@ actual code on the current branch, never from a matching commit title.
 **Statuses:** Already present · Equivalent · Ported · Adapted · Superseded · Not applicable ·
 Pending prerequisite · Blocked · Needs verification
 
+This file is the readable record of completed batches. The full per-commit audit is in
+[`docs/modernization/UPSTREAM_AUDIT.md`](docs/modernization/UPSTREAM_AUDIT.md).
+
 ## Global search
 
 | Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |

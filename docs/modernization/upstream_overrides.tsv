@@ -1,0 +1,17 @@
+commit	status	local	notes	tests
+a4780e4edb	Adapted	fb7d1e471f	Also applied to both feed models; the global feed stays serial	Compile only
+4c88f02646	Adapted	fb7d1e471f	Adds a generation guard against superseded searches	SearchItemsTest
+07f6b434e8	Adapted	fb7d1e471f	Tie-breaker is central, which also fixes migration search	SearchItemsTest
+0864ce0f46	Adapted	cd04862ccc	Always on because logging is debug-only; also redacts cookies and proxy credentials	HttpLogRedactionTest
+94eac94ce7	Adapted	1a8ad4273f	Logging changes not taken; queue iteration also synchronized	InstallerCancelTest
+84265febf3	Adapted	15c79bb034	Adds unique IDs, real cancellation and a completing flow	InstallStepFlowTest; Device
+40f552981a	Adapted	6771c89499	Guarded in the interactor	GetDuplicateLibraryMangaTest
+6dc2c0ebdb	Adapted	6771c89499	SY copy of mihon 40f552981a	GetDuplicateLibraryMangaTest
+cf3f4eddbf	Not applicable		Anikku has migrations 1, 2 and 39-46 only, with no history_temp or COL_MANGA_SOURCE
+e287f08789	Adapted	5d29d90530	Malformed dates keep the existing value	MALDateTest
+649fc83ffa	Adapted	938ee31542	Covers the WebView screen and Cloudflare bypass	Device
+a01867dc3e	Adapted	8a66b4fd9b		Device
+5f63c983da	Adapted	8a66b4fd9b	Origin is filtered with the other unsafe headers	WebViewHeadersTest
+01d302febd	Adapted	9161c765ac	Adds a run ID so a replaced worker cannot stop a newer run; Ethernet still counts as Wi-Fi	DownloadNetworkBlockTest; Device
+6490c41e63	Adapted	9161c765ac	Per-source parallel page slots not taken	Compile only
+3cc6ddbcbb	Needs verification		Bulk port: only its WebView header fixes have been taken so far
