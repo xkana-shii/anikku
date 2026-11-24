@@ -35,6 +35,7 @@ import com.elvishew.xlog.printer.Printer
 import com.elvishew.xlog.printer.file.backup.NeverBackupStrategy
 import com.elvishew.xlog.printer.file.naming.DateFileNameGenerator
 import dev.mihon.injekt.patchInjekt
+import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.domain.DomainModule
 import eu.kanade.domain.KMKDomainModule
 import eu.kanade.domain.SYDomainModule
@@ -55,6 +56,7 @@ import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
+import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.di.AppModule
 import eu.kanade.tachiyomi.di.PreferenceModule
 import eu.kanade.tachiyomi.di.SYPreferenceModule
@@ -103,6 +105,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     private val disableIncognitoReceiver = DisableIncognitoReceiver()
 
+    // ANK -->
+    val graph: AppGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
+    // ANK <--
+
     @SuppressLint("LaunchActivityFromNotification")
     override fun onCreate() {
         super<Application>.onCreate()
@@ -124,14 +130,18 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             if (packageName != process) WebView.setDataDirectorySuffix(process)
         }
 
-        Injekt.importModule(PreferenceModule(this))
-        Injekt.importModule(AppModule(this))
+        // ANK -->
+        Injekt.importModule(PreferenceModule(graph))
+        Injekt.importModule(AppModule(this, graph))
+        // ANK <--
         Injekt.importModule(DomainModule())
         // KMK -->
         Injekt.importModule(KMKDomainModule())
         // KMK <--
         // SY -->
-        Injekt.importModule(SYPreferenceModule(this))
+        // ANK -->
+        Injekt.importModule(SYPreferenceModule(graph))
+        // ANK <--
         Injekt.importModule(SYDomainModule())
         // SY <--
 

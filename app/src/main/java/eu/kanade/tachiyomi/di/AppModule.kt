@@ -35,8 +35,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import mihon.core.archive.CbzCrypto
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
-import nl.adaptivity.xmlutil.XmlDeclMode
-import nl.adaptivity.xmlutil.core.XmlVersion
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.storage.AndroidStorageFolderProvider
 import tachiyomi.data.AndroidDatabaseHandler
@@ -67,7 +65,9 @@ import uy.kohesive.injekt.injectLazy
 private const val LEGACY_DATABASE_NAME = "tachiyomi.animedb"
 // SY <--
 
-class AppModule(val app: Application) : InjektModule {
+// ANK -->
+class AppModule(val app: Application, private val graph: AppGraph) : InjektModule {
+    // ANK <--
     // SY -->
     private val securityPreferences: SecurityPreferences by injectLazy()
     // SY <--
@@ -132,26 +132,11 @@ class AppModule(val app: Application) : InjektModule {
         }
         addSingletonFactory<DatabaseHandler> { AndroidDatabaseHandler(get(), get()) }
 
-        addSingletonFactory {
-            Json {
-                ignoreUnknownKeys = true
-                explicitNulls = false
-            }
-        }
-        addSingletonFactory {
-            XML {
-                defaultPolicy {
-                    ignoreUnknownChildren()
-                }
-                autoPolymorphic = true
-                xmlDeclMode = XmlDeclMode.Charset
-                indent = 2
-                xmlVersion = XmlVersion.XML10
-            }
-        }
-        addSingletonFactory<ProtoBuf> {
-            ProtoBuf
-        }
+        // ANK --> Owned by AppGraph
+        addSingletonFactory<Json> { graph.json }
+        addSingletonFactory<XML> { graph.xml }
+        addSingletonFactory<ProtoBuf> { graph.protoBuf }
+        // ANK <--
 
         addSingletonFactory { CoverCache(app) }
         // AY -->
@@ -173,7 +158,9 @@ class AppModule(val app: Application) : InjektModule {
 
         addSingletonFactory { ImageSaver(app) }
 
-        addSingletonFactory { AndroidStorageFolderProvider(app) }
+        // ANK -->
+        addSingletonFactory<AndroidStorageFolderProvider> { graph.storageFolderProvider }
+        // ANK <--
         addSingletonFactory { LocalSourceFileSystem(get()) }
         addSingletonFactory { LocalCoverManager(app, get()) }
         // AY -->

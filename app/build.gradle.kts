@@ -9,6 +9,7 @@ plugins {
     id("com.github.zellius.shortcut-helper")
     kotlin("plugin.parcelize")
     kotlin("plugin.serialization")
+    alias(libs.plugins.metro)
     alias(libs.plugins.aboutLibraries)
     id("com.github.ben-manes.versions")
 }
