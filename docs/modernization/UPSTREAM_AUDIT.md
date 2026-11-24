@@ -11,45 +11,45 @@ the title matched, which is not evidence of integration.
 
 | Repository | Head | Commits scanned |
 |---|---|--:|
-| mihon | `f8e30a8608` | 1889 |
+| mihon | `f8e30a8608` | 1887 |
 | aniyomi | `97414446b8` | 691 |
 | tachiyomisy | `5c77cad303` | 1983 |
-| komikku | `94fc13cd24` | 2150 |
-| animiru | `cf60ead905` | 1099 |
-| komi-kun | `11e42e3d12` | 767 |
-| komikku-fork | `6786556cb4` | 337 |
+| komikku | `3af18a1059` | 2154 |
+| animiru | `cf60ead905` | 1675 |
+| komi-kun | `74ab61d574` | 1248 |
+| komikku-fork | `b64564fabe` | 338 |
 
-**8916** commits scanned, **3117** excluded by rule, **3555** distinct changes tracked.
+**9976** commits scanned, **3239** excluded by rule, **4315** distinct changes tracked.
 
 ## Excluded by rule
 
 | Reason | Commits |
 |---|--:|
-| automated dependency update, handled in Phase 14 | 2348 |
-| translation update, managed by Weblate | 278 |
-| manga reader only, Anikku has no reader | 203 |
-| CI configuration of another repository | 196 |
-| documentation of another repository | 80 |
-| no file changes | 12 |
+| automated dependency update, handled in Phase 14 | 2349 |
+| translation update, managed by Weblate | 286 |
+| CI configuration of another repository | 239 |
+| manga reader only, Anikku has no reader | 234 |
+| documentation of another repository | 116 |
+| no file changes | 15 |
 
 ## Status by phase
 
-| Phase | Subsystem | Adapted | Already present | Needs verification | Not applicable | Pending review | Total |
-|--:|---|--:|--:|--:|--:|--:|--:|
-| 3 | architecture | 0 | 19 | 10 | 0 | 81 | 110 |
-| 4 | database | 2 | 11 | 2 | 1 | 120 | 136 |
-| 5 | sync | 0 | 4 | 0 | 0 | 81 | 85 |
-| 6 | extensions | 5 | 31 | 12 | 0 | 123 | 171 |
-| 7 | browse | 8 | 75 | 10 | 0 | 253 | 346 |
-| 7 | details | 2 | 48 | 15 | 0 | 181 | 246 |
-| 7 | history-updates | 3 | 21 | 2 | 0 | 57 | 83 |
-| 7 | library | 1 | 37 | 8 | 0 | 92 | 138 |
-| 8 | player | 0 | 54 | 0 | 0 | 77 | 131 |
-| 10 | downloads | 2 | 24 | 8 | 0 | 72 | 106 |
-| 11 | backup | 0 | 26 | 2 | 0 | 119 | 147 |
-| 12 | network | 4 | 12 | 1 | 0 | 55 | 72 |
-| 13 | trackers | 1 | 43 | 13 | 0 | 171 | 228 |
-| 14 | build | 0 | 94 | 36 | 0 | 438 | 568 |
-| 14 | other | 2 | 81 | 36 | 0 | 528 | 647 |
-| 14 | settings-ui | 1 | 87 | 7 | 0 | 246 | 341 |
-| | **Total** | 31 | 667 | 162 | 1 | 2694 | 3555 |
+| Phase | Subsystem | Adapted | Already present | Equivalent | Needs verification | Not applicable | Pending review | Ported | Total |
+|--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| 3 | architecture | 0 | 19 | 1 | 10 | 0 | 94 | 0 | 124 |
+| 4 | database | 4 | 11 | 0 | 3 | 1 | 135 | 0 | 154 |
+| 5 | sync | 0 | 4 | 0 | 0 | 0 | 82 | 0 | 86 |
+| 6 | extensions | 6 | 31 | 0 | 12 | 0 | 125 | 0 | 174 |
+| 7 | browse | 8 | 75 | 0 | 10 | 0 | 275 | 0 | 368 |
+| 7 | details | 2 | 48 | 0 | 15 | 0 | 220 | 0 | 285 |
+| 7 | history-updates | 3 | 21 | 0 | 2 | 0 | 73 | 0 | 99 |
+| 7 | library | 1 | 37 | 0 | 8 | 0 | 102 | 0 | 148 |
+| 8 | player | 0 | 54 | 0 | 0 | 0 | 207 | 0 | 261 |
+| 10 | downloads | 2 | 24 | 0 | 8 | 0 | 118 | 0 | 152 |
+| 11 | backup | 0 | 26 | 0 | 2 | 0 | 131 | 0 | 159 |
+| 12 | network | 4 | 12 | 0 | 1 | 0 | 78 | 0 | 95 |
+| 13 | trackers | 1 | 43 | 0 | 13 | 0 | 190 | 0 | 247 |
+| 14 | build | 2 | 94 | 0 | 37 | 0 | 575 | 0 | 708 |
+| 14 | other | 2 | 81 | 0 | 36 | 0 | 729 | 2 | 850 |
+| 14 | settings-ui | 1 | 87 | 0 | 7 | 0 | 310 | 0 | 405 |
+| | **Total** | 36 | 667 | 1 | 164 | 1 | 3444 | 2 | 4315 |

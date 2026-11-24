@@ -37,6 +37,15 @@ This file is the readable record of completed batches. The full per-commit audit
 | Upstream | PR | Commit | Title | Subsystem | Status | Local | Depends on | Notes | Tests |
 |---|---|---|---|---|---|---|---|---|---|
 | komikku-app/komikku | #1673 | `12883ac684` | Fix migrations failing on older databases | Migrations | Not applicable | None | None | Anikku has migrations 1, 2 and 39-46 only, with no `history_temp` or `COL_MANGA_SOURCE` | None |
+| mihonapp/mihon | #3082 | `8c480c6355` | Switch to AndroidX bundled sqlite driver | Driver | Adapted | `e2c097009b` | None | Plain databases use the bundled SQLite; encrypted ones keep their file and password through SQLCipher's AndroidX driver | `AndroidDatabaseHandlerTest`; emulator fresh install, upgrade and encrypted upgrade |
+| mihonapp/mihon | Unknown | `f8e82b9322` | Potentially fix 'database is locked' crash | Driver | Equivalent | `e2c097009b` | `8c480c6355` | Metro's `@SingleIn` already creates one driver | Emulator |
+| mihonapp/mihon | #3270 | `8e0c911f93` | Update sqldelight-androidx-driver and remove transaction management | Driver | Adapted | `e2c097009b` | `8c480c6355` | `DatabaseHandler` kept over SQLDelight's suspending transacter; the Room-style transaction thread is removed | `AndroidDatabaseHandlerTest` |
+| mihonapp/mihon | Unknown | `b4a3ec0b32` | Fix chapters and categories not being added to database | Driver | Adapted | `e2c097009b` | `8e0c911f93` | `insertReturningId` replaces every separate `last_insert_rowid()` read | `AndroidDatabaseHandlerTest`; emulator category insert |
+| mihonapp/mihon | Unknown | `38e93086c8` | Configure database connections like Room | Driver | Ported | `e2c097009b` | `8c480c6355` | Busy timeout on every pooled connection, also for SQLCipher | Emulator |
+| mihonapp/mihon | Unknown | `61cd786e7f` | Use WAL on every device | Driver | Ported | `e2c097009b` | `38e93086c8` | One reader on low-RAM devices, four otherwise | Emulator `journal_mode` check |
+| jobobby04/TachiyomiSY | #1613 | `cd52aad08` | Swap to Room3 Encrypted Driver | Driver | Adapted | `e2c097009b` | `8c480c6355` | Same `SQLCipherDriver` route | Emulator encrypted upgrade |
+| komikku-app/komikku | #1919 | `8efcaecbc5` | Route encrypted database through AndroidX sqlite driver | Driver | Adapted | `e2c097009b` | `cd52aad08` | No statement cache in debug builds, for the Database Inspector | Emulator encrypted upgrade |
+| mihonapp/mihon | Unknown | `cb0e329716` | Fix wrong exception being caught after 8c480c6355 migration | Driver | Adapted | `44243ccbbc` | `8c480c6355` | Also applied to custom buttons | Compile only |
 
 ## Library
 

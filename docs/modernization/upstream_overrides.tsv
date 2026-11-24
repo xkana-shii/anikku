@@ -35,3 +35,11 @@ c68efd0e86	Adapted	ceb647f969	Uses launchWhileActive instead of rewriting state 
 7ff97761b9	Adapted	ceb647f969	Combines screen and process lifecycles	Emulator
 b2015d1ef3	Needs verification	24b8e79424,35bd622347,b2b7d8050f	Stages 1-3 of 4: serializers, preferences, infrastructure, repositories and interactors	AppGraphTest; Emulator
 1c43addeca	Needs verification	24b8e79424	Same direction, but Injekt stays writable until every binding has moved	Emulator
+8c480c6355	Adapted	e2c097009b	Bundled SQLite for plain databases; encrypted ones use SQLCipher's AndroidX driver on the same file	AndroidDatabaseHandlerTest; emulator fresh install, upgrade and encrypted upgrade
+f8e82b9322	Equivalent	e2c097009b	Metro's @SingleIn already guarantees one driver; busy_timeout from 38e93086c8 is set per connection	Emulator
+8e0c911f93	Adapted	e2c097009b	DatabaseHandler kept as a thin layer over SQLDelight's suspending transacter, so repositories keep their API	AndroidDatabaseHandlerTest
+b4a3ec0b32	Adapted	e2c097009b	insertReturningId for every insert whose id is read: animes, episodes, categories, custom buttons, merged, saved searches, feeds	AndroidDatabaseHandlerTest; emulator category insert
+38e93086c8	Ported	e2c097009b	Also applied to the encrypted path	Emulator
+61cd786e7f	Ported	e2c097009b	One reader on low-RAM devices, four otherwise	Emulator journal_mode check
+8efcaecbc5	Adapted	e2c097009b	Same SQLCipherDriver route; no statement cache in debug builds for the Database Inspector	Emulator encrypted upgrade from the old helper
+cb0e329716	Adapted	44243ccbbc	Also applied to the custom button repository	Compile only
