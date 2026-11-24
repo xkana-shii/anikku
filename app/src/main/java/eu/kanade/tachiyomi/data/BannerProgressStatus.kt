@@ -16,19 +16,21 @@ open class BannerProgressStatus {
         .debounce(1000L) // Don't notify if it finishes quickly enough
         .stateIn(scope, SharingStarted.WhileSubscribed(), false)
 
-    suspend fun start() {
-        _isRunning.emit(true)
+    // ANK --> Setting a StateFlow never suspends, so callers outside a coroutine need no runBlocking
+    fun start() {
+        _isRunning.value = true
     }
 
-    suspend fun stop() {
-        _isRunning.emit(false)
+    fun stop() {
+        _isRunning.value = false
     }
 
     val progress = MutableStateFlow(0f)
 
-    suspend fun updateProgress(progress: Float) {
-        this.progress.emit(progress)
+    fun updateProgress(progress: Float) {
+        this.progress.value = progress
     }
+    // ANK <--
 }
 
 class LibraryUpdateStatus : BannerProgressStatus()

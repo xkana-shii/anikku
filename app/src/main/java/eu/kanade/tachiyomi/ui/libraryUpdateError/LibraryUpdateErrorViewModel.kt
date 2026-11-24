@@ -11,10 +11,10 @@ import dev.zacsweers.metro.binding
 import eu.kanade.core.util.addOrRemove
 import eu.kanade.presentation.libraryUpdateError.components.LibraryUpdateErrorUiModel
 import eu.kanade.presentation.util.StateViewModel
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.domain.libraryUpdateError.interactor.DeleteLibraryUpdateErrors
 import tachiyomi.domain.libraryUpdateError.interactor.GetLibraryUpdateErrorWithRelations
@@ -157,9 +157,10 @@ class LibraryUpdateErrorViewModel(
         selectedPositions[1] = -1
     }
 
-    @OptIn(DelicateCoroutinesApi::class)
     fun deleteSelected() {
-        launchIO {
+        // ANK --> Started by this ViewModel, but the deletion still completes if the screen closes
+        viewModelScope.launchNonCancellable {
+            // ANK <--
             deleteLibraryUpdateErrors.delete(selectedErrorIds.toList())
             withUIContext {
                 selectedErrorIds.clear()
@@ -167,9 +168,10 @@ class LibraryUpdateErrorViewModel(
         }
     }
 
-    @OptIn(DelicateCoroutinesApi::class)
     fun delete(errorId: Long) {
-        launchIO {
+        // ANK --> Started by this ViewModel, but the deletion still completes if the screen closes
+        viewModelScope.launchNonCancellable {
+            // ANK <--
             deleteLibraryUpdateErrors.delete(listOf(errorId))
             withUIContext {
                 selectedErrorIds.remove(errorId)

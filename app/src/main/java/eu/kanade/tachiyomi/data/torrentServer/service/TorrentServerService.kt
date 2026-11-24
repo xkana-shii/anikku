@@ -18,15 +18,24 @@ import eu.kanade.tachiyomi.torrentServer.TorrentServerUtils
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.sy.SYMR
-import kotlin.coroutines.EmptyCoroutineContext
 
 class TorrentServerService : Service() {
-    private val serviceScope = CoroutineScope(EmptyCoroutineContext)
+    // ANK --> Torrent server calls block, so they run on the IO pool, and the scope ends with the service
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onDestroy() {
+        serviceScope.cancel()
+        super.onDestroy()
+    }
+    // ANK <--
     private val applicationContext = applicationGraph.application
 
     override fun onBind(intent: Intent?): IBinder? = null
