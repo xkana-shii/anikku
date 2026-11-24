@@ -1,7 +1,9 @@
 package tachiyomi.domain.chapter.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.chapter.repository.ChapterRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class DeleteChapters(
     private val chapterRepository: ChapterRepository,
 ) {

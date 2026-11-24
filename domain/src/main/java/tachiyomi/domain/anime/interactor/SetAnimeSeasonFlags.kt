@@ -2,10 +2,12 @@
 package tachiyomi.domain.anime.interactor
 
 import aniyomi.domain.anime.SeasonDisplayMode
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.manga.model.MangaUpdate as AnimeUpdate
 import tachiyomi.domain.manga.repository.MangaRepository as AnimeRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class SetAnimeSeasonFlags(
     private val animeRepository: AnimeRepository,
 ) {

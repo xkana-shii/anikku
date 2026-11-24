@@ -1,5 +1,6 @@
 package tachiyomi.data.category
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
@@ -7,6 +8,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.model.CategoryUpdate
 import tachiyomi.domain.category.repository.CategoryRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class CategoryRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : CategoryRepository {

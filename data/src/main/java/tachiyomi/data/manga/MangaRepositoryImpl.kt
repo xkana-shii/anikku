@@ -1,6 +1,7 @@
 package tachiyomi.data.manga
 
 import aniyomi.domain.anime.SeasonAnime
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -17,6 +18,7 @@ import tachiyomi.domain.source.model.DeletableAnime
 import java.time.LocalDate
 import java.time.ZoneId
 
+/* ANK --> */ @Inject /* ANK <-- */
 class MangaRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : MangaRepository {

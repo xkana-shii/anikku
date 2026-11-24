@@ -1,9 +1,11 @@
 package eu.kanade.domain.source.interactor
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.source.service.SourcePreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/* ANK --> */ @Inject /* ANK <-- */
 class GetSourceCategories(
     private val preferences: SourcePreferences,
 ) {

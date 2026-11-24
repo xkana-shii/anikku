@@ -1,5 +1,6 @@
 package tachiyomi.data.source
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
@@ -8,6 +9,7 @@ import tachiyomi.domain.source.model.FeedSavedSearchUpdate
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.domain.source.repository.FeedSavedSearchRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class FeedSavedSearchRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : FeedSavedSearchRepository {

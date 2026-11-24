@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
+import android.content.Context
 import android.os.Build
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -69,6 +70,9 @@ private const val LEGACY_DATABASE_NAME = "tachiyomi.animedb"
  */
 @BindingContainer
 object InfrastructureBindings {
+    @Provides
+    fun provideContext(application: Application): Context = application
+
     @Provides
     @SingleIn(AppScope::class)
     fun provideSqlDriver(application: Application, securityPreferences: SecurityPreferences): SqlDriver {

@@ -1,9 +1,11 @@
 package tachiyomi.domain.source.interactor
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.domain.source.repository.SavedSearchRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class GetSavedSearchBySourceId(
     private val savedSearchRepository: SavedSearchRepository,
 ) {

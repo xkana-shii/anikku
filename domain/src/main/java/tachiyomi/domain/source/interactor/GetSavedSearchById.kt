@@ -1,8 +1,10 @@
 package tachiyomi.domain.source.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.domain.source.repository.SavedSearchRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class GetSavedSearchById(
     private val savedSearchRepository: SavedSearchRepository,
 ) {

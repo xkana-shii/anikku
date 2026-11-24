@@ -78,8 +78,8 @@ import tachiyomi.source.local.io.LocalSourceFileSystem
  * this graph, and the Injekt modules resolve that same instance, so existing consumers and extensions
  * calling `Injekt.get` keep working and no singleton exists twice.
  */
-@DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class, InfrastructureBindings::class])
-interface AppGraph {
+@DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class, InfrastructureBindings::class, DomainBindings::class])
+interface AppGraph : DomainGraph {
     val json: Json
     val xml: XML
     val protoBuf: ProtoBuf

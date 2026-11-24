@@ -1,5 +1,6 @@
 package tachiyomi.domain.custombuttons.interactor
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import logcat.LogPriority
@@ -10,6 +11,7 @@ import tachiyomi.domain.custombuttons.model.CustomButtonUpdate
 import tachiyomi.domain.custombuttons.repository.CustomButtonRepository
 import java.util.Collections
 
+/* ANK --> */ @Inject /* ANK <-- */
 class ReorderCustomButton(
     private val customButtonRepository: CustomButtonRepository,
 ) {

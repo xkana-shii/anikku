@@ -1,5 +1,6 @@
 package tachiyomi.data.chapter
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.toLong
@@ -10,6 +11,7 @@ import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.manga.model.Manga
 
+/* ANK --> */ @Inject /* ANK <-- */
 class ChapterRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : ChapterRepository {

@@ -1,40 +1,30 @@
 package eu.kanade.domain
 
-import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorRepositoryImpl
-import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorWithRelationsRepositoryImpl
-import tachiyomi.data.libraryUpdateErrorMessage.LibraryUpdateErrorMessageRepositoryImpl
-import tachiyomi.domain.libraryUpdateError.interactor.DeleteLibraryUpdateErrors
-import tachiyomi.domain.libraryUpdateError.interactor.GetLibraryUpdateErrorWithRelations
-import tachiyomi.domain.libraryUpdateError.interactor.GetLibraryUpdateErrors
-import tachiyomi.domain.libraryUpdateError.interactor.InsertLibraryUpdateErrors
+import eu.kanade.tachiyomi.di.AppGraph
 import tachiyomi.domain.libraryUpdateError.repository.LibraryUpdateErrorRepository
 import tachiyomi.domain.libraryUpdateError.repository.LibraryUpdateErrorWithRelationsRepository
-import tachiyomi.domain.libraryUpdateErrorMessage.interactor.DeleteLibraryUpdateErrorMessages
-import tachiyomi.domain.libraryUpdateErrorMessage.interactor.GetLibraryUpdateErrorMessages
-import tachiyomi.domain.libraryUpdateErrorMessage.interactor.InsertLibraryUpdateErrorMessages
 import tachiyomi.domain.libraryUpdateErrorMessage.repository.LibraryUpdateErrorMessageRepository
 import uy.kohesive.injekt.api.InjektModule
 import uy.kohesive.injekt.api.InjektRegistrar
 import uy.kohesive.injekt.api.addFactory
 import uy.kohesive.injekt.api.addSingletonFactory
-import uy.kohesive.injekt.api.get
 
-class KMKDomainModule : InjektModule {
+// ANK -->
+class KMKDomainModule(private val graph: AppGraph) : InjektModule {
+    // ANK <--
 
     override fun InjektRegistrar.registerInjectables() {
-        addSingletonFactory<LibraryUpdateErrorWithRelationsRepository> {
-            LibraryUpdateErrorWithRelationsRepositoryImpl(get())
-        }
-        addFactory { GetLibraryUpdateErrorWithRelations(get()) }
+        addSingletonFactory<LibraryUpdateErrorWithRelationsRepository> { graph.libraryUpdateErrorWithRelationsRepository }
+        addFactory { graph.getLibraryUpdateErrorWithRelations }
 
-        addSingletonFactory<LibraryUpdateErrorMessageRepository> { LibraryUpdateErrorMessageRepositoryImpl(get()) }
-        addFactory { GetLibraryUpdateErrorMessages(get()) }
-        addFactory { DeleteLibraryUpdateErrorMessages(get()) }
-        addFactory { InsertLibraryUpdateErrorMessages(get()) }
+        addSingletonFactory<LibraryUpdateErrorMessageRepository> { graph.libraryUpdateErrorMessageRepository }
+        addFactory { graph.getLibraryUpdateErrorMessages }
+        addFactory { graph.deleteLibraryUpdateErrorMessages }
+        addFactory { graph.insertLibraryUpdateErrorMessages }
 
-        addSingletonFactory<LibraryUpdateErrorRepository> { LibraryUpdateErrorRepositoryImpl(get()) }
-        addFactory { GetLibraryUpdateErrors(get()) }
-        addFactory { DeleteLibraryUpdateErrors(get()) }
-        addFactory { InsertLibraryUpdateErrors(get()) }
+        addSingletonFactory<LibraryUpdateErrorRepository> { graph.libraryUpdateErrorRepository }
+        addFactory { graph.getLibraryUpdateErrors }
+        addFactory { graph.deleteLibraryUpdateErrors }
+        addFactory { graph.insertLibraryUpdateErrors }
     }
 }

@@ -1,6 +1,7 @@
 package eu.kanade.domain.track.interactor
 
 import android.app.Application
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.animesource.model.FetchType
@@ -32,6 +33,7 @@ import uy.kohesive.injekt.api.get
 import java.time.ZoneOffset
 import tachiyomi.domain.manga.model.Manga as Anime
 
+/* ANK --> */ @Inject /* ANK <-- */
 class AddTracks(
     private val insertTrack: InsertTrack,
     private val syncChapterProgressWithTrack: SyncChapterProgressWithTrack,

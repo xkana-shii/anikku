@@ -1,10 +1,12 @@
 package tachiyomi.data.libraryUpdateError
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.libraryUpdateError.model.LibraryUpdateError
 import tachiyomi.domain.libraryUpdateError.repository.LibraryUpdateErrorRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class LibraryUpdateErrorRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : LibraryUpdateErrorRepository {

@@ -1,5 +1,6 @@
 package eu.kanade.domain.manga.interactor
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import kotlinx.coroutines.CancellationException
@@ -11,6 +12,7 @@ import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.model.Track
 
+/* ANK --> */ @Inject /* ANK <-- */
 class GetStructuredRelations(
     private val trackerManager: TrackerManager,
     private val trackPreferences: TrackPreferences,

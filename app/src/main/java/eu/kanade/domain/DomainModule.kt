@@ -1,248 +1,144 @@
 package eu.kanade.domain
 
-import eu.kanade.domain.anime.interactor.SetAnimeViewerFlags
-import eu.kanade.domain.anime.interactor.SyncSeasonsWithSource
-import eu.kanade.domain.chapter.interactor.GetAvailableScanlators
-import eu.kanade.domain.chapter.interactor.SetReadStatus
-import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
-import eu.kanade.domain.download.interactor.DeleteDownload
-import eu.kanade.domain.extension.interactor.GetExtensionLanguages
-import eu.kanade.domain.extension.interactor.GetExtensionSources
-import eu.kanade.domain.extension.interactor.GetExtensionsByType
-import eu.kanade.domain.extension.interactor.TrustExtension
-import eu.kanade.domain.manga.interactor.GetExcludedScanlators
-import eu.kanade.domain.manga.interactor.GetStructuredRelations
-import eu.kanade.domain.manga.interactor.SetExcludedScanlators
-import eu.kanade.domain.manga.interactor.UpdateManga
-import eu.kanade.domain.source.interactor.GetEnabledSources
-import eu.kanade.domain.source.interactor.GetIncognitoState
-import eu.kanade.domain.source.interactor.GetLanguagesWithSources
-import eu.kanade.domain.source.interactor.GetSourcesWithFavoriteCount
-import eu.kanade.domain.source.interactor.SetMigrateSorting
-import eu.kanade.domain.source.interactor.ToggleIncognito
-import eu.kanade.domain.source.interactor.ToggleLanguage
-import eu.kanade.domain.source.interactor.ToggleSource
-import eu.kanade.domain.source.interactor.ToggleSourcePin
-import eu.kanade.domain.track.interactor.AddTracks
-import eu.kanade.domain.track.interactor.RefreshTracks
-import eu.kanade.domain.track.interactor.SyncChapterProgressWithTrack
-import eu.kanade.domain.track.interactor.TrackChapter
-import eu.kanade.domain.track.interactor.UpdateTracks
-import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
-import eu.kanade.tachiyomi.ui.player.domain.TrackSelect
-import mihon.data.repository.ExtensionRepoRepositoryImpl
-import mihon.domain.chapter.interactor.FilterChaptersForDownload
-import mihon.domain.extensionrepo.interactor.CreateExtensionRepo
-import mihon.domain.extensionrepo.interactor.DeleteExtensionRepo
-import mihon.domain.extensionrepo.interactor.GetExtensionRepo
-import mihon.domain.extensionrepo.interactor.GetExtensionRepoCount
-import mihon.domain.extensionrepo.interactor.ReplaceExtensionRepo
-import mihon.domain.extensionrepo.interactor.UpdateExtensionRepo
+import eu.kanade.tachiyomi.di.AppGraph
 import mihon.domain.extensionrepo.repository.ExtensionRepoRepository
-import mihon.domain.extensionrepo.service.ExtensionRepoService
-import mihon.domain.migration.usecases.MigrateMangaUseCase
-import mihon.domain.upcoming.interactor.GetUpcomingManga
-import tachiyomi.data.category.CategoryRepositoryImpl
-import tachiyomi.data.chapter.ChapterRepositoryImpl
-import tachiyomi.data.custombutton.CustomButtonRepositoryImpl
-import tachiyomi.data.history.HistoryRepositoryImpl
-import tachiyomi.data.manga.MangaRepositoryImpl
-import tachiyomi.data.release.ReleaseServiceImpl
-import tachiyomi.data.source.SourceRepositoryImpl
-import tachiyomi.data.source.StubSourceRepositoryImpl
-import tachiyomi.data.track.TrackRepositoryImpl
-import tachiyomi.data.updates.UpdatesRepositoryImpl
-import tachiyomi.domain.anime.interactor.SetAnimeSeasonFlags
-import tachiyomi.domain.category.interactor.CreateCategoryWithName
-import tachiyomi.domain.category.interactor.DeleteCategory
-import tachiyomi.domain.category.interactor.GetCategories
-import tachiyomi.domain.category.interactor.HideCategory
-import tachiyomi.domain.category.interactor.RenameCategory
-import tachiyomi.domain.category.interactor.ReorderCategory
-import tachiyomi.domain.category.interactor.ResetCategoryFlags
-import tachiyomi.domain.category.interactor.SetDisplayMode
-import tachiyomi.domain.category.interactor.SetMangaCategories
-import tachiyomi.domain.category.interactor.SetSortModeForCategory
-import tachiyomi.domain.category.interactor.UpdateCategory
 import tachiyomi.domain.category.repository.CategoryRepository
-import tachiyomi.domain.chapter.interactor.GetChapter
-import tachiyomi.domain.chapter.interactor.GetChapterByUrlAndMangaId
-import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
-import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
-import tachiyomi.domain.chapter.interactor.ShouldUpdateDbChapter
-import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.repository.ChapterRepository
-import tachiyomi.domain.custombuttons.interactor.CreateCustomButton
-import tachiyomi.domain.custombuttons.interactor.DeleteCustomButton
-import tachiyomi.domain.custombuttons.interactor.GetCustomButtons
-import tachiyomi.domain.custombuttons.interactor.ReorderCustomButton
-import tachiyomi.domain.custombuttons.interactor.ToggleFavoriteCustomButton
-import tachiyomi.domain.custombuttons.interactor.UpdateCustomButton
 import tachiyomi.domain.custombuttons.repository.CustomButtonRepository
-import tachiyomi.domain.history.interactor.GetHistory
-import tachiyomi.domain.history.interactor.GetNextChapters
-import tachiyomi.domain.history.interactor.GetTotalReadDuration
-import tachiyomi.domain.history.interactor.RemoveHistory
-import tachiyomi.domain.history.interactor.UpsertHistory
 import tachiyomi.domain.history.repository.HistoryRepository
-import tachiyomi.domain.manga.interactor.FetchInterval
-import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
-import tachiyomi.domain.manga.interactor.GetFavorites
-import tachiyomi.domain.manga.interactor.GetLibraryManga
-import tachiyomi.domain.manga.interactor.GetManga
-import tachiyomi.domain.manga.interactor.GetMangaByUrlAndSourceId
-import tachiyomi.domain.manga.interactor.GetMangaWithChaptersAndSeasons
-import tachiyomi.domain.manga.interactor.NetworkToLocalManga
-import tachiyomi.domain.manga.interactor.ResetViewerFlags
-import tachiyomi.domain.manga.interactor.SetMangaChapterFlags
-import tachiyomi.domain.manga.interactor.UpdateMangaNotes
 import tachiyomi.domain.manga.repository.MangaRepository
-import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.domain.release.service.ReleaseService
-import tachiyomi.domain.season.interactor.GetAnimeSeasonsByParentId
-import tachiyomi.domain.season.interactor.SetAnimeDefaultSeasonFlags
-import tachiyomi.domain.season.interactor.ShouldUpdateDbSeason
-import tachiyomi.domain.source.interactor.GetRemoteManga
-import tachiyomi.domain.source.interactor.GetSourcesWithNonLibraryManga
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
-import tachiyomi.domain.track.interactor.DeleteTrack
-import tachiyomi.domain.track.interactor.GetTracks
-import tachiyomi.domain.track.interactor.GetTracksPerManga
-import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.domain.track.repository.TrackRepository
-import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.repository.UpdatesRepository
 import uy.kohesive.injekt.api.InjektModule
 import uy.kohesive.injekt.api.InjektRegistrar
 import uy.kohesive.injekt.api.addFactory
 import uy.kohesive.injekt.api.addSingletonFactory
-import uy.kohesive.injekt.api.get
 
-class DomainModule : InjektModule {
+// ANK -->
+class DomainModule(private val graph: AppGraph) : InjektModule {
+    // ANK <--
 
     override fun InjektRegistrar.registerInjectables() {
-        addSingletonFactory<CategoryRepository> { CategoryRepositoryImpl(get()) }
-        addFactory { GetCategories(get()) }
-        addFactory { ResetCategoryFlags(get(), get()) }
-        addFactory { SetDisplayMode(get()) }
-        addFactory { SetSortModeForCategory(get(), get()) }
-        addFactory { CreateCategoryWithName(get(), get()) }
-        addFactory { RenameCategory(get()) }
-        addFactory { ReorderCategory(get()) }
-        addFactory { UpdateCategory(get()) }
-        addFactory { DeleteCategory(get(), get(), get()) }
+        addSingletonFactory<CategoryRepository> { graph.categoryRepository }
+        addFactory { graph.getCategories }
+        addFactory { graph.resetCategoryFlags }
+        addFactory { graph.setDisplayMode }
+        addFactory { graph.setSortModeForCategory }
+        addFactory { graph.createCategoryWithName }
+        addFactory { graph.renameCategory }
+        addFactory { graph.reorderCategory }
+        addFactory { graph.updateCategory }
+        addFactory { graph.deleteCategory }
         // KMK -->
-        addFactory { HideCategory(get()) }
+        addFactory { graph.hideCategory }
         // KMK <--
 
-        addSingletonFactory<MangaRepository> { MangaRepositoryImpl(get()) }
-        addFactory { GetDuplicateLibraryManga(get()) }
-        addFactory { GetFavorites(get()) }
-        addFactory { GetLibraryManga(get()) }
-        addFactory { GetMangaByUrlAndSourceId(get()) }
-        addFactory { GetManga(get()) }
-        addFactory { GetStructuredRelations(get(), get(), get(), get()) }
-        addFactory { GetNextChapters(get(), get(), get(), get()) }
-        addFactory { GetUpcomingManga(get()) }
-        addFactory { ResetViewerFlags(get()) }
-        addFactory { SetMangaChapterFlags(get()) }
-        addFactory { FetchInterval(get()) }
-        addFactory { SetMangaDefaultChapterFlags(get(), get(), get()) }
-        addFactory { SetAnimeViewerFlags(get()) }
-        addFactory { NetworkToLocalManga(get()) }
-        addFactory { UpdateManga(get(), get()) }
-        addFactory { UpdateMangaNotes(get()) }
-        addFactory { SetMangaCategories(get()) }
-        addFactory { GetExcludedScanlators(get()) }
-        addFactory { SetExcludedScanlators(get()) }
-        addFactory {
-            MigrateMangaUseCase(
-                get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
-            )
-        }
+        addSingletonFactory<MangaRepository> { graph.mangaRepository }
+        addFactory { graph.getDuplicateLibraryManga }
+        addFactory { graph.getFavorites }
+        addFactory { graph.getLibraryManga }
+        addFactory { graph.getMangaByUrlAndSourceId }
+        addFactory { graph.getManga }
+        addFactory { graph.getStructuredRelations }
+        addFactory { graph.getNextChapters }
+        addFactory { graph.getUpcomingManga }
+        addFactory { graph.resetViewerFlags }
+        addFactory { graph.setMangaChapterFlags }
+        addFactory { graph.fetchInterval }
+        addFactory { graph.setMangaDefaultChapterFlags }
+        addFactory { graph.setAnimeViewerFlags }
+        addFactory { graph.networkToLocalManga }
+        addFactory { graph.updateManga }
+        addFactory { graph.updateMangaNotes }
+        addFactory { graph.setMangaCategories }
+        addFactory { graph.getExcludedScanlators }
+        addFactory { graph.setExcludedScanlators }
+        addFactory { graph.migrateMangaUseCase }
         // AY -->
-        addFactory { GetMangaWithChaptersAndSeasons(get(), get()) }
-        addFactory { GetAnimeSeasonsByParentId(get()) }
-        addFactory { SetAnimeSeasonFlags(get()) }
-        addFactory { SetAnimeDefaultSeasonFlags(get(), get(), get()) }
-        addFactory { ShouldUpdateDbSeason() }
-        addFactory { SyncSeasonsWithSource(get(), get(), get(), get(), get()) }
+        addFactory { graph.getMangaWithChaptersAndSeasons }
+        addFactory { graph.getAnimeSeasonsByParentId }
+        addFactory { graph.setAnimeSeasonFlags }
+        addFactory { graph.setAnimeDefaultSeasonFlags }
+        addFactory { graph.shouldUpdateDbSeason }
+        addFactory { graph.syncSeasonsWithSource }
         // <-- AY
 
-        addSingletonFactory<ReleaseService> { ReleaseServiceImpl(get(), get()) }
-        addFactory { GetApplicationRelease(get(), get()) }
+        addSingletonFactory<ReleaseService> { graph.releaseService }
+        addFactory { graph.getApplicationRelease }
 
-        addSingletonFactory<TrackRepository> { TrackRepositoryImpl(get()) }
-        addFactory { TrackChapter(get(), get(), get(), get()) }
-        addFactory { UpdateTracks(get(), get(), get(), get()) }
-        addSingletonFactory { WebhookNotifier(get(), get(), get(), get()) }
-        addFactory { AddTracks(get(), get(), get(), get(), get(), get()) }
-        addFactory { RefreshTracks(get(), get(), get(), get()) }
-        addFactory { DeleteTrack(get()) }
-        addFactory { GetTracksPerManga(get()) }
-        addFactory { GetTracks(get()) }
-        addFactory { InsertTrack(get()) }
-        addFactory { SyncChapterProgressWithTrack(get(), get(), get()) }
+        addSingletonFactory<TrackRepository> { graph.trackRepository }
+        addFactory { graph.trackChapter }
+        addFactory { graph.updateTracks }
+        addSingletonFactory { graph.webhookNotifier }
+        addFactory { graph.addTracks }
+        addFactory { graph.refreshTracks }
+        addFactory { graph.deleteTrack }
+        addFactory { graph.getTracksPerManga }
+        addFactory { graph.getTracks }
+        addFactory { graph.insertTrack }
+        addFactory { graph.syncChapterProgressWithTrack }
 
-        addSingletonFactory<ChapterRepository> { ChapterRepositoryImpl(get()) }
-        addFactory { GetChapter(get()) }
-        addFactory { GetChaptersByMangaId(get()) }
-        addFactory { GetChapterByUrlAndMangaId(get()) }
-        addFactory { UpdateChapter(get()) }
-        addFactory { SetReadStatus(get(), get(), get(), get(), get()) }
-        addFactory { ShouldUpdateDbChapter() }
-        addFactory { SyncChaptersWithSource(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-        addFactory { GetAvailableScanlators(get()) }
-        addFactory { FilterChaptersForDownload(get(), get(), get(), get()) }
+        addSingletonFactory<ChapterRepository> { graph.chapterRepository }
+        addFactory { graph.getChapter }
+        addFactory { graph.getChaptersByMangaId }
+        addFactory { graph.getChapterByUrlAndMangaId }
+        addFactory { graph.updateChapter }
+        addFactory { graph.setReadStatus }
+        addFactory { graph.shouldUpdateDbChapter }
+        addFactory { graph.syncChaptersWithSource }
+        addFactory { graph.getAvailableScanlators }
+        addFactory { graph.filterChaptersForDownload }
 
-        addSingletonFactory<HistoryRepository> { HistoryRepositoryImpl(get()) }
-        addFactory { GetHistory(get()) }
-        addFactory { UpsertHistory(get()) }
-        addFactory { RemoveHistory(get()) }
-        addFactory { GetTotalReadDuration(get()) }
+        addSingletonFactory<HistoryRepository> { graph.historyRepository }
+        addFactory { graph.getHistory }
+        addFactory { graph.upsertHistory }
+        addFactory { graph.removeHistory }
+        addFactory { graph.getTotalReadDuration }
 
-        addFactory { DeleteDownload(get(), get()) }
+        addFactory { graph.deleteDownload }
 
-        addFactory { GetExtensionsByType(get(), get()) }
-        addFactory { GetExtensionSources(get()) }
-        addFactory { GetExtensionLanguages(get(), get()) }
+        addFactory { graph.getExtensionsByType }
+        addFactory { graph.getExtensionSources }
+        addFactory { graph.getExtensionLanguages }
 
-        addSingletonFactory<UpdatesRepository> { UpdatesRepositoryImpl(get()) }
-        addFactory { GetUpdates(get()) }
+        addSingletonFactory<UpdatesRepository> { graph.updatesRepository }
+        addFactory { graph.getUpdates }
 
-        addSingletonFactory<SourceRepository> { SourceRepositoryImpl(get(), get()) }
-        addSingletonFactory<StubSourceRepository> { StubSourceRepositoryImpl(get()) }
-        addFactory { GetEnabledSources(get(), get()) }
-        addFactory { GetLanguagesWithSources(get(), get()) }
-        addFactory { GetRemoteManga(get()) }
-        addFactory { GetSourcesWithFavoriteCount(get(), get()) }
-        addFactory { GetSourcesWithNonLibraryManga(get()) }
-        addFactory { SetMigrateSorting(get()) }
-        addFactory { ToggleLanguage(get()) }
-        addFactory { ToggleSource(get()) }
-        addFactory { ToggleSourcePin(get()) }
-        addFactory { TrustExtension(get(), get()) }
+        addSingletonFactory<SourceRepository> { graph.sourceRepository }
+        addSingletonFactory<StubSourceRepository> { graph.stubSourceRepository }
+        addFactory { graph.getEnabledSources }
+        addFactory { graph.getLanguagesWithSources }
+        addFactory { graph.getRemoteManga }
+        addFactory { graph.getSourcesWithFavoriteCount }
+        addFactory { graph.getSourcesWithNonLibraryManga }
+        addFactory { graph.setMigrateSorting }
+        addFactory { graph.toggleLanguage }
+        addFactory { graph.toggleSource }
+        addFactory { graph.toggleSourcePin }
+        addFactory { graph.trustExtension }
 
-        addSingletonFactory<ExtensionRepoRepository> { ExtensionRepoRepositoryImpl(get()) }
-        addFactory { ExtensionRepoService(get(), get()) }
-        addFactory { GetExtensionRepo(get()) }
-        addFactory { GetExtensionRepoCount(get()) }
-        addFactory { CreateExtensionRepo(get(), get()) }
-        addFactory { DeleteExtensionRepo(get()) }
-        addFactory { ReplaceExtensionRepo(get()) }
-        addFactory { UpdateExtensionRepo(get(), get()) }
-        addFactory { ToggleIncognito(get()) }
-        addFactory { GetIncognitoState(get(), get(), get()) }
+        addSingletonFactory<ExtensionRepoRepository> { graph.extensionRepoRepository }
+        addFactory { graph.extensionRepoService }
+        addFactory { graph.getExtensionRepo }
+        addFactory { graph.getExtensionRepoCount }
+        addFactory { graph.createExtensionRepo }
+        addFactory { graph.deleteExtensionRepo }
+        addFactory { graph.replaceExtensionRepo }
+        addFactory { graph.updateExtensionRepo }
+        addFactory { graph.toggleIncognito }
+        addFactory { graph.getIncognitoState }
 
-        addSingletonFactory<CustomButtonRepository> { CustomButtonRepositoryImpl(get()) }
-        addFactory { CreateCustomButton(get()) }
-        addFactory { DeleteCustomButton(get()) }
-        addFactory { GetCustomButtons(get()) }
-        addFactory { UpdateCustomButton(get()) }
-        addFactory { ReorderCustomButton(get()) }
-        addFactory { ToggleFavoriteCustomButton(get()) }
+        addSingletonFactory<CustomButtonRepository> { graph.customButtonRepository }
+        addFactory { graph.createCustomButton }
+        addFactory { graph.deleteCustomButton }
+        addFactory { graph.getCustomButtons }
+        addFactory { graph.updateCustomButton }
+        addFactory { graph.reorderCustomButton }
+        addFactory { graph.toggleFavoriteCustomButton }
 
-        addFactory { TrackSelect(get(), get()) }
+        addFactory { graph.trackSelect }
     }
 }

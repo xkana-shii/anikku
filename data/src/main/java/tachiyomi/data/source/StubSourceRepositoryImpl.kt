@@ -1,10 +1,12 @@
 package tachiyomi.data.source
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.repository.StubSourceRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class StubSourceRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : StubSourceRepository {

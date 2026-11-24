@@ -1,6 +1,7 @@
 package tachiyomi.data.custombutton
 
 import android.database.sqlite.SQLiteException
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
@@ -9,6 +10,7 @@ import tachiyomi.domain.custombuttons.model.CustomButton
 import tachiyomi.domain.custombuttons.model.CustomButtonUpdate
 import tachiyomi.domain.custombuttons.repository.CustomButtonRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class CustomButtonRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : CustomButtonRepository {

@@ -1,10 +1,12 @@
 package tachiyomi.domain.manga.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.repository.MangaRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class SetMangaChapterFlags(
     private val mangaRepository: MangaRepository,
 ) {

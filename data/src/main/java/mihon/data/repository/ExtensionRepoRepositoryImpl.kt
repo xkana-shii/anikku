@@ -1,6 +1,7 @@
 package mihon.data.repository
 
 import android.database.sqlite.SQLiteException
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import mihon.domain.extensionrepo.exception.SaveExtensionRepoException
@@ -8,6 +9,7 @@ import mihon.domain.extensionrepo.model.ExtensionRepo
 import mihon.domain.extensionrepo.repository.ExtensionRepoRepository
 import tachiyomi.data.DatabaseHandler
 
+/* ANK --> */ @Inject /* ANK <-- */
 class ExtensionRepoRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : ExtensionRepoRepository {

@@ -1,6 +1,7 @@
 package tachiyomi.data.release
 
 import android.os.Build
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -10,6 +11,7 @@ import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.domain.release.model.Release
 import tachiyomi.domain.release.service.ReleaseService
 
+/* ANK --> */ @Inject /* ANK <-- */
 class ReleaseServiceImpl(
     private val networkService: NetworkHelper,
     private val json: Json,

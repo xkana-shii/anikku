@@ -1,6 +1,7 @@
 package eu.kanade.domain.track.interactor
 
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.tachiyomi.data.track.DeletableTracker
 import eu.kanade.tachiyomi.data.track.Tracker
@@ -13,6 +14,7 @@ import tachiyomi.i18n.MR
 import kotlin.math.abs
 
 /** Failure-isolated multi-tracker edits using each service's native conversions. */
+/* ANK --> */ @Inject /* ANK <-- */
 class UpdateTracks(
     private val getTracks: GetTracks,
     private val manager: TrackerManager,

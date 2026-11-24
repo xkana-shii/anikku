@@ -1,10 +1,12 @@
 package tachiyomi.data.source
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.domain.source.repository.SavedSearchRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class SavedSearchRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : SavedSearchRepository {

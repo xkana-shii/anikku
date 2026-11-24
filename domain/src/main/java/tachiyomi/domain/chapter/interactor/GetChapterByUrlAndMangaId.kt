@@ -1,8 +1,10 @@
 package tachiyomi.domain.chapter.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.repository.ChapterRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class GetChapterByUrlAndMangaId(
     private val chapterRepository: ChapterRepository,
 ) {

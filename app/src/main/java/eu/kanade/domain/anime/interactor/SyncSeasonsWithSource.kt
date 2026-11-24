@@ -1,6 +1,7 @@
 // AY -->
 package eu.kanade.domain.anime.interactor
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import tachiyomi.domain.anime.model.Anime
@@ -16,6 +17,7 @@ import tachiyomi.domain.manga.interactor.NetworkToLocalManga as NetworkToLocalAn
 import tachiyomi.domain.manga.model.toMangaUpdate as toAnimeUpdate
 import tachiyomi.domain.manga.repository.MangaRepository as AnimeRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class SyncSeasonsWithSource(
     private val updateAnime: UpdateAnime,
     private val animeRepository: AnimeRepository,

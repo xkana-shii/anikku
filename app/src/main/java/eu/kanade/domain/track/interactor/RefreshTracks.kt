@@ -1,6 +1,7 @@
 package eu.kanade.domain.track.interactor
 
 import android.app.Application
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.domain.track.service.TrackPreferences
@@ -20,6 +21,7 @@ import tachiyomi.i18n.ank.AMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @Inject /* ANK <-- */
 class RefreshTracks(
     private val getTracks: GetTracks,
     private val trackerManager: TrackerManager,

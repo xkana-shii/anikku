@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.data.webhook
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.connections.service.WebhookEvent
 import eu.kanade.domain.connections.service.WebhookPreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
@@ -30,6 +33,10 @@ import java.util.concurrent.TimeUnit
  * suspend operation, so a webhook failure cannot fail playback, downloads, or
  * a database operation.
  */
+/* ANK --> */
+@Inject /* ANK <-- */
+/* ANK --> */
+@SingleIn(AppScope::class) /* ANK <-- */
 class WebhookNotifier(
     private val preferences: WebhookPreferences,
     private val incognito: GetIncognitoState,

@@ -134,15 +134,15 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         Injekt.importModule(PreferenceModule(graph))
         Injekt.importModule(AppModule(this, graph))
         // ANK <--
-        Injekt.importModule(DomainModule())
+        Injekt.importModule(DomainModule(graph))
         // KMK -->
-        Injekt.importModule(KMKDomainModule())
+        Injekt.importModule(KMKDomainModule(graph))
         // KMK <--
         // SY -->
         // ANK -->
         Injekt.importModule(SYPreferenceModule(graph))
         // ANK <--
-        Injekt.importModule(SYDomainModule())
+        Injekt.importModule(SYDomainModule(graph))
         // SY <--
 
         setupExhLogging() // EXH logging

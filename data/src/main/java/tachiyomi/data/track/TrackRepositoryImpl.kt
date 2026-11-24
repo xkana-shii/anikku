@@ -1,10 +1,12 @@
 package tachiyomi.data.track
 
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.track.model.Track
 import tachiyomi.domain.track.repository.TrackRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class TrackRepositoryImpl(
     private val handler: DatabaseHandler,
 ) : TrackRepository {

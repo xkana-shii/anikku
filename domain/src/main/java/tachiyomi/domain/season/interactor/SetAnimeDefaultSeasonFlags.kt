@@ -2,12 +2,14 @@
 package tachiyomi.domain.season.interactor
 
 import aniyomi.domain.anime.SeasonDisplayMode
+import dev.zacsweers.metro.Inject
 import tachiyomi.core.common.util.lang.withNonCancellableContext
 import tachiyomi.domain.anime.interactor.SetAnimeSeasonFlags
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetFavorites
 
+/* ANK --> */ @Inject /* ANK <-- */
 class SetAnimeDefaultSeasonFlags(
     private val libraryPreferences: LibraryPreferences,
     private val setAnimeSeasonFlags: SetAnimeSeasonFlags,

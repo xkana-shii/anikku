@@ -1,11 +1,13 @@
 package eu.kanade.domain.anime.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.core.common.util.lang.toLong
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.manga.model.AnimeUpdate
 import kotlin.math.pow
 import tachiyomi.domain.manga.repository.MangaRepository as AnimeRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class SetAnimeViewerFlags(
     private val animeRepository: AnimeRepository,
 ) {

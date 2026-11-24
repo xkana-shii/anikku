@@ -1,5 +1,6 @@
 package mihon.domain.extensionrepo.interactor
 
+import dev.zacsweers.metro.Inject
 import logcat.LogPriority
 import mihon.domain.extensionrepo.exception.SaveExtensionRepoException
 import mihon.domain.extensionrepo.model.ExtensionRepo
@@ -8,6 +9,7 @@ import mihon.domain.extensionrepo.service.ExtensionRepoService
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.system.logcat
 
+/* ANK --> */ @Inject /* ANK <-- */
 class CreateExtensionRepo(
     private val repository: ExtensionRepoRepository,
     private val service: ExtensionRepoService,

@@ -1,5 +1,6 @@
 package mihon.domain.extensionrepo.service
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -10,6 +11,7 @@ import mihon.domain.extensionrepo.model.ExtensionRepo
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 
+/* ANK --> */ @Inject /* ANK <-- */
 class ExtensionRepoService(
     networkHelper: NetworkHelper,
     private val json: Json,

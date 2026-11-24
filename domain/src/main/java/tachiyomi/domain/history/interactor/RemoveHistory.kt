@@ -1,7 +1,9 @@
 package tachiyomi.domain.history.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.history.repository.HistoryRepository
 
+/* ANK --> */ @Inject /* ANK <-- */
 class RemoveHistory(
     private val repository: HistoryRepository,
 ) {
