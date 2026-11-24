@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.model.SManga
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.manga.model.Manga
@@ -15,8 +16,6 @@ import tachiyomi.source.local.image.LocalBackgroundManager
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.image.LocalEpisodeThumbnailManager
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.InputStream
 import java.time.Instant
 
@@ -81,7 +80,7 @@ fun Anime.prepUpdateBackground(
 }
 // <-- AY
 
-fun Manga.removeCovers(coverCache: CoverCache = Injekt.get()): Manga {
+fun Manga.removeCovers(coverCache: CoverCache = applicationGraph.coverCache): Manga {
     if (isLocal()) return this
     return if (coverCache.deleteFromCache(this, true) > 0) {
         copy(coverLastModified = Instant.now().toEpochMilli())
@@ -104,8 +103,8 @@ fun Anime.removeBackgrounds(backgroundCache: BackgroundCache): Anime {
 suspend fun Manga.editCover(
     coverManager: LocalCoverManager,
     stream: InputStream,
-    updateManga: UpdateManga = Injekt.get(),
-    coverCache: CoverCache = Injekt.get(),
+    updateManga: UpdateManga = applicationGraph.updateManga,
+    coverCache: CoverCache = applicationGraph.coverCache,
 ) {
     if (isLocal()) {
         coverManager.update(toSManga(), stream)
@@ -120,8 +119,8 @@ suspend fun Manga.editCover(
 suspend fun Anime.editBackground(
     backgroundManager: LocalBackgroundManager,
     stream: InputStream,
-    updateAnime: UpdateManga = Injekt.get(),
-    backgroundCache: BackgroundCache = Injekt.get(),
+    updateAnime: UpdateManga = applicationGraph.updateManga,
+    backgroundCache: BackgroundCache = applicationGraph.backgroundCache,
 ) {
     if (isLocal()) {
         backgroundManager.update(toSManga(), stream)

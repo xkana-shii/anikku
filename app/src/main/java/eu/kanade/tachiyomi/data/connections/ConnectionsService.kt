@@ -6,16 +6,16 @@ import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.connections.service.ConnectionsPreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import okhttp3.OkHttpClient
-import uy.kohesive.injekt.injectLazy
 
 abstract class ConnectionsService(val id: Long) {
 
-    val connectionsPreferences: ConnectionsPreferences by injectLazy()
-    private val networkService: NetworkHelper by injectLazy()
+    val connectionsPreferences: ConnectionsPreferences by lazy { applicationGraph.connectionsPreferences }
+    private val networkService: NetworkHelper by lazy { applicationGraph.networkHelper }
 
     open val client: OkHttpClient
         get() = networkService.client

@@ -67,6 +67,7 @@ import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.sync.SyncManager
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSyncService
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.storage.StorageScreen
 import eu.kanade.tachiyomi.util.system.DeviceUtil
@@ -94,8 +95,6 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 object SettingsDataScreen : SearchableSettings {
     @Suppress("unused")
@@ -342,7 +341,7 @@ object SettingsDataScreen : SearchableSettings {
                 .drop(1)
                 .collectLatest { value ->
                     if (value) {
-                        Injekt.get<DownloadCache>().invalidateCache()
+                        applicationGraph.downloadCache.invalidateCache()
                     }
                 }
         }

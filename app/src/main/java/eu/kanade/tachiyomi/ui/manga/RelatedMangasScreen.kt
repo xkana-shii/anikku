@@ -19,6 +19,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.RelatedMangasContent
 import eu.kanade.presentation.browse.components.BrowseSourceSimpleToolbar
 import eu.kanade.presentation.components.BulkSelectionToolbar
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
@@ -26,8 +27,6 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.presentation.core.components.material.Scaffold
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 @Composable
 fun RelatedMangasScreen(
@@ -119,7 +118,7 @@ fun RelatedMangasScreen(
 }
 
 private fun getColumnsPreference(orientation: Int): GridCells {
-    val libraryPreferences: LibraryPreferences = Injekt.get()
+    val libraryPreferences: LibraryPreferences = applicationGraph.libraryPreferences
 
     val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
     val columns = if (isLandscape) {
@@ -132,7 +131,7 @@ private fun getColumnsPreference(orientation: Int): GridCells {
 
 // returns the number from the size slider
 private fun getColumnsPreferenceForCurrentOrientation(orientation: Int): Int {
-    val libraryPreferences: LibraryPreferences = Injekt.get()
+    val libraryPreferences: LibraryPreferences = applicationGraph.libraryPreferences
 
     val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
     return if (isLandscape) {

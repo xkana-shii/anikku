@@ -14,6 +14,7 @@ import eu.kanade.domain.connections.service.WebhookPreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.toImmutableList
@@ -25,8 +26,6 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 object SettingsWebhookScreen : SearchableSettings {
     private fun readResolve(): Any = SettingsWebhookScreen
@@ -67,7 +66,7 @@ object SettingsWebhookScreen : SearchableSettings {
                         testing = true
                         scope.launchIO {
                             try {
-                                Injekt.get<WebhookNotifier>().sendTest()
+                                applicationGraph.webhookNotifier.sendTest()
                                 withUIContext { context.toast(AMR.strings.webhook_test_sent) }
                             } catch (e: CancellationException) {
                                 throw e

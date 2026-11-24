@@ -12,15 +12,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppIcon
 import eu.kanade.tachiyomi.R
-import uy.kohesive.injekt.Injekt
+import eu.kanade.tachiyomi.di.applicationGraph
 
 @Composable
 fun LogoHeader() {
     // KMK -->
-    val uiPreferences by Injekt.injectLazy<UiPreferences>()
+    val uiPreferences by lazy { applicationGraph.uiPreferences }
     val appIcon = uiPreferences.appIcon().get()
     val painter = when (appIcon) {
         AppIcon.DEFAULT -> painterResource(R.drawable.ic_launcher_monochrome)

@@ -1,9 +1,9 @@
 package exh.debug
 
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.tachiyomi.di.applicationGraph
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.PreferenceStore
-import uy.kohesive.injekt.injectLazy
 import java.util.Locale
 
 enum class DebugToggles(val default: Boolean) {
@@ -23,6 +23,6 @@ enum class DebugToggles(val default: Boolean) {
     fun asPref(scope: CoroutineScope) = PreferenceMutableState(preferenceStore.getBoolean(prefKey, default), scope)
 
     companion object {
-        private val preferenceStore: PreferenceStore by injectLazy()
+        private val preferenceStore: PreferenceStore by lazy { applicationGraph.preferenceStore }
     }
 }

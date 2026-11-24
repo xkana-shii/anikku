@@ -44,7 +44,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.data.connections.ConnectionsManager
 import eu.kanade.tachiyomi.data.connections.discord.DiscordAccount
-import eu.kanade.tachiyomi.di.rememberGraph
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
@@ -62,8 +62,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 private const val DISCORD_DOMAIN = "https://discord.com"
 private const val DISCORD_LOGIN_URL = "$DISCORD_DOMAIN/login"
@@ -270,10 +268,10 @@ class DiscordLoginScreen : Screen() {
     }
 
     private fun login(token: String, context: Context) {
-        val connectionsManager: ConnectionsManager by lazy { Injekt.get() }
-        val connectionsPreferences: ConnectionsPreferences by lazy { Injekt.get() }
-        val networkHelper: NetworkHelper by lazy { Injekt.get() }
-        val json: Json by lazy { Injekt.get<Json>() }
+        val connectionsManager: ConnectionsManager by lazy { applicationGraph.connectionsManager }
+        val connectionsPreferences: ConnectionsPreferences by lazy { applicationGraph.connectionsPreferences }
+        val networkHelper: NetworkHelper by lazy { applicationGraph.networkHelper }
+        val json: Json by lazy { applicationGraph.json }
 
         @Suppress("OPT_IN_USAGE")
         launchIO {
@@ -317,7 +315,7 @@ class DiscordLoginScreen : Screen() {
     }
 
     private fun clearCookies(url: String) {
-        val networkHelper: NetworkHelper by lazy { Injekt.get() }
+        val networkHelper: NetworkHelper by lazy { applicationGraph.networkHelper }
 
         url.toHttpUrlOrNull()?.let {
             val cleared = networkHelper.cookieJar.remove(it)

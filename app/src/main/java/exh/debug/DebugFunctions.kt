@@ -6,7 +6,7 @@ import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
-import eu.kanade.tachiyomi.di.rememberGraph
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.util.system.workManager
 import exh.util.jobScheduler
 import kotlinx.coroutines.runBlocking
@@ -20,19 +20,16 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.manga.interactor.GetAllManga
 import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import java.util.UUID
 
 @Suppress("unused")
 object DebugFunctions {
-    private val app: Application by injectLazy()
-    private val handler: DatabaseHandler by injectLazy()
-    private val sourceManager: SourceManager by injectLazy()
-    private val updateManga: UpdateManga by injectLazy()
-    private val getFavorites: GetFavorites by injectLazy()
-    private val getAllManga: GetAllManga by injectLazy()
+    private val app: Application by lazy { applicationGraph.application }
+    private val handler: DatabaseHandler by lazy { applicationGraph.databaseHandler }
+    private val sourceManager: SourceManager by lazy { applicationGraph.sourceManager }
+    private val updateManga: UpdateManga by lazy { applicationGraph.updateManga }
+    private val getFavorites: GetFavorites by lazy { applicationGraph.getFavorites }
+    private val getAllManga: GetAllManga by lazy { applicationGraph.getAllManga }
 
     fun forceUpgradeMigration(): Boolean {
         val migrationContext = MigrationContext(dryrun = false)
@@ -128,12 +125,12 @@ object DebugFunctions {
     fun exportProtobufScheme() = ProtoBufSchemaGenerator.generateSchemaText(Backup.serializer().descriptor)
 
     fun killSyncJobs() {
-        val context = Injekt.get<Application>()
+        val context = applicationGraph.application
         SyncDataJob.stop(context)
     }
 
     fun killLibraryJobs() {
-        val context = Injekt.get<Application>()
+        val context = applicationGraph.application
         LibraryUpdateJob.stop(context)
     }
 }

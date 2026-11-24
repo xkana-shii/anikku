@@ -1,13 +1,11 @@
 package exh.util
 
-import eu.kanade.tachiyomi.di.rememberGraph
+import eu.kanade.tachiyomi.di.applicationGraph
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 fun Manga.isLewd(): Boolean {
-    val sourceName = Injekt.get<SourceManager>().get(source)?.name
+    val sourceName = applicationGraph.sourceManager.get(source)?.name
 
     return source in 6905L..6913L ||
         (sourceName != null && isHentaiSource(sourceName)) ||

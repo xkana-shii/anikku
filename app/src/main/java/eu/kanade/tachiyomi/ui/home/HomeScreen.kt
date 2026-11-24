@@ -54,6 +54,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
@@ -81,9 +82,6 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.util.tvFocusGroup
 import tachiyomi.presentation.core.util.tvFocusable
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 
 object HomeScreen : Screen() {
     private fun readResolve(): Any = HomeScreen
@@ -103,7 +101,7 @@ object HomeScreen : Screen() {
         MoreTab,
     )
 
-    private val uiPreferences: UiPreferences by injectLazy()
+    private val uiPreferences: UiPreferences by lazy { applicationGraph.uiPreferences }
     private val defaultTab = uiPreferences.startScreen().get().tab
 
     @Composable
@@ -386,7 +384,7 @@ object HomeScreen : Screen() {
                 when {
                     tab is UpdatesTab -> {
                         val count by produceState(initialValue = 0) {
-                            val pref = Injekt.get<LibraryPreferences>()
+                            val pref = applicationGraph.libraryPreferences
                             combine(
                                 pref.newShowUpdatesCount().changes(),
                                 pref.newUpdatesCount().changes(),
@@ -409,7 +407,7 @@ object HomeScreen : Screen() {
                     }
                     BrowseTab::class.isInstance(tab) -> {
                         val count by produceState(initialValue = 0) {
-                            Injekt.get<SourcePreferences>().extensionUpdatesCount().changes()
+                            applicationGraph.sourcePreferences.extensionUpdatesCount().changes()
                                 .collectLatest { value = it }
                         }
                         if (count > 0) {

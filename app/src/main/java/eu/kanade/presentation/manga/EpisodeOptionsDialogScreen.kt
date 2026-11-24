@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -103,12 +104,10 @@ import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 
-private val playerPreferences = Injekt.get<PlayerPreferences>()
+private val playerPreferences = applicationGraph.playerPreferences
 
 class EpisodeOptionsDialogScreen(
     private val useExternalDownloader: Boolean,

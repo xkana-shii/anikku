@@ -3,16 +3,15 @@ package eu.kanade.domain.manga.model
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.model.SManga
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.manga.model.Manga
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 // TODO: move these into the domain model
 val Manga.downloadedFilter: TriState
     get() {
-        if (Injekt.get<BasePreferences>().downloadedOnly().get()) return TriState.ENABLED_IS
+        if (applicationGraph.basePreferences.downloadedOnly().get()) return TriState.ENABLED_IS
         return when (downloadedFilterRaw) {
             Manga.EPISODE_SHOW_DOWNLOADED -> TriState.ENABLED_IS
             Manga.EPISODE_SHOW_NOT_DOWNLOADED -> TriState.ENABLED_NOT
@@ -23,7 +22,7 @@ val Manga.downloadedFilter: TriState
 // AY -->
 val Manga.seasonDownloadedFilter: TriState
     get() {
-        if (Injekt.get<BasePreferences>().downloadedOnly().get()) return TriState.ENABLED_IS
+        if (applicationGraph.basePreferences.downloadedOnly().get()) return TriState.ENABLED_IS
         return when (seasonDownloadedFilterRaw) {
             Manga.SEASON_SHOW_DOWNLOADED -> TriState.ENABLED_IS
             Manga.SEASON_SHOW_NOT_DOWNLOADED -> TriState.ENABLED_NOT
@@ -110,12 +109,12 @@ fun Manga.copyFrom(other: SManga): Manga {
     )
 }
 
-fun Manga.hasCustomCover(coverCache: CoverCache = Injekt.get()): Boolean {
+fun Manga.hasCustomCover(coverCache: CoverCache = applicationGraph.coverCache): Boolean {
     return coverCache.getCustomCoverFile(id).exists()
 }
 
 // AY -->
-fun Manga.hasCustomBackground(backgroundCache: BackgroundCache = Injekt.get()): Boolean {
+fun Manga.hasCustomBackground(backgroundCache: BackgroundCache = applicationGraph.backgroundCache): Boolean {
     return backgroundCache.getCustomBackgroundFile(id).exists()
 }
 // <-- AY

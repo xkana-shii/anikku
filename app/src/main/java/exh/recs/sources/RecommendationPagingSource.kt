@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -17,9 +18,6 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.sy.SYMR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 
 /**
  * General class for recommendation sources.
@@ -66,11 +64,11 @@ abstract class TrackerRecommendationPagingSource(
     protected val endpoint: String,
     manga: Manga,
 ) : RecommendationPagingSource(manga) {
-    private val getTracks: GetTracks by injectLazy()
+    private val getTracks: GetTracks by lazy { applicationGraph.getTracks }
 
-    protected val trackerManager: TrackerManager by injectLazy()
-    protected val client by lazy { Injekt.get<NetworkHelper>().client }
-    protected val json by injectLazy<Json>()
+    protected val trackerManager: TrackerManager by lazy { applicationGraph.trackerManager }
+    protected val client by lazy { applicationGraph.networkHelper.client }
+    protected val json by lazy { applicationGraph.json }
 
     /**
      * Tracker id associated with the recommendation source.
@@ -112,7 +110,7 @@ abstract class TrackerRecommendationPagingSource(
 // KMK -->
 class RecommendationSource(
     override val id: Long = RECOMMENDS_SOURCE,
-    sourceManager: SourceManager = Injekt.get(),
+    sourceManager: SourceManager = applicationGraph.sourceManager,
 ) : CatalogueSource {
     private val delegate by lazy {
         sourceManager.get(id)

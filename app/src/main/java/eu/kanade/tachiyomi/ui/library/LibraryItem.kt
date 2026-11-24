@@ -1,10 +1,9 @@
 package eu.kanade.tachiyomi.ui.library
 
+import eu.kanade.tachiyomi.di.applicationGraph
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 internal const val LOCAL_SOURCE_ID_ALIAS = "local"
 
@@ -18,7 +17,7 @@ data class LibraryItem(
     val useLangIcon: Boolean = true,
     val source: Source? = null,
     // KMK <--
-    private val sourceManager: SourceManager = Injekt.get(),
+    private val sourceManager: SourceManager = applicationGraph.sourceManager,
 ) {
     val id: Long = libraryManga.id
 

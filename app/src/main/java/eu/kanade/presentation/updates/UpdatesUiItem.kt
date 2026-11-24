@@ -63,6 +63,7 @@ import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import eu.kanade.tachiyomi.ui.updates.UpdatesViewModel.UpdateSelectionOptions
 import eu.kanade.tachiyomi.ui.updates.groupByDateAndManga
@@ -82,7 +83,6 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.focusHighlight
 import tachiyomi.presentation.core.util.selectedBackground
-import uy.kohesive.injekt.injectLazy
 import java.util.concurrent.TimeUnit
 
 internal fun LazyListScope.updatesLastUpdatedItem(
@@ -561,7 +561,7 @@ internal fun formatProgress(milliseconds: Long): String {
 }
 
 // AM (FILE_SIZE) -->
-private val storagePreferences: StoragePreferences by injectLazy()
-private val downloadProvider: DownloadProvider by injectLazy()
-private val sourceManager: SourceManager by injectLazy()
+private val storagePreferences: StoragePreferences by lazy { applicationGraph.storagePreferences }
+private val downloadProvider: DownloadProvider by lazy { applicationGraph.downloadProvider }
+private val sourceManager: SourceManager by lazy { applicationGraph.sourceManager }
 // <-- AM (FILE_SIZE)

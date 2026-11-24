@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -29,17 +30,16 @@ import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MergedMangaReference
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.injectLazy
 
 class MergedSource : HttpSource() {
-    private val getManga: GetManga by injectLazy()
-    private val getMergedReferencesById: GetMergedReferencesById by injectLazy()
-    private val syncChaptersWithSource: SyncChaptersWithSource by injectLazy()
-    private val networkToLocalManga: NetworkToLocalManga by injectLazy()
-    private val updateManga: UpdateManga by injectLazy()
-    private val sourceManager: SourceManager by injectLazy()
-    private val downloadManager: DownloadManager by injectLazy()
-    private val filterChaptersForDownload: FilterChaptersForDownload by injectLazy()
+    private val getManga: GetManga by lazy { applicationGraph.getManga }
+    private val getMergedReferencesById: GetMergedReferencesById by lazy { applicationGraph.getMergedReferencesById }
+    private val syncChaptersWithSource: SyncChaptersWithSource by lazy { applicationGraph.syncChaptersWithSource }
+    private val networkToLocalManga: NetworkToLocalManga by lazy { applicationGraph.networkToLocalManga }
+    private val updateManga: UpdateManga by lazy { applicationGraph.updateManga }
+    private val sourceManager: SourceManager by lazy { applicationGraph.sourceManager }
+    private val downloadManager: DownloadManager by lazy { applicationGraph.downloadManager }
+    private val filterChaptersForDownload: FilterChaptersForDownload by lazy { applicationGraph.filterChaptersForDownload }
 
     override val id: Long = MERGED_SOURCE_ID
 

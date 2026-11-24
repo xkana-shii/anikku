@@ -37,7 +37,7 @@ import eu.kanade.presentation.util.TvInitialFocusScreen
 import eu.kanade.presentation.util.isTvUi
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
-import eu.kanade.tachiyomi.di.rememberGraph
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.ui.more.ComingUpdatesScreen
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.WhatsNewScreen
@@ -64,8 +64,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.CustomIcons
 import tachiyomi.presentation.core.icons.Discord
 import tachiyomi.presentation.core.icons.Github
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -420,7 +418,7 @@ class AboutScreen : Screen(), TvInitialFocusScreen {
                 )
                     .toDateTimestampString(
                         UiPreferences.dateFormat(
-                            Injekt.get<UiPreferences>().dateFormat().get(),
+                            applicationGraph.uiPreferences.dateFormat().get(),
                         ),
                     )
             } catch (_: Exception) {

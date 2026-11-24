@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import com.materialkolor.DynamicMaterialExpressiveTheme
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
@@ -39,13 +40,22 @@ import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
 import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.isTelevision
 import eu.kanade.tachiyomi.util.system.resolveTvUiEnabled
+import tachiyomi.core.common.preference.InMemoryPreferenceStore
 import tachiyomi.presentation.core.util.LocalTvUiEnabled
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
+
+// ANK -->
+/** The app's UI preferences, or in-memory defaults in a layout preview, where the application graph does not exist. */
+@Composable
+private fun rememberUiPreferences(): UiPreferences {
+    if (LocalInspectionMode.current) return remember { UiPreferences(InMemoryPreferenceStore()) }
+    return rememberGraph { uiPreferences }
+}
+// ANK <--
 
 @Composable
 fun TachiyomiTheme(
@@ -53,7 +63,7 @@ fun TachiyomiTheme(
     amoled: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
-    val uiPreferences = rememberGraph { uiPreferences }
+    val uiPreferences = rememberUiPreferences()
     val tvUiMode by uiPreferences.tvUiMode().collectAsState()
     val tvUiEnabled = resolveTvUiEnabled(tvUiMode, LocalContext.current.isTelevision())
     CompositionLocalProvider(LocalTvUiEnabled provides tvUiEnabled) {
@@ -78,7 +88,7 @@ fun TachiyomiTheme(
     if (seedColor == null) {
         TachiyomiTheme(appTheme, amoled, content)
     } else {
-        val uiPreferences = rememberGraph { uiPreferences }
+        val uiPreferences = rememberUiPreferences()
         val isAmoled = amoled ?: uiPreferences.themeDarkAmoled().get()
         val tvUiMode by uiPreferences.tvUiMode().collectAsState()
         val tvUiEnabled = resolveTvUiEnabled(tvUiMode, LocalContext.current.isTelevision())
@@ -136,7 +146,7 @@ private fun getThemeColorScheme(
         }
         // KMK -->
         AppTheme.CUSTOM -> {
-            val uiPreferences = Injekt.get<UiPreferences>()
+            val uiPreferences = applicationGraph.uiPreferences
             CustomColorScheme(
                 seed = Color(uiPreferences.colorTheme().get()),
                 style = uiPreferences.customThemeStyle().get(),

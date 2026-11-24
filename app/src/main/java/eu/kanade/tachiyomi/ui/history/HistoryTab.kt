@@ -17,7 +17,6 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import eu.kanade.core.preference.asState
-import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.history.HistoryScreen
 import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
@@ -29,6 +28,7 @@ import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.migration.season.MigrateSeasonSelectScreen
@@ -47,8 +47,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 
 data object HistoryTab : Tab {
     @Suppress("unused")
@@ -221,7 +219,7 @@ data object HistoryTab : Tab {
     }
 
     private suspend fun openChapter(context: Context, episode: Episode?) {
-        val playerPreferences: PlayerPreferences by injectLazy()
+        val playerPreferences: PlayerPreferences by lazy { applicationGraph.playerPreferences }
         val extPlayer = playerPreferences.alwaysUseExternalPlayer().get()
         if (episode != null) {
             MainActivity.startPlayerActivity(

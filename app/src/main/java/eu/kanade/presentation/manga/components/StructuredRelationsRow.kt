@@ -42,6 +42,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.manga.interactor.GetStructuredRelations
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
@@ -58,8 +59,6 @@ import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.tvFocusable
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 @Composable
 fun StructuredRelationsRow(anime: Manga, modifier: Modifier = Modifier) {
@@ -67,7 +66,7 @@ fun StructuredRelationsRow(anime: Manga, modifier: Modifier = Modifier) {
     val navigator = LocalNavigator.currentOrThrow
     val trackerManager = rememberGraph { trackerManager }
     val trackPreferences = rememberGraph { trackPreferences }
-    val tracks by remember(anime.id) { Injekt.get<GetTracks>().subscribe(anime.id) }.collectAsState(null)
+    val tracks by remember(anime.id) { applicationGraph.getTracks.subscribe(anime.id) }.collectAsState(null)
     val preferred by remember { trackPreferences.preferredTrackerForAnime().changes() }.collectAsState("")
     val priority by remember { trackPreferences.priorityTrackerId().changes() }
         .collectAsState(trackPreferences.priorityTrackerId().get())
@@ -94,7 +93,7 @@ fun StructuredRelationsRow(anime: Manga, modifier: Modifier = Modifier) {
         state = RelationsState.Loading
         state = try {
             val entries = withIOContext {
-                Injekt.get<GetStructuredRelations>().await(anime, bindings, refresh = refresh > 0)
+                applicationGraph.getStructuredRelations.await(anime, bindings, refresh = refresh > 0)
             }
             if (entries.isEmpty()) RelationsState.Empty else RelationsState.Content(entries)
         } catch (e: CancellationException) {

@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.model.SManga
 import exh.log.xLog
 import exh.recs.sources.RecommendationPagingSource
@@ -34,7 +35,6 @@ import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.model.Track
-import uy.kohesive.injekt.injectLazy
 import java.io.Serializable
 import java.util.Collections
 import kotlin.coroutines.coroutineContext
@@ -42,10 +42,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class RecommendationSearchHelper(val context: Context) {
-    private val getLibraryManga: GetLibraryManga by injectLazy()
-    private val getTracks: GetTracks by injectLazy()
-    private val networkToLocalManga: NetworkToLocalManga by injectLazy()
-    private val preferences: SourcePreferences by injectLazy()
+    private val getLibraryManga: GetLibraryManga by lazy { applicationGraph.getLibraryManga }
+    private val getTracks: GetTracks by lazy { applicationGraph.getTracks }
+    private val networkToLocalManga: NetworkToLocalManga by lazy { applicationGraph.networkToLocalManga }
+    private val preferences: SourcePreferences by lazy { applicationGraph.sourcePreferences }
 
     private var wifiLock: WifiManager.WifiLock? = null
     private var wakeLock: PowerManager.WakeLock? = null

@@ -41,6 +41,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.data.connections.ConnectionsManager
 import eu.kanade.tachiyomi.data.connections.discord.DiscordAccount
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.ui.setting.connections.DiscordLoginScreen
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -49,8 +50,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 object DiscordAccountsScreen : Screen {
     @Suppress("unused")
@@ -146,8 +145,8 @@ private fun DiscordAccountsScreenContent() {
 }
 
 class DiscordAccountsViewModel : StateViewModel<DiscordAccountsScreenState>(DiscordAccountsScreenState()) {
-    private val discord = Injekt.get<ConnectionsManager>().discord
-    private val connectionsPreferences = Injekt.get<ConnectionsPreferences>()
+    private val discord = applicationGraph.connectionsManager.discord
+    private val connectionsPreferences = applicationGraph.connectionsPreferences
     private var noAccountsFoundString: String = ""
 
     init {

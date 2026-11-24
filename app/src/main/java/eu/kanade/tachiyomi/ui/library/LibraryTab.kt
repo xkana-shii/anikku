@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen
@@ -85,9 +86,6 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 
 data object LibraryTab : Tab {
     @Suppress("unused")
@@ -197,7 +195,7 @@ data object LibraryTab : Tab {
                     searchQuery = state.searchQuery,
                     onSearchQueryChange = screenModel::search,
                     onInvalidateDownloadCache = { context ->
-                        Injekt.get<DownloadCache>().invalidateCache()
+                        applicationGraph.downloadCache.invalidateCache()
                         context.toast(MR.strings.download_cache_invalidated)
                     },
                     // For scroll overlay when no tab
@@ -477,7 +475,7 @@ data object LibraryTab : Tab {
     }
 
     private suspend fun openEpisode(context: Context, episode: Episode) {
-        val playerPreferences: PlayerPreferences by injectLazy()
+        val playerPreferences: PlayerPreferences by lazy { applicationGraph.playerPreferences }
         val extPlayer = playerPreferences.alwaysUseExternalPlayer().get()
         MainActivity.startPlayerActivity(
             context,

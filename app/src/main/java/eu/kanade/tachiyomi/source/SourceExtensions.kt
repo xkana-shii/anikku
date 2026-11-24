@@ -2,16 +2,15 @@ package eu.kanade.tachiyomi.source
 
 import android.graphics.drawable.Drawable
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import exh.source.LOCAL_SOURCE_PACKAGE
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.presentation.core.icons.FlagEmoji
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
-fun Source.icon(): Drawable? = Injekt.get<ExtensionManager>().getAppIconForSource(this.id)
+fun Source.icon(): Drawable? = applicationGraph.extensionManager.getAppIconForSource(this.id)
 
 fun Source.getPreferenceKey(): String = "source_$id"
 
@@ -22,7 +21,7 @@ fun Source.getNameForMangaInfo(
     mergeSources: List<Source>? = null,
     // SY <--
 ): String {
-    val preferences = Injekt.get<SourcePreferences>()
+    val preferences = applicationGraph.sourcePreferences
     val enabledLanguages = preferences.enabledLanguages().get()
         .filterNot { it in listOf("all", "other") }
     val hasOneActiveLanguages = enabledLanguages.size == 1
@@ -92,16 +91,16 @@ fun Source.isLocalOrStub(): Boolean = isLocal() || this is StubSource
 fun Source.isIncognitoModeEnabled(incognitoExtensions: Set<String>? = null): Boolean {
     val extensionPackage = when {
         isLocal() -> LOCAL_SOURCE_PACKAGE
-        else -> Injekt.get<ExtensionManager>().getExtensionPackage(id)
+        else -> applicationGraph.extensionManager.getExtensionPackage(id)
     }
-    return extensionPackage in (incognitoExtensions ?: Injekt.get<SourcePreferences>().incognitoExtensions().get())
+    return extensionPackage in (incognitoExtensions ?: applicationGraph.sourcePreferences.incognitoExtensions().get())
 }
 // KMK <--
 
 // AM (DISCORD) -->
 fun Source?.isNsfw(): Boolean {
     if (this == null || this.isLocalOrStub()) return false
-    val sourceUsed = Injekt.get<ExtensionManager>().installedExtensionsFlow.value
+    val sourceUsed = applicationGraph.extensionManager.installedExtensionsFlow.value
         .find { ext -> ext.sources.any { it.id == this.id } }!!
     return sourceUsed.isNsfw
 }
@@ -110,7 +109,7 @@ fun Source?.isNsfw(): Boolean {
 // (TORRENT) -->
 fun Source?.isSourceForTorrents(): Boolean {
     if (this == null || this.isLocalOrStub() || this is MergedSource) return false
-    val sourceUsed = Injekt.get<ExtensionManager>().installedExtensionsFlow.value
+    val sourceUsed = applicationGraph.extensionManager.installedExtensionsFlow.value
         .find { ext -> ext.sources.any { it.id == this.id } }!!
     return sourceUsed.isTorrent
 }

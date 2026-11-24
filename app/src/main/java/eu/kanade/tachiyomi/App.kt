@@ -42,7 +42,6 @@ import eu.kanade.domain.SYDomainModule
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.connections.service.WebhookEvent
 import eu.kanade.domain.sync.SyncPreferences
-import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.crash.CrashActivity
 import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
@@ -110,6 +109,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     // ANK -->
     val graph: AppGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
+
+    init {
+        instance = this
+    }
     // ANK <--
 
     @SuppressLint("LaunchActivityFromNotification")
@@ -412,6 +415,12 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     }
 
     companion object {
+        // ANK -->
+        /** Set when Android constructs the application, before any other app component exists. */
+        internal lateinit var instance: App
+            private set
+        // ANK <--
+
         // KMK -->
         private val chromiumClasses = setOf("org.chromium.base.buildinfo", "org.chromium.base.apkinfo")
         private val chromiumMethods = setOf("getall", "getpackagename", "<init>")

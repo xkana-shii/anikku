@@ -5,9 +5,8 @@ import coil3.request.Options
 import eu.kanade.domain.manga.model.hasCustomBackground
 import eu.kanade.domain.manga.model.hasCustomCover
 import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.di.applicationGraph
 import tachiyomi.domain.manga.model.MangaCover
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import tachiyomi.domain.manga.model.Manga as DomainManga
 
 class MangaKeyer : Keyer<DomainManga> {
@@ -29,7 +28,7 @@ class MangaKeyer : Keyer<DomainManga> {
 }
 
 class MangaCoverKeyer(
-    private val coverCache: CoverCache = Injekt.get(),
+    private val coverCache: CoverCache = applicationGraph.coverCache,
 ) : Keyer<MangaCover> {
     override fun key(data: MangaCover, options: Options): String {
         return if (coverCache.getCustomCoverFile(data.mangaId).exists()) {

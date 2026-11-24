@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.data.download.Downloader
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.lang.chop
@@ -37,19 +38,17 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.math.RoundingMode
 import java.text.NumberFormat
 
 class LibraryUpdateNotifier(
     private val context: Context,
 
-    private val securityPreferences: SecurityPreferences = Injekt.get(),
-    private val sourceManager: SourceManager = Injekt.get(),
+    private val securityPreferences: SecurityPreferences = applicationGraph.securityPreferences,
+    private val sourceManager: SourceManager = applicationGraph.sourceManager,
 ) {
     // KMK -->
-    private val libraryUpdateStatus: LibraryUpdateStatus = Injekt.get()
+    private val libraryUpdateStatus: LibraryUpdateStatus = applicationGraph.libraryUpdateStatus
     // KMK <--
 
     private val percentFormatter = NumberFormat.getPercentInstance().apply {

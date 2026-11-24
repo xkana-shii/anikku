@@ -67,9 +67,9 @@ import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.di.graphViewModel
-import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.isLocalOrStub
@@ -125,8 +125,6 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 class MangaScreen(
     private val mangaId: Long,
@@ -929,7 +927,7 @@ class MangaScreen(
         titleRes: StringResource,
         // KMK <--
     ) {
-        val sourceManager: SourceManager = Injekt.get()
+        val sourceManager: SourceManager = applicationGraph.sourceManager
         // KMK -->
         val mergedMangaAndSources = mergedMangaData.manga.values
             .filterNot { it.source == MERGED_SOURCE_ID }

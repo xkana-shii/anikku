@@ -75,7 +75,6 @@ import aniyomi.domain.anime.SeasonDisplayMode
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import eu.kanade.domain.source.service.SourcePreferences
-import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.anime.components.AnimeSeasonListItem
 import eu.kanade.presentation.browse.RelatedMangaTitle
 import eu.kanade.presentation.components.TvAppBarContentFocusRequesters
@@ -101,6 +100,7 @@ import eu.kanade.presentation.util.tvMediaPlayAction
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
@@ -134,7 +134,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.injectLazy
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
@@ -1846,5 +1845,5 @@ private fun Modifier.relationsEdgeToEdge(gridPadding: Int) = layout { measurable
 // <-- AY
 
 // AM (FILE_SIZE) -->
-private val downloadProvider: DownloadProvider by injectLazy()
+private val downloadProvider: DownloadProvider by lazy { applicationGraph.downloadProvider }
 // <-- AM (FILE_SIZE)

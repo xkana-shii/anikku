@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.ConnectionsManager
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import kotlinx.coroutines.CoroutineScope
@@ -32,15 +33,12 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category.Companion.UNCATEGORIZED_ID
 import tachiyomi.i18n.aniyomi.AYMR
 import timber.log.Timber
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import kotlin.math.ceil
 import kotlin.math.floor
 
 class DiscordRPCService : Service() {
 
-    private val connectionsManager: ConnectionsManager by injectLazy()
+    private val connectionsManager: ConnectionsManager by lazy { applicationGraph.connectionsManager }
 
     override fun onCreate() {
         super.onCreate()
@@ -165,7 +163,7 @@ class DiscordRPCService : Service() {
 
     companion object {
 
-        private val connectionsPreferences: ConnectionsPreferences by injectLazy()
+        private val connectionsPreferences: ConnectionsPreferences by lazy { applicationGraph.connectionsPreferences }
 
         private var rpc: DiscordRPC? = null
         private val handler = Handler(Looper.getMainLooper())
@@ -175,7 +173,7 @@ class DiscordRPCService : Service() {
         private const val ACTION_RESTART = "eu.kanade.tachiyomi.DISCORD_RPC_RESTART"
         private const val STOP_SERVICE = "eu.kanade.tachiyomi.DISCORD_RPC_STOP"
 
-        fun start(context: Context, connectionsManager: ConnectionsManager = Injekt.get()) {
+        fun start(context: Context, connectionsManager: ConnectionsManager = applicationGraph.connectionsManager) {
             handler.removeCallbacksAndMessages(null)
             val token = connectionsPreferences.connectionsToken(connectionsManager.discord).get()
             if (connectionsPreferences.enableDiscordRPC().get()) {
@@ -214,7 +212,7 @@ class DiscordRPCService : Service() {
             }
         }
 
-        fun restart(context: Context, connectionsManager: ConnectionsManager = Injekt.get()) {
+        fun restart(context: Context, connectionsManager: ConnectionsManager = applicationGraph.connectionsManager) {
             val token = connectionsPreferences.connectionsToken(connectionsManager.discord).get()
             if (connectionsPreferences.enableDiscordRPC().get() && token.isNotBlank()) {
                 val restartIntent = Intent(context, DiscordRPCService::class.java).apply {
@@ -426,7 +424,7 @@ class DiscordRPCService : Service() {
 
         // Helper functions
         private suspend fun getCategories(id: Long): List<String> =
-            Injekt.get<GetCategories>()
+            applicationGraph.getCategories
                 .await(id)
                 .map { it.id.toString() }
                 .ifEmpty { listOf(UNCATEGORIZED_ID.toString()) }
@@ -461,8 +459,8 @@ class DiscordRPCService : Service() {
             )
 
         private fun getRPCExternalAsset(): RPCExternalAsset {
-            val connectionsManager: ConnectionsManager by injectLazy()
-            val networkService: NetworkHelper by injectLazy()
+            val connectionsManager: ConnectionsManager by lazy { applicationGraph.connectionsManager }
+            val networkService: NetworkHelper by lazy { applicationGraph.networkHelper }
 
             return RPCExternalAsset(
                 applicationId = RICH_PRESENCE_APPLICATION_ID,

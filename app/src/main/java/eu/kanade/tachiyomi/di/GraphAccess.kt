@@ -12,6 +12,13 @@ val Context.appGraph: AppGraph
     get() = (applicationContext as App).graph
 
 /**
+ * The application graph for code with no injection point: top-level functions and properties, objects, views
+ * and adapters. Prefer constructor injection, [Context.appGraph] or [rememberGraph] where one of them fits.
+ */
+val applicationGraph: AppGraph
+    get() = App.instance.graph
+
+/**
  * A dependency from the application graph, read once and remembered for the composition, like
  * `remember { Injekt.get<T>() }` but checked at compile time.
  */

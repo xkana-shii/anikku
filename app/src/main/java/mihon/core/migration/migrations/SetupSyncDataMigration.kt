@@ -3,9 +3,9 @@ package mihon.core.migration.migrations
 import android.app.Application
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
+import eu.kanade.tachiyomi.di.applicationGraph
 import mihon.core.migration.Migration
 import mihon.core.migration.MigrationContext
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 class SetupSyncDataMigration : Migration {
@@ -14,7 +14,7 @@ class SetupSyncDataMigration : Migration {
     override suspend fun invoke(migrationContext: MigrationContext): Boolean {
         val context = migrationContext.get<Application>() ?: return false
         // KMK -->
-        val syncPreferences = Injekt.get<SyncPreferences>()
+        val syncPreferences = applicationGraph.syncPreferences
         val syncEnabled = syncPreferences.isSyncEnabled()
         if (syncEnabled) {
             // KMK <--
