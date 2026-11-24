@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.ui.download
 
 import android.view.MenuItem
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -11,9 +11,7 @@ import eu.kanade.tachiyomi.databinding.DownloadListBinding
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
@@ -28,10 +26,7 @@ class DownloadQueueViewModel(
     // KMK -->
     private val navigator: Navigator? = null,
     // KMK <--
-) : ViewModel() {
-
-    private val _state = MutableStateFlow(emptyList<DownloadHeaderItem>())
-    val state = _state.asStateFlow()
+) : StateViewModel<List<DownloadHeaderItem>>(emptyList()) {
 
     lateinit var controllerBinding: DownloadListBinding
 
@@ -124,7 +119,9 @@ class DownloadQueueViewModel(
     }
 
     init {
-        viewModelScope.launch {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive {
+            // ANK <--
             downloadManager.queueState
                 .map { downloads ->
                     downloads
@@ -135,7 +132,7 @@ class DownloadQueueViewModel(
                             }
                         }
                 }
-                .collect { newList -> _state.update { newList } }
+                .collect { newList -> mutableState.update { newList } }
         }
     }
 

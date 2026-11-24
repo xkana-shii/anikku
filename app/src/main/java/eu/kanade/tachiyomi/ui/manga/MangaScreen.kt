@@ -62,6 +62,7 @@ import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGestures
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
@@ -605,7 +606,9 @@ class MangaScreen(
             }
             MangaViewModel.Dialog.FullCover -> {
                 val sm = viewModel { MangaCoverViewModel(successState.manga.id) }
-                val manga by sm.state.collectAsState()
+                // ANK -->
+                val manga by sm.collectStateWithLifecycle()
+                // ANK <--
                 if (manga != null) {
                     val getContent = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
                         if (it == null) return@rememberLauncherForActivityResult

@@ -8,6 +8,7 @@ import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.launchIn
@@ -41,7 +42,9 @@ class ExtensionReposViewModel(
     val events = _events.receiveAsFlow()
 
     init {
-        viewModelScope.launchIO {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive(Dispatchers.IO) {
+            // ANK <--
             getExtensionRepo.subscribeAll()
                 .collectLatest { repos ->
                     mutableState.update {

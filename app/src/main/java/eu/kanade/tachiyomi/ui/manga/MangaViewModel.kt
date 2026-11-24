@@ -13,6 +13,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.palette.graphics.Palette
@@ -99,6 +100,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -344,6 +346,16 @@ class MangaViewModel(
         }
     }
 
+    // ANK -->
+    /**
+     * Voyager's screen lifecycle does not stop with the app. The process lifecycle covers that, and unlike
+     * the activity's it survives rotation, which this ViewModel also outlives.
+     */
+    private fun <T> Flow<T>.whileVisible(): Flow<T> {
+        return flowWithLifecycle(lifecycle).flowWithLifecycle(ProcessLifecycleOwner.get().lifecycle)
+    }
+    // ANK <--
+
     init {
         viewModelScope.launchIO {
             getMangaAndChaptersAndSeasons.subscribe(mangaId, applyFilter = true).distinctUntilChanged()
@@ -383,7 +395,7 @@ class MangaViewModel(
                 .combine(downloadCache.changes) { state, _ -> state }
                 .combine(downloadManager.queueState) { state, _ -> state }
                 // SY <--
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .collectLatest { (manga, chapters/* AY --> */, seasons/* <-- AY */ /* SY --> */, mergedData /* SY <-- */) ->
                     val chapterItems = chapters.toChapterListItems(manga /* SY --> */, mergedData /* SY <-- */)
                     updateSuccessState {
@@ -403,7 +415,7 @@ class MangaViewModel(
 
         viewModelScope.launchIO {
             getExcludedScanlators.subscribe(mangaId)
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .distinctUntilChanged()
                 .collectLatest { excludedScanlators ->
                     updateSuccessState {
@@ -414,7 +426,7 @@ class MangaViewModel(
 
         viewModelScope.launchIO {
             getAvailableScanlators.subscribe(mangaId)
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .distinctUntilChanged()
                 // SY -->
                 .combine(
@@ -792,7 +804,7 @@ class MangaViewModel(
         return produceState(initialValue = initialManga) {
             getManga.subscribe(initialManga.url, initialManga.source)
                 .filterNotNull()
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .collectLatest { manga ->
                     value = manga
                 }
@@ -1076,7 +1088,7 @@ class MangaViewModel(
                     }
                 }
                 .catch { error -> logcat(LogPriority.ERROR, error) }
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .collect {
                     withUIContext {
                         updateDownloadState(it)
@@ -1095,7 +1107,7 @@ class MangaViewModel(
                     }
                 }
                 .catch { error -> logcat(LogPriority.ERROR, error) }
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .collect {
                     withUIContext {
                         updateDownloadState(it)
@@ -2312,7 +2324,7 @@ class MangaViewModel(
                 val supportedTrackerTracks = mangaTracks.filter { it.trackerId in supportedTrackerIds }
                 supportedTrackerTracks.size to supportedTrackers.isNotEmpty()
             }
-                .flowWithLifecycle(lifecycle)
+                .whileVisible()
                 .distinctUntilChanged()
                 .collectLatest { (trackingCount, hasLoggedInTrackers) ->
                     updateSuccessState {

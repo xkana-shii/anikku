@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +61,9 @@ class ExtensionsViewModel(
             }
         }
 
-        viewModelScope.launchIO {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive(Dispatchers.IO) {
+            // ANK <--
             combine(
                 state.map { it.searchQuery }
                     .distinctUntilChanged()

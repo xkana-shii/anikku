@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.browse.extension.details
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.extension.interactor.ExtensionSourceItem
 import eu.kanade.domain.extension.interactor.GetExtensionSources
 import eu.kanade.domain.source.interactor.ToggleIncognito
@@ -47,7 +46,9 @@ class ExtensionDetailsViewModel(
     val events: Flow<ExtensionDetailsEvent> = _events.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive {
+            // ANK <--
             launch {
                 extensionManager.installedExtensionsFlow
                     .map { it.firstOrNull { extension -> extension.pkgName == pkgName } }
@@ -62,9 +63,11 @@ class ExtensionDetailsViewModel(
                     }
             }
             launch {
-                state.collectLatest { state ->
-                    if (state.extension == null) return@collectLatest
-                    getExtensionSources.subscribe(state.extension)
+                // ANK --> Only an extension change restarts this, not its own source updates
+                state.map { it.extension }.distinctUntilChanged().collectLatest { extension ->
+                    if (extension == null) return@collectLatest
+                    getExtensionSources.subscribe(extension)
+                        // ANK <--
                         .map {
                             it.sortedWith(
                                 compareBy(

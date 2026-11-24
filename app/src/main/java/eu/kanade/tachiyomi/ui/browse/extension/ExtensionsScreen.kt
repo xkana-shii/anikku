@@ -4,7 +4,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -14,6 +13,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -29,7 +29,9 @@ class ExtensionsScreen(private val searchSource: String? = null) : Screen() {
         val navigator = LocalNavigator.current
 
         val extensionsScreenModel = viewModel { ExtensionsViewModel() }
-        val extensionsState by extensionsScreenModel.state.collectAsState()
+        // ANK -->
+        val extensionsState by extensionsScreenModel.collectStateWithLifecycle()
+        // ANK <--
         val extensionsTab = extensionsTab(extensionsScreenModel)
 
         val searchQuery = extensionsState.searchQuery

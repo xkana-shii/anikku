@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.util.editBackground
 import eu.kanade.tachiyomi.util.editCover
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.toShareIntent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -57,7 +58,9 @@ class MangaCoverViewModel(
     // <-- AY
 
     init {
-        viewModelScope.launchIO {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive(Dispatchers.IO) {
+            // ANK <--
             getManga.subscribe(mangaId)
                 .collect { newManga -> mutableState.update { newManga } }
         }

@@ -50,6 +50,7 @@ import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.NestedMenuItem
 import eu.kanade.presentation.theme.colorscheme.AndroidViewColorScheme
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.databinding.DownloadListBinding
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.core.common.util.lang.launchUI
@@ -76,7 +77,9 @@ object DownloadQueueScreen : Screen() {
                 // KMK <--
             )
         }
-        val downloadList by screenModel.state.collectAsState()
+        // ANK -->
+        val downloadList by screenModel.collectStateWithLifecycle()
+        // ANK <--
         val downloadCount by remember {
             derivedStateOf { downloadList.sumOf { it.subItems.size } }
         }
