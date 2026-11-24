@@ -459,9 +459,9 @@ tachiyomisy		ce810a10d1	2026-07-09	Fix app not reading `tachiyomix.extensionLib`
 mihon	#3614	e454cf8e9d	2026-07-21	Always use Private installer to update Private extensions (#3614)	MajorTanya	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3630	4ac9f3474b	2026-07-25	Fix extension installation with shizuku (#3630)	NGB-Was-Taken	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3658	d15a05602a	2026-07-30	Check for app and extension update on every cold start (#3658)	AntsyLich	extensions	6	Pending review			animiru,komi-kun		
-mihon	#3729	77a1a5afbd	2026-08-08	Make ExtensionsViewModel collect extensions only while subscribed (#3729)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3718	864281af7d	2026-08-08	Make ExtensionFilterViewModel collect languages only while subscribed (#3718)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3726	ae37c1651a	2026-08-08	Make ExtensionDetailsViewModel collect sources only while subscribed (#3726)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3729	77a1a5afbd	2026-08-08	Make ExtensionsViewModel collect extensions only while subscribed (#3729)	AntsyLich	extensions	6	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
+mihon	#3718	864281af7d	2026-08-08	Make ExtensionFilterViewModel collect languages only while subscribed (#3718)	AntsyLich	extensions	6	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
+mihon	#3726	ae37c1651a	2026-08-08	Make ExtensionDetailsViewModel collect sources only while subscribed (#3726)	AntsyLich	extensions	6	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 animiru	#192	1b9f687a1b	2026-08-13	Query for new aniyomix metadata from extensions	Secozzi	extensions	6	Pending review					
 aniyomi	#2375	244936e53e	2026-08-13	feat: Replace extension repo with extension store and implement new format (#2375)	Secozzi	extensions	6	Pending review					
 animiru	#192	ae4c8ce6fb	2026-08-13	Add missing parameter in NetworkLegacyExtensionRepo	Secozzi	extensions	6	Pending review					
@@ -1023,7 +1023,7 @@ mihon		94b3b5eaa2	2026-07-04	"Revert ""Fix crash when putting app in background 
 komikku	#1759	a71dc2ca8b	2026-07-11	feat(MangaScreen): Only sync trackers after update chapters (#1759)	Cuong-Tran	details	7	Pending review					
 komikku	#1791	abc3cbbea1	2026-07-14	Replace @Contextual with @Transient for customMangaInfo in Manga model (#1791)	Cuong-Tran	details	7	Pending review					
 komikku	#1797	a7b1491674	2026-07-18	fix(delegated-sources): Fix loading delegated sources with latest extension DSL changes (#1797)	Cuong-Tran	details	7	Pending review					
-mihon	#3716	0834884335	2026-08-08	Make MangaCoverViewModel collect manga only while subscribed (#3716)	AntsyLich	details	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3716	0834884335	2026-08-08	Make MangaCoverViewModel collect manga only while subscribed (#3716)	AntsyLich	details	7	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 animiru	#192	24f461b586	2026-08-13	Remove text limit of anime notes	Secozzi	details	7	Pending review					
 animiru	#192	687b6c9226	2026-08-13	entry: fix badges for seasons	Secozzi	details	7	Pending review					
 aniyomi	#2379	14a064d1fb	2026-08-17	feat: Add `memo` to `Hoster` and `Video` (#2379)	Secozzi	details	7	Pending review					
@@ -1037,7 +1037,7 @@ animiru	#225	0d18ca88b4	2026-09-28	Fix episode thumbnails not being fetched with
 animiru	#229	3d0369b8c1	2026-09-29	Make the scrollbar in an anime entry less buggy when scrolling and dragging the thumb (#229)	Secozzi	details	7	Pending review					
 mihon	#4023	65d7110e1e	2026-09-29	Remove libvips based imagedecoder and add progressive rendering (#4023)	w	details	7	Pending review			tachiyomisy,komi-kun		
 animiru	#231	6a6c7f54f6	2026-09-30	anime: Add option to change episode thumbnail size (#231)	Secozzi	details	7	Pending review					
-mihon		7ff97761b9	2026-10-07	Make MangaViewModel collect the entry only while subscribed	AntsyLich	details	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		7ff97761b9	2026-10-07	Make MangaViewModel collect the entry only while subscribed	AntsyLich	details	7	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Combines screen and process lifecycles	Emulator
 mihon	#2265	0c1be369b0	2026-10-10	Ask to add an entry to the library before editing its cover (#2265)	AntsyLich	details	7	Pending review			tachiyomisy,animiru,komi-kun,komikku-fork		
 komi-kun	#1	291347ef15	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 16: merged editor, manga type helpers, cover metadata)	Luca Auer	details	7	Pending review					
 komi-kun	#1	631a004f66	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 12: clean leftover imports)	Luca Auer	details	7	Pending review					
@@ -3001,7 +3001,7 @@ mihon	#3696	3d20bcc6b6	2026-08-05	Fix relative date display (#3696)	MajorTanya	o
 mihon	#3708	68aa4b003f	2026-08-06	Don't recheck for updates on configuration change (#3708)	AntsyLich	other	14	Pending review			animiru,komi-kun		
 mihon	#3707	aa25b3a14c	2026-08-06	Download app update without WorkManager (#3707)	AntsyLich	other	14	Pending review			tachiyomisy,animiru		
 mihon	#3720	2aec7d19c0	2026-08-08	Make CategoryViewModel collect categories only while subscribed (#3720)	AntsyLich	other	14	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
-mihon	#3727	c68efd0e86	2026-08-08	Make DownloadQueueViewModel collect downloads only while subscribed (#3727)	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3727	c68efd0e86	2026-08-08	Make DownloadQueueViewModel collect downloads only while subscribed (#3727)	AntsyLich	other	14	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 animiru	#192	177c55acd6	2026-08-13	Add vertical chapter navigator for long strip mode	Secozzi	other	14	Pending review					
 animiru	#192	a98b9bfd33	2026-08-13	Update `num_repos` string to use store	AntsyLich	other	14	Pending review					
 mihon	#3765	ed30766a9f	2026-08-14	Match WebGPU reader background and transition colors to the old reader (#3765)	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun		
@@ -3486,7 +3486,7 @@ tachiyomisy		ae1cd2c32b	2026-07-09	Add vertical chapter navigator for paged read
 mihon	#3609	98705910e7	2026-07-19	Fix crash caused by inaccessible view model classes during creation (#3609)	AntsyLich	settings-ui	14	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3502	45b1e781eb	2026-07-25	Add Tokyo Night theme (#3502)	Mohannad	settings-ui	14	Pending review			animiru,komi-kun		
 mihon	#3669	7aaa891aef	2026-07-30	Improve app update prompt flow experience (#3669)	AntsyLich	settings-ui	14	Pending review			animiru,komi-kun		
-mihon	#3717	f6aad7497e	2026-08-08	Make ExtensionStoresViewModel collect stores only while subscribed (#3717)	AntsyLich	settings-ui	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3717	f6aad7497e	2026-08-08	Make ExtensionStoresViewModel collect stores only while subscribed (#3717)	AntsyLich	settings-ui	14	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 animiru	#192	5465cd5c3d	2026-08-13	Address various redundant constructs	Secozzi	settings-ui	14	Pending review					
 aniyomi	#2380	879fa0ea57	2026-08-19	Ext lib 17 fixes pt. 2 (#2380)	Secozzi	settings-ui	14	Pending review					
 mihon	#3834	a2c24ff042	2026-08-22	Use upstream scaffold (#3834)	AntsyLich	settings-ui	14	Pending review			animiru,komi-kun		
