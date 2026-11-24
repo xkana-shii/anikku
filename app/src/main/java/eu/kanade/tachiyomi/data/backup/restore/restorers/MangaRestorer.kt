@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupMergedMangaReference
 import eu.kanade.tachiyomi.data.backup.models.BackupTracking
+import eu.kanade.tachiyomi.data.backup.models.mergeByEpisode
 import exh.source.MERGED_SOURCE_ID
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.FetchTypeColumnAdapter
@@ -16,6 +17,7 @@ import tachiyomi.data.manga.MergedMangaMapper
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.history.model.History
 import tachiyomi.domain.manga.interactor.FetchInterval
 import tachiyomi.domain.manga.interactor.GetMangaByUrlAndSourceId
 import tachiyomi.domain.manga.interactor.SetCustomMangaInfo
@@ -451,37 +453,44 @@ class MangaRestorer(
     }
 
     private suspend fun restoreHistory(manga: Manga, backupHistory: List<BackupHistory>) {
-        val toUpdate = backupHistory.mapNotNull { history ->
-            // KMK -->
-            val dbHistory = handler.awaitList { historyQueries.getHistoryByEpisodeUrl(manga.id, history.url) }
-                .firstOrNull()
-            // KMK <--
-            val item = history.getHistoryImpl()
-
-            if (dbHistory == null) {
+        // ANK -->
+        // Mihon 553762fae: a backup holds one entry per copy of a duplicated episode, so group them by episode
+        // before comparing with the stored row. Otherwise watch time is added once per copy and the last watched
+        // date can move backwards.
+        val toUpdate = backupHistory
+            .mergeByEpisode()
+            .mapNotNull { (url, merged) ->
+                val readAt = merged.readAt
+                val readDuration = merged.readDuration
                 // KMK -->
-                val chapter = handler.awaitList { episodesQueries.getEpisodeByUrlAndAnimeId(history.url, manga.id) }
+                val dbHistory = handler.awaitList { historyQueries.getHistoryByEpisodeUrl(manga.id, url) }
                     .firstOrNull()
                 // KMK <--
-                return@mapNotNull if (chapter == null) {
-                    // Chapter doesn't exist; skip
-                    null
-                } else {
-                    // New history entry
-                    item.copy(chapterId = chapter._id)
-                }
-            }
 
-            // Update history entry
-            item.copy(
-                id = dbHistory._id,
-                chapterId = dbHistory.episode_id,
-                readAt = max(item.readAt?.time ?: 0L, dbHistory.last_seen?.time ?: 0L)
-                    .takeIf { it > 0L }
-                    ?.let { Date(it) },
-                readDuration = max(item.readDuration, dbHistory.time_watch) - dbHistory.time_watch,
-            )
-        }
+                if (dbHistory == null) {
+                    // KMK -->
+                    val chapter = handler.awaitList { episodesQueries.getEpisodeByUrlAndAnimeId(url, manga.id) }
+                        .firstOrNull()
+                    // KMK <--
+                    return@mapNotNull if (chapter == null) {
+                        // Chapter doesn't exist; skip
+                        null
+                    } else {
+                        // New history entry
+                        History.create().copy(chapterId = chapter._id, readAt = Date(readAt), readDuration = readDuration)
+                    }
+                }
+
+                // Update history entry
+                History.create().copy(
+                    id = dbHistory._id,
+                    chapterId = dbHistory.episode_id,
+                    // A removed entry keeps its 0 instead of becoming null
+                    readAt = Date(max(readAt, dbHistory.last_seen?.time ?: 0L)),
+                    readDuration = max(readDuration, dbHistory.time_watch) - dbHistory.time_watch,
+                )
+            }
+        // ANK <--
 
         if (toUpdate.isNotEmpty()) {
             handler.await(true) {

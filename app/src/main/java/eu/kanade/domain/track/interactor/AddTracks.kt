@@ -94,10 +94,12 @@ class AddTracks(
                         }
 
                         if (track.startDate <= 0) {
+                            // ANK -->
+                            // Mihon 553762fae: skip removed history, which keeps a zero date
                             val firstReadChapterDate = getHistory.await(mangaId)
-                                .sortedBy { it.readAt }
-                                .firstOrNull()
-                                ?.readAt
+                                .mapNotNull { history -> history.readAt?.takeIf { it.time > 0 } }
+                                .minOrNull()
+                            // ANK <--
 
                             firstReadChapterDate?.let {
                                 val startDate = firstReadChapterDate.time.convertEpochMillisZone(
