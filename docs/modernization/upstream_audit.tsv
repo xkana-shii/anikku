@@ -68,7 +68,7 @@ mihon	#3786	00fb597ae9	2026-08-16	Drop legacy decoder (#3786)	w	architecture	3	P
 animiru	#208	a28a1d14b2	2026-09-04	use metro for TorrentUtils	Secozzi	architecture	3	Pending review					
 animiru	#208	197104bde6	2026-09-05	Fix background cache	Secozzi	architecture	3	Pending review					
 mihon		d435dd9217	2026-09-12	Switch to upstream Injekt	AntsyLich	architecture	3	Pending review			animiru		
-mihon	#3965	1c43addeca	2026-09-15	Resolve Injekt dependencies directly from the Metro graph (#3965)	AntsyLich	architecture	3	Pending review			tachiyomisy,animiru		
+mihon	#3965	1c43addeca	2026-09-15	Resolve Injekt dependencies directly from the Metro graph (#3965)	AntsyLich	architecture	3	Needs verification	24b8e79424		tachiyomisy,animiru	Same direction, but Injekt stays writable until every binding has moved	Emulator
 mihon		1f85a5a8db	2026-10-07	Share one cover load between rows that show it at the same time	AntsyLich	architecture	3	Pending review			tachiyomisy,animiru,komi-kun		
 komikku	#1921	2c2476cda4	2026-10-10	fix(sqlite): Improve SQLite connection handling with busy timeout for bundled driver (#1921)	Cuong-Tran	architecture	3	Pending review					
 komi-kun	#1	46e94f94df	2026-10-10	Fix more SyncYomi v2 issues found by the E2E suite	Luca Auer	architecture	3	Pending review					
@@ -801,7 +801,7 @@ mihon	#3719	bb9767c9df	2026-08-08	Make SourcesFilterViewModel collect sources on
 mihon	#3722	fab4cbd279	2026-08-08	Make MigrateMangaViewModel collect favorites only while subscribed (#3722)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 animiru	#191	bf2b64bb28	2026-08-11	Merge from aniyomi (#191)	Secozzi	browse	7	Pending review					
 animiru	#192	12fadcdd66	2026-08-15	Add icon for torrent & fix store fetching	Secozzi	browse	7	Pending review					
-mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Needs verification	24b8e79424		tachiyomisy,animiru,komi-kun	Stage 1 of 4: serializers and preferences only	AppGraphTest; Emulator
 mihon	#3839	46c8f07c12	2026-08-22	Limit vertical divider height in global search toolbar (#3839)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3869	5fadea61e7	2026-08-28	Make the source manager surface suspend (#3869)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru		
 mihon	#3952	0e0bc6972a	2026-09-14	Allow user to load installed extensions regardless of content warning (#3952)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
