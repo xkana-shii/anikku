@@ -16,6 +16,7 @@ import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.browse.GlobalSearchScreen
 import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
@@ -47,7 +48,7 @@ class GlobalSearchScreen(
         }
 
         // KMK -->
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
+        val bulkFavoriteScreenModel = graphViewModel<BulkFavoriteViewModel>()
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         val haptic = LocalHapticFeedback.current

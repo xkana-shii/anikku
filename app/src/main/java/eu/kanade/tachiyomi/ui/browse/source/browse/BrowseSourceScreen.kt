@@ -63,6 +63,7 @@ import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.TvInitialFocusScreen
 import eu.kanade.presentation.util.isTvUi
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -170,7 +171,7 @@ data class BrowseSourceScreen(
         }
 
         // KMK -->
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
+        val bulkFavoriteScreenModel = graphViewModel<BulkFavoriteViewModel>()
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         BackHandler(enabled = bulkFavoriteState.selectionMode) {

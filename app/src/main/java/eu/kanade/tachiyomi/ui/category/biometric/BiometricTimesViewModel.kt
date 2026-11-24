@@ -2,8 +2,14 @@ package eu.kanade.tachiyomi.ui.category.biometric
 
 import android.app.Application
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import kotlinx.collections.immutable.ImmutableList
@@ -19,8 +25,12 @@ import tachiyomi.i18n.sy.SYMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */
+@Inject
+@ClassKey(BiometricTimesViewModel::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class BiometricTimesViewModel(
-    private val preferences: SecurityPreferences = Injekt.get(),
+    private val preferences: SecurityPreferences,
 ) : StateViewModel<BiometricTimesScreenState>(BiometricTimesScreenState.Loading) {
 
     private val _events: Channel<BiometricTimesEvent> = Channel(Int.MAX_VALUE)

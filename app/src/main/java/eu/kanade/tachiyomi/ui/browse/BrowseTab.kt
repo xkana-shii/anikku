@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
@@ -22,6 +21,7 @@ import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
 import eu.kanade.tachiyomi.ui.browse.feed.FeedViewModel
@@ -76,14 +76,14 @@ data object BrowseTab : Tab {
         // SY <--
 
         // Hoisted for extensions tab's search bar
-        val extensionsScreenModel = viewModel { ExtensionsViewModel() }
+        val extensionsScreenModel = graphViewModel<ExtensionsViewModel>()
         // ANK -->
         val extensionsState by extensionsScreenModel.collectStateWithLifecycle()
         // ANK <--
 
         // KMK -->
-        val feedScreenModel = viewModel { FeedViewModel() }
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
+        val feedScreenModel = graphViewModel<FeedViewModel>()
+        val bulkFavoriteScreenModel = graphViewModel<BulkFavoriteViewModel>()
         // KMK <--
 
         // SY -->

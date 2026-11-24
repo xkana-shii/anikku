@@ -2,7 +2,13 @@ package mihon.feature.upcoming
 
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMapIndexedNotNull
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import eu.kanade.core.util.insertSeparatorsReversed
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.util.lang.toLocalDate
@@ -23,8 +29,12 @@ import uy.kohesive.injekt.api.get
 import java.time.LocalDate
 import java.time.YearMonth
 
+/* ANK --> */
+@Inject
+@ClassKey(UpcomingViewModel::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class UpcomingViewModel(
-    private val getUpcomingManga: GetUpcomingManga = Injekt.get(),
+    private val getUpcomingManga: GetUpcomingManga,
 ) : StateViewModel<UpcomingViewModel.State>(State()) {
     // KMK -->
     private val libraryPreferences: LibraryPreferences = Injekt.get()

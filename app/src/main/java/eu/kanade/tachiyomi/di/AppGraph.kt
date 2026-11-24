@@ -88,6 +88,7 @@ import tachiyomi.source.local.io.LocalSourceFileSystem
 @DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class, InfrastructureBindings::class, DomainBindings::class])
 interface AppGraph : DomainGraph {
     val application: Application
+    val viewModelFactory: AnikkuViewModelFactory
     val json: Json
     val xml: XML
     val protoBuf: ProtoBuf

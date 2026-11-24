@@ -68,6 +68,7 @@ import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.isLocalOrStub
@@ -172,7 +173,7 @@ class MangaScreen(
         val successState = state as MangaViewModel.State.Success
 
         // KMK -->
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
+        val bulkFavoriteScreenModel = graphViewModel<BulkFavoriteViewModel>()
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         val showingRelatedMangasScreen = rememberSaveable { mutableStateOf(false) }

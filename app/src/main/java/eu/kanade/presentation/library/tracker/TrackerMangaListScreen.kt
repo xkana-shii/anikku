@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
@@ -43,6 +42,7 @@ import eu.kanade.presentation.library.tracker.components.animeListItem
 import eu.kanade.presentation.track.components.TrackLogoIcon
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.data.track.Tracker
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
@@ -57,7 +57,7 @@ class TrackerMangaListScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val model = viewModel { TrackerMangaListViewModel() }
+        val model = graphViewModel<TrackerMangaListViewModel>()
         val state by model.state.collectAsState()
         val scope = rememberCoroutineScope()
         val scrollStates = remember { mutableStateMapOf<Int, Pair<Int, Int>>() }

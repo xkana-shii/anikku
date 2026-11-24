@@ -1,8 +1,14 @@
 package eu.kanade.tachiyomi.ui.category.sources
 
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import eu.kanade.domain.source.interactor.CreateSourceCategory
 import eu.kanade.domain.source.interactor.DeleteSourceCategory
 import eu.kanade.domain.source.interactor.GetSourceCategories
@@ -17,14 +23,17 @@ import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */
+@Inject
+@ClassKey(SourceCategoryViewModel::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class SourceCategoryViewModel(
-    private val getSourceCategories: GetSourceCategories = Injekt.get(),
-    private val createSourceCategory: CreateSourceCategory = Injekt.get(),
-    private val renameSourceCategory: RenameSourceCategory = Injekt.get(),
-    private val deleteSourceCategory: DeleteSourceCategory = Injekt.get(),
+    private val getSourceCategories: GetSourceCategories,
+    private val createSourceCategory: CreateSourceCategory,
+    private val renameSourceCategory: RenameSourceCategory,
+    private val deleteSourceCategory: DeleteSourceCategory,
 ) : StateViewModel<SourceCategoryScreenState>(SourceCategoryScreenState.Loading) {
 
     private val _events: Channel<SourceCategoryEvent> = Channel(Int.MAX_VALUE)

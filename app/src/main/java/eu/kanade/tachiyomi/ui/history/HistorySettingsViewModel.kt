@@ -1,15 +1,22 @@
 package eu.kanade.tachiyomi.ui.history
 
 import androidx.lifecycle.ViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.domain.history.service.HistoryPreferences
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+/* ANK --> */
+@Inject
+@ClassKey(HistorySettingsViewModel::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class HistorySettingsViewModel(
-    val historyPreferences: HistoryPreferences = Injekt.get(),
+    val historyPreferences: HistoryPreferences,
 ) : ViewModel() {
 
     fun toggleFilter(preference: (HistoryPreferences) -> Preference<TriState>) {

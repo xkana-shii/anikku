@@ -1,9 +1,15 @@
 package eu.kanade.presentation.more.settings.screen.player.custombutton
 
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import animiru.feature.mpvfiles.MpvConfig
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import eu.kanade.presentation.util.StateViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -23,18 +29,21 @@ import tachiyomi.domain.custombuttons.interactor.UpdateCustomButton
 import tachiyomi.domain.custombuttons.model.CustomButton
 import tachiyomi.domain.custombuttons.model.CustomButtonUpdate
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */
+@Inject
+@ClassKey(PlayerSettingsCustomButtonViewModel::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class PlayerSettingsCustomButtonViewModel(
-    private val getCustomButtons: GetCustomButtons = Injekt.get(),
-    private val createCustomButton: CreateCustomButton = Injekt.get(),
-    private val deleteCustomButton: DeleteCustomButton = Injekt.get(),
-    private val updateCustomButton: UpdateCustomButton = Injekt.get(),
-    private val reorderCustomButton: ReorderCustomButton = Injekt.get(),
-    private val toggleFavoriteCustomButton: ToggleFavoriteCustomButton = Injekt.get(),
+    private val getCustomButtons: GetCustomButtons,
+    private val createCustomButton: CreateCustomButton,
+    private val deleteCustomButton: DeleteCustomButton,
+    private val updateCustomButton: UpdateCustomButton,
+    private val reorderCustomButton: ReorderCustomButton,
+    private val toggleFavoriteCustomButton: ToggleFavoriteCustomButton,
     // AM -->
-    private val mpvConfig: MpvConfig = Injekt.get(),
+    private val mpvConfig: MpvConfig,
     // <-- AM
 ) : StateViewModel<CustomButtonScreenState>(CustomButtonScreenState.Loading) {
 

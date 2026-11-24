@@ -24,6 +24,7 @@ import eu.kanade.presentation.browse.components.FeedActionsDialog
 import eu.kanade.presentation.browse.components.SourceFeedAddDialog
 import eu.kanade.presentation.browse.components.SourceFeedDeleteDialog
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -74,7 +75,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
             screenModel.resetFilters()
         }
 
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
+        val bulkFavoriteScreenModel = graphViewModel<BulkFavoriteViewModel>()
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
         val showingFeedOrderScreen = rememberSaveable { mutableStateOf(false) }
 

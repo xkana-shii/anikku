@@ -1,0 +1,40 @@
+package eu.kanade.tachiyomi.di
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlin.reflect.KClass
+
+// ANK -->
+/**
+ * Creates ViewModels contributed to the graph with `@ContributesIntoMap` and `@ClassKey`. Voyager still owns
+ * the `ViewModelStore` of each screen, so a ViewModel's lifetime is unchanged.
+ */
+@Inject
+@SingleIn(AppScope::class)
+class AnikkuViewModelFactory(
+    private val providers: Map<KClass<*>, () -> ViewModel>,
+) : ViewModelProvider.Factory {
+
+    override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
+        val provider = providers[modelClass]
+            ?: error("${modelClass.qualifiedName} is not contributed to the graph")
+        @Suppress("UNCHECKED_CAST")
+        return provider() as T
+    }
+}
+
+val LocalViewModelFactory = staticCompositionLocalOf<ViewModelProvider.Factory> {
+    error("No ViewModel factory provided")
+}
+
+/** A ViewModel created by the graph and scoped to the current screen. */
+@Composable
+inline fun <reified VM : ViewModel> graphViewModel(): VM = viewModel(factory = LocalViewModelFactory.current)
+// ANK <--

@@ -30,6 +30,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.migration.season.MigrateSeasonSelectScreen
@@ -81,7 +82,7 @@ data class MigrateSourceSearchScreen(
         // KMK -->
         val context = LocalContext.current
 
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
+        val bulkFavoriteScreenModel = graphViewModel<BulkFavoriteViewModel>()
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         BackHandler(enabled = bulkFavoriteState.selectionMode) {

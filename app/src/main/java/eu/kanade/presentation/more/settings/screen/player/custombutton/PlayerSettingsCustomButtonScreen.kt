@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.util.fastMap
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonCreateDialog
@@ -15,6 +14,7 @@ import eu.kanade.presentation.more.settings.screen.player.custombutton.component
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonEditDialog
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.collectLatest
@@ -29,7 +29,7 @@ object PlayerSettingsCustomButtonScreen : Screen() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
         val uriHandler = LocalUriHandler.current
-        val screenModel = viewModel { PlayerSettingsCustomButtonViewModel() }
+        val screenModel = graphViewModel<PlayerSettingsCustomButtonViewModel>()
 
         val state by screenModel.state.collectAsState()
 

@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.di.LocalViewModelFactory
+import eu.kanade.tachiyomi.di.appGraph
 
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
@@ -32,6 +34,9 @@ inline fun ComponentActivity.setComposeContent(
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+                // ANK -->
+                LocalViewModelFactory provides this@setComposeContent.appGraph.viewModelFactory,
+                // ANK <--
             ) {
                 content()
             }
@@ -48,6 +53,9 @@ fun ComposeView.setComposeContent(
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+                // ANK -->
+                LocalViewModelFactory provides context.appGraph.viewModelFactory,
+                // ANK <--
             ) {
                 content()
             }

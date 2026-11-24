@@ -13,6 +13,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.stats.StatsScreenContent
 import eu.kanade.presentation.more.stats.StatsScreenState
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
@@ -31,7 +32,7 @@ object StatsScreen : Screen {
 
         val navigator = LocalNavigator.currentOrThrow
 
-        val viewModel = viewModel { StatsViewModel() }
+        val viewModel = graphViewModel<StatsViewModel>()
         val state by viewModel.state.collectAsState()
 
         Scaffold(
