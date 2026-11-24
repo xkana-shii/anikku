@@ -92,6 +92,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
 import eu.kanade.tachiyomi.data.updater.AppUpdateJob
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.extension.api.ExtensionApi
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
@@ -140,30 +141,40 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 
 class MainActivity : BaseActivity() {
 
-    private val libraryPreferences: LibraryPreferences by injectLazy()
-    private val preferences: BasePreferences by injectLazy()
+    // ANK -->
+
+    private val libraryPreferences: LibraryPreferences by lazy { appGraph.libraryPreferences }
+
+    private val preferences: BasePreferences by lazy { appGraph.basePreferences }
+    // ANK <--
 
     // AM -->
-    private val mpvConfig: MpvConfig by injectLazy()
+    // ANK -->
+    private val mpvConfig: MpvConfig by lazy { appGraph.mpvConfig }
+    // ANK <--
     // <-- AM
 
     // KMK -->
-    private val backupPreferences: BackupPreferences by injectLazy()
-    private val syncPreferences: SyncPreferences by injectLazy()
-    private val backupRestoreStatus: BackupRestoreStatus by injectLazy()
-    private val syncStatus: SyncStatus by injectLazy()
-    private val libraryUpdateStatus: LibraryUpdateStatus by injectLazy()
+    // ANK -->
+    private val backupPreferences: BackupPreferences by lazy { appGraph.backupPreferences }
+    private val syncPreferences: SyncPreferences by lazy { appGraph.syncPreferences }
+    private val backupRestoreStatus: BackupRestoreStatus by lazy { appGraph.backupRestoreStatus }
+    private val syncStatus: SyncStatus by lazy { appGraph.syncStatus }
+    private val libraryUpdateStatus: LibraryUpdateStatus by lazy { appGraph.libraryUpdateStatus }
+    // ANK <--
     // KMK <--
 
-    private val downloadCache: DownloadCache by injectLazy()
+    // ANK -->
 
-    private val getIncognitoState: GetIncognitoState by injectLazy()
+    private val downloadCache: DownloadCache by lazy { appGraph.downloadCache }
+
+    private val getIncognitoState: GetIncognitoState by lazy { appGraph.getIncognitoState }
+
+    // ANK <--
 
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
@@ -171,7 +182,9 @@ class MainActivity : BaseActivity() {
     private var navigator: Navigator? = null
 
     // AM (CONNECTIONS) -->
-    private val connectionsPreferences: ConnectionsPreferences by injectLazy()
+    // ANK -->
+    private val connectionsPreferences: ConnectionsPreferences by lazy { appGraph.connectionsPreferences }
+    // ANK <--
     // <-- AM (CONNECTIONS)
 
     init {
@@ -370,7 +383,7 @@ class MainActivity : BaseActivity() {
             }
 
             // KMK -->
-            val previewLastVersion = Injekt.get<PreferenceStore>().getInt(
+            val previewLastVersion = appGraph.preferenceStore.getInt(
                 Preference.appStateKey("preview_last_version_code"),
                 0,
             )
@@ -734,7 +747,7 @@ class MainActivity : BaseActivity() {
                     ExternalIntents.newIntent(context, animeId, episodeId, video)
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e)
-                    withUIContext { Injekt.get<Application>().toast(e.message) }
+                    withUIContext { context.appGraph.application.toast(e.message) }
                     null
                 } ?: return
                 externalPlayerResult?.launch(intent) ?: return

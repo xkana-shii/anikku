@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.MetadataUpdateJob
+import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
@@ -158,6 +159,8 @@ interface AppGraph : DomainGraph {
     fun inject(target: MetadataUpdateJob)
     fun inject(target: SyncDataJob)
     fun inject(target: AppUpdateDownloadJob)
+
+    fun inject(target: NotificationReceiver)
 
     @DependencyGraph.Factory
     fun interface Factory {

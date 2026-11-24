@@ -10,12 +10,12 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService.Companion.applicationContext
+import eu.kanade.tachiyomi.di.appGraph
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
-import uy.kohesive.injekt.injectLazy
 import java.io.IOException
 
 class LocalHttpServerService : Service() {
@@ -37,8 +37,12 @@ class LocalHttpServerService : Service() {
             }
         }
     }
-    private val prefserver: LocalHttpServerHolder by injectLazy()
-    private var port = prefserver.port().get()
+    // ANK -->
+    private val prefserver: LocalHttpServerHolder by lazy { appGraph.localHttpServerHolder }
+
+    // Read on first use: the service has no context while it is being constructed
+    private val port by lazy { prefserver.port().get() }
+    // ANK <--
     var server: LocalHttpServer? = null
 
     override fun onCreate() {

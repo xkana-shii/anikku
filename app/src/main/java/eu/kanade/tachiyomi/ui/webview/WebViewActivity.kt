@@ -12,6 +12,7 @@ import eu.kanade.presentation.webview.WebViewScreenContent
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
@@ -27,12 +28,15 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.injectLazy
 
 class WebViewActivity : BaseActivity() {
 
-    private val sourceManager: SourceManager by injectLazy()
-    private val network: NetworkHelper by injectLazy()
+    // ANK -->
+
+    private val sourceManager: SourceManager by lazy { appGraph.sourceManager }
+
+    private val network: NetworkHelper by lazy { appGraph.networkHelper }
+    // ANK <--
 
     private var assistUrl: String? = null
 

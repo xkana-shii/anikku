@@ -8,9 +8,9 @@ import android.content.IntentFilter
 import android.net.Uri
 import androidx.annotation.CallSuper
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.InstallStep
-import uy.kohesive.injekt.injectLazy
 import java.util.Collections
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -21,7 +21,11 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 @OptIn(ExperimentalAtomicApi::class)
 abstract class Installer(private val service: Service) {
 
-    private val extensionManager: ExtensionManager by injectLazy()
+    // ANK -->
+
+    private val extensionManager: ExtensionManager by lazy { service.appGraph.extensionManager }
+
+    // ANK <--
 
     private var waitingInstall = AtomicReference<Entry?>(null)
     // ANK --> Insertion-ordered set: the same install cannot be queued twice (komikku-app/komikku#1649)

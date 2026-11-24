@@ -78,6 +78,7 @@ import eu.kanade.tachiyomi.data.connections.discord.PlayerData
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.source.isNsfw
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.torrentServer.TorrentServerApi
@@ -114,7 +115,6 @@ import tachiyomi.core.common.util.system.UrlUtils
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Calendar
 import kotlin.math.ceil
@@ -132,23 +132,29 @@ class PlayerActivity : BaseActivity() {
 
     private var mediaSession: MediaSession? = null
     private var consumedTvKeyDown: Int? = null
-    private val gesturePreferences: GesturePreferences = Injekt.get()
-    private val uiPreferences: UiPreferences = Injekt.get()
-    private val playerPreferences: PlayerPreferences = Injekt.get()
-    private val audioPreferences: AudioPreferences = Injekt.get()
-    private val advancedPlayerPreferences: AdvancedPlayerPreferences = Injekt.get()
-    private val subtitlePreferences: SubtitlePreferences = Injekt.get()
+    // ANK -->
+    private val gesturePreferences: GesturePreferences by lazy { appGraph.gesturePreferences }
+    private val uiPreferences: UiPreferences by lazy { appGraph.uiPreferences }
+    private val playerPreferences: PlayerPreferences by lazy { appGraph.playerPreferences }
+    private val audioPreferences: AudioPreferences by lazy { appGraph.audioPreferences }
+    private val advancedPlayerPreferences: AdvancedPlayerPreferences by lazy { appGraph.advancedPlayerPreferences }
+    private val subtitlePreferences: SubtitlePreferences by lazy { appGraph.subtitlePreferences }
+    // ANK <--
 
     // ANK -->
-    private val mpvConfig: MpvConfig = Injekt.get()
+    // ANK -->
+    private val mpvConfig: MpvConfig by lazy { appGraph.mpvConfig }
+    // ANK <--
     // ANK <--
 
     // Cast -->
-    val castManager: CastManager by lazy { CastManager(this, Injekt.get()) }
+    val castManager: CastManager by lazy { CastManager(this, appGraph.preferenceStore) }
     // <-- Cast
 
     // AM (CONNECTIONS) -->
-    private val connectionsPreferences: ConnectionsPreferences = Injekt.get()
+    // ANK -->
+    private val connectionsPreferences: ConnectionsPreferences by lazy { appGraph.connectionsPreferences }
+    // ANK <--
     // <-- AM (CONNECTIONS)
 
     private var audioFocusRequest: AudioFocusRequestCompat? = null
