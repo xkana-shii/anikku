@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.withNonCancellableContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.model.CategoryUpdate
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.download.service.DownloadPreferences
@@ -25,6 +26,10 @@ class DeleteCategory(
         }
 
         val categories = categoryRepository.getAll()
+            // ANK -->
+            // Mihon/Animiru 94f7c259b: the system category keeps its own position
+            .filterNot(Category::isSystemCategory)
+            // ANK <--
         val updates = categories.mapIndexed { index, category ->
             CategoryUpdate(
                 id = category.id,
