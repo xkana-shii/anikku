@@ -801,7 +801,7 @@ mihon	#3719	bb9767c9df	2026-08-08	Make SourcesFilterViewModel collect sources on
 mihon	#3722	fab4cbd279	2026-08-08	Make MigrateMangaViewModel collect favorites only while subscribed (#3722)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 animiru	#191	bf2b64bb28	2026-08-11	Merge from aniyomi (#191)	Secozzi	browse	7	Pending review					
 animiru	#192	12fadcdd66	2026-08-15	Add icon for torrent & fix store fetching	Secozzi	browse	7	Pending review					
-mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Needs verification	24b8e79424		tachiyomisy,animiru,komi-kun	Stage 1 of 4: serializers and preferences only	AppGraphTest; Emulator
+mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Needs verification	24b8e79424,35bd622347		tachiyomisy,animiru,komi-kun	Stages 1 and 2 of 4: serializers, preferences and app infrastructure	AppGraphTest; Emulator
 mihon	#3839	46c8f07c12	2026-08-22	Limit vertical divider height in global search toolbar (#3839)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3869	5fadea61e7	2026-08-28	Make the source manager surface suspend (#3869)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru		
 mihon	#3952	0e0bc6972a	2026-09-14	Allow user to load installed extensions regardless of content warning (#3952)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		

@@ -33,5 +33,5 @@ f6aad7497e	Adapted	ceb647f969	Uses launchWhileActive instead of rewriting state 
 c68efd0e86	Adapted	ceb647f969	Uses launchWhileActive instead of rewriting state into combine	Emulator
 0834884335	Adapted	ceb647f969	Uses launchWhileActive instead of rewriting state into combine	Emulator
 7ff97761b9	Adapted	ceb647f969	Combines screen and process lifecycles	Emulator
-b2015d1ef3	Needs verification	24b8e79424	Stage 1 of 4: serializers and preferences only	AppGraphTest; Emulator
+b2015d1ef3	Needs verification	24b8e79424,35bd622347	Stages 1 and 2 of 4: serializers, preferences and app infrastructure	AppGraphTest; Emulator
 1c43addeca	Needs verification	24b8e79424	Same direction, but Injekt stays writable until every binding has moved	Emulator
