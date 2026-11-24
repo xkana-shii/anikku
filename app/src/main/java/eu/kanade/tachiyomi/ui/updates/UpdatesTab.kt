@@ -26,6 +26,7 @@ import eu.kanade.presentation.updates.UpdateScreen
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
 import eu.kanade.presentation.util.Tab
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
@@ -83,7 +84,9 @@ data object UpdatesTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = viewModel { UpdatesScreenModel() }
         val settingsScreenModel = viewModel { UpdatesSettingsScreenModel() }
-        val state by screenModel.state.collectAsState()
+        // ANK -->
+        val state by screenModel.collectStateWithLifecycle()
+        // ANK <--
         val isLibraryUpdating by screenModel.isLibraryUpdating.collectAsState()
         val scope = rememberCoroutineScope()
 

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.category
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastMap
@@ -14,6 +13,7 @@ import eu.kanade.presentation.category.components.CategoryCreateDialog
 import eu.kanade.presentation.category.components.CategoryDeleteDialog
 import eu.kanade.presentation.category.components.CategoryRenameDialog
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.collectLatest
@@ -27,7 +27,9 @@ class CategoryScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = viewModel { CategoryScreenModel() }
 
-        val state by screenModel.state.collectAsState()
+        // ANK -->
+        val state by screenModel.collectStateWithLifecycle()
+        // ANK <--
 
         if (state is CategoryScreenState.Loading) {
             LoadingScreen()

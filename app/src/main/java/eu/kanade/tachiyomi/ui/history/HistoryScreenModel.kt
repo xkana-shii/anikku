@@ -80,7 +80,9 @@ class HistoryScreenModel(
     // KMK <--
 
     init {
-        viewModelScope.launch {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive {
+            // ANK <--
             // KMK -->
             combine(
                 // KMK <--

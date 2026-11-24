@@ -8,7 +8,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.core.screen.Screen
@@ -20,6 +19,7 @@ import eu.kanade.presentation.browse.SourceOptionsDialog
 import eu.kanade.presentation.browse.SourcesScreen
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen.SmartSearchConfig
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
@@ -41,7 +41,9 @@ fun Screen.sourcesTab(
 ): TabContent {
     val navigator = LocalNavigator.currentOrThrow
     val screenModel = viewModel { SourcesScreenModel(smartSearchConfig = smartSearchConfig) }
-    val state by screenModel.state.collectAsState()
+    // ANK -->
+    val state by screenModel.collectStateWithLifecycle()
+    // ANK <--
 
     return TabContent(
         // SY -->

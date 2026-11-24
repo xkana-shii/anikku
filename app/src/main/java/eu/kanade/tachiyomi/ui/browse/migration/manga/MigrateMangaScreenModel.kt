@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.migration.manga
 
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.viewModelScope
 import eu.kanade.core.util.addOrRemove
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.source.Source
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetFavorites
@@ -40,7 +38,9 @@ class MigrateMangaScreenModel(
     // KMK <--
 
     init {
-        viewModelScope.launch {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive {
+            // ANK <--
             mutableState.update { state ->
                 state.copy(source = sourceManager.getOrStub(sourceId))
             }

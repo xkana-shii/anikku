@@ -50,6 +50,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -153,7 +154,9 @@ class LibraryScreenModel(
         mutableState.update { state ->
             state.copy(activeCategoryIndex = libraryPreferences.lastUsedCategory().get())
         }
-        viewModelScope.launchIO {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive(Dispatchers.IO) {
+            // ANK <--
             combine(
                 combine(
                     state.map { it.searchQuery }.distinctUntilChanged().debounce(SEARCH_DEBOUNCE_MILLIS),
@@ -211,7 +214,9 @@ class LibraryScreenModel(
                 }
         }
 
-        viewModelScope.launchIO {
+        // ANK --> Runs only while the screen is started
+        launchWhileActive(Dispatchers.IO) {
+            // ANK <--
             combine(
                 state
                     .dropWhile { !it.libraryData.isInitialized }

@@ -26,7 +26,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -48,6 +47,7 @@ import eu.kanade.presentation.manga.components.BaseMangaListItem
 import eu.kanade.presentation.manga.components.Button
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.animateItemFastScroll
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
@@ -78,7 +78,9 @@ data class MigrateMangaScreen(
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = viewModel { MigrateMangaScreenModel(sourceId) }
 
-        val state by screenModel.state.collectAsState()
+        // ANK -->
+        val state by screenModel.collectStateWithLifecycle()
+        // ANK <--
 
         if (state.isLoading) {
             LoadingScreen()

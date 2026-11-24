@@ -1,12 +1,12 @@
 package mihon.feature.upcoming
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ANIME_OUTSIDE_RELEASE_PERIOD
 
@@ -17,7 +17,9 @@ class UpcomingScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
 
         val screenModel = viewModel { UpcomingScreenModel() }
-        val state by screenModel.state.collectAsState()
+        // ANK -->
+        val state by screenModel.collectStateWithLifecycle()
+        // ANK <--
 
         UpcomingScreenContent(
             state = state,

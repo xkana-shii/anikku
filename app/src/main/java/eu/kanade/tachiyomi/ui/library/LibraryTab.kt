@@ -40,6 +40,7 @@ import eu.kanade.presentation.library.tracker.TrackerMangaListScreen
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.presentation.util.Tab
+import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
@@ -118,7 +119,9 @@ data object LibraryTab : Tab {
 
         val screenModel = viewModel { LibraryScreenModel() }
         val settingsScreenModel = viewModel { LibrarySettingsScreenModel() }
-        val state by screenModel.state.collectAsState()
+        // ANK -->
+        val state by screenModel.collectStateWithLifecycle()
+        // ANK <--
 
         val snackbarHostState = remember { SnackbarHostState() }
 
