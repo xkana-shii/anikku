@@ -801,7 +801,7 @@ mihon	#3719	bb9767c9df	2026-08-08	Make SourcesFilterViewModel collect sources on
 mihon	#3722	fab4cbd279	2026-08-08	Make MigrateMangaViewModel collect favorites only while subscribed (#3722)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 animiru	#191	bf2b64bb28	2026-08-11	Merge from aniyomi (#191)	Secozzi	browse	7	Pending review					
 animiru	#192	12fadcdd66	2026-08-15	Add icon for torrent & fix store fetching	Secozzi	browse	7	Pending review					
-mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Needs verification	24b8e79424,35bd622347		tachiyomisy,animiru,komi-kun	Stages 1 and 2 of 4: serializers, preferences and app infrastructure	AppGraphTest; Emulator
+mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Needs verification	24b8e79424,35bd622347,b2b7d8050f		tachiyomisy,animiru,komi-kun	Stages 1-3 of 4: serializers, preferences, infrastructure, repositories and interactors	AppGraphTest; Emulator
 mihon	#3839	46c8f07c12	2026-08-22	Limit vertical divider height in global search toolbar (#3839)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3869	5fadea61e7	2026-08-28	Make the source manager surface suspend (#3869)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru		
 mihon	#3952	0e0bc6972a	2026-09-14	Allow user to load installed extensions regardless of content warning (#3952)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
@@ -847,11 +847,11 @@ komikku-fork		c2870a0989	2026-11-09	feat(kns): compare the incoming manga with l
 komikku	#1974	07f6b434e8	2026-11-16	fix(global-search): Fix sources stuck loading and leaked search threads (#1974)	Cuong-Tran	browse	7	Adapted	fb7d1e471f		komikku-fork	Tie-breaker is central, which also fixes migration search	SearchItemsTest
 komi-kun	#102	cac8a27724	2026-11-18	Fix global search hiding sources and recommendations stuck loading	Luca Auer	browse	7	Pending review					
 komikku	#1987	ef7db639af	2026-11-22	fix(cover): stop updates from overwriting the source cover URL with the custom one (#1987)	Cuong-Tran	browse	7	Pending review					
+mihon		22589a9c30	2024-01-01	Fix next expected update being weird number sometimes	arkon	details	7	Pending review			tachiyomisy		
 mihon		32bed9b041	2024-01-05	Change fetch interval action to show days until next expected update	arkon	details	7	Pending review			tachiyomisy		
 mihon		850813820c	2024-01-05	Disable customized fetch intervals for stable builds for now	arkon	details	7	Pending review			tachiyomisy		
 mihon		dba5e6fbfd	2024-01-05	"Revert ""Implement predictive back animation (#10273)"""	arkon	details	7	Pending review			tachiyomisy		
 mihon		e6c6c32d81	2024-01-07	Fix selecting custom fetch interval not persisting sometimes	arkon	details	7	Pending review			tachiyomisy		
-tachiyomisy		6398f92518	2024-01-09	Fix next expected update being weird number sometimes	arkon	details	7	Pending review					
 aniyomi	#1263	9b168cbeca	2024-01-10	fix: Extension settings (#1263)	Samfun75	details	7	Pending review					
 aniyomi		87d232c151	2024-01-12	fix: Favourite button in anime screen	jmir1	details	7	Pending review					
 aniyomi		d268a2b5cc	2024-01-16	fix: Use some anime-specific strings	jmir1	details	7	Pending review					
@@ -1998,13 +1998,13 @@ mihon	#4179	524fa53043	2026-11-09	Remove Injekt usage outside the extension API 
 komikku-fork		999c7bbb60	2026-11-09	feat(kns): automatically use priority tracker metadata	kana-shii	trackers	13	Pending review					
 komikku	#1993	5d3e2e23c9	2026-11-23	fix(myanimelist): keep the login PKCE verifier across process death (#1993)	Cuong-Tran	trackers	13	Pending review					
 komikku	#2007	a6979b714a	2026-11-24	test(mangadex): cover the real MdList.logout() (#2007)	Cuong-Tran	trackers	13	Pending review					
+mihon		ec478cbb1b	2024-01-01	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review			tachiyomisy		
 mihon		8321ff6000	2024-01-05	Bump dependencies	arkon	build	14	Pending review					
 mihon		c4ceda59df	2024-01-06	Release v0.15.0	arkon	build	14	Pending review					
 mihon		8a8362203f	2024-01-07	Release v0.15.1	arkon	build	14	Pending review					
 mihon		97e04392d3	2024-01-08	[skip ci] update issue templates	arkon	build	14	Pending review			tachiyomisy		
 mihon		c6601c1f94	2024-01-08	Release v0.15.2	arkon	build	14	Pending review					
 tachiyomisy		0b3ae3c829	2024-01-09	Release 1.10.0	Jobobby04	build	14	Pending review					
-tachiyomisy		98f4b7086a	2024-01-09	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review					
 tachiyomisy		ed88c76010	2024-01-09	Bump dependencies	arkon	build	14	Pending review					
 mihon		9ae71dfe93	2024-01-11	Update Compose compiler and Kotlin	arkon	build	14	Needs verification		same title as 93d4315722			
 tachiyomisy		0af70d23dd	2024-01-13	Release 1.10.1	Jobobby04	build	14	Pending review					
