@@ -12,9 +12,11 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.SyncStatus
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
@@ -22,17 +24,24 @@ import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.runBlocking
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.concurrent.TimeUnit
 
 class SyncDataJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
+    // ANK -->
+    init {
+        context.appGraph.inject(this)
+    }
+    // ANK <--
+
     private val notifier = SyncNotifier(context)
 
     // KMK -->
-    private val syncStatus: SyncStatus = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var syncStatus: SyncStatus
+    // ANK <--
     // KMK <--
 
     override suspend fun doWork(): Result {
@@ -88,7 +97,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         }
 
         fun setupTask(context: Context, prefInterval: Int? = null) {
-            val syncPreferences = Injekt.get<SyncPreferences>()
+            val syncPreferences = context.appGraph.syncPreferences
             val interval = prefInterval ?: syncPreferences.syncInterval().get()
 
             if (interval > 0) {
@@ -124,7 +133,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
 
         fun stop(context: Context) {
             // KMK -->
-            val syncPreferences = Injekt.get<SyncPreferences>()
+            val syncPreferences = context.appGraph.syncPreferences
             val syncEnabled = syncPreferences.isSyncEnabled()
             // KMK <--
             val wm = context.workManager
@@ -136,7 +145,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
                 .forEach {
                     wm.cancelWorkById(it.id)
                     // KMK -->
-                    val syncStatus: SyncStatus = Injekt.get()
+                    val syncStatus: SyncStatus = context.appGraph.syncStatus
                     runBlocking { syncStatus.stop() }
                     // KMK <--
 

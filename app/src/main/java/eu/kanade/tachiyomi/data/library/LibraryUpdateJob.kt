@@ -18,6 +18,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.connections.service.WebhookEvent
 import eu.kanade.domain.manga.interactor.UpdateManga
@@ -33,6 +34,7 @@ import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.track.TrackStatus
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.source.model.SManga
@@ -91,7 +93,6 @@ import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.ank.AMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -106,39 +107,70 @@ import kotlin.concurrent.atomics.incrementAndFetch
 class LibraryUpdateJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
-    private val sourceManager: SourceManager = Injekt.get()
-    private val libraryPreferences: LibraryPreferences = Injekt.get()
-    private val downloadManager: DownloadManager = Injekt.get()
-    private val coverCache: CoverCache = Injekt.get()
+    // ANK -->
+    init {
+        context.appGraph.inject(this)
+    }
+    // ANK <--
+
+    // ANK -->
+    @Inject private lateinit var sourceManager: SourceManager
+
+    @Inject private lateinit var libraryPreferences: LibraryPreferences
+
+    @Inject private lateinit var downloadManager: DownloadManager
+
+    @Inject private lateinit var coverCache: CoverCache
+    // ANK <--
 
     // AY -->
-    private val backgroundCache: BackgroundCache = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var backgroundCache: BackgroundCache
+    // ANK <--
     // <-- AY
 
-    private val getLibraryManga: GetLibraryManga = Injekt.get()
-    private val getManga: GetManga = Injekt.get()
-    private val updateManga: UpdateManga = Injekt.get()
-    private val syncChaptersWithSource: SyncChaptersWithSource = Injekt.get()
-    private val fetchInterval: FetchInterval = Injekt.get()
-    private val filterChaptersForDownload: FilterChaptersForDownload = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var getLibraryManga: GetLibraryManga
+
+    @Inject private lateinit var getManga: GetManga
+
+    @Inject private lateinit var updateManga: UpdateManga
+
+    @Inject private lateinit var syncChaptersWithSource: SyncChaptersWithSource
+
+    @Inject private lateinit var fetchInterval: FetchInterval
+
+    @Inject private lateinit var filterChaptersForDownload: FilterChaptersForDownload
+    // ANK <--
 
     // AY -->
-    private val getAnimeSeasonsByParentId: GetAnimeSeasonsByParentId = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var getAnimeSeasonsByParentId: GetAnimeSeasonsByParentId
+    // ANK <--
     // <-- AY
 
     // SY -->
-    private val getMergedMangaForDownloading: GetMergedMangaForDownloading = Injekt.get()
-    private val getTracks: GetTracks = Injekt.get()
-    private val trackerManager: TrackerManager = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var getMergedMangaForDownloading: GetMergedMangaForDownloading
+
+    @Inject private lateinit var getTracks: GetTracks
+
+    @Inject private lateinit var trackerManager: TrackerManager
+    // ANK <--
     // SY <--
 
     private val notifier = LibraryUpdateNotifier(context)
 
     // KMK -->
-    private val libraryUpdateStatus: LibraryUpdateStatus = Injekt.get()
-    private val deleteLibraryUpdateErrors: DeleteLibraryUpdateErrors = Injekt.get()
-    private val insertLibraryUpdateErrors: InsertLibraryUpdateErrors = Injekt.get()
-    private val insertLibraryUpdateErrorMessages: InsertLibraryUpdateErrorMessages = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var libraryUpdateStatus: LibraryUpdateStatus
+
+    @Inject private lateinit var deleteLibraryUpdateErrors: DeleteLibraryUpdateErrors
+
+    @Inject private lateinit var insertLibraryUpdateErrors: InsertLibraryUpdateErrors
+
+    @Inject private lateinit var insertLibraryUpdateErrorMessages: InsertLibraryUpdateErrorMessages
+    // ANK <--
     // KMK <--
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
@@ -146,7 +178,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
     override suspend fun doWork(): Result {
         if (tags.contains(WORK_NAME_AUTO)) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-                val preferences = Injekt.get<LibraryPreferences>()
+                val preferences = context.appGraph.libraryPreferences
                 val restrictions = preferences.autoUpdateDeviceRestrictions().get()
                 if ((DEVICE_ONLY_ON_WIFI in restrictions) &&
                     // KMK -->
@@ -452,7 +484,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
 
                                         if (newChapters.isNotEmpty()) {
                                             // ANK --> Best effort; network delivery cannot affect the update job.
-                                            Injekt.get<WebhookNotifier>().notify(
+                                            context.appGraph.webhookNotifier.notify(
                                                 WebhookEvent.LIBRARY_UPDATE,
                                                 manga,
                                                 mapOf("new_episodes" to newChapters.size.toString()),
@@ -660,7 +692,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             context: Context,
             prefInterval: Int? = null,
         ) {
-            val preferences = Injekt.get<LibraryPreferences>()
+            val preferences = context.appGraph.libraryPreferences
             val interval = prefInterval ?: preferences.autoUpdateInterval().get()
             if (interval > 0) {
                 val restrictions = preferences.autoUpdateDeviceRestrictions().get()
@@ -737,7 +769,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                 // KMK <--
             )
 
-            val syncPreferences: SyncPreferences = Injekt.get()
+            val syncPreferences: SyncPreferences = context.appGraph.syncPreferences
 
             // Always sync the data before library update if syncing is enabled.
             if (syncPreferences.isSyncEnabled()) {
@@ -785,7 +817,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                 .forEach {
                     wm.cancelWorkById(it.id)
                     // KMK -->
-                    val libraryUpdateStatus: LibraryUpdateStatus = Injekt.get()
+                    val libraryUpdateStatus: LibraryUpdateStatus = context.appGraph.libraryUpdateStatus
                     runBlocking { libraryUpdateStatus.stop() }
                     // KMK <--
 

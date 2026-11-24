@@ -20,15 +20,21 @@ import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.BackupRestoreStatus
 import eu.kanade.tachiyomi.data.LibraryUpdateStatus
 import eu.kanade.tachiyomi.data.SyncStatus
+import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.connections.ConnectionsManager
 import eu.kanade.tachiyomi.data.download.DownloadCache
+import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
+import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
+import eu.kanade.tachiyomi.data.library.MetadataUpdateJob
 import eu.kanade.tachiyomi.data.saver.ImageSaver
+import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.updater.AppUpdateDownloadJob
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -80,6 +86,7 @@ import tachiyomi.source.local.io.LocalSourceFileSystem
  */
 @DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class, InfrastructureBindings::class, DomainBindings::class])
 interface AppGraph : DomainGraph {
+    val application: Application
     val json: Json
     val xml: XML
     val protoBuf: ProtoBuf
@@ -144,6 +151,13 @@ interface AppGraph : DomainGraph {
     val audioManager: AudioManager
     val brightnessManager: BrightnessManager
     val googleDriveService: GoogleDriveService
+
+    fun inject(target: BackupRestoreJob)
+    fun inject(target: DownloadJob)
+    fun inject(target: LibraryUpdateJob)
+    fun inject(target: MetadataUpdateJob)
+    fun inject(target: SyncDataJob)
+    fun inject(target: AppUpdateDownloadJob)
 
     @DependencyGraph.Factory
     fun interface Factory {

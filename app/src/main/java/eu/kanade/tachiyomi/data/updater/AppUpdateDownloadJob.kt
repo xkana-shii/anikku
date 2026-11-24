@@ -19,8 +19,10 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkerParameters
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.util.storage.getUriCompat
@@ -45,9 +47,7 @@ import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.release.service.AppUpdatePolicy
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import java.io.File
 import java.lang.ref.WeakReference
 import java.util.concurrent.TimeUnit
@@ -56,11 +56,22 @@ import kotlin.coroutines.cancellation.CancellationException
 class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
+    // ANK -->
+    init {
+        context.appGraph.inject(this)
+    }
+    // ANK <--
+
     private val notifier = AppUpdateNotifier(context)
-    private val network: NetworkHelper by injectLazy()
+
+    // ANK -->
+    @Inject private lateinit var network: NetworkHelper
+    // ANK <--
 
     // KMK -->
-    private val exhPreferences = Injekt.get<ExhPreferences>()
+    // ANK -->
+    @Inject private lateinit var exhPreferences: ExhPreferences
+    // ANK <--
     // KMK <--
 
     override suspend fun doWork(): Result {
@@ -285,7 +296,7 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
                     // KMK -->
                     if (scheduled) {
                         data.putBoolean(SCHEDULED_RUN, true)
-                        val restrictions = Injekt.get<ExhPreferences>().appShouldAutoUpdate().get()
+                        val restrictions = context.appGraph.exhPreferences.appShouldAutoUpdate().get()
                         val networkType = if (AppUpdatePolicy.DEVICE_NETWORK_NOT_METERED in restrictions) {
                             NetworkType.UNMETERED
                         } else {

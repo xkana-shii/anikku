@@ -10,12 +10,14 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.copyFrom
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.util.prepUpdateBackground
 import eu.kanade.tachiyomi.util.prepUpdateCover
@@ -37,7 +39,6 @@ import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.toMangaUpdate
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.atomics.AtomicInt
@@ -48,15 +49,29 @@ import kotlin.concurrent.atomics.fetchAndIncrement
 class MetadataUpdateJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
-    private val sourceManager: SourceManager = Injekt.get()
-    private val coverCache: CoverCache = Injekt.get()
+    // ANK -->
+    init {
+        context.appGraph.inject(this)
+    }
+    // ANK <--
+
+    // ANK -->
+    @Inject private lateinit var sourceManager: SourceManager
+
+    @Inject private lateinit var coverCache: CoverCache
+    // ANK <--
 
     // AY -->
-    private val backgroundCache: BackgroundCache = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var backgroundCache: BackgroundCache
+    // ANK <--
     // <-- AY
 
-    private val getLibraryManga: GetLibraryManga = Injekt.get()
-    private val updateManga: UpdateManga = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var getLibraryManga: GetLibraryManga
+
+    @Inject private lateinit var updateManga: UpdateManga
+    // ANK <--
 
     private val notifier = LibraryUpdateNotifier(context)
 

@@ -11,11 +11,13 @@ import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.connections.service.WebhookEvent
 import eu.kanade.tachiyomi.data.BackupRestoreStatus
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
@@ -26,16 +28,22 @@ import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 class BackupRestoreJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
+    // ANK -->
+    init {
+        context.appGraph.inject(this)
+    }
+    // ANK <--
+
     private val notifier = BackupNotifier(context)
 
     // KMK -->
-    private val backupRestoreStatus: BackupRestoreStatus = Injekt.get()
+    // ANK -->
+    @Inject private lateinit var backupRestoreStatus: BackupRestoreStatus
+    // ANK <--
     // KMK <--
 
     override suspend fun doWork(): Result {
@@ -56,7 +64,7 @@ class BackupRestoreJob(private val context: Context, workerParams: WorkerParamet
 
         return try {
             BackupRestorer(context, notifier, isSync).restore(uri, options)
-            Injekt.get<WebhookNotifier>().notify(WebhookEvent.BACKUP_RESTORED)
+            context.appGraph.webhookNotifier.notify(WebhookEvent.BACKUP_RESTORED)
             Result.success()
         } catch (e: Exception) {
             if (e is CancellationException) {
@@ -113,7 +121,7 @@ class BackupRestoreJob(private val context: Context, workerParams: WorkerParamet
         fun stop(context: Context) {
             context.workManager.cancelUniqueWork(TAG)
             // KMK -->
-            val backupRestoreStatus: BackupRestoreStatus = Injekt.get()
+            val backupRestoreStatus: BackupRestoreStatus = context.appGraph.backupRestoreStatus
             runBlocking { backupRestoreStatus.stop() }
             // KMK <--
         }
