@@ -6,6 +6,7 @@ import coil3.request.transformations
 import coil3.transform.RoundedCornersTransformation
 import eu.davidea.viewholders.FlexibleViewHolder
 import eu.kanade.tachiyomi.databinding.EditMergedSettingsItemBinding
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.dpToPx
 import tachiyomi.domain.manga.model.MergedMangaReference
 import tachiyomi.domain.source.service.SourceManager

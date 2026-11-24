@@ -59,6 +59,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.core.graphics.toColorInt
 import eu.kanade.presentation.theme.playerRippleConfiguration
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.player.CastManager
 import eu.kanade.tachiyomi.ui.player.DebandSettings
 import eu.kanade.tachiyomi.ui.player.Debanding
@@ -109,7 +110,6 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import kotlin.math.roundToInt
 
@@ -127,12 +127,12 @@ fun PlayerControls(
     val castState by castManager.castState.collectAsState()
 
     val spacing = MaterialTheme.padding
-    val playerPreferences = remember { Injekt.get<PlayerPreferences>() }
-    val advancedPreferences = remember { Injekt.get<AdvancedPlayerPreferences>() }
-    val decoderPreferences = remember { Injekt.get<DecoderPreferences>() }
-    val gesturePreferences = remember { Injekt.get<GesturePreferences>() }
-    val audioPreferences = remember { Injekt.get<AudioPreferences>() }
-    val subtitlePreferences = remember { Injekt.get<SubtitlePreferences>() }
+    val playerPreferences = rememberGraph { playerPreferences }
+    val advancedPreferences = rememberGraph { advancedPlayerPreferences }
+    val decoderPreferences = rememberGraph { decoderPreferences }
+    val gesturePreferences = rememberGraph { gesturePreferences }
+    val audioPreferences = rememberGraph { audioPreferences }
+    val subtitlePreferences = rememberGraph { subtitlePreferences }
     val interactionSource = remember { MutableInteractionSource() }
     val playPauseFocusRequester = remember { FocusRequester() }
 

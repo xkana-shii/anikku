@@ -10,13 +10,12 @@ import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScreen
+import eu.kanade.tachiyomi.di.rememberGraph
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 object AutoRewatchSettingsScreen : Screen {
     private fun readResolve(): Any = AutoRewatchSettingsScreen
@@ -24,7 +23,7 @@ object AutoRewatchSettingsScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val trackPreferences = Injekt.get<TrackPreferences>()
+        val trackPreferences = rememberGraph { trackPreferences }
 
         val items = listOf(
             Preference.PreferenceItem.ListPreference(

@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.di.graphViewModel
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
@@ -113,7 +114,7 @@ data object LibraryTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val hasLoggedInTrackers = remember { Injekt.get<TrackerManager>().loggedInTrackersFlow() }
+        val hasLoggedInTrackers = rememberGraph { trackerManager.loggedInTrackersFlow() }
             .collectAsState(initial = emptyList()).value
         val haptic = LocalHapticFeedback.current
 

@@ -26,6 +26,7 @@ import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import eu.kanade.presentation.manga.components.RatioSwitchToPanorama
 import eu.kanade.presentation.util.isTvUi
+import eu.kanade.tachiyomi.di.rememberGraph
 import kotlinx.coroutines.launch
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
@@ -34,8 +35,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 @Composable
 fun GlobalSearchCardRow(
@@ -99,7 +98,7 @@ internal fun MangaItem(
     // KMK <--
 ) {
     // KMK -->
-    val panoramaCover = usePanoramaCover ?: Injekt.get<UiPreferences>().usePanoramaCoverFlow().collectAsState().value
+    val panoramaCover = usePanoramaCover ?: rememberGraph { uiPreferences }.usePanoramaCoverFlow().collectAsState().value
     val coverRatio = remember { mutableFloatStateOf(1f) }
     // KMK <--
     Box(

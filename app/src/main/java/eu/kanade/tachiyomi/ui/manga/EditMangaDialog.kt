@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.databinding.EditMangaDialogBinding
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.lang.chop
 import eu.kanade.tachiyomi.util.system.dpToPx
@@ -99,8 +100,8 @@ fun EditMangaDialog(
         mutableStateOf<EditMangaDialogBinding?>(null)
     }
     val showTrackerSelectionDialogue = remember { mutableStateOf(false) }
-    val getTracks = remember { Injekt.get<GetTracks>() }
-    val trackerManager = remember { Injekt.get<TrackerManager>() }
+    val getTracks = rememberGraph { getTracks }
+    val trackerManager = rememberGraph { trackerManager }
     val tracks = remember { mutableStateOf(emptyList<Pair<Track, Tracker>>()) }
 
     // KMK -->

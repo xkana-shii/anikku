@@ -101,6 +101,7 @@ import eu.kanade.presentation.util.tvMediaPlayAction
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.source.isIncognitoModeEnabled
@@ -133,8 +134,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -492,8 +491,8 @@ private fun MangaScreenSmallImpl(
     val tvStartResumeFocusRequester = remember { FocusRequester() }
 
     // KMK -->
-    val uiPreferences = Injekt.get<UiPreferences>()
-    val relatedMangasEnabled by Injekt.get<SourcePreferences>().relatedMangas().collectAsState()
+    val uiPreferences = rememberGraph { uiPreferences }
+    val relatedMangasEnabled by rememberGraph { sourcePreferences }.relatedMangas().collectAsState()
     val expandRelatedMangas by uiPreferences.expandRelatedMangas().collectAsState()
     val showRelatedMangasInOverflow by uiPreferences.relatedMangasInOverflow().collectAsState()
 
@@ -1094,8 +1093,8 @@ private fun MangaScreenLargeImpl(
     val tvStartResumeFocusRequester = remember { FocusRequester() }
 
     // KMK -->
-    val uiPreferences = Injekt.get<UiPreferences>()
-    val relatedMangasEnabled by Injekt.get<SourcePreferences>().relatedMangas().collectAsState()
+    val uiPreferences = rememberGraph { uiPreferences }
+    val relatedMangasEnabled by rememberGraph { sourcePreferences }.relatedMangas().collectAsState()
     val expandRelatedMangas by uiPreferences.expandRelatedMangas().collectAsState()
     val showRelatedMangasInOverflow by uiPreferences.relatedMangasInOverflow().collectAsState()
 

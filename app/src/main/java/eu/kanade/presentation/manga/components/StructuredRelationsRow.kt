@@ -42,6 +42,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.manga.interactor.GetStructuredRelations
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.util.system.openInBrowser
@@ -64,14 +65,14 @@ import uy.kohesive.injekt.api.get
 fun StructuredRelationsRow(anime: Manga, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val navigator = LocalNavigator.currentOrThrow
-    val trackerManager = remember { Injekt.get<TrackerManager>() }
-    val trackPreferences = remember { Injekt.get<TrackPreferences>() }
+    val trackerManager = rememberGraph { trackerManager }
+    val trackPreferences = rememberGraph { trackPreferences }
     val tracks by remember(anime.id) { Injekt.get<GetTracks>().subscribe(anime.id) }.collectAsState(null)
     val preferred by remember { trackPreferences.preferredTrackerForAnime().changes() }.collectAsState("")
     val priority by remember { trackPreferences.priorityTrackerId().changes() }
         .collectAsState(trackPreferences.priorityTrackerId().get())
     val loggedInTrackers by remember { trackerManager.loggedInTrackersFlow() }.collectAsState(emptyList())
-    val library by remember { Injekt.get<MangaRepository>().getLibraryMangaAsFlow() }.collectAsState(emptyList())
+    val library by rememberGraph { mangaRepository.getLibraryMangaAsFlow() }.collectAsState(emptyList())
     val libraryIds = remember(library) { library.map { it.manga.id }.toSet() }
     val bindings = tracks.orEmpty()
     val canLoad = bindings.any { track ->

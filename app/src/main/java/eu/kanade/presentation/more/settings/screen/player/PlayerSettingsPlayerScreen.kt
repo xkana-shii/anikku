@@ -12,6 +12,7 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.torrentServer.TorrentServerPreferences
 import eu.kanade.tachiyomi.ui.player.AMNIS
 import eu.kanade.tachiyomi.ui.player.JUST_PLAYER
@@ -40,7 +41,6 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.text.NumberFormat
 
@@ -54,11 +54,11 @@ object PlayerSettingsPlayerScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val playerPreferences = remember { Injekt.get<PlayerPreferences>() }
-        val basePreferences = remember { Injekt.get<BasePreferences>() }
+        val playerPreferences = rememberGraph { playerPreferences }
+        val basePreferences = rememberGraph { basePreferences }
         val deviceSupportsPip = basePreferences.deviceHasPip()
-        val torrentServerPreferences = remember { Injekt.get<TorrentServerPreferences>() }
-        val localHttpServerHolder = remember { Injekt.get<LocalHttpServerHolder>() }
+        val torrentServerPreferences = rememberGraph { torrentServerPreferences }
+        val localHttpServerHolder = rememberGraph { localHttpServerHolder }
 
         return listOfNotNull(
             Preference.PreferenceItem.ListPreference(

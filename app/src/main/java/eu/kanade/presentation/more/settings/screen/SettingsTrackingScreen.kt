@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.data.track.bangumi.BangumiApi
 import eu.kanade.tachiyomi.data.track.myanimelist.MyAnimeListApi
 import eu.kanade.tachiyomi.data.track.shikimori.ShikimoriApi
 import eu.kanade.tachiyomi.data.track.simkl.SimklApi
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
@@ -72,7 +73,6 @@ import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 object SettingsTrackingScreen : SearchableSettings {
@@ -97,11 +97,11 @@ object SettingsTrackingScreen : SearchableSettings {
     override fun getPreferences(): List<Preference> {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val trackPreferences = remember { Injekt.get<TrackPreferences>() }
+        val trackPreferences = rememberGraph { trackPreferences }
         val priorityTrackerId by remember { trackPreferences.priorityTrackerId().changes() }
             .collectAsState(trackPreferences.getPriorityTrackerId() ?: 0L)
-        val trackerManager = remember { Injekt.get<TrackerManager>() }
-        val sourceManager = remember { Injekt.get<SourceManager>() }
+        val trackerManager = rememberGraph { trackerManager }
+        val sourceManager = rememberGraph { sourceManager }
 
         var dialog by remember { mutableStateOf<Any?>(null) }
         dialog?.run {

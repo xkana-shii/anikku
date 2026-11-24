@@ -4,6 +4,7 @@ import android.app.Activity
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.di.rememberGraph
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 

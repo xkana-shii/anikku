@@ -14,6 +14,7 @@ import eu.kanade.domain.connections.service.WebhookPreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
@@ -35,8 +36,8 @@ object SettingsWebhookScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val preferences = remember { Injekt.get<WebhookPreferences>() }
-        val categories by remember { Injekt.get<GetCategories>().subscribe() }.collectAsState(emptyList())
+        val preferences = rememberGraph { webhookPreferences }
+        val categories by rememberGraph { getCategories.subscribe() }.collectAsState(emptyList())
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
         var testing by remember { mutableStateOf(false) }

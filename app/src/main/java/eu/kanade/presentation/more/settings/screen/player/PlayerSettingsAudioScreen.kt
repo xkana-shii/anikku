@@ -3,18 +3,17 @@ package eu.kanade.presentation.more.settings.screen.player
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.util.getInvalidLanguageError
 import eu.kanade.presentation.util.isLanguageListValid
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.player.settings.AudioChannels
 import eu.kanade.tachiyomi.ui.player.settings.AudioPreferences
 import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 object PlayerSettingsAudioScreen : SearchableSettings {
@@ -26,7 +25,7 @@ object PlayerSettingsAudioScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val audioPreferences = remember { Injekt.get<AudioPreferences>() }
+        val audioPreferences = rememberGraph { audioPreferences }
 
         val prefLangs = audioPreferences.preferredAudioLanguages()
         val pitchCorrection = audioPreferences.enablePitchCorrection()

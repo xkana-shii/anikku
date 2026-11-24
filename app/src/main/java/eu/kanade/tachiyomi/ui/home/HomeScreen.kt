@@ -54,6 +54,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
@@ -111,14 +112,14 @@ object HomeScreen : Screen() {
 
         // SY -->
         val scope = rememberCoroutineScope()
-        val alwaysShowLabel by remember {
-            Injekt.get<UiPreferences>().bottomBarLabels().asState(scope)
+        val alwaysShowLabel by rememberGraph {
+            uiPreferences.bottomBarLabels().asState(scope)
         }
         // SY <--
 
         val context = LocalContext.current
         val activity = context as? ComponentActivity
-        val preferences = Injekt.get<PreferenceStore>()
+        val preferences = rememberGraph { preferenceStore }
         val castManager = remember { CastManager(activity!!, preferences) }
 
         LaunchedEffect(Unit) {

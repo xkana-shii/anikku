@@ -19,6 +19,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.RelatedMangasContent
 import eu.kanade.presentation.browse.components.BrowseSourceSimpleToolbar
 import eu.kanade.presentation.components.BulkSelectionToolbar
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
@@ -37,7 +38,7 @@ fun RelatedMangasScreen(
     scope: CoroutineScope,
     successState: MangaViewModel.State.Success,
 ) {
-    val sourcePreferences: SourcePreferences = Injekt.get()
+    val sourcePreferences = rememberGraph { sourcePreferences }
     var displayMode by sourcePreferences.sourceDisplayMode().asState(scope)
 
     val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()

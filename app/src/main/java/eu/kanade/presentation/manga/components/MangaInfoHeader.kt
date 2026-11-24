@@ -93,6 +93,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.coil.useBackground
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import org.intellij.markdown.MarkdownElementTypes
@@ -113,8 +114,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
@@ -141,8 +140,8 @@ fun MangaInfoBox(
     // KMK <--
 ) {
     // KMK -->
-    val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo().collectAsState()
-    val topAlignCover by Injekt.get<UiPreferences>().topAlignCover().collectAsState()
+    val usePanoramaCover by rememberGraph { uiPreferences }.usePanoramaCoverMangaInfo().collectAsState()
+    val topAlignCover by rememberGraph { uiPreferences }.topAlignCover().collectAsState()
     // KMK <--
     Box(modifier = modifier) {
         // Backdrop
@@ -256,7 +255,7 @@ fun MangaActionRow(
     firstActionModifier: Modifier = Modifier,
 ) {
     // KMK -->
-    val libraryPreferences: LibraryPreferences = Injekt.get()
+    val libraryPreferences = rememberGraph { libraryPreferences }
     val restrictions = libraryPreferences.autoUpdateMangaRestrictions().get()
     val notSkipCompleted = ANIME_NON_COMPLETED !in restrictions || status != SManga.COMPLETED.toLong()
     val selectedInterval by remember(interval) { mutableIntStateOf(if (interval < 0) -interval else 0) }
@@ -370,7 +369,7 @@ fun ExpandableMangaDescription(
     modifier: Modifier = Modifier,
 ) {
     // KMK -->
-    val uiPreferences = Injekt.get<UiPreferences>()
+    val uiPreferences = rememberGraph { uiPreferences }
     val pureDarkMode = uiPreferences.themeDarkAmoled().get()
     // KMK <--
     Column(modifier = modifier) {
@@ -911,7 +910,7 @@ private fun MangaSummary(
     onEditNotesClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val preferences = remember { Injekt.get<UiPreferences>() }
+    val preferences = rememberGraph { uiPreferences }
     val loadImages = remember { preferences.imagesInDescription().get() }
     val animProgress by animateFloatAsState(
         targetValue = if (expanded) 1f else 0f,

@@ -39,6 +39,7 @@ import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
 import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.isTelevision
 import eu.kanade.tachiyomi.util.system.resolveTvUiEnabled
 import tachiyomi.presentation.core.util.LocalTvUiEnabled
@@ -52,7 +53,7 @@ fun TachiyomiTheme(
     amoled: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
-    val uiPreferences = Injekt.get<UiPreferences>()
+    val uiPreferences = rememberGraph { uiPreferences }
     val tvUiMode by uiPreferences.tvUiMode().collectAsState()
     val tvUiEnabled = resolveTvUiEnabled(tvUiMode, LocalContext.current.isTelevision())
     CompositionLocalProvider(LocalTvUiEnabled provides tvUiEnabled) {
@@ -77,7 +78,7 @@ fun TachiyomiTheme(
     if (seedColor == null) {
         TachiyomiTheme(appTheme, amoled, content)
     } else {
-        val uiPreferences = Injekt.get<UiPreferences>()
+        val uiPreferences = rememberGraph { uiPreferences }
         val isAmoled = amoled ?: uiPreferences.themeDarkAmoled().get()
         val tvUiMode by uiPreferences.tvUiMode().collectAsState()
         val tvUiEnabled = resolveTvUiEnabled(tvUiMode, LocalContext.current.isTelevision())

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import eu.kanade.core.preference.asState
 import eu.kanade.tachiyomi.data.connections.ConnectionsService
 import eu.kanade.tachiyomi.data.track.Tracker
+import eu.kanade.tachiyomi.di.rememberGraph
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.coroutines.CoroutineScope

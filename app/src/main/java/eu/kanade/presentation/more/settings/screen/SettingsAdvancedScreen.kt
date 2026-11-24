@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.MetadataUpdateJob
 import eu.kanade.tachiyomi.data.updater.AppUpdateJob
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.network.PREF_DOH_360
@@ -111,10 +112,10 @@ object SettingsAdvancedScreen : SearchableSettings {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
 
-        val basePreferences = remember { Injekt.get<BasePreferences>() }
-        val networkPreferences = remember { Injekt.get<NetworkPreferences>() }
-        val libraryPreferences = remember { Injekt.get<LibraryPreferences>() }
-        val exhPreferences = remember { Injekt.get<ExhPreferences>() }
+        val basePreferences = rememberGraph { basePreferences }
+        val networkPreferences = rememberGraph { networkPreferences }
+        val libraryPreferences = rememberGraph { libraryPreferences }
+        val exhPreferences = rememberGraph { exhPreferences }
 
         return listOf(
             Preference.PreferenceItem.TextPreference(
@@ -251,7 +252,7 @@ object SettingsAdvancedScreen : SearchableSettings {
         networkPreferences: NetworkPreferences,
     ): Preference.PreferenceGroup {
         val context = LocalContext.current
-        val networkHelper = remember { Injekt.get<NetworkHelper>() }
+        val networkHelper = rememberGraph { networkHelper }
 
         val userAgentPref = networkPreferences.defaultUserAgent()
         val userAgent by userAgentPref.collectAsState()
@@ -346,7 +347,7 @@ object SettingsAdvancedScreen : SearchableSettings {
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
         // KMK -->
-        val uiPreferences = remember { Injekt.get<UiPreferences>() }
+        val uiPreferences = rememberGraph { uiPreferences }
         // KMK <--
 
         return Preference.PreferenceGroup(
@@ -396,7 +397,7 @@ object SettingsAdvancedScreen : SearchableSettings {
         val uriHandler = LocalUriHandler.current
         val extensionInstallerPref = basePreferences.extensionInstaller()
         var shizukuMissing by rememberSaveable { mutableStateOf(false) }
-        val trustExtension = remember { Injekt.get<TrustExtension>() }
+        val trustExtension = rememberGraph { trustExtension }
 
         if (shizukuMissing) {
             val dismiss = { shizukuMissing = false }
@@ -598,8 +599,8 @@ object SettingsAdvancedScreen : SearchableSettings {
     private fun getDeveloperToolsGroup(): Preference.PreferenceGroup {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val exhPreferences = remember { Injekt.get<ExhPreferences>() }
-        val securityPreferences = remember { Injekt.get<SecurityPreferences>() }
+        val exhPreferences = rememberGraph { exhPreferences }
+        val securityPreferences = rememberGraph { securityPreferences }
         return Preference.PreferenceGroup(
             title = stringResource(SYMR.strings.developer_tools),
             preferenceItems = persistentListOf(

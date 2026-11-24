@@ -70,6 +70,7 @@ import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.di.assistedViewModel
+import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.player.PlayerViewModel.ExceptionWithStringResource
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.HosterState
@@ -522,7 +523,7 @@ private fun VideoList(
     onClickVideo: (Int, Int) -> Unit,
     getHosterList: () -> List<Hoster>?,
 ) {
-    val downloadManager = Injekt.get<DownloadManager>()
+    val downloadManager = rememberGraph { downloadManager }
     val clipboard: Clipboard = LocalClipboard.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
