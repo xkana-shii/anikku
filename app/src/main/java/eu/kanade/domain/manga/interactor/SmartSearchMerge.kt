@@ -18,19 +18,21 @@ import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MergedMangaReference
 import tachiyomi.i18n.sy.SYMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 /* ANK --> */ @Inject /* ANK <-- */
 class SmartSearchMerge(
-    private val getManga: GetManga = Injekt.get(),
-    private val getMergedReferencesById: GetMergedReferencesById = Injekt.get(),
-    private val insertMergedReference: InsertMergedReference = Injekt.get(),
-    private val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
-    private val deleteMangaById: DeleteMangaById = Injekt.get(),
-    private val deleteByMergeId: DeleteByMergeId = Injekt.get(),
-    private val getCategories: GetCategories = Injekt.get(),
-    private val setMangaCategories: SetMangaCategories = Injekt.get(),
+    private val getManga: GetManga,
+    private val getMergedReferencesById: GetMergedReferencesById,
+    private val insertMergedReference: InsertMergedReference,
+    private val networkToLocalManga: NetworkToLocalManga,
+    private val deleteMangaById: DeleteMangaById,
+    private val deleteByMergeId: DeleteByMergeId,
+    private val getCategories: GetCategories,
+    private val setMangaCategories: SetMangaCategories,
+    // ANK -->
+    private val application: Application,
+    // ANK <--
 ) {
     /**
      * @param originalMangaId ID of the existed merged entry or the original manga which will be used to create the new merged entry
@@ -38,7 +40,7 @@ class SmartSearchMerge(
      */
     suspend fun smartSearchMerge(manga: Manga, originalMangaId: Long): Manga {
         // KMK -->
-        val context = Injekt.get<Application>()
+        val context = application
         // KMK <--
         val originalManga = getManga.await(originalMangaId)
             ?: throw IllegalArgumentException(context.stringResource(SYMR.strings.merge_unknown_entry, originalMangaId))

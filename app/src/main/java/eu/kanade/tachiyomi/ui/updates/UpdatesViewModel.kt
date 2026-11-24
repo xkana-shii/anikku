@@ -60,7 +60,6 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.domain.updates.service.UpdatesPreferences
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.ZonedDateTime
 
@@ -82,6 +81,9 @@ class UpdatesViewModel(
     private val libraryUpdateStatus: LibraryUpdateStatus,
     val snackbarHostState: SnackbarHostState = SnackbarHostState(),
     downloadPreferences: DownloadPreferences,
+    // ANK -->
+    private val application: Application,
+    // ANK <--
 ) : StateViewModel<UpdatesViewModel.State>(State()) {
 
     private val _events: Channel<Event> = Channel(Int.MAX_VALUE)
@@ -228,7 +230,7 @@ class UpdatesViewModel(
     }
 
     fun updateLibrary(): Boolean {
-        val started = LibraryUpdateJob.startNow(Injekt.get<Application>())
+        val started = LibraryUpdateJob.startNow(application)
         viewModelScope.launch {
             _events.send(Event.LibraryUpdateTriggered(started))
         }
@@ -237,7 +239,7 @@ class UpdatesViewModel(
 
     fun cancelLibraryUpdate() {
         viewModelScope.launchIO {
-            LibraryUpdateJob.stop(Injekt.get<Application>())
+            LibraryUpdateJob.stop(application)
         }
     }
 

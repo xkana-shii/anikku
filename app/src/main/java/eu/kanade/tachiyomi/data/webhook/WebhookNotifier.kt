@@ -23,7 +23,6 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaMergeRepository
 import tachiyomi.domain.track.interactor.GetTracks
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -42,8 +41,8 @@ class WebhookNotifier(
     private val incognito: GetIncognitoState,
     private val categories: GetCategories,
     private val network: NetworkHelper,
-    private val tracks: GetTracks = Injekt.get(),
-    private val mangaMergeRepository: MangaMergeRepository = Injekt.get(),
+    private val tracks: GetTracks,
+    private val mangaMergeRepository: MangaMergeRepository,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
     private data class Message(val event: WebhookEvent, val anime: Manga?, val data: Map<String, String>)

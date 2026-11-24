@@ -18,7 +18,6 @@ import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.ank.AMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 /* ANK --> */ @Inject /* ANK <-- */
@@ -27,7 +26,10 @@ class RefreshTracks(
     private val trackerManager: TrackerManager,
     private val insertTrack: InsertTrack,
     private val syncEpisodeProgressWithTrack: SyncChapterProgressWithTrack,
-    private val preferences: TrackPreferences = Injekt.get(),
+    private val preferences: TrackPreferences,
+    // ANK -->
+    private val application: Application,
+    // ANK <--
 ) {
 
     /**
@@ -75,7 +77,7 @@ class RefreshTracks(
                                     null
                                 }
                                     ?.let {
-                                        val context = Injekt.get<Application>()
+                                        val context = application
                                         withUIContext {
                                             context.toast(context.stringResource(AMR.strings.sync_progress_from_trackers_up_to_episode, it))
                                         }

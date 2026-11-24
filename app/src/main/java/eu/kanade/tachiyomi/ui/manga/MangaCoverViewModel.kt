@@ -36,7 +36,8 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import uy.kohesive.injekt.Injekt
+import tachiyomi.source.local.image.LocalBackgroundManager
+import tachiyomi.source.local.image.LocalCoverManager
 import uy.kohesive.injekt.api.get
 
 /* ANK --> */ @AssistedInject /* ANK <-- */
@@ -51,6 +52,10 @@ class MangaCoverViewModel(
     private val backgroundCache: BackgroundCache,
     // <-- AY
     private val updateManga: UpdateManga,
+    // ANK -->
+    private val coverManager: LocalCoverManager,
+    private val backgroundManager: LocalBackgroundManager,
+    // ANK <--
 ) : StateViewModel<Manga?>(null) {
     // ANK -->
     @AssistedFactory
@@ -177,9 +182,9 @@ class MangaCoverViewModel(
                 try {
                     // AY -->
                     if (isCover) {
-                        manga.editCover(Injekt.get(), it, updateManga, coverCache)
+                        manga.editCover(coverManager, it, updateManga, coverCache)
                     } else {
-                        manga.editBackground(Injekt.get(), it, updateManga, backgroundCache)
+                        manga.editBackground(backgroundManager, it, updateManga, backgroundCache)
                     }
                     // <-- AY
                     notifyCoverUpdated(context)

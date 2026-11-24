@@ -6,15 +6,14 @@ import eu.kanade.presentation.util.parseCommaSeparatedList
 import eu.kanade.tachiyomi.ui.player.VideoTrack
 import eu.kanade.tachiyomi.ui.player.settings.AudioPreferences
 import eu.kanade.tachiyomi.ui.player.settings.SubtitlePreferences
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Locale
 import java.util.MissingResourceException
 
 /* ANK --> */ @Inject /* ANK <-- */
 class TrackSelect(
-    private val subtitlePreferences: SubtitlePreferences = Injekt.get(),
-    private val audioPreferences: AudioPreferences = Injekt.get(),
+    private val subtitlePreferences: SubtitlePreferences,
+    private val audioPreferences: AudioPreferences,
 ) {
     fun getPreferredTrackIndex(tracks: List<VideoTrack>, subtitle: Boolean = true): VideoTrack? {
         val prefLangs = if (subtitle) {

@@ -22,7 +22,6 @@ import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 /* ANK --> */
@@ -31,6 +30,9 @@ import uy.kohesive.injekt.api.get
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class BiometricTimesViewModel(
     private val preferences: SecurityPreferences,
+    // ANK -->
+    private val application: Application,
+    // ANK <--
 ) : StateViewModel<BiometricTimesScreenState>(BiometricTimesScreenState.Loading) {
 
     private val _events: Channel<BiometricTimesEvent> = Channel(Int.MAX_VALUE)
@@ -41,7 +43,7 @@ class BiometricTimesViewModel(
             // todo usecase
             preferences.authenticatorTimeRanges().changes()
                 .collectLatest { times ->
-                    val context = Injekt.get<Application>()
+                    val context = application
                     mutableState.update {
                         BiometricTimesScreenState.Success(
                             timeRanges = times.toList()

@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 import mihon.domain.upcoming.interactor.GetUpcomingManga
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.LocalDate
 import java.time.YearMonth
@@ -35,10 +34,10 @@ import java.time.YearMonth
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
 class UpcomingViewModel(
     private val getUpcomingManga: GetUpcomingManga,
+    // ANK -->
+    private val libraryPreferences: LibraryPreferences,
+    // ANK <--
 ) : StateViewModel<UpcomingViewModel.State>(State()) {
-    // KMK -->
-    private val libraryPreferences: LibraryPreferences = Injekt.get()
-    // KMK <--
 
     init {
         // ANK --> Runs only while the screen is started

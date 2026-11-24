@@ -113,7 +113,6 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import kotlin.random.Random
 import tachiyomi.domain.source.model.Source as DomainSource
@@ -152,6 +151,9 @@ class LibraryViewModel(
     // KMK -->
     private val smartSearchMerge: SmartSearchMerge,
     // KMK <--
+    // ANK -->
+    private val application: Application,
+    // ANK <--
 ) : StateViewModel<LibraryViewModel.State>(State()) {
 
     // SY -->
@@ -1160,7 +1162,7 @@ class LibraryViewModel(
         categories: Map<Long, String>,
     ): Boolean {
         val manga = libraryManga.manga
-        val context = Injekt.get<Application>()
+        val context = application
         val genres = manga.genre.orEmpty()
         val trackerValues = tracks.orEmpty().flatMap { track ->
             val service = trackerManager.get(track.trackerId)
@@ -1207,7 +1209,7 @@ class LibraryViewModel(
         val manga = libraryManga.manga
         val sourceIdString = manga.source.takeUnless { it == LocalSource.ID }?.toString()
         val genre = if (checkGenre) manga.genre.orEmpty() else emptyList()
-        val context = Injekt.get<Application>()
+        val context = application
         return queries.all { queryComponent ->
             when (queryComponent.excluded) {
                 false -> when (queryComponent) {

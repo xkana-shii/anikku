@@ -186,7 +186,6 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Calendar
 import kotlin.math.floor
@@ -275,6 +274,10 @@ class MangaViewModel(
     // AM (FILE_SIZE) -->
     storagePreferences: StoragePreferences,
     // <-- AM (FILE_SIZE)
+    // ANK -->
+    private val webhookNotifier: WebhookNotifier,
+    private val refreshTracksInteractor: RefreshTracks,
+    // ANK <--
 ) : StateViewModel<MangaViewModel.State>(State.Loading) {
     // ANK -->
     @AssistedFactory
@@ -897,7 +900,7 @@ class MangaViewModel(
             if (isFavorited) {
                 // Remove from library
                 if (updateManga.awaitUpdateFavorite(manga.id, false)) {
-                    Injekt.get<WebhookNotifier>().notify(WebhookEvent.LIBRARY_REMOVED, manga)
+                    webhookNotifier.notify(WebhookEvent.LIBRARY_REMOVED, manga)
                     // Remove covers and update last modified in db
                     if (manga.removeCovers() != manga) {
                         updateManga.awaitUpdateCoverLastModified(manga.id)
@@ -925,7 +928,7 @@ class MangaViewModel(
                     defaultCategory != null -> {
                         val result = updateManga.awaitUpdateFavorite(manga.id, true)
                         if (!result) return@launchIO
-                        Injekt.get<WebhookNotifier>().notify(WebhookEvent.LIBRARY_ADDED, manga)
+                        webhookNotifier.notify(WebhookEvent.LIBRARY_ADDED, manga)
                         moveMangaToCategory(defaultCategory)
                     }
 
@@ -933,7 +936,7 @@ class MangaViewModel(
                     defaultCategoryId == 0L || categories.isEmpty() -> {
                         val result = updateManga.awaitUpdateFavorite(manga.id, true)
                         if (!result) return@launchIO
-                        Injekt.get<WebhookNotifier>().notify(WebhookEvent.LIBRARY_ADDED, manga)
+                        webhookNotifier.notify(WebhookEvent.LIBRARY_ADDED, manga)
                         moveMangaToCategory(null)
                     }
 
@@ -1061,7 +1064,7 @@ class MangaViewModel(
 
         viewModelScope.launchIO {
             if (updateManga.awaitUpdateFavorite(manga.id, true)) {
-                Injekt.get<WebhookNotifier>().notify(WebhookEvent.LIBRARY_ADDED, manga)
+                webhookNotifier.notify(WebhookEvent.LIBRARY_ADDED, manga)
             }
         }
     }
@@ -1646,7 +1649,7 @@ class MangaViewModel(
         // ANK <--
         // AM -->
         skipCompleted: Boolean = false,
-        refreshTracks: RefreshTracks = Injekt.get(),
+        refreshTracks: RefreshTracks = refreshTracksInteractor,
     ): List<RefreshResult> {
         // <-- AM
         return refreshTracks.await(

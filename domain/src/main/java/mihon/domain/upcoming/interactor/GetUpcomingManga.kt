@@ -12,7 +12,6 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.ANIME_OUTSI
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaRepository
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.LocalDate
 import java.time.ZoneId
@@ -20,11 +19,11 @@ import java.time.ZoneId
 /* ANK --> */ @Inject /* ANK <-- */
 class GetUpcomingManga(
     private val mangaRepository: MangaRepository,
+    // ANK -->
+    private val libraryPreferences: LibraryPreferences,
+    private val getLibraryManga: GetLibraryManga,
+    // ANK <--
 ) {
-    // KMK -->
-    private val libraryPreferences: LibraryPreferences = Injekt.get()
-    private val getLibraryManga: GetLibraryManga = Injekt.get()
-    // KMK <--
 
     private val includedStatuses = setOf(
         SManga.ONGOING.toLong(),

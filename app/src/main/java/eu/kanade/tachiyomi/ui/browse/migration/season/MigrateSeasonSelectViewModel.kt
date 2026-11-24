@@ -39,7 +39,6 @@ import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import eu.kanade.domain.manga.model.toSManga as toSAnime
 import mihon.domain.manga.model.toDomainManga as toDomainAnime
@@ -54,6 +53,9 @@ class MigrateSeasonSelectViewModel(
     sourcePreferences: SourcePreferences,
     private val libraryPreferences: LibraryPreferences,
     private val getAnime: GetAnime,
+    // ANK -->
+    private val networkToLocalAnime: NetworkToLocalAnime,
+    // ANK <--
 ) : StateViewModel<MigrateSeasonSelectViewModel.State>(State()) {
     // ANK -->
     @AssistedFactory
@@ -83,7 +85,7 @@ class MigrateSeasonSelectViewModel(
             Pager(
                 config = PagingConfig(pageSize = 25),
                 pagingSourceFactory = {
-                    SeasonListPagingSource(/* ANK --> */source/* ANK <-- */) {
+                    SeasonListPagingSource(/* ANK --> */source, networkToLocalAnime/* ANK <-- */) {
                         source.getSeasonList(anime.toSAnime())
                     }
                 },
@@ -105,7 +107,7 @@ class MigrateSeasonSelectViewModel(
     private class SeasonListPagingSource(
         // ANK -->
         private val source: AnimeSource,
-        private val networkToLocalAnime: NetworkToLocalAnime = Injekt.get(),
+        private val networkToLocalAnime: NetworkToLocalAnime,
         // ANK <--
         private val loadSeasonList: suspend () -> List<SAnime>,
     ) : PagingSource<Int, /* ANK --> */ Pair<Anime, RaisedSearchMetadata?> /* ANK <-- */>() {

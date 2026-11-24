@@ -13,7 +13,6 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -22,6 +21,12 @@ import java.time.ZonedDateTime
 class UpdateManga(
     private val mangaRepository: MangaRepository,
     private val fetchInterval: FetchInterval,
+    // ANK -->
+    private val defaultCoverCache: CoverCache,
+    private val defaultBackgroundCache: BackgroundCache,
+    private val defaultLibraryPreferences: LibraryPreferences,
+    private val defaultDownloadManager: DownloadManager,
+    // ANK <--
 ) {
 
     suspend fun await(mangaUpdate: MangaUpdate): Boolean {
@@ -36,12 +41,12 @@ class UpdateManga(
         localManga: Manga,
         remoteManga: SManga,
         manualFetch: Boolean,
-        coverCache: CoverCache = Injekt.get(),
+        coverCache: CoverCache = defaultCoverCache,
         // AY -->
-        backgroundCache: BackgroundCache = Injekt.get(),
+        backgroundCache: BackgroundCache = defaultBackgroundCache,
         // <-- AY
-        libraryPreferences: LibraryPreferences = Injekt.get(),
-        downloadManager: DownloadManager = Injekt.get(),
+        libraryPreferences: LibraryPreferences = defaultLibraryPreferences,
+        downloadManager: DownloadManager = defaultDownloadManager,
     ): Boolean {
         val remoteTitle = try {
             remoteManga.title

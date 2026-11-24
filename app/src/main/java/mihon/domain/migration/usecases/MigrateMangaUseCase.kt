@@ -32,7 +32,6 @@ import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.InsertTrack
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
 
@@ -61,6 +60,9 @@ class MigrateMangaUseCase(
     private val getHistory: GetHistory,
     private val upsertHistory: UpsertHistory,
     // KMK <--
+    // ANK -->
+    private val webhookNotifier: WebhookNotifier,
+    // ANK <--
 ) {
     private val enhancedServices by lazy { trackerManager.trackers.filterIsInstance<EnhancedTracker>() }
 
@@ -235,7 +237,7 @@ class MigrateMangaUseCase(
             )
 
             if (updateManga.awaitAll(listOfNotNull(currentMangaUpdate, targetMangaUpdate))) {
-                Injekt.get<WebhookNotifier>().notify(
+                webhookNotifier.notify(
                     WebhookEvent.ANIME_MIGRATED,
                     current,
                     data = mapOf("target_title" to target.title),

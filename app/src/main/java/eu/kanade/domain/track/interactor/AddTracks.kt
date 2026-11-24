@@ -28,7 +28,6 @@ import tachiyomi.domain.season.interactor.GetAnimeSeasonsByParentId
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.i18n.ank.AMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.ZoneOffset
 import tachiyomi.domain.manga.model.Manga as Anime
@@ -43,6 +42,10 @@ class AddTracks(
     private val getAnimeSeasonsByParentId: GetAnimeSeasonsByParentId,
     private val sourceManager: SourceManager,
     // <-- AM
+    // ANK -->
+    private val application: Application,
+    private val getHistory: GetHistory,
+    // ANK <--
 ) {
 
     // TODO: update all trackers based on common data
@@ -91,7 +94,7 @@ class AddTracks(
                         }
 
                         if (track.startDate <= 0) {
-                            val firstReadChapterDate = Injekt.get<GetHistory>().await(mangaId)
+                            val firstReadChapterDate = getHistory.await(mangaId)
                                 .sortedBy { it.readAt }
                                 .firstOrNull()
                                 ?.readAt
@@ -112,7 +115,7 @@ class AddTracks(
                     syncChapterProgressWithTrack.await(mangaId, track, tracker)
                         // KMK -->
                         ?.let {
-                            val context = Injekt.get<Application>()
+                            val context = application
                             withUIContext {
                                 context.toast(context.stringResource(AMR.strings.sync_progress_from_trackers_up_to_episode, it))
                             }
@@ -178,7 +181,7 @@ class AddTracks(
                                         )
                                             // KMK -->
                                             ?.let {
-                                                val context = Injekt.get<Application>()
+                                                val context = application
                                                 withUIContext {
                                                     context.toast(context.stringResource(AMR.strings.sync_progress_from_trackers_up_to_episode, it))
                                                 }
