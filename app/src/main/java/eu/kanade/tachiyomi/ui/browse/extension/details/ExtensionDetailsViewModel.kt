@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.ui.browse.extension.details
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.domain.extension.interactor.ExtensionSourceItem
 import eu.kanade.domain.extension.interactor.GetExtensionSources
 import eu.kanade.domain.source.interactor.ToggleIncognito
@@ -28,19 +31,30 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class ExtensionDetailsViewModel(
-    pkgName: String,
-    context: Context,
-    private val network: NetworkHelper = Injekt.get(),
-    private val extensionManager: ExtensionManager = Injekt.get(),
-    private val getExtensionSources: GetExtensionSources = Injekt.get(),
-    private val toggleSource: ToggleSource = Injekt.get(),
-    private val toggleIncognito: ToggleIncognito = Injekt.get(),
-    private val preferences: SourcePreferences = Injekt.get(),
+    // ANK -->
+    @Assisted pkgName: String,
+    @Assisted context: Context,
+    // ANK <--
+    private val network: NetworkHelper,
+    private val extensionManager: ExtensionManager,
+    private val getExtensionSources: GetExtensionSources,
+    private val toggleSource: ToggleSource,
+    private val toggleIncognito: ToggleIncognito,
+    private val preferences: SourcePreferences,
 ) : StateViewModel<ExtensionDetailsViewModel.State>(State()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted pkgName: String,
+            @Assisted context: Context,
+        ): ExtensionDetailsViewModel
+    }
+    // ANK <--
 
     private val _events: Channel<ExtensionDetailsEvent> = Channel()
     val events: Flow<ExtensionDetailsEvent> = _events.receiveAsFlow()

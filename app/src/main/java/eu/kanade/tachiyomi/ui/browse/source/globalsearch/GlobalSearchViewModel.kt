@@ -1,11 +1,25 @@
 package eu.kanade.tachiyomi.ui.browse.source.globalsearch
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.source.CatalogueSource
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class GlobalSearchViewModel(
-    initialQuery: String = "",
-    initialExtensionFilter: String? = null,
-) : SearchViewModel(State(searchQuery = initialQuery)) {
+    // ANK -->
+    @Assisted initialQuery: String,
+    @Assisted initialExtensionFilter: String?,
+    deps: SearchViewModel.Dependencies,
+) : SearchViewModel(State(searchQuery = initialQuery), deps) {
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted initialQuery: String,
+            @Assisted initialExtensionFilter: String?,
+        ): GlobalSearchViewModel
+    }
+    // ANK <--
 
     init {
         extensionFilter = initialExtensionFilter

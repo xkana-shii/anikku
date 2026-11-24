@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.ioCoroutineScope
@@ -39,13 +40,37 @@ import uy.kohesive.injekt.api.get
 
 abstract class SearchViewModel(
     initialState: State = State(),
-    sourcePreferences: SourcePreferences = Injekt.get(),
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val extensionManager: ExtensionManager = Injekt.get(),
-    private val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
-    private val getManga: GetManga = Injekt.get(),
-    private val preferences: SourcePreferences = Injekt.get(),
+    sourcePreferences: SourcePreferences,
+    private val sourceManager: SourceManager,
+    private val extensionManager: ExtensionManager,
+    private val networkToLocalManga: NetworkToLocalManga,
+    private val getManga: GetManga,
+    private val preferences: SourcePreferences,
 ) : StateViewModel<SearchViewModel.State>(initialState) {
+
+    // ANK --> Subclasses receive the graph's dependencies as one parameter
+    @Inject
+    class Dependencies(
+        val sourcePreferences: SourcePreferences,
+        val sourceManager: SourceManager,
+        val extensionManager: ExtensionManager,
+        val networkToLocalManga: NetworkToLocalManga,
+        val getManga: GetManga,
+    )
+
+    constructor(
+        initialState: State,
+        deps: Dependencies,
+    ) : this(
+        initialState,
+        deps.sourcePreferences,
+        deps.sourceManager,
+        deps.extensionManager,
+        deps.networkToLocalManga,
+        deps.getManga,
+        deps.sourcePreferences,
+    )
+    // ANK <--
 
     // ANK --> Shared IO pool: a dedicated executor was never closed and leaked its threads (mihonapp/mihon#4036)
     private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)

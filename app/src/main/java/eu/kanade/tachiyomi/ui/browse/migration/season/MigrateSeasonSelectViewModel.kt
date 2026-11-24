@@ -15,6 +15,9 @@ import androidx.paging.PagingState
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.util.StateViewModel
@@ -42,13 +45,24 @@ import eu.kanade.domain.manga.model.toSManga as toSAnime
 import mihon.domain.manga.model.toDomainManga as toDomainAnime
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga as NetworkToLocalAnime
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class MigrateSeasonSelectViewModel(
-    private val anime: Anime,
-    sourceManager: SourceManager = Injekt.get(),
-    sourcePreferences: SourcePreferences = Injekt.get(),
-    private val libraryPreferences: LibraryPreferences = Injekt.get(),
-    private val getAnime: GetAnime = Injekt.get(),
+    // ANK -->
+    @Assisted private val anime: Anime,
+    // ANK <--
+    sourceManager: SourceManager,
+    sourcePreferences: SourcePreferences,
+    private val libraryPreferences: LibraryPreferences,
+    private val getAnime: GetAnime,
 ) : StateViewModel<MigrateSeasonSelectViewModel.State>(State()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted anime: Anime,
+        ): MigrateSeasonSelectViewModel
+    }
+    // ANK <--
 
     var displayMode by sourcePreferences.sourceDisplayMode().asState(viewModelScope)
     val source = sourceManager.getOrStub(anime.source)

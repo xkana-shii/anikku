@@ -61,11 +61,15 @@ import com.google.android.gms.cast.MediaQueueItem
 import com.google.android.gms.cast.MediaStatus
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.common.images.WebImage
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.player.PlayerViewModel.ExceptionWithStringResource
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.HosterState
@@ -115,8 +119,8 @@ class EpisodeOptionsDialogScreen(
 
     @Composable
     override fun Content() {
-        val sm = viewModel {
-            EpisodeOptionsDialogViewModel(
+        val sm = assistedViewModel {
+            episodeOptionsDialogViewModelFactory.create(
                 episodeId = episodeId,
                 animeId = animeId,
                 sourceId = sourceId,
@@ -153,12 +157,27 @@ class EpisodeOptionsDialogScreen(
     }
 }
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class EpisodeOptionsDialogViewModel(
-    episodeId: Long,
-    animeId: Long,
-    sourceId: Long,
+    // ANK -->
+    @Assisted episodeId: Long,
+    @Assisted animeId: Long,
+    @Assisted sourceId: Long,
+    private val sourceManager: SourceManager,
+    getEpisode: GetEpisode,
+    getAnime: GetAnime,
+    // ANK <--
 ) : ViewModel() {
-    private val sourceManager: SourceManager = Injekt.get()
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted episodeId: Long,
+            @Assisted animeId: Long,
+            @Assisted sourceId: Long,
+        ): EpisodeOptionsDialogViewModel
+    }
+    // ANK <--
 
     private val _hosterState = MutableStateFlow<Result<List<HosterState>>?>(null)
     val hosterState = _hosterState.asStateFlow()
@@ -187,8 +206,10 @@ class EpisodeOptionsDialogViewModel(
         val hasFoundPreferredVideo = AtomicBoolean(false)
 
         viewModelScope.launchIO {
-            val episode = Injekt.get<GetEpisode>().await(episodeId)!!
-            val anime = Injekt.get<GetAnime>().await(animeId)!!
+            // ANK -->
+            val episode = getEpisode.await(episodeId)!!
+            val anime = getAnime.await(animeId)!!
+            // ANK <--
             val source = sourceManager.getOrStub(sourceId)
 
             _episode.update { _ -> episode }

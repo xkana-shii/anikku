@@ -6,12 +6,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen
@@ -46,7 +46,7 @@ class RecommendsScreen(private val args: Args) : Screen() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { RecommendsViewModel(args) }
+        val screenModel = assistedViewModel { recommendsViewModelFactory.create(args) }
         val state by screenModel.state.collectAsState()
 
         // KMK -->

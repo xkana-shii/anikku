@@ -1,6 +1,9 @@
 package exh.recs
 
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel
 import exh.metadata.metadata.RaisedSearchMetadata
@@ -17,19 +20,38 @@ import kotlinx.coroutines.runBlocking
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class BrowseRecommendsViewModel(
-    private val args: BrowseRecommendsScreen.Args,
-    private val getManga: GetManga = Injekt.get(),
+    // ANK -->
+    @Assisted private val args: BrowseRecommendsScreen.Args,
+    // ANK <--
+    private val getManga: GetManga,
+    // ANK -->
+    deps: BrowseSourceViewModel.Dependencies,
+    // ANK <--
 ) : BrowseSourceViewModel(
     sourceId = when (args) {
         is BrowseRecommendsScreen.Args.SingleSourceManga -> args.sourceId
         is BrowseRecommendsScreen.Args.MergedSourceMangas -> args.results.recAssociatedSourceId ?: RECOMMENDS_SOURCE
     },
     listingQuery = null,
+    // ANK -->
+    filtersJson = null,
+    savedSearch = null,
+    deps = deps,
+    // ANK <--
 ) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted args: BrowseRecommendsScreen.Args,
+        ): BrowseRecommendsViewModel
+    }
+    // ANK <--
+
     private var manga: Manga? = null
 
     init {

@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.webview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.util.AssistContentScreen
@@ -11,6 +10,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.webview.WebViewScreenContent
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
+import eu.kanade.tachiyomi.di.assistedViewModel
 import tachiyomi.core.common.util.lang.launchIO
 
 class WebViewScreen(
@@ -27,7 +27,7 @@ class WebViewScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
-        val screenModel = viewModel { WebViewViewModel(sourceId) }
+        val screenModel = assistedViewModel { webViewViewModelFactory.create(sourceId) }
 
         WebViewScreenContent(
             onNavigateUp = { navigator.pop() },

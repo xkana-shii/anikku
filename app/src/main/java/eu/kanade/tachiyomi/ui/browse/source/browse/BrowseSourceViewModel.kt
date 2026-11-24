@@ -15,6 +15,10 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.Inject
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.manga.interactor.UpdateManga
@@ -85,50 +89,129 @@ import tachiyomi.domain.source.repository.SourcePagingSource
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import xyz.nulldev.ts.api.http.serializer.FilterSerializer
 import java.time.Instant
 import eu.kanade.tachiyomi.animesource.model.AnimeFilter as SourceModelFilter
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 open class BrowseSourceViewModel(
     /* KMK --> */
-    protected /* KMK <-- */ val sourceId: Long,
-    listingQuery: String?,
+    // ANK -->
+    @Assisted protected /* KMK <-- */ val sourceId: Long,
+    @Assisted listingQuery: String?,
+    // ANK <--
     // SY -->
-    private val filtersJson: String? = null,
-    private val savedSearch: Long? = null,
+    // ANK -->
+    @Assisted private val filtersJson: String?,
+    @Assisted private val savedSearch: Long?,
+    // ANK <--
     // SY <--
-    private val sourceManager: SourceManager = Injekt.get(),
-    sourcePreferences: SourcePreferences = Injekt.get(),
-    private val libraryPreferences: LibraryPreferences = Injekt.get(),
-    private val coverCache: CoverCache = Injekt.get(),
+    private val sourceManager: SourceManager,
+    sourcePreferences: SourcePreferences,
+    private val libraryPreferences: LibraryPreferences,
+    private val coverCache: CoverCache,
     // AY -->
-    private val backgroundCache: BackgroundCache = Injekt.get(),
+    private val backgroundCache: BackgroundCache,
     // <-- AY
-    private val getRemoteManga: GetRemoteManga = Injekt.get(),
-    private val getDuplicateLibraryManga: GetDuplicateLibraryManga = Injekt.get(),
-    private val getCategories: GetCategories = Injekt.get(),
-    private val setMangaCategories: SetMangaCategories = Injekt.get(),
-    private val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags = Injekt.get(),
-    private val getManga: GetManga = Injekt.get(),
-    private val updateManga: UpdateManga = Injekt.get(),
-    private val addTracks: AddTracks = Injekt.get(),
-    private val getIncognitoState: GetIncognitoState = Injekt.get(),
+    private val getRemoteManga: GetRemoteManga,
+    private val getDuplicateLibraryManga: GetDuplicateLibraryManga,
+    private val getCategories: GetCategories,
+    private val setMangaCategories: SetMangaCategories,
+    private val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags,
+    private val getManga: GetManga,
+    private val updateManga: UpdateManga,
+    private val addTracks: AddTracks,
+    private val getIncognitoState: GetIncognitoState,
     // KMK -->
-    private val toggleIncognito: ToggleIncognito = Injekt.get(),
-    private val extensionManager: ExtensionManager = Injekt.get(),
-    private val syncChaptersWithSource: SyncChaptersWithSource = Injekt.get(),
-    val snackbarHostState: SnackbarHostState = SnackbarHostState(),
+    private val toggleIncognito: ToggleIncognito,
+    private val extensionManager: ExtensionManager,
+    private val syncChaptersWithSource: SyncChaptersWithSource,
     // KMK <--
 
     // SY -->
-    uiPreferences: UiPreferences = Injekt.get(),
-    private val deleteSavedSearchById: DeleteSavedSearchById = Injekt.get(),
-    private val insertSavedSearch: InsertSavedSearch = Injekt.get(),
-    private val getExhSavedSearch: GetExhSavedSearch = Injekt.get(),
+    uiPreferences: UiPreferences,
+    private val deleteSavedSearchById: DeleteSavedSearchById,
+    private val insertSavedSearch: InsertSavedSearch,
+    private val getExhSavedSearch: GetExhSavedSearch,
     // SY <--
 ) : StateViewModel<BrowseSourceViewModel.State>(State(Listing.valueOf(listingQuery))) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted sourceId: Long,
+            @Assisted listingQuery: String?,
+            @Assisted filtersJson: String?,
+            @Assisted savedSearch: Long?,
+        ): BrowseSourceViewModel
+    }
+    // ANK <--
+
+    // ANK --> Subclasses receive the graph's dependencies as one parameter
+    @Inject
+    class Dependencies(
+        val sourceManager: SourceManager,
+        val sourcePreferences: SourcePreferences,
+        val libraryPreferences: LibraryPreferences,
+        val coverCache: CoverCache,
+        val backgroundCache: BackgroundCache,
+        val getRemoteManga: GetRemoteManga,
+        val getDuplicateLibraryManga: GetDuplicateLibraryManga,
+        val getCategories: GetCategories,
+        val setMangaCategories: SetMangaCategories,
+        val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags,
+        val getManga: GetManga,
+        val updateManga: UpdateManga,
+        val addTracks: AddTracks,
+        val getIncognitoState: GetIncognitoState,
+        val toggleIncognito: ToggleIncognito,
+        val extensionManager: ExtensionManager,
+        val syncChaptersWithSource: SyncChaptersWithSource,
+        val uiPreferences: UiPreferences,
+        val deleteSavedSearchById: DeleteSavedSearchById,
+        val insertSavedSearch: InsertSavedSearch,
+        val getExhSavedSearch: GetExhSavedSearch,
+    )
+
+    constructor(
+        sourceId: Long,
+        listingQuery: String?,
+        filtersJson: String?,
+        savedSearch: Long?,
+        deps: Dependencies,
+    ) : this(
+        sourceId,
+        listingQuery,
+        filtersJson,
+        savedSearch,
+        deps.sourceManager,
+        deps.sourcePreferences,
+        deps.libraryPreferences,
+        deps.coverCache,
+        deps.backgroundCache,
+        deps.getRemoteManga,
+        deps.getDuplicateLibraryManga,
+        deps.getCategories,
+        deps.setMangaCategories,
+        deps.setMangaDefaultChapterFlags,
+        deps.getManga,
+        deps.updateManga,
+        deps.addTracks,
+        deps.getIncognitoState,
+        deps.toggleIncognito,
+        deps.extensionManager,
+        deps.syncChaptersWithSource,
+        deps.uiPreferences,
+        deps.deleteSavedSearchById,
+        deps.insertSavedSearch,
+        deps.getExhSavedSearch,
+    )
+    // ANK <--
+
+    // ANK --> Created here so the graph does not need a binding for them
+    val snackbarHostState = SnackbarHostState()
+    // ANK <--
 
     var displayMode by sourcePreferences.sourceDisplayMode().asState(viewModelScope)
 

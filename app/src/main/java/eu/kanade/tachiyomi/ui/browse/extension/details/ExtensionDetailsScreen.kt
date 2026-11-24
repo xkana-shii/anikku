@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.ExtensionDetailsScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.collectStateWithLifecycle
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import kotlinx.coroutines.flow.collectLatest
@@ -22,7 +22,7 @@ data class ExtensionDetailsScreen(
     @Composable
     override fun Content() {
         val context = LocalContext.current
-        val screenModel = viewModel { ExtensionDetailsViewModel(pkgName = pkgName, context = context) }
+        val screenModel = assistedViewModel { extensionDetailsViewModelFactory.create(pkgName = pkgName, context = context) }
         // ANK -->
         val state by screenModel.collectStateWithLifecycle()
         // ANK <--

@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.ui.webview
 
 import android.content.Context
 import androidx.core.net.toUri
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.more.stats.StatsScreenState
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -14,14 +17,24 @@ import logcat.LogPriority
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class WebViewViewModel(
-    val sourceId: Long?,
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val network: NetworkHelper = Injekt.get(),
+    // ANK -->
+    @Assisted val sourceId: Long?,
+    // ANK <--
+    private val sourceManager: SourceManager,
+    private val network: NetworkHelper,
 ) : StateViewModel<StatsScreenState>(StatsScreenState.Loading) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted sourceId: Long?,
+        ): WebViewViewModel
+    }
+    // ANK <--
 
     var headers = emptyMap<String, String>()
 

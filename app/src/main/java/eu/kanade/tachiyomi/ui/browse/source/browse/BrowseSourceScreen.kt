@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.core.util.ifSourcesLoaded
@@ -63,6 +62,7 @@ import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.TvInitialFocusScreen
 import eu.kanade.presentation.util.isTvUi
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.ConfigurableSource
@@ -117,8 +117,8 @@ data class BrowseSourceScreen(
             return
         }
 
-        val screenModel = viewModel {
-            BrowseSourceViewModel(
+        val screenModel = assistedViewModel {
+            browseSourceViewModelFactory.create(
                 sourceId = sourceId,
                 listingQuery = listingQuery,
                 // SY -->

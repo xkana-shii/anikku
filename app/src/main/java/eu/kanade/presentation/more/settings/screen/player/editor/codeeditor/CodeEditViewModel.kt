@@ -7,6 +7,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.viewModelScope
 import animiru.feature.mpvfiles.MpvConfig.Companion.MPV_DIR
 import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,15 +21,26 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.aniyomi.AYMR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.FileOutputStream
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class CodeEditViewModel(
-    private val context: Context,
-    private val filePath: String,
-    private val storageManager: StorageManager = Injekt.get(),
+    // ANK -->
+    @Assisted private val context: Context,
+    @Assisted private val filePath: String,
+    // ANK <--
+    private val storageManager: StorageManager,
 ) : StateViewModel<CodeEditScreenState>(CodeEditScreenState.Loading) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted context: Context,
+            @Assisted filePath: String,
+        ): CodeEditViewModel
+    }
+    // ANK <--
+
     private val _hasModified = MutableStateFlow(false)
     val hasModified = _hasModified.asStateFlow()
 

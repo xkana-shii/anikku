@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.ui.download
 import android.view.MenuItem
 import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.navigator.Navigator
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.DownloadManager
@@ -18,15 +21,24 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class DownloadQueueViewModel(
-    private val downloadManager: DownloadManager = Injekt.get(),
+    private val downloadManager: DownloadManager,
     // KMK -->
-    private val navigator: Navigator? = null,
+    // ANK -->
+    @Assisted private val navigator: Navigator?,
+    // ANK <--
     // KMK <--
 ) : StateViewModel<List<DownloadHeaderItem>>(emptyList()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted navigator: Navigator?,
+        ): DownloadQueueViewModel
+    }
+    // ANK <--
 
     lateinit var controllerBinding: DownloadListBinding
 

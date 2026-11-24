@@ -24,6 +24,9 @@ import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.core.preference.asState
 import eu.kanade.core.util.addOrRemove
 import eu.kanade.core.util.insertSeparators
@@ -189,86 +192,106 @@ import java.util.Calendar
 import kotlin.math.floor
 import androidx.compose.runtime.State as RuntimeState
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class MangaViewModel(
-    private val context: Context,
-    private val lifecycle: Lifecycle,
-    private val mangaId: Long,
+    // ANK -->
+    @Assisted private val context: Context,
+    @Assisted private val lifecycle: Lifecycle,
+    @Assisted private val mangaId: Long,
+    // ANK <--
     // SY -->
     /** If it is opened from Source then it will auto expand the manga description */
-    private val isFromSource: Boolean,
-    private val smartSearched: Boolean,
+    // ANK -->
+    @Assisted private val isFromSource: Boolean,
+    @Assisted private val smartSearched: Boolean,
+    // ANK <--
     // SY <--
-    downloadPreferences: DownloadPreferences = Injekt.get(),
-    private val libraryPreferences: LibraryPreferences = Injekt.get(),
-    private val trackPreferences: TrackPreferences = Injekt.get(),
+    downloadPreferences: DownloadPreferences,
+    private val libraryPreferences: LibraryPreferences,
+    private val trackPreferences: TrackPreferences,
     // AY -->
-    internal val playerPreferences: PlayerPreferences = Injekt.get(),
-    internal val gesturePreferences: GesturePreferences = Injekt.get(),
+    internal val playerPreferences: PlayerPreferences,
+    internal val gesturePreferences: GesturePreferences,
     // <-- AY
     // KMK -->
-    private val uiPreferences: UiPreferences = Injekt.get(),
-    private val sourcePreferences: SourcePreferences = Injekt.get(),
-    private val downloadProvider: DownloadProvider = Injekt.get(),
+    private val uiPreferences: UiPreferences,
+    private val sourcePreferences: SourcePreferences,
+    private val downloadProvider: DownloadProvider,
     // KMK <--
-    private val trackerManager: TrackerManager = Injekt.get(),
-    private val trackChapter: TrackChapter = Injekt.get(),
-    private val downloadManager: DownloadManager = Injekt.get(),
-    private val downloadCache: DownloadCache = Injekt.get(),
+    private val trackerManager: TrackerManager,
+    private val trackChapter: TrackChapter,
+    private val downloadManager: DownloadManager,
+    private val downloadCache: DownloadCache,
     // AY -->
-    private val getMangaAndChaptersAndSeasons: GetMangaWithChaptersAndSeasons = Injekt.get(),
+    private val getMangaAndChaptersAndSeasons: GetMangaWithChaptersAndSeasons,
     // <-- AY
     // SY -->
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val getManga: GetManga = Injekt.get(),
-    private val getMergedChaptersByMangaId: GetMergedChaptersByMangaId = Injekt.get(),
-    private val getMergedMangaById: GetMergedMangaById = Injekt.get(),
-    private val getMergedReferencesById: GetMergedReferencesById = Injekt.get(),
+    private val sourceManager: SourceManager,
+    private val getManga: GetManga,
+    private val getMergedChaptersByMangaId: GetMergedChaptersByMangaId,
+    private val getMergedMangaById: GetMergedMangaById,
+    private val getMergedReferencesById: GetMergedReferencesById,
     // KMK -->
-    private val smartSearchMerge: SmartSearchMerge = Injekt.get(),
+    private val smartSearchMerge: SmartSearchMerge,
     // KMK <--
-    private val updateMergedSettings: UpdateMergedSettings = Injekt.get(),
-    private val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
-    private val deleteMergeById: DeleteMergeById = Injekt.get(),
-    private val setCustomMangaInfo: SetCustomMangaInfo = Injekt.get(),
+    private val updateMergedSettings: UpdateMergedSettings,
+    private val networkToLocalManga: NetworkToLocalManga,
+    private val deleteMergeById: DeleteMergeById,
+    private val setCustomMangaInfo: SetCustomMangaInfo,
     // SY <--
-    private val getDuplicateLibraryManga: GetDuplicateLibraryManga = Injekt.get(),
-    private val getAvailableScanlators: GetAvailableScanlators = Injekt.get(),
-    private val getExcludedScanlators: GetExcludedScanlators = Injekt.get(),
-    private val setExcludedScanlators: SetExcludedScanlators = Injekt.get(),
-    private val setMangaChapterFlags: SetMangaChapterFlags = Injekt.get(),
-    private val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags = Injekt.get(),
+    private val getDuplicateLibraryManga: GetDuplicateLibraryManga,
+    private val getAvailableScanlators: GetAvailableScanlators,
+    private val getExcludedScanlators: GetExcludedScanlators,
+    private val setExcludedScanlators: SetExcludedScanlators,
+    private val setMangaChapterFlags: SetMangaChapterFlags,
+    private val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags,
     // AY -->
-    private val setAnimeSeasonFlags: SetAnimeSeasonFlags = Injekt.get(),
-    private val setAnimeDefaultSeasonFlags: SetAnimeDefaultSeasonFlags = Injekt.get(),
+    private val setAnimeSeasonFlags: SetAnimeSeasonFlags,
+    private val setAnimeDefaultSeasonFlags: SetAnimeDefaultSeasonFlags,
     // <-- AY
-    private val setReadStatus: SetReadStatus = Injekt.get(),
-    private val updateChapter: UpdateChapter = Injekt.get(),
-    private val updateManga: UpdateManga = Injekt.get(),
-    private val syncChaptersWithSource: SyncChaptersWithSource = Injekt.get(),
+    private val setReadStatus: SetReadStatus,
+    private val updateChapter: UpdateChapter,
+    private val updateManga: UpdateManga,
+    private val syncChaptersWithSource: SyncChaptersWithSource,
     // AY -->
-    private val syncSeasonsWithSource: SyncSeasonsWithSource = Injekt.get(),
+    private val syncSeasonsWithSource: SyncSeasonsWithSource,
     // <-- AY
-    private val getCategories: GetCategories = Injekt.get(),
-    private val getTracks: GetTracks = Injekt.get(),
-    private val addTracks: AddTracks = Injekt.get(),
-    private val setMangaCategories: SetMangaCategories = Injekt.get(),
-    private val mangaRepository: MangaRepository = Injekt.get(),
+    private val getCategories: GetCategories,
+    private val getTracks: GetTracks,
+    private val addTracks: AddTracks,
+    private val setMangaCategories: SetMangaCategories,
+    private val mangaRepository: MangaRepository,
     // AY -->
-    private val getEpisodesByAnimeId: GetEpisodesByAnimeId = Injekt.get(),
+    private val getEpisodesByAnimeId: GetEpisodesByAnimeId,
     // <-- AY
-    private val filterChaptersForDownload: FilterChaptersForDownload = Injekt.get(),
-    internal val setAnimeViewerFlags: SetAnimeViewerFlags = Injekt.get(),
-    val snackbarHostState: SnackbarHostState = SnackbarHostState(),
+    private val filterChaptersForDownload: FilterChaptersForDownload,
+    internal val setAnimeViewerFlags: SetAnimeViewerFlags,
     // KMK -->
-    private val deleteLibraryUpdateErrors: DeleteLibraryUpdateErrors = Injekt.get(),
-    private val insertLibraryUpdateErrors: InsertLibraryUpdateErrors = Injekt.get(),
-    private val insertLibraryUpdateErrorMessages: InsertLibraryUpdateErrorMessages = Injekt.get(),
-    private val deleteChaptersFromDb: DeleteChapters = Injekt.get(),
+    private val deleteLibraryUpdateErrors: DeleteLibraryUpdateErrors,
+    private val insertLibraryUpdateErrors: InsertLibraryUpdateErrors,
+    private val insertLibraryUpdateErrorMessages: InsertLibraryUpdateErrorMessages,
+    private val deleteChaptersFromDb: DeleteChapters,
     // KMK <--
     // AM (FILE_SIZE) -->
-    storagePreferences: StoragePreferences = Injekt.get(),
+    storagePreferences: StoragePreferences,
     // <-- AM (FILE_SIZE)
 ) : StateViewModel<MangaViewModel.State>(State.Loading) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted context: Context,
+            @Assisted lifecycle: Lifecycle,
+            @Assisted mangaId: Long,
+            @Assisted isFromSource: Boolean,
+            @Assisted smartSearched: Boolean,
+        ): MangaViewModel
+    }
+    // ANK <--
+
+    // ANK --> Created here so the graph does not need a binding for them
+    val snackbarHostState = SnackbarHostState()
+    // ANK <--
 
     private val successState: State.Success?
         get() = state.value as? State.Success

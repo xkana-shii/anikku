@@ -3,6 +3,9 @@ package exh.recs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.ioCoroutineScope
 import exh.recs.sources.RECOMMENDS_SOURCE
@@ -26,14 +29,24 @@ import mihon.domain.manga.model.toDomainManga
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 open class RecommendsViewModel(
-    private val args: RecommendsScreen.Args,
-    private val getManga: GetManga = Injekt.get(),
-    protected val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
+    // ANK -->
+    @Assisted private val args: RecommendsScreen.Args,
+    // ANK <--
+    private val getManga: GetManga,
+    protected val networkToLocalManga: NetworkToLocalManga,
 ) : StateViewModel<RecommendsViewModel.State>(State()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted args: RecommendsScreen.Args,
+        ): RecommendsViewModel
+    }
+    // ANK <--
 
     private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)
 

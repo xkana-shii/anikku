@@ -16,11 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
@@ -39,7 +39,7 @@ class SmartSearchScreen(
 
     @Composable
     override fun Content() {
-        val screenModel = viewModel { SmartSearchViewModel(sourceId, smartSearchConfig) }
+        val screenModel = assistedViewModel { smartSearchViewModelFactory.create(sourceId, smartSearchConfig) }
 
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.di
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
@@ -37,4 +38,14 @@ val LocalViewModelFactory = staticCompositionLocalOf<ViewModelProvider.Factory> 
 /** A ViewModel created by the graph and scoped to the current screen. */
 @Composable
 inline fun <reified VM : ViewModel> graphViewModel(): VM = viewModel(factory = LocalViewModelFactory.current)
+
+/**
+ * A ViewModel that takes screen arguments, created by its assisted factory and scoped to the current screen.
+ * [create] runs only when the screen's store has no instance yet, like `viewModel { }`.
+ */
+@Composable
+inline fun <reified VM : ViewModel> assistedViewModel(crossinline create: ViewModelFactories.() -> VM): VM {
+    val factories: ViewModelFactories = LocalContext.current.appGraph
+    return viewModel { factories.create() }
+}
 // ANK <--

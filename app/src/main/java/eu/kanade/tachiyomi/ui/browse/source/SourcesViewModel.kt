@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.ui.browse.source
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.interactor.GetEnabledSources
 import eu.kanade.domain.source.interactor.GetShowLatest
@@ -34,22 +37,31 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.util.TreeMap
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class SourcesViewModel(
-    getEnabledSources: GetEnabledSources = Injekt.get(),
-    private val toggleSource: ToggleSource = Injekt.get(),
-    private val toggleSourcePin: ToggleSourcePin = Injekt.get(),
+    getEnabledSources: GetEnabledSources,
+    private val toggleSource: ToggleSource,
+    private val toggleSourcePin: ToggleSourcePin,
     // SY -->
-    uiPreferences: UiPreferences = Injekt.get(),
-    getSourceCategories: GetSourceCategories = Injekt.get(),
-    getShowLatest: GetShowLatest = Injekt.get(),
-    private val setSourceCategories: SetSourceCategories = Injekt.get(),
-    val smartSearchConfig: SourcesScreen.SmartSearchConfig?,
+    uiPreferences: UiPreferences,
+    getSourceCategories: GetSourceCategories,
+    getShowLatest: GetShowLatest,
+    private val setSourceCategories: SetSourceCategories,
+    // ANK -->
+    @Assisted val smartSearchConfig: SourcesScreen.SmartSearchConfig?,
+    // ANK <--
     // SY <--
 ) : StateViewModel<SourcesViewModel.State>(State()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted smartSearchConfig: SourcesScreen.SmartSearchConfig?,
+        ): SourcesViewModel
+    }
+    // ANK <--
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()

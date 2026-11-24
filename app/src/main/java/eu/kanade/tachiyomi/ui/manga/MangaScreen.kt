@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -68,6 +67,7 @@ import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
@@ -153,8 +153,8 @@ class MangaScreen(
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         val lifecycleOwner = LocalLifecycleOwner.current
-        val screenModel = viewModel {
-            MangaViewModel(
+        val screenModel = assistedViewModel {
+            mangaViewModelFactory.create(
                 context = context,
                 lifecycle = lifecycleOwner.lifecycle,
                 mangaId = mangaId,
@@ -606,7 +606,7 @@ class MangaScreen(
                 )
             }
             MangaViewModel.Dialog.FullCover -> {
-                val sm = viewModel { MangaCoverViewModel(successState.manga.id) }
+                val sm = assistedViewModel { mangaCoverViewModelFactory.create(successState.manga.id) }
                 // ANK -->
                 val manga by sm.collectStateWithLifecycle()
                 // ANK <--

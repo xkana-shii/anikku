@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.CodeEditScreen
@@ -12,6 +11,7 @@ import eu.kanade.presentation.more.settings.screen.player.editor.components.Edit
 import eu.kanade.presentation.more.settings.screen.player.editor.components.FileCreateDialog
 import eu.kanade.presentation.more.settings.screen.player.editor.components.FileDeleteDialog
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.di.assistedViewModel
 
 object PlayerSettingsEditorScreen : Screen() {
 
@@ -19,7 +19,7 @@ object PlayerSettingsEditorScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { PlayerSettingsEditorViewModel(context) }
+        val screenModel = assistedViewModel { playerSettingsEditorViewModelFactory.create(context) }
 
         val state by screenModel.state.collectAsState()
         val dialog by screenModel.dialogShown.collectAsState()

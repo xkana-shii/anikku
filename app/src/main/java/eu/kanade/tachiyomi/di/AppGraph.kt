@@ -86,7 +86,7 @@ import tachiyomi.source.local.io.LocalSourceFileSystem
  * calling `Injekt.get` keep working and no singleton exists twice.
  */
 @DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class, InfrastructureBindings::class, DomainBindings::class])
-interface AppGraph : DomainGraph {
+interface AppGraph : DomainGraph, ViewModelFactories {
     val application: Application
     val viewModelFactory: AnikkuViewModelFactory
     val json: Json

@@ -9,6 +9,9 @@ import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.size.Size
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
@@ -36,21 +39,32 @@ import tachiyomi.i18n.aniyomi.AYMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class MangaCoverViewModel(
-    private val mangaId: Long,
-    private val getManga: GetManga = Injekt.get(),
-    private val imageSaver: ImageSaver = Injekt.get(),
-    private val coverCache: CoverCache = Injekt.get(),
+    // ANK -->
+    @Assisted private val mangaId: Long,
+    // ANK <--
+    private val getManga: GetManga,
+    private val imageSaver: ImageSaver,
+    private val coverCache: CoverCache,
     // AY -->
-    private val backgroundCache: BackgroundCache = Injekt.get(),
+    private val backgroundCache: BackgroundCache,
     // <-- AY
-    private val updateManga: UpdateManga = Injekt.get(),
-
-    val snackbarHostState: SnackbarHostState = SnackbarHostState(),
-    // AY -->
-    val pagerState: PagerState = PagerState(pageCount = { 2 }),
-    // <-- AY
+    private val updateManga: UpdateManga,
 ) : StateViewModel<Manga?>(null) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted mangaId: Long,
+        ): MangaCoverViewModel
+    }
+    // ANK <--
+
+    // ANK --> Created here so the graph does not need a binding for them
+    val snackbarHostState = SnackbarHostState()
+    val pagerState = PagerState(pageCount = { 2 })
+    // ANK <--
 
     // AY -->
     private val isCover: Boolean

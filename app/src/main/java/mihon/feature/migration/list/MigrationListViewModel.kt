@@ -2,6 +2,9 @@ package mihon.feature.migration.list
 
 import androidx.annotation.FloatRange
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.domain.anime.interactor.SyncSeasonsWithSource
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.manga.interactor.UpdateManga
@@ -45,27 +48,41 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class MigrationListViewModel(
-    mangaIds: Collection<Long>,
-    extraSearchQuery: String?,
+    // ANK -->
+    @Assisted mangaIds: Collection<Long>,
+    @Assisted extraSearchQuery: String?,
+    // ANK <--
     // KMK -->
-    runManually: Boolean = false,
+    // ANK -->
+    @Assisted runManually: Boolean,
+    // ANK <--
     // KMK <--
-    val preferences: SourcePreferences = Injekt.get(),
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val getManga: GetManga = Injekt.get(),
-    private val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
-    private val updateManga: UpdateManga = Injekt.get(),
-    private val syncChaptersWithSource: SyncChaptersWithSource = Injekt.get(),
+    val preferences: SourcePreferences,
+    private val sourceManager: SourceManager,
+    private val getManga: GetManga,
+    private val networkToLocalManga: NetworkToLocalManga,
+    private val updateManga: UpdateManga,
+    private val syncChaptersWithSource: SyncChaptersWithSource,
     // AY -->
-    private val syncSeasonsWithSource: SyncSeasonsWithSource = Injekt.get(),
+    private val syncSeasonsWithSource: SyncSeasonsWithSource,
     // <-- AY
-    private val getChaptersByMangaId: GetChaptersByMangaId = Injekt.get(),
-    private val migrateManga: MigrateMangaUseCase = Injekt.get(),
+    private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val migrateManga: MigrateMangaUseCase,
 ) : StateViewModel<MigrationListViewModel.State>(State()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted mangaIds: Collection<Long>,
+            @Assisted extraSearchQuery: String?,
+            @Assisted runManually: Boolean,
+        ): MigrationListViewModel
+    }
+    // ANK <--
 
     private val smartSearchEngine = SmartSourceSearchEngine(extraSearchQuery)
 

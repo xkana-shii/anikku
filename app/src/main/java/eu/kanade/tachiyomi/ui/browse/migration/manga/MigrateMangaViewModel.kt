@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.browse.migration.manga
 
 import androidx.compose.runtime.Immutable
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.core.util.addOrRemove
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.source.Source
@@ -19,14 +22,24 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+/* ANK --> */ @AssistedInject /* ANK <-- */
 class MigrateMangaViewModel(
-    private val sourceId: Long,
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val getFavorites: GetFavorites = Injekt.get(),
+    // ANK -->
+    @Assisted private val sourceId: Long,
+    // ANK <--
+    private val sourceManager: SourceManager,
+    private val getFavorites: GetFavorites,
 ) : StateViewModel<MigrateMangaViewModel.State>(State()) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            @Assisted sourceId: Long,
+        ): MigrateMangaViewModel
+    }
+    // ANK <--
 
     private val _events: Channel<MigrationMangaEvent> = Channel()
     val events: Flow<MigrationMangaEvent> = _events.receiveAsFlow()
