@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.ui.category.sources
 
 import androidx.compose.runtime.Immutable
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.source.interactor.CreateSourceCategory
 import eu.kanade.domain.source.interactor.DeleteSourceCategory
 import eu.kanade.domain.source.interactor.GetSourceCategories
 import eu.kanade.domain.source.interactor.RenameSourceCategory
+import eu.kanade.presentation.util.StateViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
@@ -25,13 +25,13 @@ class SourceCategoryScreenModel(
     private val createSourceCategory: CreateSourceCategory = Injekt.get(),
     private val renameSourceCategory: RenameSourceCategory = Injekt.get(),
     private val deleteSourceCategory: DeleteSourceCategory = Injekt.get(),
-) : StateScreenModel<SourceCategoryScreenState>(SourceCategoryScreenState.Loading) {
+) : StateViewModel<SourceCategoryScreenState>(SourceCategoryScreenState.Loading) {
 
     private val _events: Channel<SourceCategoryEvent> = Channel(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getSourceCategories.subscribe()
                 .collectLatest { categories ->
                     mutableState.update {
@@ -49,7 +49,7 @@ class SourceCategoryScreenModel(
      * @param name The name of the category to create.
      */
     fun createCategory(name: String) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             when (createSourceCategory.await(name)) {
                 is CreateSourceCategory.Result.InvalidName -> _events.send(SourceCategoryEvent.InvalidName)
                 else -> {}
@@ -63,7 +63,7 @@ class SourceCategoryScreenModel(
      * @param categories The list of categories to delete.
      */
     fun deleteCategory(categories: String) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             deleteSourceCategory.await(categories)
         }
     }
@@ -75,7 +75,7 @@ class SourceCategoryScreenModel(
      * @param categoryNew The new name of the category.
      */
     fun renameCategory(categoryOld: String, categoryNew: String) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             when (renameSourceCategory.await(categoryOld, categoryNew)) {
                 is CreateSourceCategory.Result.InvalidName -> _events.send(SourceCategoryEvent.InvalidName)
                 else -> {}

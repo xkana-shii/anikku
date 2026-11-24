@@ -4,13 +4,13 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.SnackbarHostState
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.size.Size
 import eu.kanade.domain.manga.interactor.UpdateManga
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.saver.Image
@@ -49,7 +49,7 @@ class MangaCoverScreenModel(
     // AY -->
     val pagerState: PagerState = PagerState(pageCount = { 2 }),
     // <-- AY
-) : StateScreenModel<Manga?>(null) {
+) : StateViewModel<Manga?>(null) {
 
     // AY -->
     private val isCover: Boolean
@@ -57,7 +57,7 @@ class MangaCoverScreenModel(
     // <-- AY
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getManga.subscribe(mangaId)
                 .collect { newManga -> mutableState.update { newManga } }
         }
@@ -76,7 +76,7 @@ class MangaCoverScreenModel(
             AYMR.strings.error_saving_background
         }
         // <-- AY
-        screenModelScope.launch {
+        viewModelScope.launch {
             try {
                 saveCoverInternal(context, temp = false)
                 snackbarHostState.showSnackbar(
@@ -101,7 +101,7 @@ class MangaCoverScreenModel(
             AYMR.strings.error_sharing_background
         }
         // <-- AY
-        screenModelScope.launch {
+        viewModelScope.launch {
             try {
                 val uri = saveCoverInternal(context, temp = true) ?: return@launch
                 withUIContext {
@@ -155,7 +155,7 @@ class MangaCoverScreenModel(
      */
     fun editCover(context: Context, data: Uri) {
         val manga = state.value ?: return
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             context.contentResolver.openInputStream(data)?.use {
                 try {
                     // AY -->
@@ -175,7 +175,7 @@ class MangaCoverScreenModel(
 
     fun deleteCustomCover(context: Context) {
         val mangaId = state.value?.id ?: return
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             try {
                 // AY -->
                 if (isCover) {
@@ -201,7 +201,7 @@ class MangaCoverScreenModel(
             AYMR.strings.background_updated
         }
         // <-- AY
-        screenModelScope.launch {
+        viewModelScope.launch {
             snackbarHostState.showSnackbar(
                 context.stringResource(updatedStringResource),
                 withDismissAction = true,
@@ -217,7 +217,7 @@ class MangaCoverScreenModel(
             AYMR.strings.notification_background_update_failed
         }
         // <-- AY
-        screenModelScope.launch {
+        viewModelScope.launch {
             snackbarHostState.showSnackbar(
                 context.stringResource(updateFailedStringResource),
                 withDismissAction = true,

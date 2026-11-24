@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.ui.storage
 
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import kotlinx.coroutines.flow.map
@@ -36,7 +36,7 @@ class MangaStorageScreenModel(
     getThumbnail = { manga.thumbnailUrl },
 ) {
     override fun deleteEntry(id: Long) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             val anime = getLibraries.await().find {
                 it.id == id
             }?.manga ?: return@launchNonCancellable

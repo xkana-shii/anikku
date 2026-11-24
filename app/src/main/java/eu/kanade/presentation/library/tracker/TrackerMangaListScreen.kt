@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.model.rememberScreenModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
@@ -57,7 +57,7 @@ class TrackerMangaListScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val model = rememberScreenModel { TrackerMangaListScreenModel() }
+        val model = viewModel { TrackerMangaListScreenModel() }
         val state by model.state.collectAsState()
         val scope = rememberCoroutineScope()
         val scrollStates = remember { mutableStateMapOf<Int, Pair<Int, Int>>() }

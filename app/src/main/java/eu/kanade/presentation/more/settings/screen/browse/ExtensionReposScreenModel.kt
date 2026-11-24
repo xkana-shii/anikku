@@ -1,10 +1,10 @@
 package eu.kanade.presentation.more.settings.screen.browse
 
 import androidx.compose.runtime.Immutable
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet
@@ -35,13 +35,13 @@ class ExtensionReposScreenModel(
     // KMK -->
     private val sourcePreferences: SourcePreferences = Injekt.get(),
     // KMK <--
-) : StateScreenModel<RepoScreenState>(RepoScreenState.Loading) {
+) : StateViewModel<RepoScreenState>(RepoScreenState.Loading) {
 
     private val _events: Channel<RepoEvent> = Channel(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getExtensionRepo.subscribeAll()
                 .collectLatest { repos ->
                     mutableState.update {
@@ -65,7 +65,7 @@ class ExtensionReposScreenModel(
                     }
                 }
             }
-            .launchIn(screenModelScope)
+            .launchIn(viewModelScope)
         // KMK <--
     }
 
@@ -75,7 +75,7 @@ class ExtensionReposScreenModel(
      * @param baseUrl The baseUrl of the repo to create.
      */
     fun createRepo(baseUrl: String) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             when (val result = createExtensionRepo.await(baseUrl)) {
                 CreateExtensionRepo.Result.Success -> extensionManager.findAvailableExtensions()
                 CreateExtensionRepo.Result.InvalidUrl -> _events.send(RepoEvent.InvalidUrl)
@@ -94,7 +94,7 @@ class ExtensionReposScreenModel(
      * @param newRepo The repo to insert
      */
     fun replaceRepo(newRepo: ExtensionRepo) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             replaceExtensionRepo.await(newRepo)
         }
     }
@@ -106,7 +106,7 @@ class ExtensionReposScreenModel(
         val status = state.value
 
         if (status is RepoScreenState.Success) {
-            screenModelScope.launchIO {
+            viewModelScope.launchIO {
                 updateExtensionRepo.awaitAll()
             }
         }
@@ -120,7 +120,7 @@ class ExtensionReposScreenModel(
         // Remove repo from disabled list
         enableRepo(baseUrl)
         // KMK <--
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             deleteExtensionRepo.await(baseUrl)
             extensionManager.findAvailableExtensions()
         }
@@ -146,7 +146,7 @@ class ExtensionReposScreenModel(
     }
 
     fun refreshExtensionList() {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             extensionManager.findAvailableExtensions()
         }
     }

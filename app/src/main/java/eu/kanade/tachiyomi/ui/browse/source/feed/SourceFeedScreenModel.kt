@@ -6,8 +6,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.interactor.GetExhSavedSearch
@@ -16,6 +15,7 @@ import eu.kanade.domain.source.interactor.ToggleIncognito
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.browse.SourceFeedUI
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.getPopularManga
@@ -86,7 +86,7 @@ open class SourceFeedScreenModel(
     private val extensionManager: ExtensionManager = Injekt.get(),
     sourcePreferences: SourcePreferences = Injekt.get(),
     // KMK <--
-) : StateScreenModel<SourceFeedState>(SourceFeedState()) {
+) : StateViewModel<SourceFeedState>(SourceFeedState()) {
 
     var source = sourceManager.getOrStub(sourceId)
 
@@ -94,7 +94,7 @@ open class SourceFeedScreenModel(
     private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)
     // ANK <--
 
-    val startExpanded by uiPreferences.expandFilters().asState(screenModelScope)
+    val startExpanded by uiPreferences.expandFilters().asState(viewModelScope)
 
     // KMK -->
     var incognitoMode = mutableStateOf(getIncognitoState.await(source.id))
@@ -102,7 +102,7 @@ open class SourceFeedScreenModel(
 
     init {
         // KMK -->
-        screenModelScope.launch {
+        viewModelScope.launch {
             var retry = 10
             while (source !is CatalogueSource && retry-- > 0) {
                 // Sometime source is late to load, so we need to wait a bit
@@ -122,7 +122,7 @@ open class SourceFeedScreenModel(
                     if (!it) sourcePreferences.lastUsedSource().set(source.id)
                     incognitoMode.value = it
                 }
-                .launchIn(screenModelScope)
+                .launchIn(viewModelScope)
             // KMK <--
             getFeedSavedSearchBySourceId.subscribe(source.id)
                 .onEach {
@@ -134,7 +134,7 @@ open class SourceFeedScreenModel(
                     }
                     getFeed(items)
                 }
-                .launchIn(screenModelScope)
+                .launchIn(viewModelScope)
         }
     }
 
@@ -169,7 +169,7 @@ open class SourceFeedScreenModel(
     }
 
     fun createFeed(savedSearchId: Long) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             insertFeedSavedSearch.await(
                 FeedSavedSearch(
                     id = -1,
@@ -183,14 +183,14 @@ open class SourceFeedScreenModel(
     }
 
     fun deleteFeed(feed: FeedSavedSearch) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             deleteFeedSavedSearchById.await(feed.id)
         }
     }
 
     // KMK -->
     fun changeOrder(feed: FeedSavedSearch, newIndex: Int) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             reorderFeed.changeOrder(feed, newIndex, false)
         }
     }
@@ -230,7 +230,7 @@ open class SourceFeedScreenModel(
         val source = source
         // KMK <--
         if (source !is CatalogueSource) return
-        screenModelScope.launch {
+        viewModelScope.launch {
             feedSavedSearch.map { sourceFeed ->
                 async {
                     val page = try {
@@ -301,7 +301,7 @@ open class SourceFeedScreenModel(
 
     // KMK -->
     private fun reloadSavedSearches() {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val searches = loadSearches()
             mutableState.update { it.copy(savedSearches = searches) }
         }
@@ -318,7 +318,7 @@ open class SourceFeedScreenModel(
         val source = source
         // KMK <--
         if (source !is CatalogueSource) return
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val allDefault = state.value.filters == source.getFilterList()
             dismissDialog()
             if (allDefault) {
@@ -347,7 +347,7 @@ open class SourceFeedScreenModel(
         val source = source
         // KMK <--
         if (source !is CatalogueSource) return
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             // KMK -->
             val search = getExhSavedSearch.awaitOne(loadedSearch.id, source::getFilterList) ?: loadedSearch
             // KMK <--
@@ -375,7 +375,7 @@ open class SourceFeedScreenModel(
         search: EXHSavedSearch,
         onToast: (StringResource) -> Unit,
     ) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             if (hasTooManyFeeds()) {
                 withUIContext {
                     onToast(KMR.strings.too_many_in_feed)
@@ -402,7 +402,7 @@ open class SourceFeedScreenModel(
     fun openActionsDialog(
         feed: SourceFeedUI.SourceSavedSearch,
     ) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             mutableState.update { state ->
                 state.copy(
                     dialog = Dialog.FeedActions(

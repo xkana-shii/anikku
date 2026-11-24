@@ -14,11 +14,10 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.palette.graphics.Palette
 import aniyomi.domain.anime.SeasonAnime
 import aniyomi.domain.anime.SeasonDisplayMode
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import coil3.Image
 import coil3.asDrawable
 import coil3.imageLoader
@@ -52,6 +51,7 @@ import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.manga.DownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.FetchType
@@ -266,13 +266,13 @@ class MangaScreenModel(
     // AM (FILE_SIZE) -->
     storagePreferences: StoragePreferences = Injekt.get(),
     // <-- AM (FILE_SIZE)
-) : StateScreenModel<MangaScreenModel.State>(State.Loading) {
+) : StateViewModel<MangaScreenModel.State>(State.Loading) {
 
     private val successState: State.Success?
         get() = state.value as? State.Success
 
     // KMK -->
-    val useNewSourceNavigation by uiPreferences.useNewSourceNavigation().asState(screenModelScope)
+    val useNewSourceNavigation by uiPreferences.useNewSourceNavigation().asState(viewModelScope)
     val themeCoverBased = uiPreferences.themeCoverBased().get()
     // KMK <--
 
@@ -301,7 +301,7 @@ class MangaScreenModel(
     val useExternalDownloader = downloadPreferences.useExternalDownloader().get()
     // <-- AY
 
-    private val skipFiltered by playerPreferences.skipFiltered().asState(screenModelScope)
+    private val skipFiltered by playerPreferences.skipFiltered().asState(viewModelScope)
 
     val isUpdateIntervalEnabled =
         LibraryPreferences.ANIME_OUTSIDE_RELEASE_PERIOD in libraryPreferences.autoUpdateMangaRestrictions().get()
@@ -345,7 +345,7 @@ class MangaScreenModel(
     }
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getMangaAndChaptersAndSeasons.subscribe(mangaId, applyFilter = true).distinctUntilChanged()
                 // SY -->
                 .combine(
@@ -401,7 +401,7 @@ class MangaScreenModel(
                 }
         }
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getExcludedScanlators.subscribe(mangaId)
                 .flowWithLifecycle(lifecycle)
                 .distinctUntilChanged()
@@ -412,7 +412,7 @@ class MangaScreenModel(
                 }
         }
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getAvailableScanlators.subscribe(mangaId)
                 .flowWithLifecycle(lifecycle)
                 .distinctUntilChanged()
@@ -439,7 +439,7 @@ class MangaScreenModel(
 
         observeDownloads()
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             // AY -->
             val manga = getMangaAndChaptersAndSeasons.awaitManga(mangaId)
             val source = sourceManager.getOrStub(manga.source)
@@ -538,7 +538,7 @@ class MangaScreenModel(
             observeTrackers()
 
             // Fetch info-chapters when needed
-            if (screenModelScope.isActive) {
+            if (viewModelScope.isActive) {
                 val fetchFromSourceTasks = listOf(
                     // KMK -->
                     async { syncTrackers() },
@@ -579,7 +579,7 @@ class MangaScreenModel(
             val bitmap = image.asDrawable(context.resources).getBitmapOrNull()
             if (bitmap != null) {
                 Palette.from(bitmap).generate {
-                    screenModelScope.launchIO {
+                    viewModelScope.launchIO {
                         if (it == null) return@launchIO
                         val mangaCover = when (model) {
                             is Manga -> model.asMangaCover()
@@ -655,7 +655,7 @@ class MangaScreenModel(
     // KMK <--
 
     fun fetchAllFromSource(manualFetch: Boolean = true) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             updateSuccessState { it.copy(isRefreshingData = true) }
             val fetchFromSourceTasks = listOf(
                 // KMK -->
@@ -690,7 +690,7 @@ class MangaScreenModel(
             if (e is HttpException && e.code == 103) return
 
             logcat(LogPriority.ERROR, e)
-            screenModelScope.launch {
+            viewModelScope.launch {
                 snackbarHostState.showSnackbar(message = with(context) { e.formattedMessage })
             }
             // KMK -->
@@ -745,7 +745,7 @@ class MangaScreenModel(
                 lastUpdate = manga.lastUpdate + 1,
             )
             (sourceManager.get(LocalSource.ID) as LocalSource).updateMangaInfo(manga.toSManga())
-            screenModelScope.launchNonCancellable {
+            viewModelScope.launchNonCancellable {
                 updateManga.await(
                     MangaUpdate(
                         manga.id,
@@ -805,7 +805,7 @@ class MangaScreenModel(
     // KMK <--
 
     fun updateMergeSettings(mergedMangaReferences: List<MergedMangaReference>) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             if (mergedMangaReferences.isNotEmpty()) {
                 updateMergedSettings.awaitAll(
                     mergedMangaReferences.map {
@@ -824,7 +824,7 @@ class MangaScreenModel(
     }
 
     fun deleteMerge(reference: MergedMangaReference) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             deleteMergeById.await(reference.id)
         }
     }
@@ -833,7 +833,7 @@ class MangaScreenModel(
     fun toggleFavorite() {
         toggleFavorite(
             onRemoved = {
-                screenModelScope.launch {
+                viewModelScope.launch {
                     if (!hasDownloads()) return@launch
                     val result = snackbarHostState.showSnackbar(
                         message = context.stringResource(AYMR.strings.delete_downloads_for_anime),
@@ -856,7 +856,7 @@ class MangaScreenModel(
         checkDuplicate: Boolean = true,
     ) {
         val state = successState ?: return
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val manga = state.manga
 
             if (isFavorited) {
@@ -922,7 +922,7 @@ class MangaScreenModel(
 
     fun showChangeCategoryDialog() {
         val manga = successState?.manga ?: return
-        screenModelScope.launch {
+        viewModelScope.launch {
             val categories = getCategories()
             val selection = getMangaCategoryIds(manga)
             updateSuccessState { successState ->
@@ -944,7 +944,7 @@ class MangaScreenModel(
     }
 
     fun setFetchInterval(manga: Manga, interval: Int) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             if (
                 updateManga.awaitUpdateFetchInterval(
                     // Custom intervals are negative
@@ -1024,7 +1024,7 @@ class MangaScreenModel(
         moveMangaToCategory(categories)
         if (manga.favorite) return
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             if (updateManga.awaitUpdateFavorite(manga.id, true)) {
                 Injekt.get<WebhookNotifier>().notify(WebhookEvent.LIBRARY_ADDED, manga)
             }
@@ -1042,7 +1042,7 @@ class MangaScreenModel(
     }
 
     private fun moveMangaToCategory(categoryIds: List<Long>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setMangaCategories.await(mangaId, categoryIds)
         }
     }
@@ -1065,7 +1065,7 @@ class MangaScreenModel(
         val isMergedSource = source is MergedSource
         val mergedIds = if (isMergedSource) successState?.mergedData?.manga?.keys.orEmpty() else emptySet()
         // SY <--
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             downloadManager.statusFlow()
                 .filter {
                     /* SY --> */ if (isMergedSource) {
@@ -1084,7 +1084,7 @@ class MangaScreenModel(
                 }
         }
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             downloadManager.progressFlow()
                 .filter {
                     /* SY --> */ if (isMergedSource) {
@@ -1212,7 +1212,7 @@ class MangaScreenModel(
                 with(context) { e.formattedMessage }
             }
 
-            screenModelScope.launch {
+            viewModelScope.launch {
                 snackbarHostState.showSnackbar(message = message)
             }
             val newManga = mangaRepository.getMangaById(mangaId)
@@ -1267,7 +1267,7 @@ class MangaScreenModel(
                 with(context) { e.formattedMessage }
             }
 
-            screenModelScope.launch {
+            viewModelScope.launch {
                 snackbarHostState.showSnackbar(message = message)
             }
             val newAnime = mangaRepository.getMangaById(mangaId)
@@ -1304,7 +1304,7 @@ class MangaScreenModel(
             logcat(LogPriority.ERROR, e)
             val message = with(context) { e.formattedMessage }
 
-            screenModelScope.launch {
+            viewModelScope.launch {
                 snackbarHostState.showSnackbar(message = message)
             }
         }
@@ -1394,7 +1394,7 @@ class MangaScreenModel(
      * @throws IllegalStateException if the swipe action is [LibraryPreferences.ChapterSwipeAction.Disabled]
      */
     fun chapterSwipe(chapterItem: ChapterList.Item, swipeAction: LibraryPreferences.ChapterSwipeAction) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             executeChapterSwipeAction(chapterItem, swipeAction)
         }
     }
@@ -1475,7 +1475,7 @@ class MangaScreenModel(
     ) {
         val successState = successState ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             if (startNow) {
                 val chapterId = chapters.singleOrNull()?.id ?: return@launchNonCancellable
                 downloadManager.startDownloadNow(chapterId)
@@ -1564,7 +1564,7 @@ class MangaScreenModel(
     fun markChaptersRead(chapters: List<Chapter>, read: Boolean) {
         toggleAllSelection(false)
         if (chapters.isEmpty()) return
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setReadStatus.await(
                 read = read,
                 chapters = chapters.toTypedArray(),
@@ -1671,7 +1671,7 @@ class MangaScreenModel(
      * @param chapters the list of chapters to bookmark.
      */
     fun bookmarkChapters(chapters: List<Chapter>, bookmarked: Boolean) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             chapters
                 .filterNot { it.bookmark == bookmarked }
                 .map { ChapterUpdate(id = it.id, bookmark = bookmarked) }
@@ -1686,7 +1686,7 @@ class MangaScreenModel(
      * @param chapters the list of chapters to fillermark.
      */
     fun fillermarkChapters(chapters: List<Chapter>, fillermarked: Boolean) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             chapters
                 .filterNot { it.fillermark == fillermarked }
                 .map { ChapterUpdate(id = it.id, fillermark = fillermarked) }
@@ -1702,7 +1702,7 @@ class MangaScreenModel(
      * @param chapters the list of chapters to delete.
      */
     fun deleteChapters(chapters: List<Chapter>) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             try {
                 successState?.let { state ->
                     // KMK --?
@@ -1759,7 +1759,7 @@ class MangaScreenModel(
     }
 
     private fun deleteDownloadedData() {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             try {
                 successState?.let { state ->
                     if (state.source.id == MERGED_SOURCE_ID) {
@@ -1796,7 +1796,7 @@ class MangaScreenModel(
     }
 
     private fun removeChaptersDatabase() {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             try {
                 successState?.chapters?.map { it.id }
                     ?.let { deleteChaptersFromDb.await(it) }
@@ -1808,7 +1808,7 @@ class MangaScreenModel(
     // KMK <--
 
     private fun downloadNewChapters(chapters: List<Chapter>) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             val manga = successState?.manga ?: return@launchNonCancellable
             val chaptersToDownload = filterChaptersForDownload.await(manga, chapters)
 
@@ -1830,7 +1830,7 @@ class MangaScreenModel(
             TriState.ENABLED_IS -> Manga.EPISODE_SHOW_UNSEEN
             TriState.ENABLED_NOT -> Manga.EPISODE_SHOW_SEEN
         }
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitSetUnreadFilter(manga, flag)
         }
     }
@@ -1848,7 +1848,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Manga.EPISODE_SHOW_NOT_DOWNLOADED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitSetDownloadedFilter(manga, flag)
         }
     }
@@ -1866,7 +1866,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Manga.EPISODE_SHOW_NOT_BOOKMARKED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitSetBookmarkFilter(manga, flag)
         }
     }
@@ -1885,7 +1885,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Manga.EPISODE_SHOW_NOT_FILLERMARKED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitSetFillermarkFilter(manga, flag)
         }
     }
@@ -1898,7 +1898,7 @@ class MangaScreenModel(
     fun setDisplayMode(mode: Long) {
         val manga = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitSetDisplayMode(manga, mode)
         }
     }
@@ -1910,7 +1910,7 @@ class MangaScreenModel(
     fun setSorting(sort: Long) {
         val manga = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitSetSortingModeOrFlipOrder(manga, sort)
         }
     }
@@ -1923,7 +1923,7 @@ class MangaScreenModel(
     fun showEpisodePreviews(flag: Long) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitShowEpisodePreviews(anime, flag)
         }
     }
@@ -1935,7 +1935,7 @@ class MangaScreenModel(
     fun showEpisodeSummaries(flag: Long) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaChapterFlags.awaitShowEpisodeSummaries(anime, flag)
         }
     }
@@ -1943,7 +1943,7 @@ class MangaScreenModel(
 
     fun setCurrentSettingsAsDefault(applyToExisting: Boolean) {
         val manga = successState?.manga ?: return
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             libraryPreferences.setChapterSettingsDefault(manga)
             if (applyToExisting) {
                 setMangaDefaultChapterFlags.awaitAll()
@@ -1966,7 +1966,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Anime.SEASON_SHOW_NOT_DOWNLOADED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetDownloadedFilter(anime, flag)
         }
     }
@@ -1984,7 +1984,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Anime.SEASON_SHOW_SEEN
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetUnseenFilter(anime, flag)
         }
     }
@@ -2002,7 +2002,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Anime.SEASON_SHOW_NOT_STARTED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetStartedFilter(anime, flag)
         }
     }
@@ -2020,7 +2020,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Anime.SEASON_SHOW_NOT_BOOKMARKED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetBookmarkedFilter(anime, flag)
         }
     }
@@ -2038,7 +2038,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Anime.SEASON_SHOW_NOT_FILLERMARKED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetFillermarkedFilter(anime, flag)
         }
     }
@@ -2056,7 +2056,7 @@ class MangaScreenModel(
             TriState.ENABLED_NOT -> Anime.SEASON_SHOW_NOT_COMPLETED
         }
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetCompletedFilter(anime, flag)
         }
     }
@@ -2068,7 +2068,7 @@ class MangaScreenModel(
     fun setSeasonSorting(sort: Long) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetSortingModeOrFlipOrder(anime, sort)
         }
     }
@@ -2080,7 +2080,7 @@ class MangaScreenModel(
     fun setSeasonDisplayGridMode(mode: SeasonDisplayMode) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetGridMode(anime, mode)
         }
     }
@@ -2092,7 +2092,7 @@ class MangaScreenModel(
     fun setSeasonDisplayGridSize(size: Int) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetGridSize(anime, size)
         }
     }
@@ -2104,7 +2104,7 @@ class MangaScreenModel(
     fun setSeasonDownloadOverlay(visible: Boolean) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetDownloadedOverlay(anime, visible)
         }
     }
@@ -2116,7 +2116,7 @@ class MangaScreenModel(
     fun setSeasonUnseenOverlay(visible: Boolean) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetUnseenOverlay(anime, visible)
         }
     }
@@ -2128,7 +2128,7 @@ class MangaScreenModel(
     fun setSeasonLocalOverlay(visible: Boolean) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetLocalOverlay(anime, visible)
         }
     }
@@ -2140,7 +2140,7 @@ class MangaScreenModel(
     fun setSeasonLangOverlay(visible: Boolean) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetLangOverlay(anime, visible)
         }
     }
@@ -2152,7 +2152,7 @@ class MangaScreenModel(
     fun setSeasonContinueOverlay(visible: Boolean) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetContinueOverlay(anime, visible)
         }
     }
@@ -2164,7 +2164,7 @@ class MangaScreenModel(
     fun setSeasonDisplayMode(mode: Long) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setAnimeSeasonFlags.awaitSetDisplayMode(anime, mode)
         }
     }
@@ -2172,7 +2172,7 @@ class MangaScreenModel(
     fun setSeasonCurrentSettingsAsDefault(applyToExisting: Boolean) {
         val anime = successState?.manga ?: return
 
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             libraryPreferences.setSeasonSettingsDefault(anime)
             if (applyToExisting) {
                 setAnimeDefaultSeasonFlags.awaitAll()
@@ -2186,7 +2186,7 @@ class MangaScreenModel(
 
     fun resetToDefaultSettings() {
         val manga = successState?.manga ?: return
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             setMangaDefaultChapterFlags.await(manga)
         }
     }
@@ -2287,7 +2287,7 @@ class MangaScreenModel(
         val state = successState
         val manga = state?.manga ?: return
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             combine(
                 getTracks.subscribe(manga.id).catch { logcat(LogPriority.ERROR, it) },
                 trackerManager.loggedInTrackersFlow(),
@@ -2324,7 +2324,7 @@ class MangaScreenModel(
                 }
         }
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             combine(
                 getTracks.subscribe(manga.id).catch { logcat(LogPriority.ERROR, it) },
                 trackerManager.loggedInTrackersFlow(),
@@ -2427,7 +2427,7 @@ class MangaScreenModel(
     }
 
     fun setExcludedScanlators(excludedScanlators: Set<String>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setExcludedScanlators.await(mangaId, excludedScanlators)
         }
     }

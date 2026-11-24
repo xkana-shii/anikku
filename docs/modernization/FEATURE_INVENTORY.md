@@ -110,7 +110,7 @@ means the behavior can only be confirmed on real hardware.
 | L15 | Fetch interval | Predicted release interval | `dm/manga/interactor/FetchInterval.kt` | `class FetchInterval` | FetchIntervalTest |
 | L16 | Upcoming | Calendar of predicted releases | `a/mihon/feature/upcoming/UpcomingScreenModel.kt` | `class UpcomingScreenModel` | None |
 | L17 | History | History list and removal | `~/ui/history/HistoryScreenModel.kt` | `class HistoryScreenModel` | None |
-| L18 | Statistics | Library and watch statistics | `~/ui/stats/StatsScreenModel.kt` | `class StatsScreenModel` | None |
+| L18 | Statistics | Library and watch statistics | `~/ui/stats/StatsViewModel.kt` | `class StatsViewModel` | None |
 | L19 | Home-screen widgets | Updates grid widgets | `presentation-widget/src/main/java/tachiyomi/presentation/widget/UpdatesGridGlanceReceiver.kt` | `UpdatesGridGlanceReceiver` | None |
 
 ## Browse and extensions

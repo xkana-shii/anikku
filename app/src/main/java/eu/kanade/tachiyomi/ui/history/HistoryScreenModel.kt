@@ -3,12 +3,12 @@ package eu.kanade.tachiyomi.ui.history
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.util.fastFilter
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import eu.kanade.core.util.insertSeparators
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.presentation.history.HistoryUiModel
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -69,7 +69,7 @@ class HistoryScreenModel(
     // KMK -->
     private val historyPreferences: HistoryPreferences = Injekt.get(),
     // KMK <--
-) : StateScreenModel<HistoryScreenModel.State>(State()) {
+) : StateViewModel<HistoryScreenModel.State>(State()) {
 
     private val _events: Channel<Event> = Channel(Channel.UNLIMITED)
     val events: Flow<Event> = _events.receiveAsFlow()
@@ -80,7 +80,7 @@ class HistoryScreenModel(
     // KMK <--
 
     init {
-        screenModelScope.launch {
+        viewModelScope.launch {
             // KMK -->
             combine(
                 // KMK <--
@@ -135,7 +135,7 @@ class HistoryScreenModel(
                     state.copy(hasActiveFilters = it)
                 }
             }
-            .launchIn(screenModelScope)
+            .launchIn(viewModelScope)
         // KMK <--
     }
 
@@ -144,7 +144,7 @@ class HistoryScreenModel(
     }
 
     fun getNextChapterForManga(mangaId: Long, chapterId: Long) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             sendNextChapterEvent(getNextChapters.await(mangaId, chapterId, onlyUnread = false))
         }
     }
@@ -156,14 +156,14 @@ class HistoryScreenModel(
 
     // KMK -->
     fun removeFromHistory(toDelete: List<HistoryWithRelations>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             removeHistory.await(toDelete.map { it.id })
         }
         toggleSelectionMode(false)
     }
 
     fun removeAllFromHistory(toDelete: List<HistoryWithRelations>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             removeHistory.awaitManga(toDelete.map { it.mangaId })
         }
         toggleSelectionMode(false)
@@ -171,7 +171,7 @@ class HistoryScreenModel(
     // KMK <--
 
     fun removeAllHistory() {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val result = removeHistory.awaitAll()
             if (!result) return@launchIO
             _events.send(Event.HistoryCleared)
@@ -202,7 +202,7 @@ class HistoryScreenModel(
     }
 
     private fun moveMangaToCategory(mangaId: Long, categoryIds: List<Long>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setMangaCategories.await(mangaId, categoryIds)
         }
     }
@@ -211,7 +211,7 @@ class HistoryScreenModel(
         moveMangaToCategory(manga.id, categories)
         if (manga.favorite) return
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             updateManga.awaitUpdateFavorite(manga.id, true)
         }
     }
@@ -222,7 +222,7 @@ class HistoryScreenModel(
     }
 
     fun addFavorite(mangaId: Long) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val manga = getManga.await(mangaId) ?: return@launchIO
 
             val duplicates = getDuplicateLibraryManga(manga)
@@ -236,7 +236,7 @@ class HistoryScreenModel(
     }
 
     fun addFavorite(manga: Manga) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             // Move to default category if applicable
             val categories = getCategories()
             val defaultCategoryId = libraryPreferences.defaultCategory().get().toLong()
@@ -273,7 +273,7 @@ class HistoryScreenModel(
     }
 
     private fun showChangeCategoryDialog(manga: Manga) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val categories = getCategories()
             val selection = getMangaCategoryIds(manga)
             mutableState.update { currentState ->

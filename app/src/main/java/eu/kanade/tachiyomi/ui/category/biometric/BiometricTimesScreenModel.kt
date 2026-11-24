@@ -2,9 +2,9 @@ package eu.kanade.tachiyomi.ui.category.biometric
 
 import android.app.Application
 import androidx.compose.runtime.Immutable
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -21,13 +21,13 @@ import uy.kohesive.injekt.api.get
 
 class BiometricTimesScreenModel(
     private val preferences: SecurityPreferences = Injekt.get(),
-) : StateScreenModel<BiometricTimesScreenState>(BiometricTimesScreenState.Loading) {
+) : StateViewModel<BiometricTimesScreenState>(BiometricTimesScreenState.Loading) {
 
     private val _events: Channel<BiometricTimesEvent> = Channel(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             // todo usecase
             preferences.authenticatorTimeRanges().changes()
                 .collectLatest { times ->
@@ -51,7 +51,7 @@ class BiometricTimesScreenModel(
      */
     fun createTimeRange(timeRange: TimeRange) {
         // todo usecase
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             // Do not allow duplicate categories.
             if (timeRangeConflicts(timeRange)) {
                 _events.send(BiometricTimesEvent.TimeConflicts)
@@ -69,7 +69,7 @@ class BiometricTimesScreenModel(
      */
     fun deleteTimeRanges(timeRange: TimeRangeItem) {
         // todo usecase
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val state = state.value as? BiometricTimesScreenState.Success ?: return@launchIO
             preferences.authenticatorTimeRanges().set(
                 state.timeRanges.filterNot { it == timeRange }.map { it.timeRange.toPreferenceString() }.toSet(),

@@ -1,7 +1,7 @@
 package exh.ui.smartsearch
 
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen
 import kotlinx.coroutines.CancellationException
@@ -18,13 +18,13 @@ class SmartSearchScreenModel(
     private val config: SourcesScreen.SmartSearchConfig,
     private val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
     sourceManager: SourceManager = Injekt.get(),
-) : StateScreenModel<SmartSearchScreenModel.SearchResults?>(null) {
+) : StateViewModel<SmartSearchScreenModel.SearchResults?>(null) {
     private val smartSearchEngine = SmartSourceSearchEngine(null)
 
     val source = sourceManager.get(sourceId) as CatalogueSource
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val result = try {
                 val resultManga = smartSearchEngine.deepSearch(source, config.origTitle)
                 if (resultManga != null) {

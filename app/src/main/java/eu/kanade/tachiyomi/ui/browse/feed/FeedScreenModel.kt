@@ -6,10 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.util.fastAny
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.FeedItemUI
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.getPopularManga
 import eu.kanade.tachiyomi.source.getSearchManga
@@ -73,7 +73,7 @@ open class FeedScreenModel(
     // KMK -->
     private val reorderFeed: ReorderFeed = Injekt.get(),
     // KMK <--
-) : StateScreenModel<FeedScreenState>(FeedScreenState()) {
+) : StateViewModel<FeedScreenState>(FeedScreenState()) {
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
@@ -108,12 +108,12 @@ open class FeedScreenModel(
                 getFeed(items)
             }
             .catch { _events.send(Event.FailedFetchingSources) }
-            .launchIn(screenModelScope)
+            .launchIn(viewModelScope)
     }
 
     fun init() {
         pushed = false
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val newItems = state.value.items?.map { it.copy(results = null, error = null) } ?: return@launchIO
             mutableState.update { state ->
                 state.copy(
@@ -128,7 +128,7 @@ open class FeedScreenModel(
     }
 
     fun openAddDialog() {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             if (hasTooManyFeeds()) {
                 _events.send(Event.TooManyFeeds)
                 return@launchIO
@@ -142,7 +142,7 @@ open class FeedScreenModel(
     }
 
     fun openAddSearchDialog(source: CatalogueSource) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             mutableState.update { state ->
                 state.copy(
                     dialog = Dialog.AddFeedSearch(
@@ -161,7 +161,7 @@ open class FeedScreenModel(
     }
 
     fun openDeleteDialog(feed: FeedSavedSearch) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             mutableState.update { state ->
                 state.copy(
                     dialog = Dialog.DeleteFeed(feed),
@@ -174,7 +174,7 @@ open class FeedScreenModel(
     fun openActionsDialog(
         feed: FeedItemUI,
     ) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             mutableState.update { state ->
                 state.copy(
                     dialog = Dialog.FeedActions(
@@ -209,7 +209,7 @@ open class FeedScreenModel(
     }
 
     fun createFeed(source: CatalogueSource, savedSearch: SavedSearch?) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             insertFeedSavedSearch.await(
                 FeedSavedSearch(
                     id = -1,
@@ -223,14 +223,14 @@ open class FeedScreenModel(
     }
 
     fun deleteFeed(feed: FeedSavedSearch) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             deleteFeedSavedSearchById.await(feed.id)
         }
     }
 
     // KMK -->
     fun changeOrder(feed: FeedSavedSearch, newIndex: Int) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             reorderFeed.changeOrder(feed, newIndex)
         }
     }
@@ -277,7 +277,7 @@ open class FeedScreenModel(
      */
     private fun getFeed(feedSavedSearch: List<FeedItemUI>) {
         val generation = ++requestGeneration
-        screenModelScope.launch {
+        viewModelScope.launch {
             feedSavedSearch.map { itemUI ->
                 async {
                     val result = try {

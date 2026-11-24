@@ -8,13 +8,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
@@ -26,6 +25,7 @@ import eu.kanade.domain.source.interactor.ToggleIncognito
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.ioCoroutineScope
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
@@ -128,14 +128,14 @@ open class BrowseSourceScreenModel(
     private val insertSavedSearch: InsertSavedSearch = Injekt.get(),
     private val getExhSavedSearch: GetExhSavedSearch = Injekt.get(),
     // SY <--
-) : StateScreenModel<BrowseSourceScreenModel.State>(State(Listing.valueOf(listingQuery))) {
+) : StateViewModel<BrowseSourceScreenModel.State>(State(Listing.valueOf(listingQuery))) {
 
-    var displayMode by sourcePreferences.sourceDisplayMode().asState(screenModelScope)
+    var displayMode by sourcePreferences.sourceDisplayMode().asState(viewModelScope)
 
     var source = sourceManager.getOrStub(sourceId)
 
     // SY -->
-    val startExpanded by uiPreferences.expandFilters().asState(screenModelScope)
+    val startExpanded by uiPreferences.expandFilters().asState(viewModelScope)
 
     private val filterSerializer = FilterSerializer()
     // SY <--
@@ -146,7 +146,7 @@ open class BrowseSourceScreenModel(
 
     init {
         // KMK -->
-        screenModelScope.launch {
+        viewModelScope.launch {
             var retry = 10
             while (source !is CatalogueSource && retry-- > 0) {
                 // Sometime source is late to load, so we need to wait a bit
@@ -157,7 +157,7 @@ open class BrowseSourceScreenModel(
             if (source !is CatalogueSource) return@launch
             // KMK <--
 
-            screenModelScope.launchIO {
+            viewModelScope.launchIO {
                 mutableState.update {
                     var query: String? = null
                     var listing = it.listing
@@ -205,7 +205,7 @@ open class BrowseSourceScreenModel(
                 .onEach { savedSearches ->
                     mutableState.update { it.copy(savedSearches = savedSearches.toImmutableList()) }
                 }
-                .launchIn(screenModelScope)
+                .launchIn(viewModelScope)
             // SY <--
 
             // KMK-->
@@ -214,7 +214,7 @@ open class BrowseSourceScreenModel(
                     if (!it) sourcePreferences.lastUsedSource().set(source.id)
                     incognitoMode.value = it
                 }
-                .launchIn(screenModelScope)
+                .launchIn(viewModelScope)
             // KMK <--
         }
     }
@@ -404,7 +404,7 @@ open class BrowseSourceScreenModel(
      * @param manga the manga to update.
      */
     fun changeMangaFavorite(manga: Manga) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             var new = manga.copy(
                 favorite = !manga.favorite,
                 dateAdded = when (manga.favorite) {
@@ -436,7 +436,7 @@ open class BrowseSourceScreenModel(
                         syncChaptersWithSource.await(chapters, manga, source, false)
                     } catch (e: Exception) {
                         logcat(LogPriority.ERROR, e)
-                        screenModelScope.launch {
+                        viewModelScope.launch {
                             snackbarHostState.showSnackbar(message = "Failed to sync manga: ${e.message}")
                         }
                     }
@@ -447,7 +447,7 @@ open class BrowseSourceScreenModel(
     }
 
     fun addFavorite(manga: Manga) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val categories = getCategories()
             val defaultCategoryId = libraryPreferences.defaultCategory().get()
             val defaultCategory = categories.find { it.id == defaultCategoryId.toLong() }
@@ -508,7 +508,7 @@ open class BrowseSourceScreenModel(
     }
 
     fun moveMangaToCategories(manga: Manga, categoryIds: List<Long>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setMangaCategories.await(
                 mangaId = manga.id,
                 categoryIds = categoryIds.toList(),
@@ -582,7 +582,7 @@ open class BrowseSourceScreenModel(
 
     // KMK -->
     private fun reloadSavedSearches() {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getExhSavedSearch.await(source.id, (source as CatalogueSource)::getFilterList)
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, EXHSavedSearch::name))
                 .let { savedSearches ->
@@ -595,7 +595,7 @@ open class BrowseSourceScreenModel(
     // EXH -->
     /** Show a dialog to enter name for new saved search */
     fun onSaveSearch() {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val names = state.value.savedSearches.map { it.name }.toImmutableList()
             mutableState.update { it.copy(dialog = Dialog.CreateSavedSearch(names)) }
         }
@@ -611,7 +611,7 @@ open class BrowseSourceScreenModel(
         // KMK -->
         resetFilters()
         // KMK <--
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             // KMK -->
             val source = source
             // KMK <--
@@ -664,7 +664,7 @@ open class BrowseSourceScreenModel(
         val source = source
         // KMK <--
         if (source !is CatalogueSource) return
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             val query = state.value.toolbarQuery?.takeUnless {
                 it.isBlank() || it == GetRemoteManga.QUERY_POPULAR || it == GetRemoteManga.QUERY_LATEST
             }?.trim()
@@ -684,7 +684,7 @@ open class BrowseSourceScreenModel(
     }
 
     fun deleteSearch(savedSearchId: Long) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             deleteSavedSearchById.await(savedSearchId)
         }
     }

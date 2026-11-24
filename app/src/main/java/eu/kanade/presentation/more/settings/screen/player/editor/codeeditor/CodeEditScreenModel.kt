@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.lifecycle.viewModelScope
 import animiru.feature.mpvfiles.MpvConfig.Companion.MPV_DIR
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import com.hippo.unifile.UniFile
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +26,7 @@ class CodeEditScreenModel(
     private val context: Context,
     private val filePath: String,
     private val storageManager: StorageManager = Injekt.get(),
-) : StateScreenModel<CodeEditScreenState>(CodeEditScreenState.Loading) {
+) : StateViewModel<CodeEditScreenState>(CodeEditScreenState.Loading) {
     private val _hasModified = MutableStateFlow(false)
     val hasModified = _hasModified.asStateFlow()
 
@@ -36,7 +36,7 @@ class CodeEditScreenModel(
     private val currentFile = MutableStateFlow<UniFile?>(null)
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             try {
                 val file = storageManager.getMPVConfigDirectory()?.findFile(filePath)
                     ?: throw Exception("Unable to read file")

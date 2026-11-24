@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.ui.libraryUpdateError
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import cafe.adriel.voyager.core.model.rememberScreenModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.libraryUpdateError.LibraryUpdateErrorScreen
@@ -16,7 +16,7 @@ class LibraryUpdateErrorScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = rememberScreenModel { LibraryUpdateErrorScreenModel() }
+        val screenModel = viewModel { LibraryUpdateErrorScreenModel() }
         val state by screenModel.state.collectAsState()
 
         LibraryUpdateErrorScreen(

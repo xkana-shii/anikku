@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.ui.category.genre
 
 import androidx.compose.runtime.Immutable
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.manga.interactor.CreateSortTag
 import eu.kanade.domain.manga.interactor.DeleteSortTag
 import eu.kanade.domain.manga.interactor.GetSortTag
 import eu.kanade.domain.manga.interactor.ReorderSortTag
+import eu.kanade.presentation.util.StateViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
@@ -25,13 +25,13 @@ class SortTagScreenModel(
     private val createSortTag: CreateSortTag = Injekt.get(),
     private val deleteSortTag: DeleteSortTag = Injekt.get(),
     private val reorderSortTag: ReorderSortTag = Injekt.get(),
-) : StateScreenModel<SortTagScreenState>(SortTagScreenState.Loading) {
+) : StateViewModel<SortTagScreenState>(SortTagScreenState.Loading) {
 
     private val _events: Channel<SortTagEvent> = Channel(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getSortTag.subscribe()
                 .collectLatest { tags ->
                     mutableState.update {
@@ -44,7 +44,7 @@ class SortTagScreenModel(
     }
 
     fun createTag(name: String) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             when (createSortTag.await(name)) {
                 is CreateSortTag.Result.TagExists -> _events.send(SortTagEvent.TagExists)
                 else -> {}
@@ -53,13 +53,13 @@ class SortTagScreenModel(
     }
 
     fun delete(tag: String) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             deleteSortTag.await(tag)
         }
     }
 
     fun moveUp(tag: String, index: Int) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             when (reorderSortTag.await(tag, index - 1)) {
                 is ReorderSortTag.Result.InternalError -> _events.send(SortTagEvent.InternalError)
                 else -> {}
@@ -68,7 +68,7 @@ class SortTagScreenModel(
     }
 
     fun moveDown(tag: String, index: Int) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             when (reorderSortTag.await(tag, index + 1)) {
                 is ReorderSortTag.Result.InternalError -> _events.send(SortTagEvent.InternalError)
                 else -> {}

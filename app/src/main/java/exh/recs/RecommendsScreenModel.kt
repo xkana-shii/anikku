@@ -3,7 +3,7 @@ package exh.recs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
-import cafe.adriel.voyager.core.model.StateScreenModel
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.ioCoroutineScope
 import exh.recs.sources.RECOMMENDS_SOURCE
 import exh.recs.sources.RecommendationPagingSource
@@ -33,7 +33,7 @@ open class RecommendsScreenModel(
     private val args: RecommendsScreen.Args,
     private val getManga: GetManga = Injekt.get(),
     protected val networkToLocalManga: NetworkToLocalManga = Injekt.get(),
-) : StateScreenModel<RecommendsScreenModel.State>(State()) {
+) : StateViewModel<RecommendsScreenModel.State>(State()) {
 
     private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)
 

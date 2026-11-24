@@ -8,7 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import cafe.adriel.voyager.core.model.rememberScreenModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
@@ -28,7 +28,7 @@ class ExtensionsScreen(private val searchSource: String? = null) : Screen() {
         val context = LocalContext.current
         val navigator = LocalNavigator.current
 
-        val extensionsScreenModel = rememberScreenModel { ExtensionsScreenModel() }
+        val extensionsScreenModel = viewModel { ExtensionsScreenModel() }
         val extensionsState by extensionsScreenModel.state.collectAsState()
         val extensionsTab = extensionsTab(extensionsScreenModel)
 

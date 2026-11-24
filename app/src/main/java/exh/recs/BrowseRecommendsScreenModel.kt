@@ -1,6 +1,6 @@
 package exh.recs
 
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreenModel
 import exh.metadata.metadata.RaisedSearchMetadata
@@ -33,7 +33,7 @@ class BrowseRecommendsScreenModel(
     private var manga: Manga? = null
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             manga = when (args) {
                 is BrowseRecommendsScreen.Args.SingleSourceManga -> getManga.await(args.mangaId)
                 is BrowseRecommendsScreen.Args.MergedSourceMangas -> null

@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import cafe.adriel.voyager.core.model.rememberScreenModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -25,7 +25,7 @@ object StorageScreen : Screen {
 
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = rememberScreenModel { MangaStorageScreenModel() }
+        val screenModel = viewModel { MangaStorageScreenModel() }
         val state by screenModel.state.collectAsState()
 
         Scaffold(

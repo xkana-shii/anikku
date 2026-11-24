@@ -2,9 +2,9 @@ package mihon.feature.upcoming
 
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMapIndexedNotNull
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import eu.kanade.core.util.insertSeparatorsReversed
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -25,13 +25,13 @@ import java.time.YearMonth
 
 class UpcomingScreenModel(
     private val getUpcomingManga: GetUpcomingManga = Injekt.get(),
-) : StateScreenModel<UpcomingScreenModel.State>(State()) {
+) : StateViewModel<UpcomingScreenModel.State>(State()) {
     // KMK -->
     private val libraryPreferences: LibraryPreferences = Injekt.get()
     // KMK <--
 
     init {
-        screenModelScope.launch {
+        viewModelScope.launch {
             getUpcomingManga.subscribe().collectLatest {
                 mutableState.update { state ->
                     val upcomingItems = it.toUpcomingUIModels()
@@ -47,7 +47,7 @@ class UpcomingScreenModel(
             }
         }
         // KMK -->
-        screenModelScope.launch {
+        viewModelScope.launch {
             mutableState.update { state ->
                 val updatingItems = getUpcomingManga.updatingMangas().toUpcomingUIModels()
                 state.copy(

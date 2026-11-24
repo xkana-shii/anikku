@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.ui.history
 
-import cafe.adriel.voyager.core.model.ScreenModel
+import androidx.lifecycle.ViewModel
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.getAndSet
@@ -10,7 +10,7 @@ import uy.kohesive.injekt.api.get
 
 class HistorySettingsScreenModel(
     val historyPreferences: HistoryPreferences = Injekt.get(),
-) : ScreenModel {
+) : ViewModel() {
 
     fun toggleFilter(preference: (HistoryPreferences) -> Preference<TriState>) {
         preference(historyPreferences).getAndSet {

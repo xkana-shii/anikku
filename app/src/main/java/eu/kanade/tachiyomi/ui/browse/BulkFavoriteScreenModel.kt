@@ -8,14 +8,14 @@ import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastDistinctBy
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.manga.DuplicateMangaDialog
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.getMangaDetails
@@ -63,7 +63,7 @@ class BulkFavoriteScreenModel(
     private val addTracks: AddTracks = Injekt.get(),
     private val syncChaptersWithSource: SyncChaptersWithSource = Injekt.get(),
     val snackbarHostState: SnackbarHostState = SnackbarHostState(),
-) : StateScreenModel<BulkFavoriteScreenModel.State>(initialState) {
+) : StateViewModel<BulkFavoriteScreenModel.State>(initialState) {
 
     fun backHandler() {
         toggleSelectionMode()
@@ -127,7 +127,7 @@ class BulkFavoriteScreenModel(
      * - If not then it will call the [addFavoriteDuplicate].
      */
     fun addFavorite(startIdx: Int = 0) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             startRunning()
             val entryWithDuplicates = getDuplicateLibraryManga(startIdx)
             if (entryWithDuplicates != null) {
@@ -152,7 +152,7 @@ class BulkFavoriteScreenModel(
      * if false, allow all duplicates and add all selected mangas to library
      */
     internal fun addFavoriteDuplicate(skipAllDuplicates: Boolean = false) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val mangaList = if (skipAllDuplicates) getNotDuplicateLibraryMangas() else state.value.selection
             if (mangaList.isEmpty()) {
                 stopRunning()
@@ -232,7 +232,7 @@ class BulkFavoriteScreenModel(
      * @param removeCategories the categories to remove in all mangas.
      */
     internal fun setMangasCategories(mangaList: List<Manga>, addCategories: List<Long>, removeCategories: List<Long>) {
-        screenModelScope.launchNonCancellable {
+        viewModelScope.launchNonCancellable {
             startRunning()
             mangaList.fastForEach { manga ->
                 val categoryIds = getCategories.await(manga.id)
@@ -252,7 +252,7 @@ class BulkFavoriteScreenModel(
         moveMangaToCategory(manga.id, categories)
         if (manga.favorite) return
 
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             try {
                 val source = sourceManager.getOrStub(manga.source)
                 setMangaDefaultChapterFlags.await(manga)
@@ -274,7 +274,7 @@ class BulkFavoriteScreenModel(
     }
 
     private fun moveMangaToCategory(mangaId: Long, categoryIds: List<Long>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setMangaCategories.await(mangaId, categoryIds)
         }
     }
@@ -320,7 +320,7 @@ class BulkFavoriteScreenModel(
     }
 
     private fun moveMangaToCategories(manga: Manga, categoryIds: List<Long>) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             setMangaCategories.await(
                 mangaId = manga.id,
                 categoryIds = categoryIds.toList(),
@@ -336,7 +336,7 @@ class BulkFavoriteScreenModel(
     internal fun changeMangaFavorite(manga: Manga) {
         val source = sourceManager.getOrStub(manga.source)
 
-        screenModelScope.launch {
+        viewModelScope.launch {
             var new = manga.copy(
                 favorite = !manga.favorite,
                 dateAdded = when (manga.favorite) {
@@ -372,7 +372,7 @@ class BulkFavoriteScreenModel(
     }
 
     internal fun addFavorite(manga: Manga) {
-        screenModelScope.launch {
+        viewModelScope.launch {
             val categories = getCategories()
             val defaultCategoryId = libraryPreferences.defaultCategory().get()
             val defaultCategory = categories.find { it.id == defaultCategoryId.toLong() }
@@ -405,7 +405,7 @@ class BulkFavoriteScreenModel(
     }
 
     fun addRemoveManga(manga: Manga, haptic: HapticFeedback? = null) {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             val duplicates = getDuplicateLibraryManga(manga)
             when {
                 manga.favorite -> setDialog(Dialog.RemoveManga(manga))

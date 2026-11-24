@@ -1,9 +1,9 @@
 package eu.kanade.presentation.library.tracker
 
 import androidx.compose.runtime.Immutable
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
@@ -24,7 +24,7 @@ class TrackerMangaListScreenModel(
     private val getLibraryManga: GetLibraryManga = Injekt.get(),
     private val getTracks: GetTracks = Injekt.get(),
     private val trackerManager: TrackerManager = Injekt.get(),
-) : StateScreenModel<TrackerMangaListState>(TrackerMangaListState()) {
+) : StateViewModel<TrackerMangaListState>(TrackerMangaListState()) {
     val trackers: List<Tracker> = trackerManager.loggedInTrackers()
         .filterNot { it is EnhancedTracker }
         .filter { it is Anilist || it is MyAnimeList || it is Simkl }
@@ -35,7 +35,7 @@ class TrackerMangaListScreenModel(
     private var trackerGeneration = 0
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             getLibraryManga.subscribe().collect { library ->
                 libraryMangaIds = library.map { it.id }.toSet()
                 libraryTracks = getTracks.await()
@@ -58,7 +58,7 @@ class TrackerMangaListScreenModel(
         if (current.isLoading || current.endReached) return
         val status = state.value.statusList.getOrNull(tabIndex) ?: return
         mutableState.update { it.copy(tabs = it.tabs + (tabIndex to current.copy(isLoading = true))) }
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             try {
                 val result = service.getPaginatedMangaList(current.page, status)
                 if (generation != trackerGeneration) return@launchIO

@@ -2,11 +2,11 @@ package eu.kanade.presentation.more.settings.screen.player.editor
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.viewModelScope
 import animiru.feature.mpvfiles.MpvConfig.Companion.MPV_DIR
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import com.hippo.unifile.UniFile
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.util.size
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.toast
@@ -30,7 +30,7 @@ import java.util.Locale
 class PlayerSettingsEditorScreenModel(
     private val context: Context,
     private val storageManager: StorageManager = Injekt.get(),
-) : StateScreenModel<EditorScreenState>(EditorScreenState.Loading) {
+) : StateViewModel<EditorScreenState>(EditorScreenState.Loading) {
     private val _selectedType = MutableStateFlow(EditorListType.SCRIPTS)
     val selectedType = _selectedType.asStateFlow()
 
@@ -38,7 +38,7 @@ class PlayerSettingsEditorScreenModel(
     val dialogShown = _dialogShown.asStateFlow()
 
     init {
-        screenModelScope.launchIO {
+        viewModelScope.launchIO {
             _selectedType.collectLatest { type ->
                 updateItems(type)
             }
