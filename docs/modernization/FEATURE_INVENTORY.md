@@ -200,7 +200,7 @@ means the behavior can only be confirmed on real hardware.
 | A08 | Security settings | Lock and secure screen | `core/common/src/main/kotlin/eu/kanade/tachiyomi/core/security/SecurityPreferences.kt` | `class SecurityPreferences` | None |
 | A09 | Webhooks | Download-finished notifications | `~/data/webhook/WebhookNotifier.kt` | `class WebhookNotifier` | None |
 | A10 | Storage layout | Scripts, shaders and download folders | `dm/storage/service/StorageManager.kt` | `class StorageManager` | None |
-| A11 | Database | Schema and migrations through version 47 | `sql/migrations/46.sqm` | `libraryView` | None |
+| A11 | Database | Schema and migrations through version 47 | `sql/migrations/46.sqm` | `libraryView` | DatabaseMigrationTest |
 
 ## Listed in the brief but not implemented
 
@@ -213,7 +213,8 @@ means the behavior can only be confirmed on real hardware.
 | Phase | Finding |
 |---|---|
 | 4 | Released schema is version 47 (`46.sqm` is in `v0.2.4` through `v0.2.6`), so the **next migration file is `47.sqm`**. |
-| 4 | No `.db` schema snapshots are committed and `verifyMigrations` is not configured, so migrations are currently unverified. A snapshot must be added first. |
+| 4 | Schemas 46 and 47 are snapshotted and verified by `DatabaseMigrationTest`. SQLDelight's verify task cannot run because migrations 3-38 do not exist, which no `app.anikku.kns` install can reach. |
+| 4 | `46.sqm` left three views different from their `.sq` definitions. Query results match today, and the next migration must rebuild them. |
 | 4 | Custom metadata still lives in `edits.json` through `CustomMangaRepositoryImpl`. |
 | 5 | SyncYomi uses the v1 ETag flow only. There is no capability detection, cursor, tombstone or history deletion queue. |
 | 5 | Anime lists use backup fields `501`-`506`, and `Backup.isLegacy` is `@Required` at `500`. Server handling of these fields must be confirmed before any v2 work. |
