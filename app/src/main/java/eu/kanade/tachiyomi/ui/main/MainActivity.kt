@@ -113,6 +113,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -121,7 +122,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.migration.Migrator
@@ -436,13 +436,17 @@ class MainActivity : BaseActivity() {
                 val animeId = savedInstanceState?.getLong(SAVED_STATE_ANIME_KEY)
                 val episodeId = savedInstanceState?.getLong(SAVED_STATE_EPISODE_KEY)
 
-                if (animeId != null && episodeId != null) {
-                    runBlocking {
-                        ExternalIntents.externalIntents.initAnime(animeId, episodeId)
+                // ANK --> Loads off the main thread, and leaving the screen must not lose the watch position
+                lifecycleScope.launch {
+                    withContext(NonCancellable) {
+                        if (animeId != null && episodeId != null) {
+                            ExternalIntents.externalIntents.initAnime(animeId, episodeId)
+                        }
+
+                        ExternalIntents.externalIntents.onActivityResult(this@MainActivity, result.data)
                     }
                 }
-
-                ExternalIntents.externalIntents.onActivityResult(this@MainActivity, result.data)
+                // ANK <--
             }
         }
     }

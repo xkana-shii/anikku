@@ -277,7 +277,9 @@ class UpdatesScreenModel(
         }
     }
 
-    private fun startDownloadingNow(chapterId: Long) {
+    // ANK -->
+    private suspend fun startDownloadingNow(chapterId: Long) {
+        // ANK <--
         downloadManager.startDownloadNow(chapterId)
     }
 

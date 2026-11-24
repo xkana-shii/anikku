@@ -67,7 +67,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
-import kotlinx.coroutines.runBlocking
 import mihon.core.common.utils.mutate
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
@@ -523,7 +522,9 @@ class LibraryScreenModel(
         }
     }
 
-    private fun List<LibraryItem>.applyGrouping(
+    // ANK --> Suspends so grouping by tracker status does not block the collector
+    private suspend fun List<LibraryItem>.applyGrouping(
+        // ANK <--
         categories: List<Category>,
         // KMK -->
         groupType: Int,
@@ -1500,13 +1501,15 @@ class LibraryScreenModel(
     }
 
     // SY -->
-    private fun List<LibraryItem>.getGroupedMangaItems(
+    // ANK -->
+    private suspend fun List<LibraryItem>.getGroupedMangaItems(
+        // ANK <--
         groupType: Int,
     ): Map<Category, List</* LibraryItem */ Long>> {
         val context = preferences.context
         return when (groupType) {
             LibraryGroup.BY_TRACK_STATUS -> {
-                val tracks = runBlocking { getTracks.await() }.groupBy { it.mangaId }
+                val tracks = getTracks.await().groupBy { it.mangaId }
                 // KMK -->
                 val groupCache = mutableMapOf</* Track.status */ Int, MutableList</* LibraryItem */ Long>>()
                 forEach { item ->
