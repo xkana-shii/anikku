@@ -64,7 +64,7 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
 
     private val remoteFileName = "${appName}_sync.proto.gz"
 
-    private val googleDriveService = GoogleDriveService(context)
+    private val googleDriveService = GoogleDriveService(context, /* ANK --> */ syncPreferences /* ANK <-- */)
 
     private val protoBuf: ProtoBuf = Injekt.get()
 
@@ -258,12 +258,16 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
     }
 }
 
-class GoogleDriveService(private val context: Context) {
+class GoogleDriveService(
+    private val context: Context,
+    // ANK -->
+    private val syncPreferences: SyncPreferences,
+    // ANK <--
+) {
     var driveService: Drive? = null
     companion object {
         const val REDIRECT_URI = "eu.kanade.google.oauth:/oauth2redirect"
     }
-    private val syncPreferences = Injekt.get<SyncPreferences>()
 
     init {
         initGoogleDriveService()

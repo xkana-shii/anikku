@@ -65,17 +65,16 @@ import kotlin.time.Duration.Companion.seconds
  */
 class DownloadCache(
     private val context: Context,
-    private val provider: DownloadProvider = Injekt.get(),
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val extensionManager: ExtensionManager = Injekt.get(),
-    private val storageManager: StorageManager = Injekt.get(),
+    private val provider: DownloadProvider,
+    private val sourceManager: SourceManager,
+    private val extensionManager: ExtensionManager,
+    private val storageManager: StorageManager,
+    // KMK -->
+    private val downloadPreferences: DownloadPreferences,
+    // KMK <--
 ) {
 
     private val scope = CoroutineScope(Dispatchers.IO)
-
-    // KMK -->
-    private val downloadPreferences: DownloadPreferences = Injekt.get()
-    // KMK <--
 
     private val _changes: Channel<Unit> = Channel(Channel.UNLIMITED)
     val changes = _changes.receiveAsFlow()

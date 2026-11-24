@@ -25,22 +25,35 @@ import tachiyomi.domain.manga.interactor.GetMergedReferencesById
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.source.local.LocalFetchTypeManager
 import tachiyomi.source.local.LocalSource
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
+import tachiyomi.source.local.image.LocalBackgroundManager
+import tachiyomi.source.local.image.LocalCoverManager
+import tachiyomi.source.local.image.LocalEpisodeThumbnailManager
+import tachiyomi.source.local.io.LocalSourceFileSystem
 import java.util.concurrent.ConcurrentHashMap
 
 class AndroidSourceManager(
     private val context: Context,
     private val extensionManager: ExtensionManager,
     private val sourceRepository: StubSourceRepository,
+    // ANK -->
+    // Lazy: DownloadManager depends on SourceManager
+    lazyDownloadManager: Lazy<DownloadManager>,
+    private val sourcePreferences: SourcePreferences,
+    private val getMergedReferencesById: GetMergedReferencesById,
+    private val localFileSystem: LocalSourceFileSystem,
+    private val localCoverManager: LocalCoverManager,
+    private val localBackgroundManager: LocalBackgroundManager,
+    private val localThumbnailManager: LocalEpisodeThumbnailManager,
+    private val localFetchTypeManager: LocalFetchTypeManager,
+    // ANK <--
 ) : SourceManager {
 
     private val _isInitialized = MutableStateFlow(false)
     override val isInitialized: StateFlow<Boolean> = _isInitialized.asStateFlow()
 
-    private val downloadManager: DownloadManager by injectLazy()
+    private val downloadManager: DownloadManager by /* ANK --> */ lazyDownloadManager /* ANK <-- */
 
     private val scope = CoroutineScope(Job() + Dispatchers.IO)
 
@@ -52,13 +65,6 @@ class AndroidSourceManager(
         it.values.filterIsInstance<CatalogueSource>()
     }
 
-    // SY -->
-    private val sourcePreferences: SourcePreferences by injectLazy()
-    // SY <--
-    // KMK -->
-    private val getMergedReferencesById: GetMergedReferencesById by injectLazy()
-    // KMK <--
-
     init {
         scope.launch {
             extensionManager.installedExtensionsFlow
@@ -67,15 +73,19 @@ class AndroidSourceManager(
                         mapOf(
                             LocalSource.ID to LocalSource(
                                 context,
-                                Injekt.get(),
-                                Injekt.get(),
+                                // ANK -->
+                                localFileSystem,
+                                localCoverManager,
+                                // ANK <--
                                 // SY -->
                                 sourcePreferences.allowLocalSourceHiddenFolders()::get,
                                 // SY <--
                                 // AY -->
-                                Injekt.get(),
-                                Injekt.get(),
-                                Injekt.get(),
+                                // ANK -->
+                                localBackgroundManager,
+                                localThumbnailManager,
+                                localFetchTypeManager,
+                                // ANK <--
                                 // <-- AY
                             ),
                         ),

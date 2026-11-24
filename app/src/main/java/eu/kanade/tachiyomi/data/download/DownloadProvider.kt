@@ -15,8 +15,6 @@ import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.IOException
 
 /**
@@ -27,9 +25,9 @@ import java.io.IOException
  */
 class DownloadProvider(
     private val context: Context,
-    private val storageManager: StorageManager = Injekt.get(),
+    private val storageManager: StorageManager,
     // AM (FILE_SIZE) -->
-    private val localFileSystem: LocalSourceFileSystem = Injekt.get(),
+    private val localFileSystem: LocalSourceFileSystem,
     // <-- AM (FILE_SIZE)
 ) {
 

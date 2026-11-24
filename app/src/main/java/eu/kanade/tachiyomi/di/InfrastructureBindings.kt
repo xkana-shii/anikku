@@ -12,6 +12,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.extension.interactor.TrustExtension
+import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.track.store.DelayedTrackingStore
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.BackupRestoreStatus
@@ -48,6 +51,11 @@ import tachiyomi.data.FetchTypeColumnAdapter
 import tachiyomi.data.History
 import tachiyomi.data.StringListColumnAdapter
 import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.domain.category.interactor.GetCategories
+import tachiyomi.domain.custombuttons.interactor.GetCustomButtons
+import tachiyomi.domain.download.service.DownloadPreferences
+import tachiyomi.domain.manga.interactor.GetMergedReferencesById
+import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
@@ -57,7 +65,6 @@ import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.image.LocalEpisodeThumbnailManager
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
 // SY -->
 private const val LEGACY_DATABASE_NAME = "tachiyomi.animedb"
@@ -153,24 +160,72 @@ object InfrastructureBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideSourceManager(application: Application, extensionManager: ExtensionManager): SourceManager =
-        AndroidSourceManager(application, extensionManager, Injekt.get())
+    fun provideSourceManager(
+        application: Application,
+        extensionManager: ExtensionManager,
+        stubSourceRepository: StubSourceRepository,
+        downloadManager: Lazy<DownloadManager>,
+        sourcePreferences: SourcePreferences,
+        getMergedReferencesById: GetMergedReferencesById,
+        localFileSystem: LocalSourceFileSystem,
+        localCoverManager: LocalCoverManager,
+        localBackgroundManager: LocalBackgroundManager,
+        localThumbnailManager: LocalEpisodeThumbnailManager,
+        localFetchTypeManager: LocalFetchTypeManager,
+    ): SourceManager = AndroidSourceManager(
+        application,
+        extensionManager,
+        stubSourceRepository,
+        downloadManager,
+        sourcePreferences,
+        getMergedReferencesById,
+        localFileSystem,
+        localCoverManager,
+        localBackgroundManager,
+        localThumbnailManager,
+        localFetchTypeManager,
+    )
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideExtensionManager(application: Application): ExtensionManager = ExtensionManager(application)
+    fun provideExtensionManager(
+        application: Application,
+        preferences: SourcePreferences,
+        trustExtension: TrustExtension,
+    ): ExtensionManager = ExtensionManager(application, preferences, trustExtension)
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDownloadProvider(application: Application): DownloadProvider = DownloadProvider(application)
+    fun provideDownloadProvider(
+        application: Application,
+        storageManager: StorageManager,
+        localFileSystem: LocalSourceFileSystem,
+    ): DownloadProvider = DownloadProvider(application, storageManager, localFileSystem)
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDownloadManager(application: Application): DownloadManager = DownloadManager(application)
+    fun provideDownloadManager(
+        application: Application,
+        storageManager: StorageManager,
+        provider: DownloadProvider,
+        cache: DownloadCache,
+        getCategories: GetCategories,
+        sourceManager: SourceManager,
+        downloadPreferences: DownloadPreferences,
+    ): DownloadManager =
+        DownloadManager(application, storageManager, provider, cache, getCategories, sourceManager, downloadPreferences)
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDownloadCache(application: Application): DownloadCache = DownloadCache(application)
+    fun provideDownloadCache(
+        application: Application,
+        provider: DownloadProvider,
+        sourceManager: SourceManager,
+        extensionManager: ExtensionManager,
+        storageManager: StorageManager,
+        downloadPreferences: DownloadPreferences,
+    ): DownloadCache =
+        DownloadCache(application, provider, sourceManager, extensionManager, storageManager, downloadPreferences)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -242,7 +297,8 @@ object InfrastructureBindings {
         application: Application,
         storageManager: StorageManager,
         advancedPlayerPreferences: AdvancedPlayerPreferences,
-    ): MpvConfig = MpvConfig(application, storageManager, advancedPlayerPreferences, Injekt.get())
+        getCustomButtons: GetCustomButtons,
+    ): MpvConfig = MpvConfig(application, storageManager, advancedPlayerPreferences, getCustomButtons)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -254,6 +310,7 @@ object InfrastructureBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideGoogleDriveService(application: Application): GoogleDriveService = GoogleDriveService(application)
+    fun provideGoogleDriveService(application: Application, syncPreferences: SyncPreferences): GoogleDriveService =
+        GoogleDriveService(application, syncPreferences)
 }
 // ANK <--
