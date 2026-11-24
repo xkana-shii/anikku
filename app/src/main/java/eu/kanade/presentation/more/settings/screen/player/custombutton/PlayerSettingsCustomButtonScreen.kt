@@ -29,7 +29,7 @@ object PlayerSettingsCustomButtonScreen : Screen() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
         val uriHandler = LocalUriHandler.current
-        val screenModel = viewModel { PlayerSettingsCustomButtonScreenModel() }
+        val screenModel = viewModel { PlayerSettingsCustomButtonViewModel() }
 
         val state by screenModel.state.collectAsState()
 

@@ -15,8 +15,8 @@ import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.manga.DuplicateMangaDialog
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel.Dialog
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel.Dialog
 import eu.kanade.tachiyomi.ui.browse.migration.season.MigrateSeasonSelectScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
@@ -33,7 +33,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 fun Screen.BulkFavoriteDialogs(
-    bulkFavoriteScreenModel: BulkFavoriteScreenModel,
+    bulkFavoriteScreenModel: BulkFavoriteViewModel,
     dialog: Dialog?,
 ) {
     val navigator = LocalNavigator.current
@@ -102,7 +102,7 @@ fun Screen.BulkFavoriteDialogs(
 private fun Screen.ShowMigrateDialog(
     dialog: Dialog.Migrate,
     navigator: Navigator?,
-    state: BulkFavoriteScreenModel.State,
+    state: BulkFavoriteViewModel.State,
     onDismiss: () -> Unit,
     stopRunning: () -> Unit,
     toggleSelection: (Manga, toSelectedState: Boolean) -> Unit,
@@ -138,7 +138,7 @@ private fun Screen.ShowMigrateDialog(
 private fun AddDuplicateMangaDialog(
     dialog: Dialog.AddDuplicateManga,
     navigator: Navigator?,
-    state: BulkFavoriteScreenModel.State,
+    state: BulkFavoriteViewModel.State,
     onDismiss: () -> Unit,
     stopRunning: () -> Unit,
     toggleSelectionMode: () -> Unit,

@@ -93,7 +93,7 @@ means the behavior can only be confirmed on real hardware.
 
 | ID | Capability | Expected behavior | Location | Symbol | Tests |
 |---|---|---|---|---|---|
-| L01 | Library screen state | Categories, filters, sort and badges | `~/ui/library/LibraryScreenModel.kt` | `class LibraryScreenModel` | LibraryFlagsTest |
+| L01 | Library screen state | Categories, filters, sort and badges | `~/ui/library/LibraryViewModel.kt` | `class LibraryViewModel` | LibraryFlagsTest |
 | L02 | Advanced search | Parsed search tokens | `dm/library/model/LibrarySearchToken.kt` | `LibrarySearchToken` | LibrarySearchParserTest |
 | L03 | Library grouping | Group by category, source, status and tracker | `dm/library/model/LibraryGroup.kt` | `object LibraryGroup` | None |
 | L04 | Sorting | All sort modes | `dm/library/model/LibrarySortMode.kt` | `LibrarySort` | LibraryFlagsTest |
@@ -102,14 +102,14 @@ means the behavior can only be confirmed on real hardware.
 | L07 | Custom metadata | User values override source values | `dt/manga/CustomMangaRepositoryImpl.kt` | `class CustomMangaRepositoryImpl` | None |
 | L08 | Background artwork | Source background URL is stored | `dt/manga/MangaMapper.kt` | `backgroundUrl` | None |
 | L09 | Filler marks | Stored, filtered and displayed | `p/manga/components/MangaChapterListItem.kt` | `fillermark` | None |
-| L10 | Recommendations | Source and tracker recommendations | `a/exh/recs/RecommendsScreenModel.kt` | `class RecommendsScreenModel` | None |
+| L10 | Recommendations | Source and tracker recommendations | `a/exh/recs/RecommendsViewModel.kt` | `class RecommendsViewModel` | None |
 | L11 | Smart search | Find an entry across sources | `a/exh/ui/smartsearch/SmartSearchScreen.kt` | `class SmartSearchScreen` | None |
 | L12 | Duplicate detection | Non-blank titles find library matches | `dm/manga/interactor/GetDuplicateLibraryManga.kt` | `class GetDuplicateLibraryManga` | GetDuplicateLibraryMangaTest |
 | L13 | Category visibility | Hidden categories | `dm/category/interactor/HideCategory.kt` | `class HideCategory` | None |
 | L14 | Library update | Background update job | `~/data/library/LibraryUpdateJob.kt` | `class LibraryUpdateJob` | None |
 | L15 | Fetch interval | Predicted release interval | `dm/manga/interactor/FetchInterval.kt` | `class FetchInterval` | FetchIntervalTest |
-| L16 | Upcoming | Calendar of predicted releases | `a/mihon/feature/upcoming/UpcomingScreenModel.kt` | `class UpcomingScreenModel` | None |
-| L17 | History | History list and removal | `~/ui/history/HistoryScreenModel.kt` | `class HistoryScreenModel` | None |
+| L16 | Upcoming | Calendar of predicted releases | `a/mihon/feature/upcoming/UpcomingViewModel.kt` | `class UpcomingViewModel` | None |
+| L17 | History | History list and removal | `~/ui/history/HistoryViewModel.kt` | `class HistoryViewModel` | None |
 | L18 | Statistics | Library and watch statistics | `~/ui/stats/StatsViewModel.kt` | `class StatsViewModel` | None |
 | L19 | Home-screen widgets | Updates grid widgets | `presentation-widget/src/main/java/tachiyomi/presentation/widget/UpdatesGridGlanceReceiver.kt` | `UpdatesGridGlanceReceiver` | None |
 
@@ -117,12 +117,12 @@ means the behavior can only be confirmed on real hardware.
 
 | ID | Capability | Expected behavior | Location | Symbol | Tests |
 |---|---|---|---|---|---|
-| B01 | Global search | Bounded, cancellable search across sources | `~/ui/browse/source/globalsearch/SearchScreenModel.kt` | `abstract class SearchScreenModel` | SearchItemsTest |
-| B02 | Feed tab | Global feeds and saved searches | `~/ui/browse/feed/FeedScreenModel.kt` | `class FeedScreenModel` | None |
-| B03 | Source feed | Per-source feed | `~/ui/browse/source/feed/SourceFeedScreenModel.kt` | `class SourceFeedScreenModel` | None |
+| B01 | Global search | Bounded, cancellable search across sources | `~/ui/browse/source/globalsearch/SearchViewModel.kt` | `abstract class SearchViewModel` | SearchItemsTest |
+| B02 | Feed tab | Global feeds and saved searches | `~/ui/browse/feed/FeedViewModel.kt` | `class FeedViewModel` | None |
+| B03 | Source feed | Per-source feed | `~/ui/browse/source/feed/SourceFeedViewModel.kt` | `class SourceFeedViewModel` | None |
 | B04 | Saved searches | Stored queries and filters | `d/source/interactor/GetExhSavedSearch.kt` | `class GetExhSavedSearch` | None |
-| B05 | Bulk favorite | Multi-select add to library | `~/ui/browse/BulkFavoriteScreenModel.kt` | `class BulkFavoriteScreenModel` | None |
-| B06 | Migration | Move entries between sources | `a/mihon/feature/migration/list/MigrationListScreenModel.kt` | `class MigrationListScreenModel` | None |
+| B05 | Bulk favorite | Multi-select add to library | `~/ui/browse/BulkFavoriteViewModel.kt` | `class BulkFavoriteViewModel` | None |
+| B06 | Migration | Move entries between sources | `a/mihon/feature/migration/list/MigrationListViewModel.kt` | `class MigrationListViewModel` | None |
 | B07 | TV browse focus | D-pad moves from listings to results | `~/ui/browse/source/browse/BrowseSourceScreen.kt` | `fun canRouteSourceListingToContent` | BrowseSourceTvFocusTest |
 | E01 | Extension manager | Available, installed and update state | `~/extension/ExtensionManager.kt` | `class ExtensionManager` | None |
 | E02 | Extension loader | Shared and private loading | `~/extension/util/ExtensionLoader.kt` | `object ExtensionLoader` | None |

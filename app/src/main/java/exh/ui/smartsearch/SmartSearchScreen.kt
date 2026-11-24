@@ -39,7 +39,7 @@ class SmartSearchScreen(
 
     @Composable
     override fun Content() {
-        val screenModel = viewModel { SmartSearchScreenModel(sourceId, smartSearchConfig) }
+        val screenModel = viewModel { SmartSearchViewModel(sourceId, smartSearchConfig) }
 
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
@@ -47,7 +47,7 @@ class SmartSearchScreen(
         LaunchedEffect(state) {
             val results = state
             if (results != null) {
-                if (results is SmartSearchScreenModel.SearchResults.Found) {
+                if (results is SmartSearchViewModel.SearchResults.Found) {
                     navigator.replace(
                         MangaScreen(
                             results.manga.id,
@@ -60,7 +60,7 @@ class SmartSearchScreen(
                         ),
                     )
                 } else {
-                    if (results is SmartSearchScreenModel.SearchResults.NotFound) {
+                    if (results is SmartSearchViewModel.SearchResults.NotFound) {
                         context.toast(SYMR.strings.could_not_find_entry)
                     } else {
                         context.toast(SYMR.strings.automatic_search_error)

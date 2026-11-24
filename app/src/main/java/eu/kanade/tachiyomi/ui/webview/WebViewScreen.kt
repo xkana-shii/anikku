@@ -27,7 +27,7 @@ class WebViewScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
-        val screenModel = viewModel { WebViewScreenModel(sourceId) }
+        val screenModel = viewModel { WebViewViewModel(sourceId) }
 
         WebViewScreenContent(
             onNavigateUp = { navigator.pop() },

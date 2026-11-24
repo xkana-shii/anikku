@@ -29,7 +29,7 @@ import eu.kanade.presentation.browse.components.SourceFeedDeleteDialog
 import eu.kanade.presentation.browse.components.bulkSelectionButton
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
@@ -45,8 +45,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun Screen.feedTab(
     // KMK -->
-    screenModel: FeedScreenModel,
-    bulkFavoriteScreenModel: BulkFavoriteScreenModel,
+    screenModel: FeedViewModel,
+    bulkFavoriteScreenModel: BulkFavoriteViewModel,
     // KMK <--
 ): TabContent {
     val navigator = LocalNavigator.currentOrThrow
@@ -192,7 +192,7 @@ fun Screen.feedTab(
             state.dialog?.let { dialog ->
                 val onDismissRequest = screenModel::dismissDialog
                 when (dialog) {
-                    is FeedScreenModel.Dialog.AddFeed -> {
+                    is FeedViewModel.Dialog.AddFeed -> {
                         FeedAddDialog(
                             sources = dialog.options,
                             onDismiss = onDismissRequest,
@@ -204,7 +204,7 @@ fun Screen.feedTab(
                             },
                         )
                     }
-                    is FeedScreenModel.Dialog.AddFeedSearch -> {
+                    is FeedViewModel.Dialog.AddFeedSearch -> {
                         FeedAddSearchDialog(
                             source = dialog.source,
                             savedSearches = dialog.options,
@@ -215,7 +215,7 @@ fun Screen.feedTab(
                             },
                         )
                     }
-                    is FeedScreenModel.Dialog.DeleteFeed -> {
+                    is FeedViewModel.Dialog.DeleteFeed -> {
                         SourceFeedDeleteDialog(
                             onDismissRequest = onDismissRequest,
                             deleteFeed = {
@@ -225,7 +225,7 @@ fun Screen.feedTab(
                         )
                     }
                     // KMK -->
-                    is FeedScreenModel.Dialog.FeedActions -> {
+                    is FeedViewModel.Dialog.FeedActions -> {
                         FeedActionsDialog(
                             feed = dialog.feedItem.feed,
                             title = dialog.feedItem.title,
@@ -249,10 +249,10 @@ fun Screen.feedTab(
             LaunchedEffect(Unit) {
                 screenModel.events.collectLatest { event ->
                     when (event) {
-                        FeedScreenModel.Event.FailedFetchingSources -> {
+                        FeedViewModel.Event.FailedFetchingSources -> {
                             launch { snackbarHostState.showSnackbar(internalErrString) }
                         }
-                        FeedScreenModel.Event.TooManyFeeds -> {
+                        FeedViewModel.Event.TooManyFeeds -> {
                             launch { snackbarHostState.showSnackbar(tooManyFeedsString) }
                         }
                     }

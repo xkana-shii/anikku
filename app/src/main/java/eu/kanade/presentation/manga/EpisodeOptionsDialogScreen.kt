@@ -116,7 +116,7 @@ class EpisodeOptionsDialogScreen(
     @Composable
     override fun Content() {
         val sm = viewModel {
-            EpisodeOptionsDialogScreenModel(
+            EpisodeOptionsDialogViewModel(
                 episodeId = episodeId,
                 animeId = animeId,
                 sourceId = sourceId,
@@ -153,7 +153,7 @@ class EpisodeOptionsDialogScreen(
     }
 }
 
-class EpisodeOptionsDialogScreenModel(
+class EpisodeOptionsDialogViewModel(
     episodeId: Long,
     animeId: Long,
     sourceId: Long,

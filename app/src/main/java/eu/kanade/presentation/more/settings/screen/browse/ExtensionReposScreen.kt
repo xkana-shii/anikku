@@ -30,7 +30,7 @@ class ExtensionReposScreen(
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { ExtensionReposScreenModel() }
+        val screenModel = viewModel { ExtensionReposViewModel() }
         val state by screenModel.state.collectAsState()
 
         LaunchedEffect(url) {

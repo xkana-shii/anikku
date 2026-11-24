@@ -19,7 +19,7 @@ import eu.kanade.presentation.browse.components.BrowseSourceSimpleToolbar
 import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
@@ -54,10 +54,10 @@ class BrowseRecommendsScreen(
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { BrowseRecommendsScreenModel(args) }
+        val screenModel = viewModel { BrowseRecommendsViewModel(args) }
 
         // KMK -->
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteScreenModel() }
+        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         val haptic = LocalHapticFeedback.current

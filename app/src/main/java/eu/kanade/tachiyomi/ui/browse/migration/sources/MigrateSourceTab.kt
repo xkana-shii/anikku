@@ -22,7 +22,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun Screen.migrateSourceTab(): TabContent {
     val uriHandler = LocalUriHandler.current
     val navigator = LocalNavigator.currentOrThrow
-    val screenModel = viewModel { MigrateSourceScreenModel() }
+    val screenModel = viewModel { MigrateSourceViewModel() }
     // ANK -->
     val state by screenModel.collectStateWithLifecycle()
     // ANK <--

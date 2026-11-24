@@ -46,7 +46,7 @@ class CreateBackupScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val model = viewModel { CreateBackupScreenModel() }
+        val model = viewModel { CreateBackupViewModel() }
         val state by model.state.collectAsState()
         val getCategories = remember { Injekt.get<GetCategories>() }
         val categories by getCategories.subscribe().collectAsState(initial = emptyList())
@@ -126,8 +126,8 @@ class CreateBackupScreen : Screen() {
     @Composable
     private fun BackupCategories(
         categories: List<Category>,
-        state: CreateBackupScreenModel.State,
-        model: CreateBackupScreenModel,
+        state: CreateBackupViewModel.State,
+        model: CreateBackupViewModel,
     ) {
         LabeledCheckbox(
             label = stringResource(AMR.strings.backup_all_categories),
@@ -154,8 +154,8 @@ class CreateBackupScreen : Screen() {
     @Composable
     private fun Options(
         options: ImmutableList<BackupOptions.Entry>,
-        state: CreateBackupScreenModel.State,
-        model: CreateBackupScreenModel,
+        state: CreateBackupViewModel.State,
+        model: CreateBackupViewModel,
     ) {
         options.forEach { option ->
             LabeledCheckbox(
@@ -170,7 +170,7 @@ class CreateBackupScreen : Screen() {
     }
 }
 
-private class CreateBackupScreenModel : StateViewModel<CreateBackupScreenModel.State>(State()) {
+private class CreateBackupViewModel : StateViewModel<CreateBackupViewModel.State>(State()) {
 
     fun toggle(setter: (BackupOptions, Boolean) -> BackupOptions, enabled: Boolean) {
         mutableState.update {

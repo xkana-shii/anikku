@@ -28,7 +28,7 @@ class ExtensionsScreen(private val searchSource: String? = null) : Screen() {
         val context = LocalContext.current
         val navigator = LocalNavigator.current
 
-        val extensionsScreenModel = viewModel { ExtensionsScreenModel() }
+        val extensionsScreenModel = viewModel { ExtensionsViewModel() }
         val extensionsState by extensionsScreenModel.state.collectAsState()
         val extensionsTab = extensionsTab(extensionsScreenModel)
 

@@ -29,7 +29,7 @@ class SyncTriggerOptionsScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val model = viewModel { SyncOptionsScreenModel() }
+        val model = viewModel { SyncOptionsViewModel() }
         val state by model.state.collectAsState()
 
         Scaffold(
@@ -61,8 +61,8 @@ class SyncTriggerOptionsScreen : Screen() {
     @Composable
     private fun Options(
         options: ImmutableList<SyncTriggerOptions.Entry>,
-        state: SyncOptionsScreenModel.State,
-        model: SyncOptionsScreenModel,
+        state: SyncOptionsViewModel.State,
+        model: SyncOptionsViewModel,
     ) {
         options.forEach { option ->
             LabeledCheckbox(
@@ -77,9 +77,9 @@ class SyncTriggerOptionsScreen : Screen() {
     }
 }
 
-private class SyncOptionsScreenModel(
+private class SyncOptionsViewModel(
     val syncPreferences: SyncPreferences = Injekt.get(),
-) : StateViewModel<SyncOptionsScreenModel.State>(
+) : StateViewModel<SyncOptionsViewModel.State>(
     State(
         syncPreferences.getSyncTriggerOptions(),
     ),

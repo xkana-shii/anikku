@@ -11,9 +11,9 @@ import eu.kanade.presentation.browse.MigrateSearchScreen
 import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.animesource.model.FetchType
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.migration.season.MigrateSeasonSelectScreen
-import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchScreenModel
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.feature.migration.dialog.SelectAnimeDialog
@@ -26,11 +26,11 @@ class MigrateSearchScreen(private val mangaId: Long) : Screen() {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { MigrateSearchScreenModel(mangaId = mangaId) }
+        val screenModel = viewModel { MigrateSearchViewModel(mangaId = mangaId) }
         val state by screenModel.state.collectAsState()
 
         // KMK -->
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteScreenModel() }
+        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         BackHandler(enabled = bulkFavoriteState.selectionMode) {
@@ -86,7 +86,7 @@ class MigrateSearchScreen(private val mangaId: Long) : Screen() {
         )
 
         when (val dialog = state.dialog) {
-            is SearchScreenModel.Dialog.Migrate -> {
+            is SearchViewModel.Dialog.Migrate -> {
                 MigrateMangaDialog(
                     current = dialog.current,
                     target = dialog.target,
@@ -108,7 +108,7 @@ class MigrateSearchScreen(private val mangaId: Long) : Screen() {
                 )
             }
             // AY -->
-            is SearchScreenModel.Dialog.Select -> {
+            is SearchViewModel.Dialog.Select -> {
                 SelectAnimeDialog(
                     selected = dialog.anime,
                     onDismissRequest = { screenModel.clearDialog() },

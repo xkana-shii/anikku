@@ -27,7 +27,7 @@ class BiometricTimesScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { BiometricTimesScreenModel() }
+        val screenModel = viewModel { BiometricTimesViewModel() }
 
         val state by screenModel.state.collectAsState()
 

@@ -27,7 +27,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.online.HttpSource
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
@@ -53,7 +53,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
             return
         }
 
-        val screenModel = viewModel { SourceFeedScreenModel(sourceId) }
+        val screenModel = viewModel { SourceFeedViewModel(sourceId) }
         val state by screenModel.state.collectAsState()
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
@@ -74,7 +74,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
             screenModel.resetFilters()
         }
 
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteScreenModel() }
+        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
         val showingFeedOrderScreen = rememberSaveable { mutableStateOf(false) }
 
@@ -164,7 +164,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
 
         val onDismissRequest = screenModel::dismissDialog
         when (val dialog = state.dialog) {
-            is SourceFeedScreenModel.Dialog.AddFeed -> {
+            is SourceFeedViewModel.Dialog.AddFeed -> {
                 SourceFeedAddDialog(
                     onDismissRequest = onDismissRequest,
                     name = dialog.name,
@@ -174,7 +174,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
                     },
                 )
             }
-            is SourceFeedScreenModel.Dialog.DeleteFeed -> {
+            is SourceFeedViewModel.Dialog.DeleteFeed -> {
                 SourceFeedDeleteDialog(
                     onDismissRequest = onDismissRequest,
                     deleteFeed = {
@@ -184,7 +184,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
                 )
             }
             // KMK -->
-            is SourceFeedScreenModel.Dialog.FeedActions -> {
+            is SourceFeedViewModel.Dialog.FeedActions -> {
                 FeedActionsDialog(
                     feed = dialog.feedItem.feed,
                     title = dialog.feedItem.title,
@@ -193,7 +193,7 @@ class SourceFeedScreen(val sourceId: Long) : Screen() {
                 )
             }
             // KMK <--
-            is SourceFeedScreenModel.Dialog.Filter -> {
+            is SourceFeedViewModel.Dialog.Filter -> {
                 SourceFilterDialog(
                     onDismissRequest = onDismissRequest,
                     filters = state.filters,

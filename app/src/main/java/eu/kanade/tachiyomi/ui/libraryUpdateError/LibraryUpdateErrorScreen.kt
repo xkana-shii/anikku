@@ -16,7 +16,7 @@ class LibraryUpdateErrorScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { LibraryUpdateErrorScreenModel() }
+        val screenModel = viewModel { LibraryUpdateErrorViewModel() }
         val state by screenModel.state.collectAsState()
 
         LibraryUpdateErrorScreen(

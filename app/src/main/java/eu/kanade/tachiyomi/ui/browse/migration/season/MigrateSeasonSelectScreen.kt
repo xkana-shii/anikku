@@ -43,7 +43,7 @@ data class MigrateSeasonSelectScreen(
         val uriHandler = LocalUriHandler.current
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { MigrateSeasonSelectScreenModel(anime) }
+        val screenModel = viewModel { MigrateSeasonSelectViewModel(anime) }
         val state by screenModel.state.collectAsState()
 
         val snackbarHostState = remember { SnackbarHostState() }
@@ -59,9 +59,9 @@ data class MigrateSeasonSelectScreen(
         ) { paddingValues ->
             val openDialog: (Anime) -> Unit = {
                 val dialog = if (isFromList) {
-                    MigrateSeasonSelectScreenModel.Dialog.Select(anime = it)
+                    MigrateSeasonSelectViewModel.Dialog.Select(anime = it)
                 } else {
-                    MigrateSeasonSelectScreenModel.Dialog.Migrate(newAnime = it, oldAnime = oldAnime)
+                    MigrateSeasonSelectViewModel.Dialog.Migrate(newAnime = it, oldAnime = oldAnime)
                 }
                 screenModel.setDialog(dialog)
             }
@@ -94,7 +94,7 @@ data class MigrateSeasonSelectScreen(
 
         val onDismissRequest = { screenModel.setDialog(null) }
         when (val dialog = state.dialog) {
-            is MigrateSeasonSelectScreenModel.Dialog.Migrate -> {
+            is MigrateSeasonSelectViewModel.Dialog.Migrate -> {
                 MigrateAnimeDialog(
                     current = dialog.oldAnime,
                     target = dialog.newAnime,
@@ -113,7 +113,7 @@ data class MigrateSeasonSelectScreen(
                     },
                 )
             }
-            is MigrateSeasonSelectScreenModel.Dialog.Select -> {
+            is MigrateSeasonSelectViewModel.Dialog.Select -> {
                 SelectAnimeDialog(
                     selected = dialog.anime,
                     onDismissRequest = onDismissRequest,

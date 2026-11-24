@@ -75,7 +75,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.source.online.getMangaUrl
 import eu.kanade.tachiyomi.torrentServer.TorrentServerUtils
-import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.migration.season.MigrateSeasonSelectScreen
@@ -152,7 +152,7 @@ class MangaScreen(
         val scope = rememberCoroutineScope()
         val lifecycleOwner = LocalLifecycleOwner.current
         val screenModel = viewModel {
-            MangaScreenModel(
+            MangaViewModel(
                 context = context,
                 lifecycle = lifecycleOwner.lifecycle,
                 mangaId = mangaId,
@@ -163,15 +163,15 @@ class MangaScreen(
 
         val state by screenModel.state.collectAsStateWithLifecycle()
 
-        if (state is MangaScreenModel.State.Loading) {
+        if (state is MangaViewModel.State.Loading) {
             LoadingScreen()
             return
         }
 
-        val successState = state as MangaScreenModel.State.Success
+        val successState = state as MangaViewModel.State.Success
 
         // KMK -->
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteScreenModel() }
+        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
         val showingRelatedMangasScreen = rememberSaveable { mutableStateOf(false) }
@@ -226,9 +226,9 @@ class MangaScreen(
     @Composable
     fun MangaDetailContent(
         context: Context,
-        screenModel: MangaScreenModel,
-        successState: MangaScreenModel.State.Success,
-        bulkFavoriteScreenModel: BulkFavoriteScreenModel,
+        screenModel: MangaViewModel,
+        successState: MangaViewModel.State.Success,
+        bulkFavoriteScreenModel: BulkFavoriteViewModel,
         showRelatedMangasScreen: () -> Unit,
         navigator: Navigator,
         scope: CoroutineScope,
@@ -502,7 +502,7 @@ class MangaScreen(
         }
         when (val dialog = successState.dialog) {
             null -> {}
-            is MangaScreenModel.Dialog.ChangeCategory -> {
+            is MangaViewModel.Dialog.ChangeCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
                     onDismissRequest = onDismissRequest,
@@ -512,7 +512,7 @@ class MangaScreen(
                     },
                 )
             }
-            is MangaScreenModel.Dialog.DeleteChapters -> {
+            is MangaViewModel.Dialog.DeleteChapters -> {
                 DeleteChaptersDialog(
                     onDismissRequest = onDismissRequest,
                     onConfirm = {
@@ -522,7 +522,7 @@ class MangaScreen(
                 )
             }
 
-            is MangaScreenModel.Dialog.DuplicateManga -> {
+            is MangaViewModel.Dialog.DuplicateManga -> {
                 DuplicateMangaDialog(
                     duplicates = dialog.duplicates,
                     onDismissRequest = onDismissRequest,
@@ -535,7 +535,7 @@ class MangaScreen(
                 )
             }
 
-            is MangaScreenModel.Dialog.Migrate -> {
+            is MangaViewModel.Dialog.Migrate -> {
                 MigrateMangaDialog(
                     current = dialog.current,
                     target = dialog.target,
@@ -547,7 +547,7 @@ class MangaScreen(
                     onDismissRequest = onDismissRequest,
                 )
             }
-            MangaScreenModel.Dialog.EpisodeSettingsSheet -> ChapterSettingsDialog(
+            MangaViewModel.Dialog.EpisodeSettingsSheet -> ChapterSettingsDialog(
                 onDismissRequest = onDismissRequest,
                 manga = successState.manga,
                 onDownloadFilterChanged = screenModel::setDownloadedFilter,
@@ -568,7 +568,7 @@ class MangaScreen(
                 onScanlatorFilterClicked = { showScanlatorsDialog = true },
             )
             // AY -->
-            MangaScreenModel.Dialog.SeasonSettingsSheet -> SeasonSettingsDialog(
+            MangaViewModel.Dialog.SeasonSettingsSheet -> SeasonSettingsDialog(
                 onDismissRequest = onDismissRequest,
                 anime = successState.manga,
                 onDownloadFilterChanged = screenModel::setSeasonDownloadedFilter,
@@ -589,7 +589,7 @@ class MangaScreen(
                 onSetAsDefault = screenModel::setSeasonCurrentSettingsAsDefault,
             )
             // <-- AY
-            MangaScreenModel.Dialog.TrackSheet -> {
+            MangaViewModel.Dialog.TrackSheet -> {
                 NavigatorAdaptiveSheet(
                     screen = TrackInfoDialogHomeScreen(
                         mangaId = successState.manga.id,
@@ -603,8 +603,8 @@ class MangaScreen(
                     onDismissRequest = onDismissRequest,
                 )
             }
-            MangaScreenModel.Dialog.FullCover -> {
-                val sm = viewModel { MangaCoverScreenModel(successState.manga.id) }
+            MangaViewModel.Dialog.FullCover -> {
+                val sm = viewModel { MangaCoverViewModel(successState.manga.id) }
                 val manga by sm.state.collectAsState()
                 if (manga != null) {
                     val getContent = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
@@ -665,7 +665,7 @@ class MangaScreen(
                     LoadingScreen(Modifier.systemBarsPadding())
                 }
             }
-            is MangaScreenModel.Dialog.SetFetchInterval -> {
+            is MangaViewModel.Dialog.SetFetchInterval -> {
                 SetIntervalDialog(
                     interval = dialog.manga.fetchInterval,
                     nextUpdate = dialog.manga.expectedNextUpdate,
@@ -675,7 +675,7 @@ class MangaScreen(
                 )
             }
             // SY -->
-            is MangaScreenModel.Dialog.EditMangaInfo -> {
+            is MangaViewModel.Dialog.EditMangaInfo -> {
                 EditMangaDialog(
                     manga = dialog.manga,
                     // KMK -->
@@ -686,7 +686,7 @@ class MangaScreen(
                 )
             }
 
-            is MangaScreenModel.Dialog.EditMergedSettings -> {
+            is MangaViewModel.Dialog.EditMergedSettings -> {
                 EditMergedSettingsDialog(
                     mergedData = dialog.mergedData,
                     onDismissRequest = screenModel::dismissDialog,
@@ -700,7 +700,7 @@ class MangaScreen(
                 )
             }
             // SY <--
-            MangaScreenModel.Dialog.ChangeAnimeSkipIntro -> {
+            MangaViewModel.Dialog.ChangeAnimeSkipIntro -> {
                 fun updateSkipIntroLength(newLength: Long) {
                     scope.launchIO {
                         screenModel.setAnimeViewerFlags.awaitSetSkipIntroLength(mangaId, newLength)
@@ -721,7 +721,7 @@ class MangaScreen(
                     },
                 )
             }
-            is MangaScreenModel.Dialog.ShowQualities -> {
+            is MangaViewModel.Dialog.ShowQualities -> {
                 EpisodeOptionsDialogScreen.onDismissDialog = onDismissRequest
                 val episodeTitle = if (dialog.manga.displayMode == Manga.EPISODE_DISPLAY_NUMBER) {
                     stringResource(
@@ -743,7 +743,7 @@ class MangaScreen(
                 )
             }
             // KMK -->
-            is MangaScreenModel.Dialog.ClearManga -> {
+            is MangaViewModel.Dialog.ClearManga -> {
                 ClearMangaDialog(
                     onDismissRequest = onDismissRequest,
                     onConfirm = screenModel::clearManga,

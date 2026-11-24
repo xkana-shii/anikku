@@ -117,8 +117,8 @@ data object LibraryTab : Tab {
             .collectAsState(initial = emptyList()).value
         val haptic = LocalHapticFeedback.current
 
-        val screenModel = viewModel { LibraryScreenModel() }
-        val settingsScreenModel = viewModel { LibrarySettingsScreenModel() }
+        val screenModel = viewModel { LibraryViewModel() }
+        val settingsScreenModel = viewModel { LibrarySettingsViewModel() }
         // ANK -->
         val state by screenModel.collectStateWithLifecycle()
         // ANK <--
@@ -349,7 +349,7 @@ data object LibraryTab : Tab {
 
         val onDismissRequest = screenModel::closeDialog
         when (val dialog = state.dialog) {
-            is LibraryScreenModel.Dialog.SettingsSheet -> run {
+            is LibraryViewModel.Dialog.SettingsSheet -> run {
                 LibrarySettingsDialog(
                     onDismissRequest = onDismissRequest,
                     screenModel = settingsScreenModel,
@@ -362,7 +362,7 @@ data object LibraryTab : Tab {
                     // KMK <--
                 )
             }
-            is LibraryScreenModel.Dialog.ChangeCategory -> {
+            is LibraryViewModel.Dialog.ChangeCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
                     onDismissRequest = onDismissRequest,
@@ -378,7 +378,7 @@ data object LibraryTab : Tab {
                     },
                 )
             }
-            is LibraryScreenModel.Dialog.DeleteManga -> {
+            is LibraryViewModel.Dialog.DeleteManga -> {
                 DeleteLibraryMangaDialog(
                     containsLocalManga = dialog.manga.any(Manga::isLocal),
                     onDismissRequest = onDismissRequest,
@@ -389,7 +389,7 @@ data object LibraryTab : Tab {
                 )
             }
             // KMK -->
-            is LibraryScreenModel.Dialog.ResetInfoManga -> {
+            is LibraryViewModel.Dialog.ResetInfoManga -> {
                 ResetInfoMangaDialog(
                     onDismissRequest = onDismissRequest,
                     onConfirm = {
@@ -400,7 +400,7 @@ data object LibraryTab : Tab {
             }
             // KMK <--
             // SY -->
-            is LibraryScreenModel.Dialog.RecommendationSearchSheet -> {
+            is LibraryViewModel.Dialog.RecommendationSearchSheet -> {
                 RecommendationSearchBottomSheetDialog(
                     onDismissRequest = onDismissRequest,
                     onSearchRequest = {

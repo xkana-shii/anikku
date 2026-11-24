@@ -53,7 +53,7 @@ class RestoreBackupScreen(
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val model = viewModel { RestoreBackupScreenModel(context, uri) }
+        val model = viewModel { RestoreBackupViewModel(context, uri) }
         val state by model.state.collectAsState()
         val actionFocusRequester = remember { FocusRequester() }
         val lastOptionFocusRequester = remember { FocusRequester() }
@@ -189,10 +189,10 @@ class RestoreBackupScreen(
     }
 }
 
-private class RestoreBackupScreenModel(
+private class RestoreBackupViewModel(
     private val context: Context,
     private val uri: String,
-) : StateViewModel<RestoreBackupScreenModel.State>(State()) {
+) : StateViewModel<RestoreBackupViewModel.State>(State()) {
 
     init {
         validate(uri.toUri())

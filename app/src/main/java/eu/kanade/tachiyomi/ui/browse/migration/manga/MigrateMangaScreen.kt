@@ -76,7 +76,7 @@ data class MigrateMangaScreen(
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { MigrateMangaScreenModel(sourceId) }
+        val screenModel = viewModel { MigrateMangaViewModel(sourceId) }
 
         // ANK -->
         val state by screenModel.collectStateWithLifecycle()
@@ -187,7 +187,7 @@ data class MigrateMangaScreen(
     private fun MigrateMangaContent(
         lazyListState: LazyListState,
         contentPadding: PaddingValues,
-        state: MigrateMangaScreenModel.State,
+        state: MigrateMangaViewModel.State,
         // KMK -->
         onMangaSelected: (MigrateMangaItem, Boolean, Boolean, Boolean) -> Unit,
         // KMK <--

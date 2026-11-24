@@ -72,7 +72,7 @@ data class DiscordAccountsScreenState(
 @Composable
 private fun DiscordAccountsScreenContent() {
     val navigator = LocalNavigator.currentOrThrow
-    val screenModel = remember { DiscordAccountsScreenModel() }
+    val screenModel = remember { DiscordAccountsViewModel() }
     val state by screenModel.state.collectAsState()
 
     val noAccountsFoundString = stringResource(KMR.strings.no_accounts_found)
@@ -145,7 +145,7 @@ private fun DiscordAccountsScreenContent() {
     }
 }
 
-class DiscordAccountsScreenModel : StateViewModel<DiscordAccountsScreenState>(DiscordAccountsScreenState()) {
+class DiscordAccountsViewModel : StateViewModel<DiscordAccountsScreenState>(DiscordAccountsScreenState()) {
     private val discord = Injekt.get<ConnectionsManager>().discord
     private val connectionsPreferences = Injekt.get<ConnectionsPreferences>()
     private var noAccountsFoundString: String = ""

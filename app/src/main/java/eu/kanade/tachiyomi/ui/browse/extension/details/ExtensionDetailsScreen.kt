@@ -22,7 +22,7 @@ data class ExtensionDetailsScreen(
     @Composable
     override fun Content() {
         val context = LocalContext.current
-        val screenModel = viewModel { ExtensionDetailsScreenModel(pkgName = pkgName, context = context) }
+        val screenModel = viewModel { ExtensionDetailsViewModel(pkgName = pkgName, context = context) }
         val state by screenModel.state.collectAsState()
 
         if (state.isLoading) {

@@ -25,7 +25,7 @@ class SourceCategoryScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { SourceCategoryScreenModel() }
+        val screenModel = viewModel { SourceCategoryViewModel() }
 
         val state by screenModel.state.collectAsState()
 

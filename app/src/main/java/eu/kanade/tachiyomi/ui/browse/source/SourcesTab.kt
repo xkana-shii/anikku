@@ -23,7 +23,7 @@ import eu.kanade.presentation.util.collectStateWithLifecycle
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreen.SmartSearchConfig
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
-import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreenModel.Listing
+import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import eu.kanade.tachiyomi.ui.browse.source.feed.SourceFeedScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import exh.ui.smartsearch.SmartSearchScreen
@@ -40,7 +40,7 @@ fun Screen.sourcesTab(
     smartSearchConfig: SmartSearchConfig? = null,
 ): TabContent {
     val navigator = LocalNavigator.currentOrThrow
-    val screenModel = viewModel { SourcesScreenModel(smartSearchConfig = smartSearchConfig) }
+    val screenModel = viewModel { SourcesViewModel(smartSearchConfig = smartSearchConfig) }
     // ANK -->
     val state by screenModel.collectStateWithLifecycle()
     // ANK <--
@@ -104,7 +104,7 @@ fun Screen.sourcesTab(
             )
 
             when (val dialog = state.dialog) {
-                is SourcesScreenModel.Dialog.SourceLongClick -> {
+                is SourcesViewModel.Dialog.SourceLongClick -> {
                     val source = dialog.source
                     SourceOptionsDialog(
                         source = source,
@@ -132,7 +132,7 @@ fun Screen.sourcesTab(
                         // KMK <--
                     )
                 }
-                is SourcesScreenModel.Dialog.SourceCategories -> {
+                is SourcesViewModel.Dialog.SourceCategories -> {
                     val source = dialog.source
                     SourceCategoriesDialog(
                         source = source,
@@ -151,7 +151,7 @@ fun Screen.sourcesTab(
             LaunchedEffect(Unit) {
                 screenModel.events.collectLatest { event ->
                     when (event) {
-                        SourcesScreenModel.Event.FailedFetchingSources -> {
+                        SourcesViewModel.Event.FailedFetchingSources -> {
                             launch { snackbarHostState.showSnackbar(internalErrString) }
                         }
                     }

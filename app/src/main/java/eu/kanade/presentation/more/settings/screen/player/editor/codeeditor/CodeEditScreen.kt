@@ -57,7 +57,7 @@ class CodeEditScreen(private val filePath: String) : Screen() {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
-        val screenModel = viewModel { CodeEditScreenModel(context, filePath) }
+        val screenModel = viewModel { CodeEditViewModel(context, filePath) }
 
         val state by screenModel.state.collectAsState()
         val dialogShown by screenModel.dialogShown.collectAsState()

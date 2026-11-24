@@ -66,7 +66,7 @@ internal fun Screen.MigrateMangaDialog(
 ) {
     val scope = rememberCoroutineScope()
 
-    val screenModel = viewModel { MigrateDialogScreenModel() }
+    val screenModel = viewModel { MigrateDialogViewModel() }
     LaunchedEffect(current, target) {
         screenModel.init(current, target)
     }
@@ -191,7 +191,7 @@ internal fun Screen.MigrateMangaDialog(
     )
 }
 
-private class MigrateDialogScreenModel(
+private class MigrateDialogViewModel(
     val sourcePreference: SourcePreferences = Injekt.get(),
     private val coverCache: CoverCache = Injekt.get(),
     // AY -->
@@ -199,7 +199,7 @@ private class MigrateDialogScreenModel(
     // <-- AY
     private val downloadManager: DownloadManager = Injekt.get(),
     private val migrateManga: MigrateMangaUseCase = Injekt.get(),
-) : StateViewModel<MigrateDialogScreenModel.State>(State()) {
+) : StateViewModel<MigrateDialogViewModel.State>(State()) {
 
     fun init(current: Manga, target: Manga) {
         val applicableFlags = buildList {

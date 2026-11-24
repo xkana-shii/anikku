@@ -70,7 +70,7 @@ object DownloadQueueScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val screenModel = viewModel {
-            DownloadQueueScreenModel(
+            DownloadQueueViewModel(
                 // KMK -->
                 navigator = navigator,
                 // KMK <--

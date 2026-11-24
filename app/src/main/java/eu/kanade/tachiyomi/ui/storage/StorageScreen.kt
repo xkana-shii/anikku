@@ -25,7 +25,7 @@ object StorageScreen : Screen {
 
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { MangaStorageScreenModel() }
+        val screenModel = viewModel { MangaStorageViewModel() }
         val state by screenModel.state.collectAsState()
 
         Scaffold(

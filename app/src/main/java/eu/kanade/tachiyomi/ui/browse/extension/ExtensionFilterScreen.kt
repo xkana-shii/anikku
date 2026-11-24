@@ -21,7 +21,7 @@ class ExtensionFilterScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { ExtensionFilterScreenModel() }
+        val screenModel = viewModel { ExtensionFilterViewModel() }
         val state by screenModel.state.collectAsState()
 
         if (state is ExtensionFilterState.Loading) {

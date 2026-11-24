@@ -16,7 +16,7 @@ class UpcomingScreen : Screen() {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { UpcomingScreenModel() }
+        val screenModel = viewModel { UpcomingViewModel() }
         // ANK -->
         val state by screenModel.collectStateWithLifecycle()
         // ANK <--

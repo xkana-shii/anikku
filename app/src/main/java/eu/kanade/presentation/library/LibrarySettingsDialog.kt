@@ -37,7 +37,7 @@ import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.presentation.components.tabbedDialogFirstFocusTarget
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.ui.library.LibrarySettingsScreenModel
+import eu.kanade.tachiyomi.ui.library.LibrarySettingsViewModel
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -71,7 +71,7 @@ import tachiyomi.presentation.core.util.collectAsState
 @Composable
 fun LibrarySettingsDialog(
     onDismissRequest: () -> Unit,
-    screenModel: LibrarySettingsScreenModel,
+    screenModel: LibrarySettingsViewModel,
     category: Category?,
     // SY -->
     hasCategories: Boolean,
@@ -124,7 +124,7 @@ fun LibrarySettingsDialog(
 @Suppress("UnusedReceiverParameter")
 @Composable
 private fun ColumnScope.FilterPage(
-    screenModel: LibrarySettingsScreenModel,
+    screenModel: LibrarySettingsViewModel,
     categories: List<Category>,
 ) {
     val filterDownloaded by screenModel.libraryPreferences.filterDownloaded().collectAsState()
@@ -232,7 +232,7 @@ private fun ColumnScope.FilterPage(
 @Composable
 private fun ColumnScope.SortPage(
     category: Category?,
-    screenModel: LibrarySettingsScreenModel,
+    screenModel: LibrarySettingsViewModel,
 ) {
     val trackers by screenModel.trackersFlow.collectAsState()
     // SY -->
@@ -334,7 +334,7 @@ private val displayModes = listOf(
 @Suppress("UnusedReceiverParameter")
 @Composable
 private fun ColumnScope.DisplayPage(
-    screenModel: LibrarySettingsScreenModel,
+    screenModel: LibrarySettingsViewModel,
 ) {
     val displayMode by screenModel.libraryPreferences.displayMode().collectAsState()
     SettingsChipRow(MR.strings.action_display_mode) {
@@ -460,7 +460,7 @@ private fun groupTypeDrawableRes(type: Int): Int {
 @Suppress("UnusedReceiverParameter")
 @Composable
 private fun ColumnScope.GroupPage(
-    screenModel: LibrarySettingsScreenModel,
+    screenModel: LibrarySettingsViewModel,
     hasCategories: Boolean,
 ) {
     val trackers by screenModel.trackersFlow.collectAsState()

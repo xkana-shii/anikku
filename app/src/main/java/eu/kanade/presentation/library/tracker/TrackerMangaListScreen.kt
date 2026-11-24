@@ -57,7 +57,7 @@ class TrackerMangaListScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val model = viewModel { TrackerMangaListScreenModel() }
+        val model = viewModel { TrackerMangaListViewModel() }
         val state by model.state.collectAsState()
         val scope = rememberCoroutineScope()
         val scrollStates = remember { mutableStateMapOf<Int, Pair<Int, Int>>() }

@@ -19,7 +19,7 @@ object PlayerSettingsEditorScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { PlayerSettingsEditorScreenModel(context) }
+        val screenModel = viewModel { PlayerSettingsEditorViewModel(context) }
 
         val state by screenModel.state.collectAsState()
         val dialog by screenModel.dialogShown.collectAsState()

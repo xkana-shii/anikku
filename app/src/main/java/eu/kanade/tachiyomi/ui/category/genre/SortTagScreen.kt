@@ -22,7 +22,7 @@ class SortTagScreen : Screen() {
     override fun Content() {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel { SortTagScreenModel() }
+        val screenModel = viewModel { SortTagViewModel() }
 
         val state by screenModel.state.collectAsState()
 

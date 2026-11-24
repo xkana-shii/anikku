@@ -50,7 +50,7 @@ class MigrationListScreen(
         // KMK -->
         val singleEntryNoSmartSearch = mangaIds.size == 1 && !isSmartSearchSingleEntry
         // KMK <--
-        val screenModel = viewModel { MigrationListScreenModel(mangaIds, extraSearchQuery, /* KMK --> */ singleEntryNoSmartSearch /* KMK <-- */) }
+        val screenModel = viewModel { MigrationListViewModel(mangaIds, extraSearchQuery, /* KMK --> */ singleEntryNoSmartSearch /* KMK <-- */) }
         val state by screenModel.state.collectAsState()
         val context = LocalContext.current
 
@@ -137,7 +137,7 @@ class MigrationListScreen(
         )
 
         when (val dialog = state.dialog) {
-            is MigrationListScreenModel.Dialog.Migrate -> {
+            is MigrationListViewModel.Dialog.Migrate -> {
                 MigrationMangaDialog(
                     onDismissRequest = screenModel::dismissDialog,
                     copy = dialog.copy,
@@ -152,20 +152,20 @@ class MigrationListScreen(
                     },
                 )
             }
-            is MigrationListScreenModel.Dialog.Progress -> {
+            is MigrationListViewModel.Dialog.Progress -> {
                 MigrationProgressDialog(
                     progress = dialog.progress,
                     exitMigration = screenModel::cancelMigrate,
                 )
             }
-            MigrationListScreenModel.Dialog.Exit -> {
+            MigrationListViewModel.Dialog.Exit -> {
                 MigrationExitDialog(
                     onDismissRequest = screenModel::dismissDialog,
                     exitMigration = navigator::pop,
                 )
             }
             // KMK -->
-            MigrationListScreenModel.Dialog.Options -> {
+            MigrationListViewModel.Dialog.Options -> {
                 MigrationConfigScreenSheet(
                     preferences = screenModel.preferences,
                     onDismissRequest = screenModel::dismissDialog,

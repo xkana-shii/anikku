@@ -22,9 +22,9 @@ import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
-import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsScreenModel
+import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
-import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
+import eu.kanade.tachiyomi.ui.browse.feed.FeedViewModel
 import eu.kanade.tachiyomi.ui.browse.feed.feedTab
 import eu.kanade.tachiyomi.ui.browse.migration.sources.migrateSourceTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
@@ -76,12 +76,12 @@ data object BrowseTab : Tab {
         // SY <--
 
         // Hoisted for extensions tab's search bar
-        val extensionsScreenModel = viewModel { ExtensionsScreenModel() }
+        val extensionsScreenModel = viewModel { ExtensionsViewModel() }
         val extensionsState by extensionsScreenModel.state.collectAsState()
 
         // KMK -->
-        val feedScreenModel = viewModel { FeedScreenModel() }
-        val bulkFavoriteScreenModel = viewModel { BulkFavoriteScreenModel() }
+        val feedScreenModel = viewModel { FeedViewModel() }
+        val bulkFavoriteScreenModel = viewModel { BulkFavoriteViewModel() }
         // KMK <--
 
         // SY -->

@@ -26,7 +26,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 
 // ANK -->
 /**
- * AndroidX replacement for Voyager's `StateScreenModel`. Voyager gives every screen its own
+ * AndroidX replacement for Voyager's `StateViewModel`. Voyager gives every screen its own
  * `ViewModelStore` and clears it when the screen leaves the back stack, so the lifetime is unchanged.
  */
 abstract class StateViewModel<S>(initialState: S) : ViewModel() {

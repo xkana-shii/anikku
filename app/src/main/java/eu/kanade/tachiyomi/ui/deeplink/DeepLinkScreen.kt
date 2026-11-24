@@ -29,7 +29,7 @@ class DeepLinkScreen(
         val navigator = LocalNavigator.currentOrThrow
 
         val screenModel = viewModel {
-            DeepLinkScreenModel(query = query)
+            DeepLinkViewModel(query = query)
         }
         val state by screenModel.state.collectAsState()
         Scaffold(
@@ -42,14 +42,14 @@ class DeepLinkScreen(
             },
         ) { contentPadding ->
             when (state) {
-                is DeepLinkScreenModel.State.Loading -> {
+                is DeepLinkViewModel.State.Loading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
                 }
-                is DeepLinkScreenModel.State.NoResults -> {
+                is DeepLinkViewModel.State.NoResults -> {
                     navigator.replace(GlobalSearchScreen(query))
                 }
-                is DeepLinkScreenModel.State.Result -> {
-                    val resultState = state as DeepLinkScreenModel.State.Result
+                is DeepLinkViewModel.State.Result -> {
+                    val resultState = state as DeepLinkViewModel.State.Result
                     if (resultState.chapterId == null) {
                         navigator.replace(
                             MangaScreen(
