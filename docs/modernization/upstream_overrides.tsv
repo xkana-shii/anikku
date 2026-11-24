@@ -15,5 +15,14 @@ a01867dc3e	Adapted	8a66b4fd9b		Device
 01d302febd	Adapted	9161c765ac	Adds a run ID so a replaced worker cannot stop a newer run; Ethernet still counts as Wi-Fi	DownloadNetworkBlockTest; Device
 6490c41e63	Adapted	9161c765ac	Per-source parallel page slots not taken	Compile only
 3cc6ddbcbb	Needs verification		Bulk port: only its WebView header fixes have been taken so far
-c3b99aea07	Adapted	0ddb244c5e	Keeps Voyager navigation and class names; StateViewModel lives in the app module	Emulator smoke test
+c3b99aea07	Adapted	0ddb244c5e	Keeps Voyager navigation; StateViewModel lives in the app module; classes renamed in 335a16c810	Emulator smoke test
 c46317f099	Needs verification	7c05f39219	Only UI database blocking is ported so far; tracker, extension and downloader parts remain	
+d00efa4bfc	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+b1a9a05926	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+a494ebd791	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+2aec7d19c0	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+6c0058d230	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+62288c08fb	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+3cb9883d62	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+fab4cbd279	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+bb9767c9df	Adapted	3fa18fd94e	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator

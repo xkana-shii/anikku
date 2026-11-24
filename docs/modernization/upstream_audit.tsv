@@ -792,13 +792,13 @@ mihon		5880f4b0bd	2026-06-16	Ensure chapter order is retained when passed to `so
 tachiyomisy		ad1c536a98	2026-06-27	"Change the term ""Obsolete"" to ""Orphaned"" for extensions (#3383) # Conflicts: # CHANGELOG.md"	AntsyLich	browse	7	Pending review					
 tachiyomisy		cad7d0a707	2026-06-28	Adapt source implementation for TachiyomiX 1.6  (#3243) # Conflicts: # app/src/main/java/eu/kanade/tachiyomi/data/library/LibraryUpdateJob.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceScreenModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/SearchScreenModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreenModel.kt # app/src/main/java/mihon/domain/migration/usecases/MigrateMangaUseCase.kt # app/src/main/java/mihon/feature/migration/list/MigrationListScreenModel.kt # data/src/main/java/tachiyomi/data/source/SourcePagingSource.kt # data/src/main/java/tachiyomi/data/source/SourceRepositoryImpl.kt # domain/src/main/java/tachiyomi/domain/source/service/SourceManager.kt # source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt # source-local/src/androidMain/kotlin/tachiyomi/source/local/LocalSource.kt	AntsyLich	browse	7	Pending review					
 komikku	#1756	1bfd8e0876	2026-07-10	chore: Cleanup unused code and redundant method overrides (#1756)	Cuong-Tran	browse	7	Pending review					
-mihon	#3594	c3b99aea07	2026-07-15	Migrate to AndroidX ViewModel from Voyager ScreenModel (#3594)	AntsyLich	browse	7	Adapted	0ddb244c5e		animiru,komi-kun	Keeps Voyager navigation and class names; StateViewModel lives in the app module	Emulator smoke test
+mihon	#3594	c3b99aea07	2026-07-15	Migrate to AndroidX ViewModel from Voyager ScreenModel (#3594)	AntsyLich	browse	7	Adapted	0ddb244c5e		animiru,komi-kun	Keeps Voyager navigation; StateViewModel lives in the app module; classes renamed in 335a16c810	Emulator smoke test
 mihon	#3651	54ae69eaa2	2026-07-28	Remove workarounds for patched compose bugs (#3651)	NGB-Was-Taken	browse	7	Pending review			tachiyomisy,animiru		
 aniyomi	#2369	137315f477	2026-08-06	feat: Adapt tachiyomix 1.6 into extension-lib 17 (#2369)	Secozzi	browse	7	Pending review					
-mihon	#3723	3cb9883d62	2026-08-08	Make MigrateSourceViewModel collect sources only while subscribed (#3723)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3721	6c0058d230	2026-08-08	Make SourcesViewModel collect sources only while subscribed (#3721)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3719	bb9767c9df	2026-08-08	Make SourcesFilterViewModel collect sources only while subscribed (#3719)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3722	fab4cbd279	2026-08-08	Make MigrateMangaViewModel collect favorites only while subscribed (#3722)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3723	3cb9883d62	2026-08-08	Make MigrateSourceViewModel collect sources only while subscribed (#3723)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+mihon	#3721	6c0058d230	2026-08-08	Make SourcesViewModel collect sources only while subscribed (#3721)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+mihon	#3719	bb9767c9df	2026-08-08	Make SourcesFilterViewModel collect sources only while subscribed (#3719)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+mihon	#3722	fab4cbd279	2026-08-08	Make MigrateMangaViewModel collect favorites only while subscribed (#3722)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 animiru	#191	bf2b64bb28	2026-08-11	Merge from aniyomi (#191)	Secozzi	browse	7	Pending review					
 animiru	#192	12fadcdd66	2026-08-15	Add icon for torrent & fix store fetching	Secozzi	browse	7	Pending review					
 mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
@@ -1143,9 +1143,9 @@ komikku	#1605	d8eb71e004	2026-04-23	chore(UI): Use remember getUiModel (#1605)	C
 mihon	#3589	1d8a2b05dd	2026-08-02	Add category filters for Updates tab (#3589)	MajorTanya	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3001	6d69903a56	2026-08-02	Replace java.time APIs with kotlin(x).(date)time (#3001)	MajorTanya	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3607	a73271aefa	2026-08-04	Add category filters to Upcoming calendar (#3607)	MajorTanya	history-updates	7	Pending review			animiru,komi-kun		
-mihon	#3725	62288c08fb	2026-08-08	Make UpcomingViewModel collect manga only while subscribed (#3725)	AntsyLich	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3728	a494ebd791	2026-08-08	Make HistoryViewModel collect history only while subscribed (#3728)	AntsyLich	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3761	b1a9a05926	2026-08-14	Make UpdatesViewModel collect updates only while subscribed (#3761)	AntsyLich	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3725	62288c08fb	2026-08-08	Make UpcomingViewModel collect manga only while subscribed (#3725)	AntsyLich	history-updates	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+mihon	#3728	a494ebd791	2026-08-08	Make HistoryViewModel collect history only while subscribed (#3728)	AntsyLich	history-updates	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
+mihon	#3761	b1a9a05926	2026-08-14	Make UpdatesViewModel collect updates only while subscribed (#3761)	AntsyLich	history-updates	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 mihon	#3772	abdecb3cb4	2026-08-15	Show updates and upcoming filter icon as active for categories (#3772)	Secozzi	history-updates	7	Pending review			animiru,komi-kun		
 mihon	#3877	056d9baeeb	2026-08-30	Migrate composeGrid to new group ID (#3877)	천재웅	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		1e471a414c	2026-10-07	Stop updates showing a finished chapter as still downloading	AntsyLich	history-updates	7	Pending review			tachiyomisy,animiru		
@@ -1274,7 +1274,7 @@ tachiyomisy		592d904396	2026-06-22	Extract badge data separately when forming Li
 tachiyomisy		0867fb13ed	2026-06-28	Don't use getMangaUpdate and awaitUpdateFromSource directly	Jobobby04	library	7	Pending review					
 komikku	#1757	948e41bd54	2026-07-11	fix(UpdateMangaFromRemote): Correct `manualFetch` to former code (#1757)	Cuong-Tran	library	7	Pending review					
 mihon	#3554	e7ec672c8b	2026-07-22	Rework library search to use an AST-based approach (#3554)	NGB-Was-Taken	library	7	Pending review			tachiyomisy,animiru		
-mihon	#3762	d00efa4bfc	2026-08-14	Make LibraryViewModel collect library only while subscribed (#3762)	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3762	d00efa4bfc	2026-08-14	Make LibraryViewModel collect library only while subscribed (#3762)	AntsyLich	library	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 mihon		34a33ed4f8	2026-08-30	Use filled icon for library continue reading button	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
 animiru	#209	af6c61c21c	2026-09-14	library: Fix per-category sorting mode (#209)	Secozzi	library	7	Pending review					
 mihon		940272f75a	2026-10-07	Load tracks in the library only for tracker filters and sorting	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
@@ -3000,7 +3000,7 @@ mihon	#3682	8fceb737a4	2026-08-04	Respect verbose logging preference in crash lo
 mihon	#3696	3d20bcc6b6	2026-08-05	Fix relative date display (#3696)	MajorTanya	other	14	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3708	68aa4b003f	2026-08-06	Don't recheck for updates on configuration change (#3708)	AntsyLich	other	14	Pending review			animiru,komi-kun		
 mihon	#3707	aa25b3a14c	2026-08-06	Download app update without WorkManager (#3707)	AntsyLich	other	14	Pending review			tachiyomisy,animiru		
-mihon	#3720	2aec7d19c0	2026-08-08	Make CategoryViewModel collect categories only while subscribed (#3720)	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3720	2aec7d19c0	2026-08-08	Make CategoryViewModel collect categories only while subscribed (#3720)	AntsyLich	other	14	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 mihon	#3727	c68efd0e86	2026-08-08	Make DownloadQueueViewModel collect downloads only while subscribed (#3727)	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
 animiru	#192	177c55acd6	2026-08-13	Add vertical chapter navigator for long strip mode	Secozzi	other	14	Pending review					
 animiru	#192	a98b9bfd33	2026-08-13	Update `num_repos` string to use store	AntsyLich	other	14	Pending review					
