@@ -1,13 +1,21 @@
 package eu.kanade.tachiyomi.di
 
+import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
-import android.os.Build
-import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.core.content.getSystemService
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import animiru.feature.mpvfiles.MpvConfig
 import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConcurrencyModel.MultipleReadersSingleWriter
+import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConfiguration
+import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConnectionFactory
+import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDatabaseType
+import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDriver
+import com.eygraber.sqldelight.androidx.driver.FileProvider
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -39,9 +47,8 @@ import eu.kanade.tachiyomi.ui.player.domain.AudioManager
 import eu.kanade.tachiyomi.ui.player.domain.BrightnessManager
 import eu.kanade.tachiyomi.ui.player.settings.AdvancedPlayerPreferences
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
-import io.requery.android.database.sqlite.RequerySQLiteOpenHelperFactory
 import mihon.core.archive.CbzCrypto
-import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 import tachiyomi.data.AndroidDatabaseHandler
 import tachiyomi.data.Animes
 import tachiyomi.data.Database
@@ -68,6 +75,10 @@ import uy.kohesive.injekt.Injekt
 
 // SY -->
 private const val LEGACY_DATABASE_NAME = "tachiyomi.animedb"
+
+// ANK -->
+private const val DATABASE_BUSY_TIMEOUT_MS = 3000
+// ANK <--
 // SY <--
 
 // ANK -->
@@ -80,45 +91,53 @@ object InfrastructureBindings {
     @Provides
     fun provideContext(application: Application): Context = application
 
+    // ANK -->
+    /**
+     * SQLDelight over the AndroidX SQLite driver, as in Mihon 8c480c635 and 38e93086c, TachiyomiSY cd52aad08 and
+     * Komikku 8efcaecbc. Unencrypted databases use the bundled SQLite; encrypted ones keep the same file and password
+     * through SQLCipher's own AndroidX driver. Every pooled connection gets a busy timeout, and WAL lets one writer
+     * run beside the readers. Low-RAM devices get one reader instead of four, since each connection has its own cache.
+     */
     @Provides
     @SingleIn(AppScope::class)
     fun provideSqlDriver(application: Application, securityPreferences: SecurityPreferences): SqlDriver {
+        val isLowRam = application.getSystemService<ActivityManager>()?.isLowRamDevice == true
+        val configuration = AndroidxSqliteConfiguration(
+            // Android Studio's Database Inspector holds a connection while a cached statement stays open
+            cacheSize = if (isDebugBuildType) 0 else 25,
+            isForeignKeyConstraintsEnabled = true,
+            concurrencyModel = MultipleReadersSingleWriter(isWal = true, walCount = if (isLowRam) 1 else 4),
+        )
         // SY -->
         val encrypted = securityPreferences.encryptDatabase().get()
         if (encrypted) {
             System.loadLibrary("sqlcipher")
         }
         // SY <--
-        return AndroidSqliteDriver(
-            schema = Database.Schema,
-            context = application,
-            // SY -->
-            name = if (encrypted) CbzCrypto.DATABASE_NAME else LEGACY_DATABASE_NAME,
-            factory = if (encrypted) {
-                SupportOpenHelperFactory(CbzCrypto.getDecryptedPasswordSql(), null, false, 25)
-            } else if (isDebugBuildType && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // Support database inspector in Android Studio
-                FrameworkSQLiteOpenHelperFactory()
-            } else {
-                RequerySQLiteOpenHelperFactory()
-            },
-            // SY <--
-            callback = object : AndroidSqliteDriver.Callback(Database.Schema) {
-                override fun onOpen(db: SupportSQLiteDatabase) {
-                    super.onOpen(db)
-                    setPragma(db, "foreign_keys = ON")
-                    setPragma(db, "journal_mode = WAL")
-                    setPragma(db, "synchronous = NORMAL")
-                }
+        val sqliteDriver = if (encrypted) {
+            SQLCipherDriver(CbzCrypto.getDecryptedPasswordSql(), null, null)
+        } else {
+            BundledSQLiteDriver()
+        }
+        return AndroidxSqliteDriver(
+            connectionFactory = object : AndroidxSqliteConnectionFactory {
+                override val driver: SQLiteDriver = sqliteDriver
 
-                private fun setPragma(db: SupportSQLiteDatabase, pragma: String) {
-                    val cursor = db.query("PRAGMA $pragma")
-                    cursor.moveToFirst()
-                    cursor.close()
+                override fun createConnection(name: String): SQLiteConnection {
+                    return driver.open(name).apply {
+                        execSQL("PRAGMA busy_timeout = $DATABASE_BUSY_TIMEOUT_MS")
+                    }
                 }
             },
+            databaseType = AndroidxSqliteDatabaseType.FileProvider(
+                application,
+                if (encrypted) CbzCrypto.DATABASE_NAME else LEGACY_DATABASE_NAME,
+            ),
+            schema = Database.Schema,
+            configuration = configuration,
         )
     }
+    // ANK <--
 
     @Provides
     @SingleIn(AppScope::class)
@@ -138,8 +157,8 @@ object InfrastructureBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDatabaseHandler(database: Database, driver: SqlDriver): DatabaseHandler =
-        AndroidDatabaseHandler(database, driver)
+    fun provideDatabaseHandler(database: Database): DatabaseHandler =
+        AndroidDatabaseHandler(database)
 
     @Provides
     @SingleIn(AppScope::class)

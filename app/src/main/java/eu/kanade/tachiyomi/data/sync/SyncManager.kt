@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.sync
 
 import android.content.Context
 import android.net.Uri
+import app.cash.sqldelight.async.coroutines.awaitAsList
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
@@ -271,7 +272,7 @@ class SyncManager(
                 Manga.EPISODE_SHOW_NOT_BOOKMARKED,
                 Manga.EPISODE_SHOW_BOOKMARKED,
                 // KMK <--
-            ).executeAsList()
+            ).awaitAsList()
         }
         val localCategories = getCategories.await(localManga.id).map { it.order }
 

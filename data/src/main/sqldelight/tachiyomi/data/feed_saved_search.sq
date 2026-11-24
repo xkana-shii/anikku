@@ -30,6 +30,12 @@ insert:
 INSERT INTO feed_saved_search (source, saved_search, global, feed_order)
  VALUES (:sourceId, :savedSearch, :global, (SELECT COALESCE(MAX(feed_order), 0) + 1 FROM feed_saved_search));
 
+-- ANK: returns the id from the same connection; the pooled driver may read last_insert_rowid() elsewhere
+insertReturningId:
+INSERT INTO feed_saved_search (source, saved_search, global, feed_order)
+ VALUES (:sourceId, :savedSearch, :global, (SELECT COALESCE(MAX(feed_order), 0) + 1 FROM feed_saved_search))
+RETURNING _id;
+
 deleteById:
 DELETE FROM feed_saved_search WHERE _id = :id;
 
@@ -59,9 +65,6 @@ FROM (
 ) AS A
 JOIN saved_search
 ON saved_search._id = A.saved_search;
-
-selectLastInsertedRowId:
-SELECT last_insert_rowid();
 
 -- KMK -->
 selectAllGlobalNonSavedSearch:

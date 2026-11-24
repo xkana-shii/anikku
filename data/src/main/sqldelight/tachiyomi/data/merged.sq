@@ -101,6 +101,34 @@ VALUES (
     :animeSource
 );
 
+-- ANK: returns the id from the same connection; the pooled driver may read last_insert_rowid() elsewhere
+insertReturningId:
+INSERT INTO merged(
+    info_anime,
+    get_episode_updates,
+    episode_sort_mode,
+    episode_priority,
+    download_episodes,
+    merge_id,
+    merge_url,
+    anime_id,
+    anime_url,
+    anime_source
+)
+VALUES (
+    :infoAnime,
+    :getEpisodeUpdates,
+    :episodeSortMode,
+    :episodePriority,
+    :downloadEpisodes,
+    :mergeId,
+    :mergeUrl,
+    :animeId,
+    :animeUrl,
+    :animeSource
+)
+RETURNING _id;
+
 updateSettingsById:
 UPDATE merged
 SET
@@ -116,6 +144,3 @@ DELETE FROM merged WHERE _id = ?;
 
 deleteAll:
 DELETE FROM merged;
-
-selectLastInsertedRowId:
-SELECT last_insert_rowid();

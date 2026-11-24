@@ -26,7 +26,7 @@ class CategoriesRestorer(
                     if (dbCategory != null) return@map dbCategory
                     val order = nextOrder++
                     handler.awaitOneExecutable {
-                        categoriesQueries.insert(
+                        categoriesQueries.insertReturningId(
                             it.name,
                             order,
                             it.flags,
@@ -34,7 +34,6 @@ class CategoriesRestorer(
                             hidden = if (it.hidden) 1L else 0L,
                             // KMK <--
                         )
-                        categoriesQueries.selectLastInsertedRowId()
                     }
                         .let { id -> it.toCategory(id).copy(order = order) }
                 }

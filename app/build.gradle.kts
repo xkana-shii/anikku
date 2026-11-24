@@ -233,7 +233,7 @@ dependencies {
     implementation(androidx.paging.runtime)
     implementation(androidx.paging.compose)
 
-    implementation(libs.bundles.sqlite)
+    implementation(libs.sqlite.bundled)
     // SY -->
     implementation(sylibs.sqlcipher)
     // SY <--

@@ -52,6 +52,12 @@ insert:
 INSERT INTO categories(name, sort, flags, hidden)
 VALUES (:name, :order, :flags, :hidden);
 
+-- ANK: returns the id from the same connection; the pooled driver may read last_insert_rowid() elsewhere
+insertReturningId:
+INSERT INTO categories(name, sort, flags, hidden)
+VALUES (:name, :order, :flags, :hidden)
+RETURNING _id;
+
 delete:
 DELETE FROM categories
 WHERE _id = :categoryId;
@@ -67,6 +73,3 @@ WHERE _id = :categoryId;
 updateAllFlags:
 UPDATE categories SET
 flags = coalesce(?, flags);
-
-selectLastInsertedRowId:
-SELECT last_insert_rowid();

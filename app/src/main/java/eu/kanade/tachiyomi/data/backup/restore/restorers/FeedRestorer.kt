@@ -50,14 +50,13 @@ class FeedRestorer(
 
                     existedSavedSearchId ?: handler.awaitOneExecutable(true) {
                         // Just in case, trying to create the associated saved_search
-                        saved_searchQueries.insert(
+                        saved_searchQueries.insertReturningId(
                             source = backupFeed.source,
                             name = backupFeed.savedSearch.name,
                             query = backupFeed.savedSearch.query.nullIfBlank(),
                             filtersJson = backupFeed.savedSearch.filterList.nullIfBlank()
                                 ?.takeUnless { it == "[]" },
                         )
-                        saved_searchQueries.selectLastInsertedRowId()
                     }
                 }
 

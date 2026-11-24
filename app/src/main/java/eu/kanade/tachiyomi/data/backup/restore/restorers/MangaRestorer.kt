@@ -167,7 +167,7 @@ class MangaRestorer(
                 artist = manga.ogArtist,
                 author = manga.ogAuthor,
                 description = manga.ogDescription,
-                genre = manga.ogGenre?.joinToString(),
+                genre = manga.ogGenre,
                 title = manga.ogTitle,
                 status = manga.ogStatus,
                 thumbnailUrl = manga.ogThumbnailUrl,
@@ -182,12 +182,12 @@ class MangaRestorer(
                 coverLastModified = manga.coverLastModified,
                 dateAdded = manga.dateAdded,
                 animeId = manga.id,
-                updateStrategy = manga.updateStrategy.let(UpdateStrategyColumnAdapter::encode),
+                updateStrategy = manga.updateStrategy,
                 version = manga.version,
                 isSyncing = 1,
                 notes = manga.notes,
                 // AY -->
-                fetchType = manga.fetchType.let(FetchTypeColumnAdapter::encode),
+                fetchType = manga.fetchType,
                 parentId = manga.parentId,
                 seasonFlags = manga.seasonFlags,
                 seasonNumber = manga.seasonNumber,
@@ -351,7 +351,7 @@ class MangaRestorer(
      */
     private suspend fun insertManga(manga: Manga): Long {
         return handler.awaitOneExecutable(true) {
-            animesQueries.insert(
+            animesQueries.insertReturningId(
                 source = manga.source,
                 url = manga.url,
                 // SY -->
@@ -385,7 +385,6 @@ class MangaRestorer(
                 backgroundLastModified = manga.backgroundLastModified,
                 // <-- AY
             )
-            animesQueries.selectLastInsertedRowId()
         }
     }
 

@@ -43,13 +43,12 @@ class SavedSearchRepositoryImpl(
             existedSavedSearchId
                 // KMK <--
                 ?: handler.awaitOneExecutable(true) {
-                    saved_searchQueries.insert(
+                    saved_searchQueries.insertReturningId(
                         savedSearch.source,
                         savedSearch.name,
                         savedSearch.query,
                         savedSearch.filtersJson,
                     )
-                    saved_searchQueries.selectLastInsertedRowId()
                 }
         }
     }

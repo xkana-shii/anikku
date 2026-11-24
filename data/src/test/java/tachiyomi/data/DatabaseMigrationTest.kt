@@ -1,5 +1,6 @@
 package tachiyomi.data
 
+import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
@@ -132,7 +133,7 @@ class DatabaseMigrationTest {
 
     private fun freshDatabase(): Path {
         val file = directory.resolve("fresh.db")
-        JdbcSqliteDriver(url(file)).use { Database.Schema.create(it) }
+        JdbcSqliteDriver(url(file)).use { Database.Schema.synchronous().create(it) }
         return file
     }
 
@@ -145,7 +146,7 @@ class DatabaseMigrationTest {
     }
 
     private fun migrated(file: Path, version: Long): Path {
-        JdbcSqliteDriver(url(file)).use { Database.Schema.migrate(it, version, Database.Schema.version) }
+        JdbcSqliteDriver(url(file)).use { Database.Schema.synchronous().migrate(it, version, Database.Schema.version) }
         return file
     }
 

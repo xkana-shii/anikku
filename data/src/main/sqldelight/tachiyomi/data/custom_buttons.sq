@@ -38,6 +38,12 @@ insert:
 INSERT INTO custom_buttons(name, isFavorite, sortIndex, content, longPressContent, onStartup)
 VALUES (:name, :isFavorite, :sortIndex, :content, :longPressContent, :onStartup);
 
+-- ANK: returns the id from the same connection; the pooled driver may read last_insert_rowid() elsewhere
+insertReturningId:
+INSERT INTO custom_buttons(name, isFavorite, sortIndex, content, longPressContent, onStartup)
+VALUES (:name, :isFavorite, :sortIndex, :content, :longPressContent, :onStartup)
+RETURNING _id;
+
 delete:
 DELETE FROM custom_buttons
 WHERE _id = :customButtonId;
@@ -51,6 +57,3 @@ SET name = coalesce(:name, name),
     longPressContent = coalesce(:longPressContent, longPressContent),
     onStartup = coalesce(:onStartup, onStartup)
 WHERE _id = :customButtonId;
-
-selectLastInsertedRowId:
-SELECT last_insert_rowid();

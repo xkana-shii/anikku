@@ -1,5 +1,6 @@
 package tachiyomi.data.chapter
 
+import app.cash.sqldelight.async.coroutines.awaitAsOne
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
@@ -20,7 +21,9 @@ class ChapterRepositoryImpl(
         return try {
             handler.await(inTransaction = true) {
                 chapters.map { chapter ->
-                    episodesQueries.insert(
+                    // ANK -->
+                    val lastInsertId = episodesQueries.insertReturningId(
+                        // ANK <--
                         chapter.mangaId,
                         chapter.url,
                         chapter.name,
@@ -41,8 +44,7 @@ class ChapterRepositoryImpl(
                         chapter.summary,
                         chapter.previewUrl,
                         // <-- AY
-                    )
-                    val lastInsertId = episodesQueries.selectLastInsertedRowId().executeAsOne()
+                    ).awaitAsOne()
                     chapter.copy(id = lastInsertId)
                 }
             }

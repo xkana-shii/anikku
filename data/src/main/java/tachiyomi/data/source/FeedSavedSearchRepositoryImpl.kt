@@ -67,12 +67,11 @@ class FeedSavedSearchRepositoryImpl(
             existedFeedId
                 // KMK <--
                 ?: handler.awaitOneExecutable(true) {
-                    feed_saved_searchQueries.insert(
+                    feed_saved_searchQueries.insertReturningId(
                         feedSavedSearch.source,
                         feedSavedSearch.savedSearch,
                         feedSavedSearch.global,
                     )
-                    feed_saved_searchQueries.selectLastInsertedRowId()
                 }
         }
     }
@@ -104,7 +103,7 @@ class FeedSavedSearchRepositoryImpl(
         }
     }
 
-    private fun Database.updatePartialBlocking(update: FeedSavedSearchUpdate) {
+    private suspend fun Database.updatePartialBlocking(update: FeedSavedSearchUpdate) {
         feed_saved_searchQueries.update(
             source = update.source,
             saved_search = update.savedSearch,

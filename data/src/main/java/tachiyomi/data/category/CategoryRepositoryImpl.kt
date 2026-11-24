@@ -40,7 +40,7 @@ class CategoryRepositoryImpl(
     // SY -->
     override suspend fun insert(category: Category): Long {
         return handler.awaitOneExecutable(true) {
-            categoriesQueries.insert(
+            categoriesQueries.insertReturningId(
                 name = category.name,
                 order = category.order,
                 flags = category.flags,
@@ -48,7 +48,6 @@ class CategoryRepositoryImpl(
                 hidden = if (category.hidden) 1L else 0L,
                 // KMK <--
             )
-            categoriesQueries.selectLastInsertedRowId()
         }
     }
     // SY <--
@@ -67,7 +66,7 @@ class CategoryRepositoryImpl(
         }
     }
 
-    private fun Database.updatePartialBlocking(update: CategoryUpdate) {
+    private suspend fun Database.updatePartialBlocking(update: CategoryUpdate) {
         categoriesQueries.update(
             name = update.name,
             order = update.order,

@@ -1,6 +1,7 @@
 package tachiyomi.data.manga
 
 import aniyomi.domain.anime.SeasonAnime
+import app.cash.sqldelight.async.coroutines.awaitAsOne
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
@@ -172,7 +173,7 @@ class MangaRepositoryImpl(
                     // KMK <--
                     mapper = MangaMapper::mapManga,
                 )
-                    .executeAsOne()
+                    .awaitAsOne()
             }
         }
     }
@@ -222,7 +223,7 @@ class MangaRepositoryImpl(
                     artist = value.artist,
                     author = value.author,
                     description = value.description,
-                    genre = value.genre?.let(StringListColumnAdapter::encode),
+                    genre = value.genre,
                     title = value.title,
                     status = value.status,
                     thumbnailUrl = value.thumbnailUrl,
@@ -242,12 +243,12 @@ class MangaRepositoryImpl(
                     // <-- AY
                     dateAdded = value.dateAdded,
                     animeId = value.id,
-                    updateStrategy = value.updateStrategy?.let(UpdateStrategyColumnAdapter::encode),
+                    updateStrategy = value.updateStrategy,
                     version = value.version,
                     isSyncing = 0,
                     notes = value.notes,
                     // AY -->
-                    fetchType = value.fetchType?.let(FetchTypeColumnAdapter::encode),
+                    fetchType = value.fetchType,
                     parentId = value.parentId,
                     seasonFlags = value.seasonFlags,
                     seasonNumber = value.seasonNumber,

@@ -3,24 +3,21 @@ package tachiyomi.data
 import androidx.paging.PagingSource
 import app.cash.sqldelight.ExecutableQuery
 import app.cash.sqldelight.Query
+import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOne
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
-import app.cash.sqldelight.db.SqlDriver
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.withContext
 
 class AndroidDatabaseHandler(
     val db: Database,
-    private val driver: SqlDriver,
     val queryDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    val transactionDispatcher: CoroutineDispatcher = queryDispatcher,
 ) : DatabaseHandler {
-
-    val suspendingTransactionId = ThreadLocal<Int>()
 
     override suspend fun <T> await(inTransaction: Boolean, block: suspend Database.() -> T): T {
         return dispatch(inTransaction, block)
@@ -30,7 +27,7 @@ class AndroidDatabaseHandler(
         inTransaction: Boolean,
         block: suspend Database.() -> Query<T>,
     ): List<T> {
-        return dispatch(inTransaction) { block(db).executeAsList() }
+        return dispatch(inTransaction) { block(db).awaitAsList() }
     }
 
     // SY -->
@@ -38,7 +35,7 @@ class AndroidDatabaseHandler(
         inTransaction: Boolean,
         block: suspend Database.() -> ExecutableQuery<T>,
     ): List<T> {
-        return dispatch(inTransaction) { block(db).executeAsList() }
+        return dispatch(inTransaction) { block(db).awaitAsList() }
     }
     // SY <--
 
@@ -46,28 +43,28 @@ class AndroidDatabaseHandler(
         inTransaction: Boolean,
         block: suspend Database.() -> Query<T>,
     ): T {
-        return dispatch(inTransaction) { block(db).executeAsOne() }
+        return dispatch(inTransaction) { block(db).awaitAsOne() }
     }
 
     override suspend fun <T : Any> awaitOneExecutable(
         inTransaction: Boolean,
         block: suspend Database.() -> ExecutableQuery<T>,
     ): T {
-        return dispatch(inTransaction) { block(db).executeAsOne() }
+        return dispatch(inTransaction) { block(db).awaitAsOne() }
     }
 
     override suspend fun <T : Any> awaitOneOrNull(
         inTransaction: Boolean,
         block: suspend Database.() -> Query<T>,
     ): T? {
-        return dispatch(inTransaction) { block(db).executeAsOneOrNull() }
+        return dispatch(inTransaction) { block(db).awaitAsOneOrNull() }
     }
 
     override suspend fun <T : Any> awaitOneOrNullExecutable(
         inTransaction: Boolean,
         block: suspend Database.() -> ExecutableQuery<T>,
     ): T? {
-        return dispatch(inTransaction) { block(db).executeAsOneOrNull() }
+        return dispatch(inTransaction) { block(db).awaitAsOneOrNull() }
     }
 
     override fun <T : Any> subscribeToList(block: Database.() -> Query<T>): Flow<List<T>> {
@@ -95,19 +92,15 @@ class AndroidDatabaseHandler(
         )
     }
 
+    // ANK -->
+    // The AndroidX driver runs every statement on its own connection pool and dispatcher, and SQLDelight's
+    // suspending transacter keeps nested calls inside the caller's transaction (Mihon 8e0c911f9).
     private suspend fun <T> dispatch(inTransaction: Boolean, block: suspend Database.() -> T): T {
-        // Create a transaction if needed and run the calling block inside it.
-        if (inTransaction) {
-            return withTransaction { block(db) }
+        return if (inTransaction) {
+            db.transactionWithResult { block(db) }
+        } else {
+            block(db)
         }
-
-        // If we're currently in the transaction thread, there's no need to dispatch our query.
-        if (driver.currentTransaction() != null) {
-            return block(db)
-        }
-
-        // Get the current database context and run the calling block.
-        val context = getCurrentDatabaseContext()
-        return withContext(context) { block(db) }
     }
+    // ANK <--
 }

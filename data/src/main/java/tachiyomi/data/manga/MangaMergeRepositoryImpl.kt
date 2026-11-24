@@ -76,7 +76,7 @@ class MangaMergeRepositoryImpl(
 
     override suspend fun insert(reference: MergedMangaReference): Long? {
         return handler.awaitOneOrNullExecutable {
-            mergedQueries.insert(
+            mergedQueries.insertReturningId(
                 infoAnime = reference.isInfoManga,
                 getEpisodeUpdates = reference.getChapterUpdates,
                 episodeSortMode = reference.chapterSortMode.toLong(),
@@ -88,7 +88,6 @@ class MangaMergeRepositoryImpl(
                 animeUrl = reference.mangaUrl,
                 animeSource = reference.mangaSourceId,
             )
-            mergedQueries.selectLastInsertedRowId()
         }
     }
 

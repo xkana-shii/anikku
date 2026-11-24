@@ -27,7 +27,7 @@ class CustomButtonRestorer(
                     val sortIndex = nextSortIndex++
                     handler.awaitOneExecutable {
                         val isFavorite = it.isFavorite && !dbHasFavorite
-                        custom_buttonsQueries.insert(
+                        custom_buttonsQueries.insertReturningId(
                             it.name,
                             isFavorite,
                             sortIndex,
@@ -35,7 +35,6 @@ class CustomButtonRestorer(
                             it.longPressContent,
                             it.onStartup,
                         )
-                        custom_buttonsQueries.selectLastInsertedRowId()
                     }
                 }
         }
