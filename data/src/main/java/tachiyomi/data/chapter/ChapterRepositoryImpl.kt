@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.toLong
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
@@ -20,33 +21,7 @@ class ChapterRepositoryImpl(
     override suspend fun addAll(chapters: List<Chapter>): List<Chapter> {
         return try {
             handler.await(inTransaction = true) {
-                chapters.map { chapter ->
-                    // ANK -->
-                    val lastInsertId = episodesQueries.insertReturningId(
-                        // ANK <--
-                        chapter.mangaId,
-                        chapter.url,
-                        chapter.name,
-                        chapter.scanlator,
-                        chapter.read,
-                        chapter.bookmark,
-                        // AY -->
-                        chapter.fillermark,
-                        // <-- AY
-                        chapter.lastPageRead,
-                        chapter.totalPages,
-                        chapter.chapterNumber,
-                        chapter.sourceOrder,
-                        chapter.dateFetch,
-                        chapter.dateUpload,
-                        chapter.version,
-                        // AY -->
-                        chapter.summary,
-                        chapter.previewUrl,
-                        // <-- AY
-                    ).awaitAsOne()
-                    chapter.copy(id = lastInsertId)
-                }
+                chapters.map { insertChapter(it) }
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
@@ -64,34 +39,80 @@ class ChapterRepositoryImpl(
 
     private suspend fun partialUpdate(vararg chapterUpdates: ChapterUpdate) {
         handler.await(inTransaction = true) {
-            chapterUpdates.forEach { chapterUpdate ->
-                episodesQueries.update(
-                    animeId = chapterUpdate.mangaId,
-                    url = chapterUpdate.url,
-                    name = chapterUpdate.name,
-                    scanlator = chapterUpdate.scanlator,
-                    seen = chapterUpdate.read,
-                    bookmark = chapterUpdate.bookmark,
-                    // AY -->
-                    fillermark = chapterUpdate.fillermark,
-                    // <-- AY
-                    lastSecondSeen = chapterUpdate.lastPageRead,
-                    totalSeconds = chapterUpdate.totalPages,
-                    episodeNumber = chapterUpdate.chapterNumber,
-                    sourceOrder = chapterUpdate.sourceOrder,
-                    dateFetch = chapterUpdate.dateFetch,
-                    dateUpload = chapterUpdate.dateUpload,
-                    episodeId = chapterUpdate.id,
-                    version = chapterUpdate.version,
-                    isSyncing = 0,
-                    // AY -->
-                    summary = chapterUpdate.summary,
-                    previewUrl = chapterUpdate.previewUrl,
-                    // <-- AY
-                )
-            }
+            chapterUpdates.forEach { updateChapter(it) }
         }
     }
+
+    // ANK -->
+    // Animiru 48fb087f2 / Mihon: one sync is applied atomically
+    override suspend fun syncFromSource(
+        removedChapterIds: List<Long>,
+        chaptersToAdd: List<Chapter>,
+        chapterUpdates: List<ChapterUpdate>,
+    ): List<Chapter> {
+        return handler.await(inTransaction = true) {
+            if (removedChapterIds.isNotEmpty()) {
+                episodesQueries.removeEpisodesWithIds(removedChapterIds)
+            }
+            val added = chaptersToAdd.map { insertChapter(it) }
+            chapterUpdates.forEach { updateChapter(it) }
+            added
+        }
+    }
+
+    private suspend fun Database.insertChapter(chapter: Chapter): Chapter {
+        val id = episodesQueries.insertReturningId(
+            chapter.mangaId,
+            chapter.url,
+            chapter.name,
+            chapter.scanlator,
+            chapter.read,
+            chapter.bookmark,
+            // AY -->
+            chapter.fillermark,
+            // <-- AY
+            chapter.lastPageRead,
+            chapter.totalPages,
+            chapter.chapterNumber,
+            chapter.sourceOrder,
+            chapter.dateFetch,
+            chapter.dateUpload,
+            chapter.version,
+            // AY -->
+            chapter.summary,
+            chapter.previewUrl,
+            // <-- AY
+        ).awaitAsOne()
+        return chapter.copy(id = id)
+    }
+
+    private suspend fun Database.updateChapter(chapterUpdate: ChapterUpdate) {
+        episodesQueries.update(
+            animeId = chapterUpdate.mangaId,
+            url = chapterUpdate.url,
+            name = chapterUpdate.name,
+            scanlator = chapterUpdate.scanlator,
+            seen = chapterUpdate.read,
+            bookmark = chapterUpdate.bookmark,
+            // AY -->
+            fillermark = chapterUpdate.fillermark,
+            // <-- AY
+            lastSecondSeen = chapterUpdate.lastPageRead,
+            totalSeconds = chapterUpdate.totalPages,
+            episodeNumber = chapterUpdate.chapterNumber,
+            sourceOrder = chapterUpdate.sourceOrder,
+            dateFetch = chapterUpdate.dateFetch,
+            dateUpload = chapterUpdate.dateUpload,
+            episodeId = chapterUpdate.id,
+            version = chapterUpdate.version,
+            isSyncing = 0,
+            // AY -->
+            summary = chapterUpdate.summary,
+            previewUrl = chapterUpdate.previewUrl,
+            // <-- AY
+        )
+    }
+    // ANK <--
 
     override suspend fun removeChaptersWithIds(chapterIds: List<Long>) {
         try {

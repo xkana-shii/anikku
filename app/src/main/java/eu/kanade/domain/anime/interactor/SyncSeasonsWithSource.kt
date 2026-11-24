@@ -104,17 +104,13 @@ class SyncSeasonsWithSource(
             return sourceSeasons
         }
 
-        if (removedSeasons.isNotEmpty()) {
-            val toDeleteIds = removedSeasons.map { it.id }
-            animeRepository.removeParentIdByIds(toDeleteIds)
-        }
-
-        val toUpdate = newSeasons.map { it.toAnimeUpdate() } +
-            updatedSeasons.map { it.toAnimeUpdate() }
-
-        if (toUpdate.isNotEmpty()) {
-            updateAnime.awaitAll(toUpdate)
-        }
+        // ANK -->
+        // Animiru 48fb087f2: unlinking and updating seasons land together or not at all
+        animeRepository.syncSeasonsFromSource(
+            removedSeasonIds = removedSeasons.map { it.id },
+            seasonUpdates = newSeasons.map { it.toAnimeUpdate() } + updatedSeasons.map { it.toAnimeUpdate() },
+        )
+        // ANK <--
 
         // ANK -->
         updateAnime.awaitUpdateFetchInterval(anime, now, fetchWindow)

@@ -14,6 +14,18 @@ interface ChapterRepository {
 
     suspend fun removeChaptersWithIds(chapterIds: List<Long>)
 
+    // ANK -->
+    /**
+     * Applies one source sync atomically: removes, inserts and updates episodes in a single transaction and
+     * returns the inserted episodes with their ids. Throws if any step fails, leaving the episodes as they were.
+     */
+    suspend fun syncFromSource(
+        removedChapterIds: List<Long>,
+        chaptersToAdd: List<Chapter>,
+        chapterUpdates: List<ChapterUpdate>,
+    ): List<Chapter>
+    // ANK <--
+
     suspend fun getChapterByMangaId(mangaId: Long, applyFilter: Boolean = false): List<Chapter>
 
     suspend fun getScanlatorsByMangaId(mangaId: Long): List<String>

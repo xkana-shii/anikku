@@ -60,6 +60,11 @@ interface MangaRepository {
 
     suspend fun removeParentIdByIds(animeIds: List<Long>)
 
+    // ANK -->
+    /** Unlinks removed seasons and applies season updates in one transaction. Throws if any step fails. */
+    suspend fun syncSeasonsFromSource(removedSeasonIds: List<Long>, seasonUpdates: List<MangaUpdate>)
+    // ANK <--
+
     fun getDeletableParentAnime(): Flow<List<DeletableAnime>>
 
     suspend fun getChildrenByParentId(parentId: Long): List<Anime>

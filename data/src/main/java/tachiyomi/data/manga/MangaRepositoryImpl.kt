@@ -197,6 +197,20 @@ class MangaRepositoryImpl(
         }
     }
 
+    // ANK -->
+    // Animiru 48fb087f2: a season sync lands together or not at all
+    override suspend fun syncSeasonsFromSource(removedSeasonIds: List<Long>, seasonUpdates: List<MangaUpdate>) {
+        handler.await(inTransaction = true) {
+            if (removedSeasonIds.isNotEmpty()) {
+                animesQueries.removeParentIdByIds(removedSeasonIds)
+            }
+            if (seasonUpdates.isNotEmpty()) {
+                partialUpdate(*seasonUpdates.toTypedArray())
+            }
+        }
+    }
+    // ANK <--
+
     override fun getDeletableParentAnime(): Flow<List<DeletableAnime>> {
         return handler.subscribeToList {
             animedeletableViewQueries.getDeletableParentAnime(MangaMapper::mapDeletableAnime)
