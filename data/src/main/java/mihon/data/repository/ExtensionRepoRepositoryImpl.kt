@@ -1,6 +1,6 @@
 package mihon.data.repository
 
-import android.database.sqlite.SQLiteException
+import android.database.SQLException
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -44,7 +44,7 @@ class ExtensionRepoRepositoryImpl(
     ) {
         try {
             handler.await { extension_reposQueries.insert(baseUrl, name, shortName, website, signingKeyFingerprint) }
-        } catch (ex: SQLiteException) {
+        } catch (ex: SQLException) {
             throw SaveExtensionRepoException(ex)
         }
     }
@@ -58,7 +58,7 @@ class ExtensionRepoRepositoryImpl(
     ) {
         try {
             handler.await { extension_reposQueries.upsert(baseUrl, name, shortName, website, signingKeyFingerprint) }
-        } catch (ex: SQLiteException) {
+        } catch (ex: SQLException) {
             throw SaveExtensionRepoException(ex)
         }
     }

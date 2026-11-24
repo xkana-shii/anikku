@@ -1,6 +1,6 @@
 package tachiyomi.data.custombutton
 
-import android.database.sqlite.SQLiteException
+import android.database.SQLException
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
@@ -31,7 +31,7 @@ class CustomButtonRepositoryImpl(
     ) {
         try {
             handler.await { custom_buttonsQueries.insert(name, false, sortIndex, content, longPressContent, onStartup) }
-        } catch (ex: SQLiteException) {
+        } catch (ex: SQLException) {
             throw SaveCustomButtonException(ex)
         }
     }
