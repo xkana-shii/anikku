@@ -265,7 +265,11 @@ class DownloadProvider(
     ): Long? {
         if (source == null) return null
         return if (source.isLocal()) {
-            val (mangaDirName, chapterDirName) = chapterUrl?.split('/', limit = 2) ?: return null
+            // ANK --> A malformed URL has no size to report and must not crash the screen
+            val (mangaDirName, chapterDirName) = chapterUrl?.split('/', limit = 2)
+                ?.takeIf { it.size == 2 }
+                ?: return null
+            // ANK <--
             localFileSystem.getBaseDirectory()?.findFile(mangaDirName)?.findFile(chapterDirName)?.size()
         } else {
             findChapterDir(chapterName, chapterScanlator, mangaTitle, source)?.size()
