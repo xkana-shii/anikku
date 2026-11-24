@@ -15,3 +15,5 @@ a01867dc3e	Adapted	8a66b4fd9b		Device
 01d302febd	Adapted	9161c765ac	Adds a run ID so a replaced worker cannot stop a newer run; Ethernet still counts as Wi-Fi	DownloadNetworkBlockTest; Device
 6490c41e63	Adapted	9161c765ac	Per-source parallel page slots not taken	Compile only
 3cc6ddbcbb	Needs verification		Bulk port: only its WebView header fixes have been taken so far
+c3b99aea07	Adapted	0ddb244c5e	Keeps Voyager navigation and class names; StateViewModel lives in the app module	Emulator smoke test
+c46317f099	Needs verification	7c05f39219	Only UI database blocking is ported so far; tracker, extension and downloader parts remain	

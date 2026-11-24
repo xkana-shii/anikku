@@ -40,7 +40,7 @@ the title matched, which is not evidence of integration.
 | 4 | database | 2 | 11 | 2 | 1 | 120 | 136 |
 | 5 | sync | 0 | 4 | 0 | 0 | 81 | 85 |
 | 6 | extensions | 2 | 31 | 12 | 0 | 126 | 171 |
-| 7 | browse | 3 | 75 | 9 | 0 | 259 | 346 |
+| 7 | browse | 4 | 75 | 9 | 0 | 258 | 346 |
 | 7 | details | 0 | 48 | 15 | 0 | 183 | 246 |
 | 7 | history-updates | 0 | 21 | 2 | 0 | 60 | 83 |
 | 7 | library | 0 | 37 | 8 | 0 | 93 | 138 |
@@ -48,8 +48,8 @@ the title matched, which is not evidence of integration.
 | 10 | downloads | 2 | 24 | 8 | 0 | 72 | 106 |
 | 11 | backup | 0 | 26 | 2 | 0 | 119 | 147 |
 | 12 | network | 4 | 12 | 1 | 0 | 55 | 72 |
-| 13 | trackers | 1 | 43 | 12 | 0 | 172 | 228 |
+| 13 | trackers | 1 | 43 | 13 | 0 | 171 | 228 |
 | 14 | build | 0 | 94 | 36 | 0 | 438 | 568 |
 | 14 | other | 0 | 81 | 36 | 0 | 530 | 647 |
 | 14 | settings-ui | 0 | 87 | 7 | 0 | 247 | 341 |
-| | **Total** | 14 | 667 | 159 | 1 | 2714 | 3555 |
+| | **Total** | 15 | 667 | 160 | 1 | 2712 | 3555 |
