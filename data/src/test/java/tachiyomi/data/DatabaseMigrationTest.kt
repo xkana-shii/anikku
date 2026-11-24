@@ -164,32 +164,16 @@ class DatabaseMigrationTest {
         }
     }
 
-    /** Compares structure, ignoring column order and SQL formatting, which migrations legitimately change. */
+    /**
+     * Compares structure, ignoring column order and SQL formatting, which migrations legitimately change. Views are
+     * compared by definition: `47.sqm` rebuilds the ones `46.sqm` wrote differently, so upgrades from 46 must match.
+     */
     private fun describe(file: Path): Map<String, Any> {
         return connect(file).use { connection ->
             buildMap {
                 names(connection, "table").forEach { put("table $it", columns(connection, it).sorted()) }
                 listOf("index", "view", "trigger").forEach { type ->
-                    names(connection, type).forEach { name ->
-                        val description: Any = if (name in KNOWN_VIEW_DRIFT) {
-                            viewColumns(connection, name)
-                        } else {
-                            definition(connection, name)
-                        }
-                        put("$type $name", description)
-                    }
-                }
-            }
-        }
-    }
-
-    private fun viewColumns(connection: Connection, view: String): List<String> {
-        return connection.createStatement().use { statement ->
-            statement.executeQuery("PRAGMA table_info(\"$view\")").use { result ->
-                buildList {
-                    while (result.next()) {
-                        result.getString("name").takeUnless { it == "ex_scanlator" }?.let(::add)
-                    }
+                    names(connection, type).forEach { name -> put("$type $name", definition(connection, name)) }
                 }
             }
         }
@@ -268,16 +252,10 @@ class DatabaseMigrationTest {
     }
 
     private companion object {
-        val RELEASED_VERSIONS = listOf(46L, 47L).filter { it < Database.Schema.version }
+        val RELEASED_VERSIONS = listOf(46L, 47L, 48L).filter { it < Database.Schema.version }
         val SEEDED_TABLES = listOf("animes", "episodes", "categories", "animes_categories", "history", "anime_sync")
         const val SEED_ID = 100
 
-        /**
-         * `46.sqm` wrote these views differently from their `.sq` definitions: the stats views lack the unused
-         * `ex_scanlator` column and `libraryView` uses ELSE where the definition has WHEN 0. They are compared by
-         * column and by query results until the next migration rebuilds them from the `.sq` definitions.
-         */
-        val KNOWN_VIEW_DRIFT = setOf("episodestatsView", "episodemergestatsView", "libraryView")
         val COMMENT = Regex("--[^\\n]*")
         val WHITESPACE = Regex("\\s+")
         val PUNCTUATION_SPACE = Regex("\\s*([(),=])\\s*")
