@@ -43,6 +43,9 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.track.interactor.RefreshResult
 import eu.kanade.domain.track.interactor.RefreshTracks
@@ -66,6 +69,7 @@ import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
+import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.util.lang.convertEpochMillisZone
 import eu.kanade.tachiyomi.util.lang.toLocalDate
@@ -120,8 +124,8 @@ data class TrackInfoDialogHomeScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
-        val screenModel = viewModel {
-            Model(
+        val screenModel = assistedViewModel {
+            trackInfoDialogHomeModelFactory.create(
                 mangaId,
                 sourceId,
                 // AM -->
@@ -272,25 +276,43 @@ data class TrackInfoDialogHomeScreen(
         }
     }
 
-    private class Model(
-        private val mangaId: Long,
-        private val sourceId: Long,
+    /* ANK --> */ @AssistedInject /* ANK <-- */
+    class Model(
+        // ANK -->
+        @Assisted private val mangaId: Long,
+        @Assisted private val sourceId: Long,
+        // ANK <--
         // AM -->
-        private val isSeason: Boolean,
+        // ANK -->
+        @Assisted private val isSeason: Boolean,
+        // ANK <--
         // <-- AM
-        private val getTracks: GetTracks = Injekt.get(),
+        private val getTracks: GetTracks,
         // SY -->
-        private val trackerManager: TrackerManager = Injekt.get(),
+        private val trackerManager: TrackerManager,
         // SY <--
         // KMK -->
-        private val sourceManager: SourceManager = Injekt.get(),
-        private val trackPreferences: TrackPreferences = Injekt.get(),
+        private val sourceManager: SourceManager,
+        private val trackPreferences: TrackPreferences,
+        private val getMangaById: GetManga,
+        private val getMergedReferencesById: GetMergedReferencesById,
         // KMK <--
+        // ANK -->
+        private val application: Application,
+        private val refreshTracks: RefreshTracks,
+        private val updateTracks: UpdateTracks,
+        // ANK <--
     ) : StateViewModel<Model.State>(State()) {
-        // KMK -->
-        private val getMangaById: GetManga by injectLazy()
-        private val getMergedReferencesById: GetMergedReferencesById by injectLazy()
-        // KMK <--
+        // ANK -->
+        @AssistedFactory
+        fun interface Factory {
+            fun create(
+                @Assisted mangaId: Long,
+                @Assisted sourceId: Long,
+                @Assisted isSeason: Boolean,
+            ): Model
+        }
+        // ANK <--
 
         init {
             viewModelScope.launch {
@@ -348,7 +370,9 @@ data class TrackInfoDialogHomeScreen(
                     item.tracker.register(matchResult, anime)
                     // <-- AM
                 } catch (_: Exception) {
-                    withUIContext { Injekt.get<Application>().toast(MR.strings.error_no_match) }
+                    withUIContext {
+                        /* ANK --> */ application /* ANK <-- */.toast(MR.strings.error_no_match)
+                    }
                 }
             }
         }
@@ -388,8 +412,9 @@ data class TrackInfoDialogHomeScreen(
         }
 
         private suspend fun refreshTrackers() {
-            val refreshTracks = Injekt.get<RefreshTracks>()
-            val context = Injekt.get<Application>()
+            // ANK -->
+            val context = application
+            // ANK <--
 
             refreshTracks.await(mangaId)
                 // AM -->
@@ -446,7 +471,9 @@ data class TrackInfoDialogHomeScreen(
             viewModelScope.launch {
                 mutableState.update { it.copy(busy = true, skippedTrackerIds = emptySet(), errorTrackerIds = emptySet()) }
                 try {
-                    val result = withIOContext { Injekt.get<UpdateTracks>().awaitDetailed(mangaId, change) }
+                    val result = withIOContext {
+                        /* ANK --> */ updateTracks /* ANK <-- */.awaitDetailed(mangaId, change)
+                    }
                     result.failures.forEach { (tracker, error) ->
                         logcat(LogPriority.ERROR, error) {
                             "Unified tracker update failed for ${tracker?.name.orEmpty()}"
@@ -459,7 +486,9 @@ data class TrackInfoDialogHomeScreen(
                         )
                     }
                     if (result.failures.isNotEmpty()) {
-                        withUIContext { Injekt.get<Application>().toast(AMR.strings.tracker_update_partial_failure) }
+                        withUIContext {
+                            /* ANK --> */ application /* ANK <-- */.toast(AMR.strings.tracker_update_partial_failure)
+                        }
                     }
                 } finally {
                     mutableState.update { it.copy(busy = false) }
@@ -884,8 +913,8 @@ data class TrackerSearchScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel {
-            Model(
+        val screenModel = assistedViewModel {
+            trackerSearchModelFactory.create(
                 mangaId = mangaId,
                 currentUrl = currentUrl,
                 initialQuery = initialQuery,
@@ -913,12 +942,27 @@ data class TrackerSearchScreen(
         )
     }
 
-    private class Model(
-        private val mangaId: Long,
-        private val currentUrl: String? = null,
-        initialQuery: String,
-        private val tracker: Tracker,
+    /* ANK --> */ @AssistedInject /* ANK <-- */
+    class Model(
+        // ANK -->
+        @Assisted private val mangaId: Long,
+        @Assisted private val currentUrl: String?,
+        @Assisted initialQuery: String,
+        @Assisted private val tracker: Tracker,
+        private val getManga: GetManga,
+        // ANK <--
     ) : StateViewModel<Model.State>(State()) {
+        // ANK -->
+        @AssistedFactory
+        fun interface Factory {
+            fun create(
+                @Assisted mangaId: Long,
+                @Assisted currentUrl: String?,
+                @Assisted initialQuery: String,
+                @Assisted tracker: Tracker,
+            ): Model
+        }
+        // ANK <--
 
         val supportsPrivateTracking = tracker.supportsPrivateTracking
 
@@ -954,7 +998,7 @@ data class TrackerSearchScreen(
         fun registerTracking(item: TrackSearch) {
             viewModelScope.launchNonCancellable {
                 // AM -->
-                val anime = Injekt.get<GetManga>().await(mangaId) ?: return@launchNonCancellable
+                val anime = /* ANK --> */ getManga /* ANK <-- */.await(mangaId) ?: return@launchNonCancellable
                 tracker.register(item, anime)
                 // <-- AM
             }
@@ -972,7 +1016,8 @@ data class TrackerSearchScreen(
     }
 }
 
-private data class TrackerBatchRemoveScreen(
+// ANK: public so the graph can expose its ViewModel factory
+data class TrackerBatchRemoveScreen(
     private val animeId: Long,
     private val trackerIds: Set<Long>,
 ) : Screen() {
@@ -980,7 +1025,7 @@ private data class TrackerBatchRemoveScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
-        val screenModel = viewModel { Model(animeId) }
+        val screenModel = assistedViewModel { trackerBatchRemoveModelFactory.create(animeId) }
         var removeRemote by remember { mutableStateOf(false) }
         var selectedIds by remember { mutableStateOf(trackerIds) }
         val trackers = remember(trackerIds) {
@@ -1054,12 +1099,25 @@ private data class TrackerBatchRemoveScreen(
         )
     }
 
-    private class Model(
-        private val animeId: Long,
+    /* ANK --> */ @AssistedInject /* ANK <-- */
+    class Model(
+        // ANK -->
+        @Assisted private val animeId: Long,
+        private val updateTracks: UpdateTracks,
+        // ANK <--
     ) : ViewModel() {
+        // ANK -->
+        @AssistedFactory
+        fun interface Factory {
+            fun create(
+                @Assisted animeId: Long,
+            ): Model
+        }
+        // ANK <--
+
         fun remove(context: Context, selectedIds: Set<Long>, remotely: Boolean) {
             viewModelScope.launchNonCancellable {
-                val failures = Injekt.get<UpdateTracks>().remove(animeId, selectedIds, remotely)
+                val failures = /* ANK --> */ updateTracks /* ANK <-- */.remove(animeId, selectedIds, remotely)
                 if (failures.isNotEmpty()) {
                     withUIContext { context.toast(AMR.strings.tracker_remove_partial_failure) }
                 }
@@ -1068,7 +1126,8 @@ private data class TrackerBatchRemoveScreen(
     }
 }
 
-private data class TrackerRemoveScreen(
+// ANK: public so the graph can expose its ViewModel factory
+data class TrackerRemoveScreen(
     private val mangaId: Long,
     private val track: Track,
     private val serviceId: Long,
@@ -1077,8 +1136,8 @@ private data class TrackerRemoveScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val screenModel = viewModel {
-            Model(
+        val screenModel = assistedViewModel {
+            trackerRemoveModelFactory.create(
                 mangaId = mangaId,
                 track = track,
                 tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
@@ -1146,12 +1205,25 @@ private data class TrackerRemoveScreen(
         )
     }
 
-    private class Model(
-        private val mangaId: Long,
-        private val track: Track,
-        private val tracker: Tracker,
-        private val deleteTrack: DeleteTrack = Injekt.get(),
+    /* ANK --> */ @AssistedInject /* ANK <-- */
+    class Model(
+        // ANK -->
+        @Assisted private val mangaId: Long,
+        @Assisted private val track: Track,
+        @Assisted private val tracker: Tracker,
+        // ANK <--
+        private val deleteTrack: DeleteTrack,
     ) : ViewModel() {
+        // ANK -->
+        @AssistedFactory
+        fun interface Factory {
+            fun create(
+                @Assisted mangaId: Long,
+                @Assisted track: Track,
+                @Assisted tracker: Tracker,
+            ): Model
+        }
+        // ANK <--
 
         fun getName() = tracker.name
 

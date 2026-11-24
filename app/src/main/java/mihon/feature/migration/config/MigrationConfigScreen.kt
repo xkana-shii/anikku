@@ -45,10 +45,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.util.fastForEachIndexed
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.components.AnimatedFloatingSearchBox
@@ -57,6 +63,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.StateViewModel
+import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.collections.immutable.persistentListOf
@@ -99,7 +106,7 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
 
-        val screenModel = viewModel { ScreenModel() }
+        val screenModel = graphViewModel<ScreenModel>()
         val state by screenModel.state.collectAsState()
 
         // KMK -->
@@ -399,9 +406,13 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
         )
     }
 
-    private class ScreenModel(
-        val sourcePreferences: SourcePreferences = Injekt.get(),
-        private val sourceManager: SourceManager = Injekt.get(),
+    /* ANK --> */
+    @Inject
+    @ClassKey(ScreenModel::class)
+    @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
+    internal class ScreenModel(
+        val sourcePreferences: SourcePreferences,
+        private val sourceManager: SourceManager,
     ) : StateViewModel<ScreenModel.State>(State()) {
 
         // KMK -->

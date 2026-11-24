@@ -4,14 +4,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.data.sync.models.SyncTriggerOptions
+import eu.kanade.tachiyomi.di.graphViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.update
 import tachiyomi.i18n.MR
@@ -29,7 +36,7 @@ class SyncTriggerOptionsScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val model = viewModel { SyncOptionsViewModel() }
+        val model = graphViewModel<SyncOptionsViewModel>()
         val state by model.state.collectAsState()
 
         Scaffold(
@@ -77,8 +84,12 @@ class SyncTriggerOptionsScreen : Screen() {
     }
 }
 
-private class SyncOptionsViewModel(
-    val syncPreferences: SyncPreferences = Injekt.get(),
+/* ANK --> */
+@Inject
+@ClassKey(SyncOptionsViewModel::class)
+@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>()) /* ANK <-- */
+internal class SyncOptionsViewModel(
+    val syncPreferences: SyncPreferences,
 ) : StateViewModel<SyncOptionsViewModel.State>(
     State(
         syncPreferences.getSyncTriggerOptions(),
