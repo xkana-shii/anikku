@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
+import tachiyomi.domain.chapter.interactor.GetWatchTime
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ANIME_HAS_UNSEEN
@@ -29,7 +29,7 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.ANIME_NON_C
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.ANIME_NON_SEEN
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.interactor.GetReadMangaNotInLibraryView
-import tachiyomi.domain.track.interactor.GetTracks
+import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
 import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.api.get
@@ -41,8 +41,10 @@ import uy.kohesive.injekt.api.get
 class StatsViewModel(
     private val downloadManager: DownloadManager,
     private val getLibraryManga: GetLibraryManga,
-    private val getChaptersByMangaId: GetChaptersByMangaId,
-    private val getTracks: GetTracks,
+    // ANK -->
+    private val getWatchTime: GetWatchTime,
+    private val getTracksPerManga: GetTracksPerManga,
+    // ANK <--
     private val preferences: LibraryPreferences,
     private val trackerManager: TrackerManager,
     // SY -->
@@ -133,28 +135,25 @@ class StatsViewModel(
 
     private suspend fun getMangaTrackMap(libraryManga: List<LibraryManga>): Map<Long, List<Track>> {
         val loggedInTrackerIds = loggedInTrackers.map { it.id }.toHashSet()
+        // ANK -->
+        // Animiru 812d2cb8b: one query instead of one per entry
+        if (loggedInTrackerIds.isEmpty()) return emptyMap()
+        val tracksPerManga = getTracksPerManga.await()
+        // ANK <--
         return libraryManga.associate { manga ->
-            val tracks = getTracks.await(manga.id)
+            val tracks = tracksPerManga[manga.id].orEmpty()
                 .fastFilter { it.trackerId in loggedInTrackerIds }
 
             manga.id to tracks
         }
     }
 
+    // ANK -->
+    // Summed in SQL instead of loading every episode of every entry
     private suspend fun getWatchTime(libraryMangaList: List<LibraryManga>): Long {
-        var watchTime = 0L
-        libraryMangaList.forEach { libraryManga ->
-            getChaptersByMangaId.await(libraryManga.manga.id).forEach { episode ->
-                watchTime += if (episode.read) {
-                    episode.totalPages
-                } else {
-                    episode.lastPageRead
-                }
-            }
-        }
-
-        return watchTime
+        return getWatchTime.await(libraryMangaList.map { it.manga.id })
     }
+    // ANK <--
 
     private fun getScoredMangaTrackMap(mangaTrackMap: Map<Long, List<Track>>): Map<Long, List<Track>> {
         return mangaTrackMap.mapNotNull { (mangaId, tracks) ->

@@ -4,6 +4,7 @@ import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -75,6 +76,21 @@ class ChapterRepositoryImplTest {
 
         repository.getChapterByMangaId(anime).map { it.url to it.name }.sortedBy { it.first } shouldContainExactly
             listOf("/1" to "Episode /1", "/2" to "Episode /2")
+    }
+
+    @Test
+    fun `watch time counts full length for watched episodes and progress otherwise`() = runBlocking<Unit> {
+        val anime = insertAnime()
+        repository.addAll(
+            listOf(
+                episode(anime, "/1").copy(read = true, totalPages = 1_000, lastPageRead = 10),
+                episode(anime, "/2").copy(read = false, totalPages = 1_000, lastPageRead = 300),
+            ),
+        )
+
+        repository.getWatchTime(listOf(anime)) shouldBe 1_300
+        repository.getWatchTime(listOf(anime + 1)) shouldBe 0
+        repository.getWatchTime(emptyList()) shouldBe 0
     }
 
     private fun insertAnime(): Long {

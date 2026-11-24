@@ -15,6 +15,9 @@ interface ChapterRepository {
     suspend fun removeChaptersWithIds(chapterIds: List<Long>)
 
     // ANK -->
+    /** Sum of watched seconds over every episode of the given entries. */
+    suspend fun getWatchTime(mangaIds: List<Long>): Long
+
     /**
      * Applies one source sync atomically: removes, inserts and updates episodes in a single transaction and
      * returns the inserted episodes with their ids. Throws if any step fails, leaving the episodes as they were.

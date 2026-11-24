@@ -29,7 +29,7 @@ class DeleteCategory(
             // ANK -->
             // Mihon/Animiru 94f7c259b: the system category keeps its own position
             .filterNot(Category::isSystemCategory)
-            // ANK <--
+        // ANK <--
         val updates = categories.mapIndexed { index, category ->
             CategoryUpdate(
                 id = category.id,

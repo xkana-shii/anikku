@@ -44,6 +44,13 @@ class ChapterRepositoryImpl(
     }
 
     // ANK -->
+    override suspend fun getWatchTime(mangaIds: List<Long>): Long {
+        // Stays well under SQLite's bound-parameter limit
+        return mangaIds.chunked(500).sumOf { ids ->
+            handler.awaitOne { episodesQueries.getWatchTimeByAnimeIds(ids) }
+        }
+    }
+
     // Animiru 48fb087f2 / Mihon: one sync is applied atomically
     override suspend fun syncFromSource(
         removedChapterIds: List<Long>,

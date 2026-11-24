@@ -137,6 +137,12 @@ FROM (
 JOIN episodes
 ON episodes.anime_id = A.anime_id;
 
+-- ANK: statistics read the watch time of many entries in one query
+getWatchTimeByAnimeIds:
+SELECT coalesce(sum(CASE WHEN seen = 1 THEN total_seconds ELSE last_second_seen END), 0)
+FROM episodes
+WHERE anime_id IN :animeIds;
+
 removeEpisodesWithIds:
 DELETE FROM episodes
 WHERE _id IN :episodeIds;
