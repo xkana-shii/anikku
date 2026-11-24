@@ -1,0 +1,255 @@
+package eu.kanade.tachiyomi.di
+
+import android.app.Application
+import android.os.Build
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import animiru.feature.mpvfiles.MpvConfig
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.track.store.DelayedTrackingStore
+import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.data.BackupRestoreStatus
+import eu.kanade.tachiyomi.data.LibraryUpdateStatus
+import eu.kanade.tachiyomi.data.SyncStatus
+import eu.kanade.tachiyomi.data.cache.BackgroundCache
+import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.connections.ConnectionsManager
+import eu.kanade.tachiyomi.data.download.DownloadCache
+import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.data.download.DownloadProvider
+import eu.kanade.tachiyomi.data.saver.ImageSaver
+import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
+import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.network.JavaScriptEngine
+import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.network.NetworkPreferences
+import eu.kanade.tachiyomi.source.AndroidSourceManager
+import eu.kanade.tachiyomi.ui.player.ExternalIntents
+import eu.kanade.tachiyomi.ui.player.domain.AudioManager
+import eu.kanade.tachiyomi.ui.player.domain.BrightnessManager
+import eu.kanade.tachiyomi.ui.player.settings.AdvancedPlayerPreferences
+import eu.kanade.tachiyomi.util.system.isDebugBuildType
+import io.requery.android.database.sqlite.RequerySQLiteOpenHelperFactory
+import mihon.core.archive.CbzCrypto
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import tachiyomi.data.AndroidDatabaseHandler
+import tachiyomi.data.Animes
+import tachiyomi.data.Database
+import tachiyomi.data.DatabaseHandler
+import tachiyomi.data.DateColumnAdapter
+import tachiyomi.data.FetchTypeColumnAdapter
+import tachiyomi.data.History
+import tachiyomi.data.StringListColumnAdapter
+import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.domain.storage.service.StoragePreferences
+import tachiyomi.source.local.LocalFetchTypeManager
+import tachiyomi.source.local.image.LocalBackgroundManager
+import tachiyomi.source.local.image.LocalCoverManager
+import tachiyomi.source.local.image.LocalEpisodeThumbnailManager
+import tachiyomi.source.local.io.LocalSourceFileSystem
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+
+// SY -->
+private const val LEGACY_DATABASE_NAME = "tachiyomi.animedb"
+// SY <--
+
+// ANK -->
+/**
+ * App-wide infrastructure. Every provider is lazy, so startup order is unchanged. Classes whose
+ * dependencies are not in [AppGraph] yet resolve them through Injekt, which shares the same instances.
+ */
+@BindingContainer
+object InfrastructureBindings {
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSqlDriver(application: Application, securityPreferences: SecurityPreferences): SqlDriver {
+        // SY -->
+        val encrypted = securityPreferences.encryptDatabase().get()
+        if (encrypted) {
+            System.loadLibrary("sqlcipher")
+        }
+        // SY <--
+        return AndroidSqliteDriver(
+            schema = Database.Schema,
+            context = application,
+            // SY -->
+            name = if (encrypted) CbzCrypto.DATABASE_NAME else LEGACY_DATABASE_NAME,
+            factory = if (encrypted) {
+                SupportOpenHelperFactory(CbzCrypto.getDecryptedPasswordSql(), null, false, 25)
+            } else if (isDebugBuildType && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // Support database inspector in Android Studio
+                FrameworkSQLiteOpenHelperFactory()
+            } else {
+                RequerySQLiteOpenHelperFactory()
+            },
+            // SY <--
+            callback = object : AndroidSqliteDriver.Callback(Database.Schema) {
+                override fun onOpen(db: SupportSQLiteDatabase) {
+                    super.onOpen(db)
+                    setPragma(db, "foreign_keys = ON")
+                    setPragma(db, "journal_mode = WAL")
+                    setPragma(db, "synchronous = NORMAL")
+                }
+
+                private fun setPragma(db: SupportSQLiteDatabase, pragma: String) {
+                    val cursor = db.query("PRAGMA $pragma")
+                    cursor.moveToFirst()
+                    cursor.close()
+                }
+            },
+        )
+    }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDatabase(driver: SqlDriver): Database = Database(
+        driver = driver,
+        historyAdapter = History.Adapter(
+            last_seenAdapter = DateColumnAdapter,
+        ),
+        animesAdapter = Animes.Adapter(
+            genreAdapter = StringListColumnAdapter,
+            update_strategyAdapter = UpdateStrategyColumnAdapter,
+            // AY -->
+            fetch_typeAdapter = FetchTypeColumnAdapter,
+            // <-- AY
+        ),
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDatabaseHandler(database: Database, driver: SqlDriver): DatabaseHandler =
+        AndroidDatabaseHandler(database, driver)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideCoverCache(application: Application): CoverCache = CoverCache(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideBackgroundCache(application: Application): BackgroundCache = BackgroundCache(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideNetworkHelper(application: Application, preferences: NetworkPreferences): NetworkHelper =
+        NetworkHelper(application, preferences, isDebugBuildType)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideJavaScriptEngine(application: Application): JavaScriptEngine = JavaScriptEngine(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSourceManager(application: Application, extensionManager: ExtensionManager): SourceManager =
+        AndroidSourceManager(application, extensionManager, Injekt.get())
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideExtensionManager(application: Application): ExtensionManager = ExtensionManager(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDownloadProvider(application: Application): DownloadProvider = DownloadProvider(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDownloadManager(application: Application): DownloadManager = DownloadManager(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDownloadCache(application: Application): DownloadCache = DownloadCache(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideTrackerManager(): TrackerManager = TrackerManager()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDelayedTrackingStore(application: Application): DelayedTrackingStore = DelayedTrackingStore(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideImageSaver(application: Application): ImageSaver = ImageSaver(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLocalSourceFileSystem(storageManager: StorageManager): LocalSourceFileSystem =
+        LocalSourceFileSystem(storageManager)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLocalCoverManager(application: Application, fileSystem: LocalSourceFileSystem): LocalCoverManager =
+        LocalCoverManager(application, fileSystem)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLocalFetchTypeManager(application: Application, fileSystem: LocalSourceFileSystem): LocalFetchTypeManager =
+        LocalFetchTypeManager(application, fileSystem)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLocalBackgroundManager(application: Application, fileSystem: LocalSourceFileSystem): LocalBackgroundManager =
+        LocalBackgroundManager(application, fileSystem)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLocalEpisodeThumbnailManager(
+        application: Application,
+        fileSystem: LocalSourceFileSystem,
+    ): LocalEpisodeThumbnailManager = LocalEpisodeThumbnailManager(application, fileSystem)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideStorageManager(application: Application, preferences: StoragePreferences): StorageManager =
+        StorageManager(application, preferences)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideExternalIntents(): ExternalIntents = ExternalIntents()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideConnectionsManager(): ConnectionsManager = ConnectionsManager()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideBackupRestoreStatus(): BackupRestoreStatus = BackupRestoreStatus()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSyncStatus(): SyncStatus = SyncStatus()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLibraryUpdateStatus(): LibraryUpdateStatus = LibraryUpdateStatus()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideMpvConfig(
+        application: Application,
+        storageManager: StorageManager,
+        advancedPlayerPreferences: AdvancedPlayerPreferences,
+    ): MpvConfig = MpvConfig(application, storageManager, advancedPlayerPreferences, Injekt.get())
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideAudioManager(application: Application): AudioManager = AudioManager(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideBrightnessManager(application: Application): BrightnessManager = BrightnessManager(application)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideGoogleDriveService(application: Application): GoogleDriveService = GoogleDriveService(application)
+}
+// ANK <--

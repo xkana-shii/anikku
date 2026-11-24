@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
+import animiru.feature.mpvfiles.MpvConfig
+import app.cash.sqldelight.db.SqlDriver
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.DependencyGraph
@@ -12,10 +14,29 @@ import eu.kanade.domain.connections.service.WebhookPreferences
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.track.service.TrackPreferences
+import eu.kanade.domain.track.store.DelayedTrackingStore
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.data.BackupRestoreStatus
+import eu.kanade.tachiyomi.data.LibraryUpdateStatus
+import eu.kanade.tachiyomi.data.SyncStatus
+import eu.kanade.tachiyomi.data.cache.BackgroundCache
+import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.connections.ConnectionsManager
+import eu.kanade.tachiyomi.data.download.DownloadCache
+import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.data.download.DownloadProvider
+import eu.kanade.tachiyomi.data.saver.ImageSaver
+import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
+import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.network.JavaScriptEngine
+import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.torrentServer.TorrentServerPreferences
+import eu.kanade.tachiyomi.ui.player.ExternalIntents
+import eu.kanade.tachiyomi.ui.player.domain.AudioManager
+import eu.kanade.tachiyomi.ui.player.domain.BrightnessManager
 import eu.kanade.tachiyomi.ui.player.settings.AdvancedPlayerPreferences
 import eu.kanade.tachiyomi.ui.player.settings.AudioPreferences
 import eu.kanade.tachiyomi.ui.player.settings.CastSubtitlePreferences
@@ -35,12 +56,21 @@ import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.preference.AndroidPreferenceStore
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.storage.AndroidStorageFolderProvider
+import tachiyomi.data.Database
+import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.history.service.HistoryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.domain.updates.service.UpdatesPreferences
+import tachiyomi.source.local.LocalFetchTypeManager
+import tachiyomi.source.local.image.LocalBackgroundManager
+import tachiyomi.source.local.image.LocalCoverManager
+import tachiyomi.source.local.image.LocalEpisodeThumbnailManager
+import tachiyomi.source.local.io.LocalSourceFileSystem
 
 // ANK -->
 /**
@@ -48,7 +78,7 @@ import tachiyomi.domain.updates.service.UpdatesPreferences
  * this graph, and the Injekt modules resolve that same instance, so existing consumers and extensions
  * calling `Injekt.get` keep working and no singleton exists twice.
  */
-@DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class])
+@DependencyGraph(AppScope::class, bindingContainers = [SerializationBindings::class, PreferenceBindings::class, InfrastructureBindings::class])
 interface AppGraph {
     val json: Json
     val xml: XML
@@ -83,6 +113,37 @@ interface AppGraph {
     val castSubtitlePreferences: CastSubtitlePreferences
     val delegateSourcePreferences: DelegateSourcePreferences
     val exhPreferences: ExhPreferences
+
+    val sqlDriver: SqlDriver
+    val database: Database
+    val databaseHandler: DatabaseHandler
+    val coverCache: CoverCache
+    val backgroundCache: BackgroundCache
+    val networkHelper: NetworkHelper
+    val javaScriptEngine: JavaScriptEngine
+    val sourceManager: SourceManager
+    val extensionManager: ExtensionManager
+    val downloadProvider: DownloadProvider
+    val downloadManager: DownloadManager
+    val downloadCache: DownloadCache
+    val trackerManager: TrackerManager
+    val delayedTrackingStore: DelayedTrackingStore
+    val imageSaver: ImageSaver
+    val localSourceFileSystem: LocalSourceFileSystem
+    val localCoverManager: LocalCoverManager
+    val localFetchTypeManager: LocalFetchTypeManager
+    val localBackgroundManager: LocalBackgroundManager
+    val localEpisodeThumbnailManager: LocalEpisodeThumbnailManager
+    val storageManager: StorageManager
+    val externalIntents: ExternalIntents
+    val connectionsManager: ConnectionsManager
+    val backupRestoreStatus: BackupRestoreStatus
+    val syncStatus: SyncStatus
+    val libraryUpdateStatus: LibraryUpdateStatus
+    val mpvConfig: MpvConfig
+    val audioManager: AudioManager
+    val brightnessManager: BrightnessManager
+    val googleDriveService: GoogleDriveService
 
     @DependencyGraph.Factory
     fun interface Factory {

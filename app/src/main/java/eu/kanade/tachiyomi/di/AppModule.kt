@@ -1,15 +1,10 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
-import android.os.Build
 import androidx.core.content.ContextCompat
-import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import animiru.feature.mpvfiles.MpvConfig
 import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.domain.track.store.DelayedTrackingStore
-import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.BackupRestoreStatus
 import eu.kanade.tachiyomi.data.LibraryUpdateStatus
 import eu.kanade.tachiyomi.data.SyncStatus
@@ -25,27 +20,15 @@ import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.source.AndroidSourceManager
 import eu.kanade.tachiyomi.ui.player.ExternalIntents
 import eu.kanade.tachiyomi.ui.player.domain.AudioManager
 import eu.kanade.tachiyomi.ui.player.domain.BrightnessManager
-import eu.kanade.tachiyomi.util.system.isDebugBuildType
-import io.requery.android.database.sqlite.RequerySQLiteOpenHelperFactory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
-import mihon.core.archive.CbzCrypto
-import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.storage.AndroidStorageFolderProvider
-import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Animes
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.FetchTypeColumnAdapter
-import tachiyomi.data.History
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
 import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
@@ -59,133 +42,47 @@ import uy.kohesive.injekt.api.InjektRegistrar
 import uy.kohesive.injekt.api.addSingleton
 import uy.kohesive.injekt.api.addSingletonFactory
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 
-// SY -->
-private const val LEGACY_DATABASE_NAME = "tachiyomi.animedb"
-// SY <--
-
-// ANK -->
+// ANK --> Instances are owned by AppGraph, so Injekt and Metro always share them
 class AppModule(val app: Application, private val graph: AppGraph) : InjektModule {
-    // ANK <--
-    // SY -->
-    private val securityPreferences: SecurityPreferences by injectLazy()
-    // SY <--
 
     override fun InjektRegistrar.registerInjectables() {
         addSingleton(app)
 
-        addSingletonFactory<SqlDriver> {
-            // SY -->
-            if (securityPreferences.encryptDatabase().get()) {
-                System.loadLibrary("sqlcipher")
-            }
-
-            // SY <--
-            AndroidSqliteDriver(
-                schema = Database.Schema,
-                context = app,
-                // SY -->
-                name = if (securityPreferences.encryptDatabase().get()) {
-                    CbzCrypto.DATABASE_NAME
-                } else {
-                    LEGACY_DATABASE_NAME
-                },
-                factory = if (securityPreferences.encryptDatabase().get()) {
-                    SupportOpenHelperFactory(CbzCrypto.getDecryptedPasswordSql(), null, false, 25)
-                } else if (isDebugBuildType && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    // Support database inspector in Android Studio
-                    FrameworkSQLiteOpenHelperFactory()
-                } else {
-                    RequerySQLiteOpenHelperFactory()
-                },
-                // SY <--
-                callback = object : AndroidSqliteDriver.Callback(Database.Schema) {
-                    override fun onOpen(db: SupportSQLiteDatabase) {
-                        super.onOpen(db)
-                        setPragma(db, "foreign_keys = ON")
-                        setPragma(db, "journal_mode = WAL")
-                        setPragma(db, "synchronous = NORMAL")
-                    }
-                    private fun setPragma(db: SupportSQLiteDatabase, pragma: String) {
-                        val cursor = db.query("PRAGMA $pragma")
-                        cursor.moveToFirst()
-                        cursor.close()
-                    }
-                },
-            )
-        }
-        addSingletonFactory {
-            Database(
-                driver = get(),
-                historyAdapter = History.Adapter(
-                    last_seenAdapter = DateColumnAdapter,
-                ),
-                animesAdapter = Animes.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    // AY -->
-                    fetch_typeAdapter = FetchTypeColumnAdapter,
-                    // <-- AY
-                ),
-            )
-        }
-        addSingletonFactory<DatabaseHandler> { AndroidDatabaseHandler(get(), get()) }
-
-        // ANK --> Owned by AppGraph
         addSingletonFactory<Json> { graph.json }
         addSingletonFactory<XML> { graph.xml }
         addSingletonFactory<ProtoBuf> { graph.protoBuf }
-        // ANK <--
-
-        addSingletonFactory { CoverCache(app) }
-        // AY -->
-        addSingletonFactory { BackgroundCache(app) }
-        // <-- AY
-
-        addSingletonFactory { NetworkHelper(app, get(), isDebugBuildType) }
-        addSingletonFactory { JavaScriptEngine(app) }
-
-        addSingletonFactory<SourceManager> { AndroidSourceManager(app, get(), get()) }
-        addSingletonFactory { ExtensionManager(app) }
-
-        addSingletonFactory { DownloadProvider(app) }
-        addSingletonFactory { DownloadManager(app) }
-        addSingletonFactory { DownloadCache(app) }
-
-        addSingletonFactory { TrackerManager() }
-        addSingletonFactory { DelayedTrackingStore(app) }
-
-        addSingletonFactory { ImageSaver(app) }
-
-        // ANK -->
         addSingletonFactory<AndroidStorageFolderProvider> { graph.storageFolderProvider }
-        // ANK <--
-        addSingletonFactory { LocalSourceFileSystem(get()) }
-        addSingletonFactory { LocalCoverManager(app, get()) }
-        // AY -->
-        addSingletonFactory { LocalFetchTypeManager(app, get()) }
-        addSingletonFactory { LocalBackgroundManager(app, get()) }
-        addSingletonFactory { LocalEpisodeThumbnailManager(app, get()) }
-        // <-- AY
-        addSingletonFactory { StorageManager(app, get()) }
-
-        addSingletonFactory { ExternalIntents() }
-
-        // AM (CONNECTIONS) -->
-        addSingletonFactory { ConnectionsManager() }
-        // <-- AM (CONNECTIONS)
-        // KMK -->
-        addSingletonFactory { BackupRestoreStatus() }
-        addSingletonFactory { SyncStatus() }
-        addSingletonFactory { LibraryUpdateStatus() }
-        // KMK <--
-
-        // AM -->
-        addSingletonFactory { MpvConfig(app, get(), get(), get()) }
-        addSingletonFactory { AudioManager(app) }
-        addSingletonFactory { BrightnessManager(app) }
-        // <-- AM
+        addSingletonFactory<SqlDriver> { graph.sqlDriver }
+        addSingletonFactory<Database> { graph.database }
+        addSingletonFactory<DatabaseHandler> { graph.databaseHandler }
+        addSingletonFactory<CoverCache> { graph.coverCache }
+        addSingletonFactory<BackgroundCache> { graph.backgroundCache }
+        addSingletonFactory<NetworkHelper> { graph.networkHelper }
+        addSingletonFactory<JavaScriptEngine> { graph.javaScriptEngine }
+        addSingletonFactory<SourceManager> { graph.sourceManager }
+        addSingletonFactory<ExtensionManager> { graph.extensionManager }
+        addSingletonFactory<DownloadProvider> { graph.downloadProvider }
+        addSingletonFactory<DownloadManager> { graph.downloadManager }
+        addSingletonFactory<DownloadCache> { graph.downloadCache }
+        addSingletonFactory<TrackerManager> { graph.trackerManager }
+        addSingletonFactory<DelayedTrackingStore> { graph.delayedTrackingStore }
+        addSingletonFactory<ImageSaver> { graph.imageSaver }
+        addSingletonFactory<LocalSourceFileSystem> { graph.localSourceFileSystem }
+        addSingletonFactory<LocalCoverManager> { graph.localCoverManager }
+        addSingletonFactory<LocalFetchTypeManager> { graph.localFetchTypeManager }
+        addSingletonFactory<LocalBackgroundManager> { graph.localBackgroundManager }
+        addSingletonFactory<LocalEpisodeThumbnailManager> { graph.localEpisodeThumbnailManager }
+        addSingletonFactory<StorageManager> { graph.storageManager }
+        addSingletonFactory<ExternalIntents> { graph.externalIntents }
+        addSingletonFactory<ConnectionsManager> { graph.connectionsManager }
+        addSingletonFactory<BackupRestoreStatus> { graph.backupRestoreStatus }
+        addSingletonFactory<SyncStatus> { graph.syncStatus }
+        addSingletonFactory<LibraryUpdateStatus> { graph.libraryUpdateStatus }
+        addSingletonFactory<MpvConfig> { graph.mpvConfig }
+        addSingletonFactory<AudioManager> { graph.audioManager }
+        addSingletonFactory<BrightnessManager> { graph.brightnessManager }
+        addSingletonFactory<GoogleDriveService> { graph.googleDriveService }
 
         // Asynchronously init expensive components for a faster cold start
         ContextCompat.getMainExecutor(app).execute {
@@ -201,7 +98,6 @@ class AppModule(val app: Application, private val graph: AppGraph) : InjektModul
             get<GetCustomMangaInfo>()
             // SY <--
         }
-
-        addSingletonFactory { GoogleDriveService(app) }
     }
 }
+// ANK <--
