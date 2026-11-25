@@ -146,6 +146,17 @@ class SyncYomiTransportTest {
     }
 
     @Test
+    fun `a delta with only a changed category is not another app's library`() {
+        // Found on the emulator: a delta leaves out the unchanged library marker
+        val delta = SyncYomiBackup(backupCategories = listOf(BackupCategory("Renamed", uid = 7, version = 2)))
+        SyncYomiTransport.hasForeignEntries(delta) shouldBe false
+        val ours = SyncYomiTransport.encode(sampleBackup(), emptyMap(), customInfoIncluded = false)
+        SyncYomiTransport.hasForeignEntries(ours.copy(library = null)) shouldBe false
+        val mangaApp = ours.copy(backupManga = ours.backupManga + BackupManga(source = 1, url = "/manga"))
+        SyncYomiTransport.hasForeignEntries(mangaApp) shouldBe true
+    }
+
+    @Test
     fun `an Anikku protocol v1 library is recognised in the server's opaque item`() {
         // What the server renders after an Anikku v1 upload: the aniyomi root fields as unknown root data
         val v1 = protoBuf.encodeToByteArray(Backup.serializer(), sampleBackup())

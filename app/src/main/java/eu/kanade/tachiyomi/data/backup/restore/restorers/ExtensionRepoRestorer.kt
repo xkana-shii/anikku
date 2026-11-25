@@ -21,6 +21,8 @@ class ExtensionRepoRestorer(
         val urlExists = existingReposByUrl[backupRepo.baseUrl]
         val shaExists = existingReposBySHA[backupRepo.signingKeyFingerprint]
 
+        // ANK: the same repository is already there, which is not an error (restoring twice, or a sync)
+        if (urlExists != null && urlExists.signingKeyFingerprint == backupRepo.signingKeyFingerprint) return
         if (urlExists != null && urlExists.signingKeyFingerprint != backupRepo.signingKeyFingerprint) {
             error("Already Exists with different signing key fingerprint")
         } else if (shaExists != null) {

@@ -205,12 +205,20 @@ UPDATE animes
 SET version = max(version, :version),
     last_modified_at = max(last_modified_at, :lastModifiedAt),
     is_syncing = 1
-WHERE favorite = 1 OR favorite_modified_at IS NOT NULL;
+-- the same entries a full upload carries (getAnimesToSync)
+WHERE favorite = 1 OR favorite_modified_at IS NOT NULL
+OR parent_id IN (SELECT P._id FROM animes P WHERE P.favorite = 1)
+OR _id IN (SELECT M.anime_id FROM merged M JOIN animes P ON P._id = M.merge_id WHERE P.favorite = 1);
 
 forcePushEpisodeVersions:
 UPDATE episodes
 SET version = max(version, :version),
     last_modified_at = max(last_modified_at, :lastModifiedAt),
     is_syncing = 1
-WHERE anime_id IN (SELECT _id FROM animes WHERE favorite = 1 OR favorite_modified_at IS NOT NULL);
+WHERE anime_id IN (
+    SELECT _id FROM animes
+    WHERE favorite = 1 OR favorite_modified_at IS NOT NULL
+    OR parent_id IN (SELECT P._id FROM animes P WHERE P.favorite = 1)
+    OR _id IN (SELECT M.anime_id FROM merged M JOIN animes P ON P._id = M.merge_id WHERE P.favorite = 1)
+);
 -- ANK <--

@@ -242,7 +242,7 @@ class SyncYomiSyncService(
             val fullRequested = resp.headers["X-Sync-Full-Requested"]?.toBoolean() ?: false
             val remote = protoBuf.decodeFromByteArray(SyncYomiBackup.serializer(), resp.body.bytes())
 
-            if (SyncYomiTransport.classify(remote) == RemoteLibraryKind.FOREIGN) {
+            if (SyncYomiTransport.hasForeignEntries(remote)) {
                 syncPreferences.v2BlockedIdentity().set(identity)
                 return SyncResult(
                     null,

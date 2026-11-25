@@ -282,7 +282,8 @@ class MangaRepositoryImpl(
                     animeId = value.id,
                     updateStrategy = value.updateStrategy,
                     version = value.version,
-                    isSyncing = 0,
+                    // ANK: left as is; forcing 0 made a sync restore's later writes count as local changes
+                    isSyncing = null,
                     notes = value.notes,
                     // AY -->
                     fetchType = value.fetchType,

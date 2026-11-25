@@ -240,6 +240,7 @@ class SyncManager(
         // ANK -->
         val result = syncService.doSync(syncData, full)
         result.blockedReason?.let {
+            logcat(LogPriority.WARN) { "Sync stopped before uploading: $it" }
             notifier.showSyncError(it)
             return
         }
@@ -332,6 +333,7 @@ class SyncManager(
             -1
         }
         if (failures != 0) {
+            logcat(LogPriority.ERROR) { "Sync restore failed for $failures items; nothing was committed" }
             // Nothing is committed: the next run asks the server for everything and tries again
             syncPreferences.fullSyncRequested().set(true)
             notifier.showSyncError("Failed to apply synced data; will retry with a full sync")
@@ -436,7 +438,8 @@ class SyncManager(
         logcat(LogPriority.INFO) { "Merging the account's protocol v1 library before the first v2 sync" }
         val (favorites, nonFavorites) = filterFavoritesAndNonFavorites(legacy, completeEpisodeList = false)
         if (syncOptions.libraryEntries) updateNonFavorites(nonFavorites)
-        val restore = local.copy(
+        // Only what the server's v1 copy adds: the device's own sections are already here
+        val restore = Backup(
             backupManga = withoutDisabledSections(favorites, syncOptions),
             backupCategories = if (syncOptions.categories) {
                 mergeSyncCategories(local.backupCategories, legacy.backupCategories)
@@ -444,9 +447,20 @@ class SyncManager(
                 emptyList()
             },
         )
+        val options = RestoreOptions(
+            libraryEntries = syncOptions.libraryEntries,
+            categories = syncOptions.categories,
+            appSettings = false,
+            extensionRepoSettings = false,
+            customButtons = false,
+            sourceSettings = false,
+            extensions = false,
+            savedSearchesFeeds = false,
+        )
         val failures = BackupRestorer(context, BackupNotifier(context), isSync = true, mangaRestorer = MangaRestorer(isSync = true))
-            .restoreSync(restore, syncRestoreOptions(syncOptions).copy(appSettings = false, sourceSettings = false))
+            .restoreSync(restore, options)
         if (failures != 0) {
+            logcat(LogPriority.ERROR) { "Merging the protocol v1 library failed for $failures items; nothing was uploaded" }
             notifier.showSyncError("Failed to merge the previous sync library; nothing was uploaded")
             return
         }
@@ -654,7 +668,16 @@ class SyncManager(
                 .associate { it.url to (it.last_seen?.time ?: 0L) }
             if (remoteManga.history.any { it.lastRead > (lastSeenByUrl[it.url] ?: 0L) }) return true
         }
-        return remoteManga.customInfoIncluded
+        // Included custom information is the entry's complete set, so any difference is a change
+        return remoteManga.customInfoIncluded && (
+            localManga.customTitle != remoteManga.customTitle ||
+                localManga.customAuthor != remoteManga.customAuthor ||
+                localManga.customArtist != remoteManga.customArtist ||
+                localManga.customThumbnailUrl != remoteManga.customThumbnailUrl ||
+                localManga.customDescription != remoteManga.customDescription ||
+                localManga.customGenre != remoteManga.customGenre ||
+                (localManga.customStatus ?: 0L) != remoteManga.customStatus.toLong()
+            )
     }
 
     private fun areEpisodesDifferent(

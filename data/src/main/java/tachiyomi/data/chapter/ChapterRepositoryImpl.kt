@@ -120,7 +120,8 @@ class ChapterRepositoryImpl(
             dateUpload = chapterUpdate.dateUpload,
             episodeId = chapterUpdate.id,
             version = chapterUpdate.version,
-            isSyncing = 0,
+            // ANK: left as is; forcing 0 made a sync restore's later writes count as local changes
+            isSyncing = null,
             // AY -->
             summary = chapterUpdate.summary,
             previewUrl = chapterUpdate.previewUrl,

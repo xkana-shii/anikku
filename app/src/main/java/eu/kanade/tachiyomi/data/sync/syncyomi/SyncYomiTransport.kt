@@ -155,8 +155,9 @@ object SyncYomiTransport {
     }
 
     /**
-     * Classifies a server library. Every entry must be an Anikku anime: one without the marker was
-     * written by another app (or by something this client does not know), so the account fails closed.
+     * Classifies a whole server library (a snapshot, not a delta). Every entry must be an Anikku anime: one
+     * without the marker was written by another app (or by something this client does not know), so the
+     * account fails closed. Settings or categories without the library marker are not ours either.
      */
     fun classify(remote: SyncYomiBackup?): RemoteLibraryKind {
         if (remote == null) return RemoteLibraryKind.EMPTY
@@ -175,6 +176,12 @@ object SyncYomiTransport {
         // Settings or categories without any Anikku marker: not ours, and not safe to apply
         return if (hasAnything) RemoteLibraryKind.FOREIGN else RemoteLibraryKind.EMPTY
     }
+
+    /**
+     * Whether a merge response carries entries another app wrote. A response is a delta: it leaves out
+     * what did not change, the library marker included, so only its entries can be judged.
+     */
+    fun hasForeignEntries(remote: SyncYomiBackup): Boolean = remote.backupManga.any { it.syncKind != ENTRY_KIND }
 
     /**
      * Turns a response into an Anikku backup. Entries get negative ids that only group seasons with a
