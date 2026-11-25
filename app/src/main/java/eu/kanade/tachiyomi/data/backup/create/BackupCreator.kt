@@ -6,6 +6,7 @@ import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.backup.BackupFileValidator
+import eu.kanade.tachiyomi.data.backup.BackupStream
 import eu.kanade.tachiyomi.data.backup.create.creators.CategoriesBackupCreator
 import eu.kanade.tachiyomi.data.backup.create.creators.CustomButtonBackupCreator
 import eu.kanade.tachiyomi.data.backup.create.creators.ExtensionRepoBackupCreator
@@ -124,42 +125,62 @@ class BackupCreator(
             } else {
                 emptyList()
             }
-            val backupManga = backupMangas(mainMangas + unfavoritedSeasons, options)
             // ANK <--
 
-            val backup = Backup(
-                backupManga = backupManga,
-                backupCategories = backupCategories(options, entryFilter),
-                backupSources = backupSources(backupManga),
-                backupPreferences = backupAppPreferences(options),
-                backupExtensionRepo = backupExtensionRepos(options),
-                backupSourcePreferences = backupSourcePreferences(options),
-
-                backupCustomButton = backupCustomButtons(options),
-                backupExtensions = backupExtensions(options),
-
-                // SY -->
-                backupSavedSearches = backupSavedSearches(options),
-                // SY <--
-
-                // KMK -->
-                backupFeeds = backupFeeds(options),
-                // KMK <--
-            )
-
-            val byteArray = parser.encodeToByteArray(Backup.serializer(), backup)
-            if (byteArray.isEmpty()) {
-                throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
-            }
-
-            file.openOutputStream()
+            // ANK -->
+            // Streamed: entries are made and written a page at a time instead of building the whole library
+            // and its encoded bytes in memory. The file is the same protobuf message.
+            val entries = mainMangas + unfavoritedSeasons
+            val sourceIds = LinkedHashSet<Long>()
+            var written = 0
+            val sink = file.openOutputStream()
                 .also {
                     // Force overwrite old file
                     (it as? FileOutputStream)?.channel?.truncate(0)
                 }
-                .sink().gzip().buffer().use {
-                    it.write(byteArray)
+                .sink().gzip().buffer()
+            sink.use { out ->
+                if (options.libraryEntries) {
+                    entries.chunked(BACKUP_PAGE_SIZE).forEach { page ->
+                        backupMangas(page, options).forEach { entry ->
+                            BackupStream.writeEntry(out, parser, entry)
+                            sourceIds += entry.source
+                            written++
+                        }
+                    }
                 }
+                // ANK <--
+
+                val backup = Backup(
+                    backupManga = emptyList(),
+                    backupCategories = backupCategories(options, entryFilter),
+                    // ANK
+                    backupSources = sourcesBackupCreator.fromIds(sourceIds),
+                    backupPreferences = backupAppPreferences(options),
+                    backupExtensionRepo = backupExtensionRepos(options),
+                    backupSourcePreferences = backupSourcePreferences(options),
+
+                    backupCustomButton = backupCustomButtons(options),
+                    backupExtensions = backupExtensions(options),
+
+                    // SY -->
+                    backupSavedSearches = backupSavedSearches(options),
+                    // SY <--
+
+                    // KMK -->
+                    backupFeeds = backupFeeds(options),
+                    // KMK <--
+                )
+
+                // ANK -->
+                val rest = parser.encodeToByteArray(Backup.serializer(), backup)
+                // Only the legacy flag: nothing to back up
+                if (written == 0 && rest.size <= EMPTY_BACKUP_SIZE) {
+                    throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
+                }
+                out.write(rest)
+            }
+            // ANK <--
             val fileUri = file.uri
 
             // Make sure it's a valid backup file
@@ -262,6 +283,14 @@ class BackupCreator(
 
     companion object {
         private const val MAX_AUTO_BACKUPS: Int = 4
+
+        // ANK -->
+        /** Entries made and written at once while streaming a backup. */
+        private const val BACKUP_PAGE_SIZE = 50
+
+        /** A backup holding nothing but the flag at field 500. */
+        private const val EMPTY_BACKUP_SIZE = 3
+        // ANK <--
         private val FILENAME_REGEX = """${BuildConfig.APPLICATION_ID}_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}.tachibk""".toRegex()
 
         fun getFilename(): String {

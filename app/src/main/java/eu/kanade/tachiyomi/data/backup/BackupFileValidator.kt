@@ -20,13 +20,14 @@ class BackupFileValidator(
      * @return List of missing sources or missing trackers.
      */
     fun validate(uri: Uri): Results {
-        val backup = try {
-            BackupDecoder(context).decode(uri)
+        // ANK: only the sources and the entries' trackers are needed, so entries are not decoded in full
+        val index = try {
+            BackupDecoder(context).index(uri)
         } catch (e: Exception) {
             throw IllegalStateException(e)
         }
 
-        val sources = backup.backupSources.associate { it.sourceId to it.name }
+        val sources = index.rest.backupSources.associate { it.sourceId to it.name }
         val missingSources = sources
             .filter { sourceManager.get(it.key) == null }
             .values.map {
@@ -40,7 +41,7 @@ class BackupFileValidator(
             .distinct()
             .sorted()
 
-        val trackers = backup.backupManga
+        val trackers = index.entries
             .flatMap { it.tracking }
             .map { it.syncId }
             .distinct()

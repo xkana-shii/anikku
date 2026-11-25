@@ -6,7 +6,8 @@ import kotlinx.serialization.protobuf.ProtoNumber
 
 @Serializable
 data class LegacyBackup(
-    @ProtoNumber(3) val backupManga: List<BackupManga>,
+    // ANK: empty when only the other fields are read (BackupStream)
+    @ProtoNumber(3) val backupManga: List<BackupManga> = emptyList(),
     @ProtoNumber(4) var backupCategories: List<BackupCategory> = emptyList(),
     // Bump by 100 to specify this is a 0.x value
     @ProtoNumber(103) var backupSources: List<BackupSource> = emptyList(),

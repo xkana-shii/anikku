@@ -126,7 +126,10 @@ internal fun applyForcePushVersions(backup: Backup, version: Long, modifiedAt: L
     backup.backupManga.forEach { entry ->
         entry.version = maxOf(entry.version, version)
         entry.lastModifiedAt = maxOf(entry.lastModifiedAt, modifiedAt)
-        entry.favoriteModifiedAt = maxOf(entry.favoriteModifiedAt ?: 0L, favoriteAt)
+        // A season never in the library has no favorite time, and must not look as if it had been
+        if (entry.favorite || entry.favoriteModifiedAt != null) {
+            entry.favoriteModifiedAt = maxOf(entry.favoriteModifiedAt ?: 0L, favoriteAt)
+        }
         entry.episodes.forEach { episode ->
             episode.version = maxOf(episode.version, version)
             episode.lastModifiedAt = maxOf(episode.lastModifiedAt, modifiedAt)

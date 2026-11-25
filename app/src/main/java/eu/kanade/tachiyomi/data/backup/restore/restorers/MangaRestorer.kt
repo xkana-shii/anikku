@@ -94,7 +94,7 @@ class MangaRestorer(
             }
             // ANK -->
             val restoredIds = mutableListOf(restoredManga.id)
-            if (isSync && remoteWins) setSyncedFavoriteTime(restoredManga.id, backupManga, dbManga)
+            if (keepsBackupFavoriteTime(remoteWins, dbManga)) setSyncedFavoriteTime(restoredManga.id, backupManga, dbManga)
             // ANK <--
 
             // AY -->
@@ -111,7 +111,7 @@ class MangaRestorer(
                 // ANK -->
                 restoredIds += restoredSeason.id
                 val seasonWins = dbAnime == null || !isSync || anime.version >= dbAnime.version
-                if (isSync && seasonWins) setSyncedFavoriteTime(restoredSeason.id, bs, dbAnime)
+                if (keepsBackupFavoriteTime(seasonWins, dbAnime)) setSyncedFavoriteTime(restoredSeason.id, bs, dbAnime)
                 // A synced season carries its own episodes, history and tracks
                 if (isSync) {
                     restoreMangaDetails(
@@ -160,6 +160,13 @@ class MangaRestorer(
     }
 
     // ANK -->
+    /**
+     * A sync keeps the winning side's favorite time; an ordinary restore keeps the backup's for entries
+     * that have none here yet, instead of stamping the time of the restore.
+     */
+    private fun keepsBackupFavoriteTime(remoteWins: Boolean, dbManga: Manga?): Boolean =
+        if (isSync) remoteWins else dbManga?.favoriteModifiedAt == null
+
     /** The remote favorite time instead of the time of the restore (Komi-kun, deferred from Phase 4). */
     private suspend fun setSyncedFavoriteTime(animeId: Long, backupManga: BackupManga, dbManga: Manga?) {
         val time = backupManga.favoriteModifiedAt ?: dbManga?.favoriteModifiedAt ?: return

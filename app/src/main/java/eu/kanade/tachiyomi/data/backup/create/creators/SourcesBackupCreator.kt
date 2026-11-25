@@ -12,9 +12,13 @@ class SourcesBackupCreator(
 ) {
 
     operator fun invoke(mangas: List<BackupManga>): List<BackupSource> {
-        return mangas
+        return fromIds(mangas.mapTo(LinkedHashSet(), BackupManga::source))
+    }
+
+    // ANK: a streamed backup only keeps the source ids of the entries it wrote
+    fun fromIds(sourceIds: Collection<Long>): List<BackupSource> {
+        return sourceIds
             .asSequence()
-            .map(BackupManga::source)
             .distinct()
             .map(sourceManager::getOrStub)
             .map { it.toBackupSource() }

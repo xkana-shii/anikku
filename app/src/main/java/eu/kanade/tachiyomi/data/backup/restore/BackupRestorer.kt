@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import eu.kanade.tachiyomi.data.backup.BackupDecoder
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
+import eu.kanade.tachiyomi.data.backup.BackupStream
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupCustomButtons
@@ -23,15 +24,20 @@ import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.PreferenceRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.SavedSearchRestorer
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
+import exh.source.MERGED_SOURCE_ID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
@@ -77,6 +83,8 @@ class BackupRestorer(
         val startTime = System.currentTimeMillis()
 
         restoreFromFile(uri, options)
+        // ANK: restored entries may have downloads the cache does not know yet
+        if (options.libraryEntries) context.appGraph.downloadCache.invalidateCache()
 
         val time = System.currentTimeMillis() - startTime
 
@@ -98,18 +106,29 @@ class BackupRestorer(
      */
     suspend fun restoreSync(backup: Backup, options: RestoreOptions): Int {
         restoreBackup(backup, options)
+        if (options.libraryEntries && backup.backupManga.isNotEmpty()) context.appGraph.downloadCache.invalidateCache()
         if (errors.isNotEmpty()) writeErrorLog()
         return errors.size
     }
     // ANK <--
 
     private suspend fun restoreFromFile(uri: Uri, options: RestoreOptions) {
-        val backup = BackupDecoder(context).decode(uri)
         // ANK -->
-        restoreBackup(backup, options)
+        // Streamed: a first pass reads every section but the entries, and only a header of each entry;
+        // the entries are then decoded one at a time, so the library is never in memory as a whole
+        val decoder = BackupDecoder(context)
+        val index = decoder.index(uri)
+        restoreBackup(index.rest, options, StreamedEntries(decoder, uri, index.entries))
     }
 
-    private suspend fun restoreBackup(backup: Backup, options: RestoreOptions) {
+    /** Entries read from the file while restoring, instead of from [Backup.backupManga]. */
+    private class StreamedEntries(
+        val decoder: BackupDecoder,
+        val uri: Uri,
+        val headers: List<BackupStream.EntryHeader>,
+    )
+
+    private suspend fun restoreBackup(backup: Backup, options: RestoreOptions, streamed: StreamedEntries? = null) {
         // ANK <--
 
         // Store source mapping for error messages
@@ -117,7 +136,14 @@ class BackupRestorer(
         sourceMapping = backupMaps.associate { it.sourceId to it.name }
 
         if (options.libraryEntries) {
-            restoreAmount += backup.backupManga.count { it.parentId == null || backup.backupManga.none { parent -> parent.id == it.parentId } }
+            // ANK: a season restored with its parent counts as part of it
+            restoreAmount += if (streamed != null) {
+                val ids = streamed.headers.mapNotNullTo(HashSet()) { it.id }
+                streamed.headers.count { it.parentId == null || it.parentId !in ids }
+            } else {
+                val ids = backup.backupManga.mapNotNullTo(HashSet()) { it.id }
+                backup.backupManga.count { it.parentId == null || it.parentId !in ids }
+            }
         }
         if (options.categories) {
             restoreAmount += 1
@@ -164,7 +190,14 @@ class BackupRestorer(
                 restoreSourcePreferences(backup.backupSourcePreferences)
             }
             if (options.libraryEntries) {
-                restoreManga(backup.backupManga, if (options.categories) backup.backupCategories else emptyList())
+                // ANK -->
+                val categories = if (options.categories) backup.backupCategories else emptyList()
+                if (streamed != null) {
+                    restoreStreamedManga(streamed, categories)
+                } else {
+                    restoreManga(backup.backupManga, categories)
+                }
+                // ANK <--
             }
             if (options.extensionRepoSettings) {
                 restoreExtensionRepos(backup.backupExtensionRepo)
@@ -231,6 +264,69 @@ class BackupRestorer(
             }.awaitAll()
         }
     }
+
+    // ANK -->
+    /**
+     * Restores entries as the file delivers them. An entry and its seasons form one unit, restored once
+     * every member was read; at most [PARALLEL_RESTORE_LIMIT] units are restored at a time, and reading
+     * waits for one to finish, so memory holds only the units being restored. Merged entries are restored
+     * last, after the entries they merge, as [MangaRestorer.sortByNew] ordered them.
+     */
+    private fun CoroutineScope.restoreStreamedManga(
+        streamed: StreamedEntries,
+        backupCategories: List<BackupCategory>,
+    ) = launch(Dispatchers.IO) {
+        val headers = streamed.headers
+        val indexById = HashMap<Long, Int>()
+        headers.forEachIndexed { i, header -> header.id?.let { indexById.putIfAbsent(it, i) } }
+        val unitOf = IntArray(headers.size) { i -> headers[i].parentId?.let(indexById::get)?.takeIf { it != i } ?: i }
+        val remaining = IntArray(headers.size).also { counts -> unitOf.forEach { counts[it]++ } }
+        val pending = HashMap<Int, MutableList<BackupManga>>()
+        val merged = mutableListOf<Pair<BackupManga, List<BackupManga>>>()
+        val slots = Semaphore(PARALLEL_RESTORE_LIMIT)
+
+        coroutineScope {
+            streamed.decoder.forEachEntry(streamed.uri) { i, entry ->
+                // A cancelled restore stops reading the file
+                ensureActive()
+                val unit = unitOf[i]
+                val members = pending.getOrPut(unit) { mutableListOf() }
+                if (i == unit) members.add(0, entry) else members.add(entry)
+                if (--remaining[unit] > 0) return@forEachEntry
+                pending.remove(unit)
+                val main = members.first()
+                val seasons = members.drop(1)
+                if (main.source == MERGED_SOURCE_ID) {
+                    merged += main to seasons
+                } else {
+                    // Waits here while every slot is busy, which stops reading too
+                    runBlocking { slots.acquire() }
+                    launch {
+                        try {
+                            restoreUnit(main, backupCategories, seasons)
+                        } finally {
+                            slots.release()
+                        }
+                    }
+                }
+            }
+        }
+        merged.forEach { (main, seasons) -> restoreUnit(main, backupCategories, seasons) }
+    }
+
+    private suspend fun restoreUnit(manga: BackupManga, backupCategories: List<BackupCategory>, seasons: List<BackupManga>) {
+        currentCoroutineContext().ensureActive()
+        try {
+            mangaRestorer.restore(manga, backupCategories, seasons)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val sourceName = sourceMapping[manga.source] ?: manga.source.toString()
+            errors.add(Date() to "${manga.title} [$sourceName]: ${e.message}")
+        }
+        reportProgress(manga.title)
+    }
+    // ANK <--
 
     private fun CoroutineScope.restoreAppPreferences(
         preferences: List<BackupPreference>,
