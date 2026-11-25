@@ -194,8 +194,8 @@ komi-kun	#1	125d1f20e4	2026-10-13	Keep a missing date added as is when merging i
 komi-kun	#1	1dfc9d5459	2026-10-13	Guard the database update against duplicates and damaged indexes	Luca Auer	database	4	Pending review					
 komi-kun	#1	802f1e47f4	2026-10-13	Index duplicate entries so moving their chapters doesn't take hours	Luca Auer	database	4	Pending review					
 komi-kun	#1	d372c2c2f2	2026-10-13	Fix chapters and categories not being added to database	Luca Auer	database	4	Pending review					
-animiru	#241	27ba6ca197	2026-10-14	Move custom information data to database (#241)	Secozzi	database	4	Pending review					
-animiru	#241	560058e4ee	2026-10-14	anime: move custom information to database	Secozzi	database	4	Pending review					
+animiru	#241	27ba6ca197	2026-10-14	Move custom information data to database (#241)	Secozzi	database	4	Adapted	ff626b9114			PR #241 merge; the compose dialog and backup toggle removal are not taken: Anikku keeps its dialog and the custom info backup option	CustomInfoRepositoryTest
+animiru	#241	560058e4ee	2026-10-14	anime: move custom information to database	Secozzi	database	4	Adapted	ff626b9114			Columns named custom_* as in Animiru, plus Anikku's custom cover URL; explicit update clears fields; views resolve title and cover; import verifies before renaming edits.json	CustomInfoRepositoryTest; CustomInfoJsonImportTest; DatabaseMigrationTest; emulator import and reset
 animiru	#245	3018954e29	2026-10-15	Select explicit columns and name same-typed arguments	Secozzi	database	4	Pending review					
 animiru	#245	0873ef250e	2026-10-17	table - excluded_scanlator	Secozzi	database	4	Pending review					
 animiru	#245	1e6a60b034	2026-10-17	view - library	Secozzi	database	4	Pending review					
@@ -241,7 +241,7 @@ tachiyomisy		c6633245a3	2026-10-22	Index duplicate entries so moving their chapt
 tachiyomisy		e15a007d33	2026-10-22	Leave the latest chapter unknown for entries without chapters	AntsyLich	database	4	Pending review					
 tachiyomisy		ed631ad687	2026-10-22	Delete search tags, not titles, when clearing search tags	AntsyLich	database	4	Pending review			komi-kun,komikku-fork		
 tachiyomisy		370009190d	2026-10-23	Stealing some merge fixes, thanks komikku	Jobobby04	database	4	Pending review					
-tachiyomisy		992d7972f7	2026-10-23	Move edited manga info to the database	Jobobby04	database	4	Pending review			komi-kun,komikku-fork		
+tachiyomisy		992d7972f7	2026-10-23	Move edited manga info to the database	Jobobby04	database	4	Adapted	ff626b9114		komi-kun,komikku-fork	Same move; the file is kept as edits.json.migrated instead of deleted, and only after every entry reads back unchanged	CustomInfoJsonImportTest
 animiru	#245	ad45e7c0b7	2026-10-23	Index duplicate entries so moving their chapters doesn't take hours	Secozzi	database	4	Pending review					
 animiru	#245	c26aab0ef9	2026-10-23	Keep a missing date added as is when merging it into favorite_at	Secozzi	database	4	Pending review					
 animiru	#245	fd4be1cc29	2026-10-23	Guard the database update against duplicates and damaged indexes	Secozzi	database	4	Pending review					
@@ -894,7 +894,7 @@ komikku-fork		f66150df89	2026-10-22	fix: correct reader gestures and refresh sav
 tachiyomisy		8b66a71337	2026-10-23	Add back button to source feed	Jobobby04	browse	7	Pending review					
 tachiyomisy		8ecbb0f311	2026-10-23	Add SY file markers	Jobobby04	browse	7	Pending review					
 komi-kun	#70	7a349a710d	2026-10-24	fix(review): harden the legacy import, avoid a stale-row bump, fix Hitomi ids	Luca Auer	browse	7	Pending review			komikku-fork		
-komi-kun	#70	f0293ff4e4	2026-10-24	fix(review): run the edits.json import, keep restore timestamps, restore fork UX	Luca Auer	browse	7	Pending review			komikku-fork		
+komi-kun	#70	f0293ff4e4	2026-10-24	fix(review): run the edits.json import, keep restore timestamps, restore fork UX	Luca Auer	browse	7	Adapted	6896b0188c		komikku-fork	Only the edits.json import part: it runs at startup because preview builds keep the version code. The other fixes in this commit are reviewed with their phases	Emulator same-version update
 komi-kun	#74	45c51d699f	2026-10-25	fix(source): show the name of restored stub sources instead of their id (#74)	Luca Auer	browse	7	Pending review			komikku-fork		
 komikku-fork		701498fdc4	2026-10-25	"Revert ""fix(source): show the name of restored stub sources instead of their id (#74)"""	kana-shii	browse	7	Pending review					
 tachiyomisy		18ad09a09e	2026-10-26	Implement feed re-ordering and feed backups	Jobobby04	browse	7	Pending review					

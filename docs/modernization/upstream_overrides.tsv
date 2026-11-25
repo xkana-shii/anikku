@@ -56,3 +56,7 @@ a4abb6292b	Not applicable		Part of Mihon's update and schema redesign; Anikku ke
 f8fff318ba	Not applicable		Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
 986f46c09a	Not applicable		favorite_at belongs to Mihon's schema redesign; Anikku keeps favorite, date_added and favorite_modified_at, which SyncYomi uses	None
 93cc075116	Not applicable		Mihon's table and column rename; not taken, see PROGRESS decisions	None
+560058e4ee	Adapted	ff626b9114	Columns named custom_* as in Animiru, plus Anikku's custom cover URL; explicit update clears fields; views resolve title and cover; import verifies before renaming edits.json	CustomInfoRepositoryTest; CustomInfoJsonImportTest; DatabaseMigrationTest; emulator import and reset
+27ba6ca197	Adapted	ff626b9114	PR #241 merge; the compose dialog and backup toggle removal are not taken: Anikku keeps its dialog and the custom info backup option	CustomInfoRepositoryTest
+992d7972f7	Adapted	ff626b9114	Same move; the file is kept as edits.json.migrated instead of deleted, and only after every entry reads back unchanged	CustomInfoJsonImportTest
+f0293ff4e4	Adapted	6896b0188c	Only the edits.json import part: it runs at startup because preview builds keep the version code. The other fixes in this commit are reviewed with their phases	Emulator same-version update

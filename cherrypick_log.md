@@ -53,6 +53,9 @@ This file is the readable record of completed batches. The full per-commit audit
 | animiruorg/Animiru | #245 | `50be5c79a` (Mihon `5df78e305e`) | Read the library's last read time without joining history to chapters | Library | Adapted | `85f0ee7a4c` | None | History has no anime id here; scoped stats views and a scoped seasons query instead | `SeasonsQueryTest`, `DatabaseMigrationTest`, emulator |
 | animiruorg/Animiru | #246 | `1ec679d31` | Fix season and episode stats not showing for non-favorite items | Library | Not applicable | None | None | Anikku's views never filtered on favorites | None |
 | komi-kun/komi-kun | #45 | `181a16b797` | Harden manga flags, reading progress, and preference reconciliation | Sync triggers | Adapted | `d511139b85` | None | Favorite stamp on real changes only, insert stamp, `IS NOT` in the version trigger; sync guards wait for Phase 5 | `AnimeTriggersTest`, emulator |
+| animiruorg/Animiru | #241 | `560058e4e` | Move custom information to database | Custom info | Adapted | `ff626b9114` | None | Keeps Anikku's custom cover URL; explicit update clears fields; edits show only for library entries, as before | `CustomInfoRepositoryTest`, `CustomInfoJsonImportTest`, emulator |
+| jobobby04/TachiyomiSY | Unknown | `992d7972f` | Move edited manga info to the database | Custom info | Adapted | `ff626b9114` | None | edits.json kept as `edits.json.migrated` after a verified import instead of being deleted | `CustomInfoJsonImportTest` |
+| komi-kun/komi-kun | #70 | `f0293ff4e4` | Run the edits.json import, keep restore timestamps, restore fork UX | Custom info | Adapted | `6896b0188c` | `992d7972f` | Only the import part: it runs at startup, since preview builds keep the version code | Emulator |
 
 ## Library
 

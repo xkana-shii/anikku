@@ -99,7 +99,7 @@ means the behavior can only be confirmed on real hardware.
 | L04 | Sorting | All sort modes | `dm/library/model/LibrarySortMode.kt` | `LibrarySort` | LibraryFlagsTest |
 | L05 | Seasons | Parent anime, season order and flags | `dm/manga/repository/MangaRepository.kt` | `parentId` | None |
 | L06 | Merged anime | References and combined episodes | `dt/manga/MangaMergeRepositoryImpl.kt` | `class MangaMergeRepositoryImpl` | None |
-| L07 | Custom metadata | User values override source values | `dt/manga/CustomMangaRepositoryImpl.kt` | `class CustomMangaRepositoryImpl` | None |
+| L07 | Custom metadata | User values override source values; stored in the entry's `custom_*` columns since schema 50 | `dt/manga/MangaRepositoryImpl.kt` | `override suspend fun updateCustomInfo` | CustomInfoRepositoryTest, CustomInfoJsonImportTest |
 | L08 | Background artwork | Source background URL is stored | `dt/manga/MangaMapper.kt` | `backgroundUrl` | None |
 | L09 | Filler marks | Stored, filtered and displayed | `p/manga/components/MangaChapterListItem.kt` | `fillermark` | None |
 | L10 | Recommendations | Source and tracker recommendations | `a/exh/recs/RecommendsViewModel.kt` | `class RecommendsViewModel` | None |
@@ -212,10 +212,10 @@ means the behavior can only be confirmed on real hardware.
 
 | Phase | Finding |
 |---|---|
-| 4 | Released schema is version 47 (`46.sqm` is in `v0.2.4` through `v0.2.6`), so the **next migration file is `47.sqm`**. |
-| 4 | Schemas 46 and 47 are snapshotted and verified by `DatabaseMigrationTest`. SQLDelight's verify task cannot run because migrations 3-38 do not exist, which no `app.anikku.kns` install can reach. |
-| 4 | `46.sqm` left three views different from their `.sq` definitions. Query results match today, and the next migration must rebuild them. |
-| 4 | Custom metadata still lives in `edits.json` through `CustomMangaRepositoryImpl`. |
+| 4 | Released schema is version 47 (`46.sqm` is in `v0.2.4` through `v0.2.6`). This branch adds `47.sqm` to `49.sqm`, so the current schema is 50 and the **next migration file is `50.sqm`**. |
+| 4 | Schemas 46 to 50 are snapshotted and verified by `DatabaseMigrationTest`. SQLDelight's verify task cannot run because migrations 3-38 do not exist, which no `app.anikku.kns` install can reach. |
+| 4 | `46.sqm` left three views different from their `.sq` definitions; `47.sqm` rebuilds them. |
+| 4 | Custom metadata moved from `edits.json` to `animes.custom_*` (`49.sqm`); `CustomInfoJsonImport` imports the file on the next start and keeps it as `edits.json.migrated`. |
 | 5 | SyncYomi uses the v1 ETag flow only. There is no capability detection, cursor, tombstone or history deletion queue. |
 | 5 | Anime lists use backup fields `501`-`506`, and `Backup.isLegacy` is `@Required` at `500`. Server handling of these fields must be confirmed before any v2 work. |
 | 5 | `BackupCategory` has no stable cross-device UID, and sync has no automated tests. |
