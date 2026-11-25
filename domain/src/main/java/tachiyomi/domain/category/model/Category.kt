@@ -10,6 +10,13 @@ data class Category(
     // KMK -->
     val hidden: Boolean,
     // KMK <--
+    // ANK -->
+    /** Device-independent identity used by sync; 0 for the system category. */
+    val uid: Long = 0,
+    val version: Long = 0,
+    /** Epoch seconds. */
+    val lastModifiedAt: Long = 0,
+    // ANK <--
 ) : Serializable {
 
     val isSystemCategory: Boolean = id == UNCATEGORIZED_ID

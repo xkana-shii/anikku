@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package eu.kanade.tachiyomi.data.backup.models
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.domain.chapter.model.Chapter
@@ -8,8 +12,10 @@ import tachiyomi.domain.chapter.model.Chapter
 data class BackupChapter(
     // in 1.x some of these values have different names
     // url is called key in 1.x
-    @ProtoNumber(1) var url: String,
-    @ProtoNumber(2) var name: String,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(1) var url: String = "",
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(2) var name: String = "",
     @ProtoNumber(3) var scanlator: String? = null,
     @ProtoNumber(4) var seen: Boolean = false,
     @ProtoNumber(5) var bookmark: Boolean = false,

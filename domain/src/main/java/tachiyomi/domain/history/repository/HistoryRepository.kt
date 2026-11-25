@@ -23,12 +23,13 @@ interface HistoryRepository {
     suspend fun getHistoryByMangaId(mangaId: Long): List<History>
 
     // KMK -->
-    suspend fun resetHistory(historyIds: List<Long>)
+    // ANK: [queueForSync] records the removals for the SyncYomi server in the same transaction
+    suspend fun resetHistory(historyIds: List<Long>, /* ANK --> */ queueForSync: Boolean = false /* ANK <-- */)
 
-    suspend fun resetHistoryByMangaIds(mangaIds: List<Long>)
+    suspend fun resetHistoryByMangaIds(mangaIds: List<Long>, /* ANK --> */ queueForSync: Boolean = false /* ANK <-- */)
     // KMK <--
 
-    suspend fun deleteAllHistory(): Boolean
+    suspend fun deleteAllHistory(/* ANK --> */ queueForSync: Boolean = false /* ANK <-- */): Boolean
 
     suspend fun upsertHistory(historyUpdate: HistoryUpdate)
 

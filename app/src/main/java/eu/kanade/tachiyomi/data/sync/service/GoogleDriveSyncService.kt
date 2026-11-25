@@ -68,7 +68,14 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
 
     private val protoBuf: ProtoBuf = Injekt.get()
 
-    override suspend fun doSync(syncData: SyncData): Backup? {
+    // ANK -->
+    override suspend fun doSync(syncData: SyncData, full: Boolean): SyncResult {
+        val remote = syncFile(syncData)
+        return SyncResult(backup = remote, ownBackup = remote === syncData.backup)
+    }
+    // ANK <--
+
+    private suspend fun syncFile(syncData: SyncData): Backup? {
         beforeSync()
 
         try {

@@ -11,6 +11,11 @@ object CategoryMapper {
         // KMK -->
         hidden: Long,
         // KMK <--
+        // ANK -->
+        uid: Long,
+        version: Long,
+        lastModifiedAt: Long,
+        // ANK <--
     ): Category {
         return Category(
             id = id,
@@ -20,6 +25,11 @@ object CategoryMapper {
             // KMK -->
             hidden = hidden == 1L,
             // KMK <--
+            // ANK -->
+            uid = uid,
+            version = version,
+            lastModifiedAt = lastModifiedAt,
+            // ANK <--
         )
     }
 }

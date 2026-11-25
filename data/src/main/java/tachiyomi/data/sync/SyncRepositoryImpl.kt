@@ -1,0 +1,83 @@
+// ANK -->
+package tachiyomi.data.sync
+
+import dev.zacsweers.metro.Inject
+import tachiyomi.data.DatabaseHandler
+import tachiyomi.data.manga.MangaMapper
+import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.sync.PendingDeletion
+import tachiyomi.domain.sync.SyncRepository
+
+@Inject
+class SyncRepositoryImpl(
+    private val handler: DatabaseHandler,
+) : SyncRepository {
+
+    override suspend fun getAnimesToSync(): List<Manga> =
+        handler.awaitList { syncQueries.getAnimesToSync(MangaMapper::mapManga) }
+
+    override suspend fun getAnimesModifiedSince(since: Long): List<Manga> =
+        handler.awaitList { syncQueries.getAnimesModifiedSince(since, MangaMapper::mapManga) }
+
+    override suspend fun getAllAnime(): List<Manga> =
+        handler.awaitList { animesQueries.getAllAnime(MangaMapper::mapManga) }
+
+    override suspend fun resetSyncing() {
+        handler.await(inTransaction = true) {
+            animesQueries.resetIsSyncing()
+            episodesQueries.resetIsSyncing()
+            categoriesQueries.resetIsSyncing()
+        }
+    }
+
+    override suspend fun markForForcePush(version: Long, lastModifiedAt: Long, bumpCategories: Boolean) {
+        handler.await(inTransaction = true) {
+            syncQueries.forcePushAnimeVersions(version, lastModifiedAt)
+            syncQueries.forcePushEpisodeVersions(version, lastModifiedAt)
+            if (bumpCategories) categoriesQueries.forcePushVersions(version, lastModifiedAt)
+            animesQueries.resetIsSyncing()
+            episodesQueries.resetIsSyncing()
+            categoriesQueries.resetIsSyncing()
+        }
+    }
+
+    override suspend fun deleteAnime(animeId: Long) {
+        handler.await { animesQueries.deleteById(animeId) }
+    }
+
+    override suspend fun queueDeletion(kind: String, key: String, removedAt: Long) {
+        handler.await { syncQueries.queueDeletion(kind, key, removedAt) }
+    }
+
+    override suspend fun getPendingDeletions(
+        kinds: Collection<String>,
+        afterId: Long,
+        limit: Long,
+    ): List<PendingDeletion> = handler.awaitList {
+        syncQueries.getPendingDeletions(kinds, afterId, limit) { id, kind, key, removedAt ->
+            PendingDeletion(id, kind, key, removedAt)
+        }
+    }
+
+    override suspend fun countPendingDeletions(kinds: Collection<String>): Long =
+        handler.awaitOne { syncQueries.countPendingDeletions(kinds) }
+
+    override suspend fun pendingDeletionKeys(kind: String): Set<String> =
+        handler.awaitList { syncQueries.getPendingDeletionKeys(kind) }.toSet()
+
+    override suspend fun clearPendingDeletions(ids: Collection<Long>) {
+        if (ids.isEmpty()) return
+        handler.await(inTransaction = true) {
+            ids.chunked(500).forEach { syncQueries.clearPendingDeletions(it) }
+        }
+    }
+
+    override suspend fun clearPendingDeletionsOfKinds(kinds: Collection<String>) {
+        handler.await { syncQueries.clearPendingDeletionsByKind(kinds) }
+    }
+
+    override suspend fun clearPendingDeletion(kind: String, key: String) {
+        handler.await { syncQueries.clearPendingDeletion(kind, key) }
+    }
+}
+// ANK <--

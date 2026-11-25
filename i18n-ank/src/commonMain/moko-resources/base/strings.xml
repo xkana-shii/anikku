@@ -331,4 +331,34 @@
     <string name="relation_preserialization">Preserialization</string>
     <string name="relation_serialization">Serialization</string>
     <string name="relation_other">Other</string>
+
+    <!-- SyncYomi protocol v2 -->
+    <string name="sync_v2_title">Server-side merging (protocol v2)</string>
+    <string name="sync_v2_summary_off">Off: the whole library is uploaded and merged on this device</string>
+    <string name="sync_v2_summary_on">On: only changes are uploaded and the server merges them</string>
+    <string name="sync_v2_confirm_title">Use this account only for Anikku?</string>
+    <string name="sync_v2_confirm_message">With server-side merging, Anikku stores your anime library as the server's library entries. Use a SyncYomi account that no other app syncs with: a manga app on the same account would mix both libraries.
+
+Before the first upload, Anikku checks what the account holds. It stops if the account has another app's library and never deletes it. A library Anikku synced before is merged into this device first.
+
+All your devices need this version of Anikku. Older versions keep syncing their own copy and do not see changes made with server-side merging.
+
+Making a backup first is recommended.</string>
+    <string name="sync_v2_confirm_action">This account is only for Anikku</string>
+    <string name="sync_v2_foreign_library">This SyncYomi account holds another app's library. Nothing was uploaded or changed. Use an account that only Anikku syncs with.</string>
+    <string name="sync_v2_account_moved">Another device moved this account to server-side merging. Turn it on in the sync settings to keep syncing.</string>
+    <string name="sync_v2_requires_confirmation">Turn on server-side merging in the sync settings first</string>
+    <string name="sync_force_full_title">Sync everything now</string>
+    <string name="sync_force_full_summary">Upload and download the whole library once instead of only the changes</string>
+    <string name="sync_force_full_confirm">Upload the whole library and download everything from the server? Nothing is deleted; it only takes longer than an ordinary sync.</string>
+    <string name="sync_force_push_title">Make this device's library win</string>
+    <string name="sync_force_push_summary">Repair: this device's entries, episodes and watch progress replace the server's copies</string>
+    <string name="sync_force_push_confirm">This device's entries, episodes and watch progress will replace the copies on the server and on your other devices on their next sync. Sections you do not sync keep the server's values. Entries only the server has are kept.
+
+Use it when another device keeps undoing your changes.</string>
+    <string name="sync_force_push_requires_v2">Making this device win needs server-side merging on a server that supports it</string>
+    <string name="sync_force_push_requires_sections">Making this device win needs library entries and episodes to be synced</string>
+    <string name="sync_force_push_snapshot_unavailable">Could not read the server's library, so nothing was changed. Try again later.</string>
+    <string name="sync_pinned_sources">Pinned sources</string>
+    <string name="sync_dedicated_account_hint">Use a SyncYomi account that only Anikku syncs with. Sharing it with a manga app mixes both libraries.</string>
 </resources>

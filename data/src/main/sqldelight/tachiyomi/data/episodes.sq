@@ -34,26 +34,33 @@ CREATE INDEX episodes_unseen_by_anime_index ON episodes(anime_id, seen) WHERE se
 CREATE TRIGGER update_last_modified_at_episodes
 AFTER UPDATE ON episodes
 FOR EACH ROW
+WHEN new.is_syncing = 0 AND old.is_syncing = 0 AND new.last_modified_at IS old.last_modified_at
 BEGIN
   UPDATE episodes
   SET last_modified_at = strftime('%s', 'now')
   WHERE _id = new._id;
 END;
 
-CREATE TRIGGER update_episode_and_anime_version AFTER UPDATE ON episodes
-WHEN new.is_syncing = 0 AND (
+-- ANK: episodes are merged on their own, so watching no longer bumps the anime version
+CREATE TRIGGER update_episode_version AFTER UPDATE ON episodes
+WHEN new.is_syncing = 0 AND new.version = old.version AND (
     new.seen != old.seen OR
     new.bookmark != old.bookmark OR
+    new.fillermark != old.fillermark OR
     new.last_second_seen != old.last_second_seen
 )
 BEGIN
-    -- Update the episode version
     UPDATE episodes SET version = version + 1
     WHERE _id = new._id;
+END;
 
-    -- Update the anime version
-    UPDATE animes SET version = version + 1
-    WHERE _id = new.anime_id AND (SELECT is_syncing FROM animes WHERE _id = new.anime_id) = 0;
+CREATE TRIGGER episode_insert_cancels_pending_deletion AFTER INSERT ON episodes
+BEGIN
+    DELETE FROM sync_pending_deletions
+    WHERE kind = 'chapter' AND item_key = (
+        SELECT A.source || '|' || A.url || '' || new.url
+        FROM animes A WHERE A._id = new.anime_id
+    );
 END;
 
 getEpisodeById:

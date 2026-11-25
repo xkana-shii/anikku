@@ -1,7 +1,11 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package eu.kanade.tachiyomi.data.backup.models
 
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.domain.manga.model.Manga
@@ -9,9 +13,11 @@ import tachiyomi.domain.manga.model.Manga
 @Serializable
 data class BackupManga(
     // in 1.x some of these values have different names
-    @ProtoNumber(1) var source: Long,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(1) var source: Long = 0,
     // url is called key in 1.x
-    @ProtoNumber(2) var url: String,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(2) var url: String = "",
     @ProtoNumber(3) var title: String = "",
     @ProtoNumber(4) var artist: String? = null,
     @ProtoNumber(5) var author: String? = null,
@@ -67,6 +73,19 @@ data class BackupManga(
     // skipping 803 due to using duplicate value in previous builds
     @ProtoNumber(804) var customDescription: String? = null,
     @ProtoNumber(805) var customGenre: List<String>? = null,
+
+    // ANK -->
+    // SyncYomi transport only (SyncYomiTransport); ordinary backups leave them unset, so their format
+    // does not change. 12000-12099 is borrowed by no other fork (see the server's backup.proto).
+    // Marks an entry as an Anikku anime, so a library from a manga app is never restored as anime
+    @ProtoNumber(12000) var syncKind: String? = null,
+    // A season's parent by source and URL; the local id in parentId differs between devices
+    @ProtoNumber(12001) var parentSource: Long? = null,
+    @ProtoNumber(12002) var parentUrl: String? = null,
+    // The custom fields are this entry's complete custom information: an absent field was cleared
+    // (Komi-kun #62). Without it an absent field means "not included", as in ordinary backups.
+    @ProtoNumber(12003) var customInfoIncluded: Boolean = false,
+    // ANK <--
 ) {
     fun getMangaImpl(): Manga {
         return Manga.create().copy(

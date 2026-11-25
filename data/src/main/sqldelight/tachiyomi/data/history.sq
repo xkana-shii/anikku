@@ -11,6 +11,30 @@ CREATE TABLE history(
 
 CREATE INDEX history_history_episode_id_index ON history(episode_id);
 
+-- ANK -->
+CREATE TRIGGER history_cancels_pending_deletion AFTER INSERT ON history
+WHEN new.last_seen > 0
+BEGIN
+    DELETE FROM sync_pending_deletions
+    WHERE kind = 'history' AND item_key = (
+        SELECT A.source || '|' || A.url || '' || EP.url
+        FROM episodes EP JOIN animes A ON A._id = EP.anime_id
+        WHERE EP._id = new.episode_id
+    );
+END;
+
+CREATE TRIGGER history_update_cancels_pending_deletion AFTER UPDATE OF last_seen ON history
+WHEN new.last_seen > 0 AND new.last_seen IS NOT old.last_seen
+BEGIN
+    DELETE FROM sync_pending_deletions
+    WHERE kind = 'history' AND item_key = (
+        SELECT A.source || '|' || A.url || '' || EP.url
+        FROM episodes EP JOIN animes A ON A._id = EP.anime_id
+        WHERE EP._id = new.episode_id
+    );
+END;
+-- ANK <--
+
 getHistoryByAnimeId:
 SELECT
 H._id,

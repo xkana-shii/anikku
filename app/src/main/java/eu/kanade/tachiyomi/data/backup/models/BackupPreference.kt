@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package eu.kanade.tachiyomi.data.backup.models
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
@@ -11,8 +15,10 @@ data class BackupPreference(
 
 @Serializable
 data class BackupSourcePreferences(
-    @ProtoNumber(1) val sourceKey: String,
-    @ProtoNumber(2) val prefs: List<BackupPreference>,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(1) val sourceKey: String = "",
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(2) val prefs: List<BackupPreference> = emptyList(),
 )
 
 @Serializable

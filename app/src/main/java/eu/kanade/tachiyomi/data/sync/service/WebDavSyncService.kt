@@ -101,7 +101,14 @@ class WebDavSyncService(
         return success
     }
 
-    override suspend fun doSync(syncData: SyncData): Backup? {
+    // ANK -->
+    override suspend fun doSync(syncData: SyncData, full: Boolean): SyncResult {
+        val remote = syncFile(syncData)
+        return SyncResult(backup = remote, ownBackup = remote === syncData.backup)
+    }
+    // ANK <--
+
+    private suspend fun syncFile(syncData: SyncData): Backup? {
         ensureFolderExists()
         try {
             val (remoteData, etag) = pullSyncData()

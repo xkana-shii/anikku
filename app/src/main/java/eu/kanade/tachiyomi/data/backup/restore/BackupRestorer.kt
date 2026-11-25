@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import eu.kanade.tachiyomi.data.backup.BackupDecoder
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
+import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupCustomButtons
 import eu.kanade.tachiyomi.data.backup.models.BackupExtension
@@ -48,7 +49,7 @@ class BackupRestorer(
     private val notifier: BackupNotifier,
     private val isSync: Boolean,
 
-    private val categoriesRestorer: CategoriesRestorer = CategoriesRestorer(),
+    private val categoriesRestorer: CategoriesRestorer = CategoriesRestorer(/* ANK --> */ isSync = isSync /* ANK <-- */),
     private val preferenceRestorer: PreferenceRestorer = PreferenceRestorer(context),
     private val extensionRepoRestorer: ExtensionRepoRestorer = ExtensionRepoRestorer(),
     private val customButtonRestorer: CustomButtonRestorer = CustomButtonRestorer(),
@@ -90,8 +91,26 @@ class BackupRestorer(
         )
     }
 
+    // ANK -->
+    /**
+     * Restores a sync's remote state, already decoded, and returns how many entries failed. SyncManager
+     * only commits the sync when nothing failed, so a partial restore is retried by the next full sync.
+     */
+    suspend fun restoreSync(backup: Backup, options: RestoreOptions): Int {
+        restoreBackup(backup, options)
+        if (errors.isNotEmpty()) writeErrorLog()
+        return errors.size
+    }
+    // ANK <--
+
     private suspend fun restoreFromFile(uri: Uri, options: RestoreOptions) {
         val backup = BackupDecoder(context).decode(uri)
+        // ANK -->
+        restoreBackup(backup, options)
+    }
+
+    private suspend fun restoreBackup(backup: Backup, options: RestoreOptions) {
+        // ANK <--
 
         // Store source mapping for error messages
         val backupMaps = backup.backupSources

@@ -262,7 +262,7 @@ class DatabaseMigrationTest {
     }
 
     private companion object {
-        val RELEASED_VERSIONS = listOf(46L, 47L, 48L, 49L, 50L).filter { it < Database.Schema.version }
+        val RELEASED_VERSIONS = listOf(46L, 47L, 48L, 49L, 50L, 51L).filter { it < Database.Schema.version }
         val SEEDED_TABLES = listOf("animes", "episodes", "categories", "animes_categories", "history", "anime_sync")
         const val SEED_ID = 100
 

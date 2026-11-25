@@ -122,6 +122,10 @@ class RealisticUpgradeTest {
         )
             // Triggers stamp the current second while seeding, which differs between the two databases
             .mapValues { (_, value) -> value.replace(SEEDING_TIME, "lastModifiedAt=seeded") }
+            // ANK: categories get a random sync uid, and since schema 51 seeding tracks on a fresh install
+            // bumps the entry versions through triggers the old schemas did not have. Kept versions are
+            // checked by the test above.
+            .mapValues { (_, value) -> value.replace(SYNC_UID, "uid=random").replace(VERSION, "version=seeded") }
     }
 
     private suspend fun <T> withRepositories(
@@ -213,6 +217,8 @@ class RealisticUpgradeTest {
 
     private companion object {
         // Released snapshots older than the current schema; 46 and 47 have the same tables
+        val SYNC_UID = Regex("uid=-?[0-9]+")
+        val VERSION = Regex("(?<![a-zA-Z])version=[0-9]+")
         val RELEASED_VERSIONS = listOf(46L, 47L).filter { it < Database.Schema.version }
         val SEEDING_TIME = Regex("lastModifiedAt=[0-9]+")
 

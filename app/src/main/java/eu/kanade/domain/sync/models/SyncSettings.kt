@@ -19,5 +19,15 @@ data class SyncSettings(
 
     // ANK -->
     val seasons: Boolean = true,
+    // Pinned sources are device-local unless the user syncs them (Komi-kun #97)
+    val syncPinnedSources: Boolean = false,
     // ANK <--
-)
+) {
+    // ANK -->
+    /** A force push replaces whole entries, so it needs the entries and their episodes. */
+    val supportsForcePush: Boolean get() = libraryEntries && episodes
+
+    /** Sections a force push must copy from the server instead of blanking them. */
+    val forcePushNeedsSnapshot: Boolean get() = !categories || !tracking || !history || !customInfo
+    // ANK <--
+}

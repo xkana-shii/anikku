@@ -305,8 +305,13 @@ class MangaRepositoryImpl(
         return handler.awaitList { animesQueries.getAll(MangaMapper::mapManga) }
     }
 
-    override suspend fun deleteManga(mangaId: Long) {
-        handler.await { animesQueries.deleteById(mangaId) }
+    override suspend fun deleteManga(mangaId: Long, queueForSync: Boolean) {
+        // ANK -->
+        handler.await(inTransaction = true) {
+            if (queueForSync) syncQueries.queueAnimeDeletionsByIds(System.currentTimeMillis(), listOf(mangaId))
+            animesQueries.deleteById(mangaId)
+        }
+        // ANK <--
     }
 
     override suspend fun getReadMangaNotInLibraryView(): List<LibraryManga> {

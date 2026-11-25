@@ -26,6 +26,8 @@ interface ChapterRepository {
         removedChapterIds: List<Long>,
         chaptersToAdd: List<Chapter>,
         chapterUpdates: List<ChapterUpdate>,
+        // Queue the removed episodes for the SyncYomi server in the same transaction
+        queueRemovalsForSync: Boolean = false,
     ): List<Chapter>
     // ANK <--
 

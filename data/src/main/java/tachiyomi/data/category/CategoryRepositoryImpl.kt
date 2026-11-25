@@ -1,5 +1,6 @@
 package tachiyomi.data.category
 
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
@@ -7,6 +8,7 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.model.CategoryUpdate
 import tachiyomi.domain.category.repository.CategoryRepository
+import tachiyomi.domain.sync.SyncKind
 
 /* ANK --> */ @Inject /* ANK <-- */
 class CategoryRepositoryImpl(
@@ -84,11 +86,26 @@ class CategoryRepositoryImpl(
         }
     }
 
-    override suspend fun delete(categoryId: Long) {
-        handler.await {
+    override suspend fun delete(categoryId: Long, queueForSync: Boolean) {
+        // ANK -->
+        handler.await(inTransaction = true) {
+            if (queueForSync) {
+                val uid = categoriesQueries.getCategory(categoryId, CategoryMapper::mapCategory).awaitAsOneOrNull()?.uid
+                if (uid != null && uid != 0L) {
+                    syncQueries.queueDeletion(SyncKind.CATEGORY, "uid:$uid", System.currentTimeMillis())
+                }
+            }
+            // ANK <--
             categoriesQueries.delete(
                 categoryId = categoryId,
             )
         }
     }
+
+    // ANK -->
+    override suspend fun deleteFromSync(categoryIds: List<Long>) {
+        if (categoryIds.isEmpty()) return
+        handler.await { categoriesQueries.deleteByIds(categoryIds) }
+    }
+    // ANK <--
 }

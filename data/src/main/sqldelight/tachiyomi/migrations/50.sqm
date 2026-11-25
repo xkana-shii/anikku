@@ -1,0 +1,219 @@
+-- ANK -->
+-- SyncYomi v2 prerequisites.
+-- 1. Categories get a device-independent identity (uid), a version and a modified time, so the
+--    server can merge them by uid instead of by name. Komi-kun #46 (249ae243b).
+-- 2. Deletions the server has not been told about yet live in sync_pending_deletions, a queue with
+--    no foreign key so it outlives the deleted rows. Komi-kun #106-#110 keep history in its own table
+--    (pending_history_deletion); Anikku uses one table for every kind.
+-- 3. Writes made while restoring a sync (is_syncing = 1) no longer stamp times or bump versions, so a
+--    restored change is not uploaded again as a local one. User changes that only touched related
+--    rows (tracks, categories, custom information, flags, notes) now bump the entry's version.
+--    Episodes are merged on their own on the server, so watching no longer bumps the anime version.
+ALTER TABLE categories ADD COLUMN uid INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE categories ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE categories ADD COLUMN last_modified_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE categories ADD COLUMN is_syncing INTEGER NOT NULL DEFAULT 0;
+
+UPDATE categories
+SET uid = abs(random() % 9007199254740991) + 1,
+    last_modified_at = strftime('%s', 'now')
+WHERE _id > 0 AND uid = 0;
+
+CREATE UNIQUE INDEX categories_uid_index ON categories(uid) WHERE uid != 0;
+
+CREATE TRIGGER insert_category_uid AFTER INSERT ON categories
+WHEN new._id > 0 AND (new.uid = 0 OR (new.last_modified_at = 0 AND new.is_syncing = 0))
+BEGIN
+    UPDATE categories
+    SET uid = CASE WHEN uid = 0 THEN abs(random() % 9007199254740991) + 1 ELSE uid END,
+        last_modified_at = CASE WHEN last_modified_at = 0 THEN strftime('%s', 'now') ELSE last_modified_at END
+    WHERE _id = new._id;
+END;
+
+CREATE TRIGGER update_category_version AFTER UPDATE ON categories
+WHEN new.is_syncing = 0 AND new.version = old.version AND (
+    new.name IS NOT old.name OR
+    new.sort IS NOT old.sort OR
+    new.flags IS NOT old.flags OR
+    new.hidden IS NOT old.hidden
+)
+BEGIN
+    UPDATE categories
+    SET version = version + 1,
+        last_modified_at = strftime('%s', 'now')
+    WHERE _id = new._id;
+END;
+
+CREATE TABLE sync_pending_deletions(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    removed_at INTEGER NOT NULL,
+    UNIQUE(kind, item_key)
+);
+
+-- Relationships a sync delivered before their target: a season whose parent, or a merged entry whose
+-- member, is not in the local library yet. Resolved once the target arrives.
+CREATE TABLE sync_pending_links(
+    kind TEXT NOT NULL,
+    source INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    target_source INTEGER NOT NULL,
+    target_url TEXT NOT NULL,
+    data TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY(kind, source, url, target_source, target_url)
+);
+
+-- A new watch supersedes a removal the server has not been told about yet
+CREATE TRIGGER history_cancels_pending_deletion AFTER INSERT ON history
+WHEN new.last_seen > 0
+BEGIN
+    DELETE FROM sync_pending_deletions
+    WHERE kind = 'history' AND item_key = (
+        SELECT A.source || '|' || A.url || '' || EP.url
+        FROM episodes EP JOIN animes A ON A._id = EP.anime_id
+        WHERE EP._id = new.episode_id
+    );
+END;
+
+CREATE TRIGGER history_update_cancels_pending_deletion AFTER UPDATE OF last_seen ON history
+WHEN new.last_seen > 0 AND new.last_seen IS NOT old.last_seen
+BEGIN
+    DELETE FROM sync_pending_deletions
+    WHERE kind = 'history' AND item_key = (
+        SELECT A.source || '|' || A.url || '' || EP.url
+        FROM episodes EP JOIN animes A ON A._id = EP.anime_id
+        WHERE EP._id = new.episode_id
+    );
+END;
+
+-- An episode the source brings back is no longer a deletion
+CREATE TRIGGER episode_insert_cancels_pending_deletion AFTER INSERT ON episodes
+BEGIN
+    DELETE FROM sync_pending_deletions
+    WHERE kind = 'chapter' AND item_key = (
+        SELECT A.source || '|' || A.url || '' || new.url
+        FROM animes A WHERE A._id = new.anime_id
+    );
+END;
+
+DROP TRIGGER IF EXISTS update_last_modified_at_animes;
+CREATE TRIGGER update_last_modified_at_animes
+AFTER UPDATE ON animes
+FOR EACH ROW
+WHEN new.is_syncing = 0 AND old.is_syncing = 0 AND new.last_modified_at IS old.last_modified_at
+BEGIN
+  UPDATE animes
+  SET last_modified_at = strftime('%s', 'now')
+  WHERE _id = new._id;
+END;
+
+DROP TRIGGER IF EXISTS update_last_favorite_at_animes;
+CREATE TRIGGER update_last_favorite_at_animes
+AFTER UPDATE OF favorite ON animes
+WHEN new.is_syncing = 0 AND (
+    new.favorite IS NOT old.favorite
+    OR (new.favorite = 1 AND old.favorite_modified_at IS NULL)
+)
+BEGIN
+  UPDATE animes
+  SET favorite_modified_at = strftime('%s', 'now')
+  WHERE _id = new._id;
+END;
+
+DROP TRIGGER IF EXISTS insert_last_favorite_at_animes;
+CREATE TRIGGER insert_last_favorite_at_animes
+AFTER INSERT ON animes
+WHEN new.favorite = 1 AND new.favorite_modified_at IS NULL
+BEGIN
+  UPDATE animes
+  SET favorite_modified_at = strftime('%s', 'now')
+  WHERE _id = new._id;
+END;
+
+DROP TRIGGER IF EXISTS update_anime_version;
+CREATE TRIGGER update_anime_version AFTER UPDATE ON animes
+BEGIN
+    UPDATE animes SET version = version + 1
+    WHERE _id = new._id AND new.is_syncing = 0 AND new.version = old.version AND (
+        new.url IS NOT old.url OR
+        new.description IS NOT old.description OR
+        new.favorite IS NOT old.favorite OR
+        new.viewer IS NOT old.viewer OR
+        new.episode_flags IS NOT old.episode_flags OR
+        new.season_flags IS NOT old.season_flags OR
+        new.notes IS NOT old.notes OR
+        new.custom_title IS NOT old.custom_title OR
+        new.custom_author IS NOT old.custom_author OR
+        new.custom_artist IS NOT old.custom_artist OR
+        new.custom_thumbnail_url IS NOT old.custom_thumbnail_url OR
+        new.custom_description IS NOT old.custom_description OR
+        new.custom_genre IS NOT old.custom_genre OR
+        new.custom_status IS NOT old.custom_status
+    );
+END;
+
+DROP TRIGGER IF EXISTS update_last_modified_at_episodes;
+CREATE TRIGGER update_last_modified_at_episodes
+AFTER UPDATE ON episodes
+FOR EACH ROW
+WHEN new.is_syncing = 0 AND old.is_syncing = 0 AND new.last_modified_at IS old.last_modified_at
+BEGIN
+  UPDATE episodes
+  SET last_modified_at = strftime('%s', 'now')
+  WHERE _id = new._id;
+END;
+
+DROP TRIGGER IF EXISTS update_episode_and_anime_version;
+CREATE TRIGGER update_episode_version AFTER UPDATE ON episodes
+WHEN new.is_syncing = 0 AND new.version = old.version AND (
+    new.seen != old.seen OR
+    new.bookmark != old.bookmark OR
+    new.fillermark != old.fillermark OR
+    new.last_second_seen != old.last_second_seen
+)
+BEGIN
+    UPDATE episodes SET version = version + 1
+    WHERE _id = new._id;
+END;
+
+DROP TRIGGER IF EXISTS insert_anime_category_update_version;
+CREATE TRIGGER insert_anime_category_update_version AFTER INSERT ON animes_categories
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = new.anime_id AND (SELECT is_syncing FROM animes WHERE _id = new.anime_id) = 0;
+END;
+
+CREATE TRIGGER delete_anime_category_update_version AFTER DELETE ON animes_categories
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = old.anime_id AND (SELECT is_syncing FROM animes WHERE _id = old.anime_id) = 0;
+END;
+
+CREATE TRIGGER insert_anime_track_update_version AFTER INSERT ON anime_sync
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = new.anime_id AND (SELECT is_syncing FROM animes WHERE _id = new.anime_id) = 0;
+END;
+
+CREATE TRIGGER update_anime_track_update_version AFTER UPDATE ON anime_sync
+WHEN new.status IS NOT old.status OR new.score IS NOT old.score OR
+    new.last_episode_seen IS NOT old.last_episode_seen OR new.start_date IS NOT old.start_date OR
+    new.finish_date IS NOT old.finish_date OR new.private IS NOT old.private OR
+    new.remote_id IS NOT old.remote_id OR new.library_id IS NOT old.library_id
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = new.anime_id AND (SELECT is_syncing FROM animes WHERE _id = new.anime_id) = 0;
+END;
+
+CREATE TRIGGER delete_anime_track_update_version AFTER DELETE ON anime_sync
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = old.anime_id AND (SELECT is_syncing FROM animes WHERE _id = old.anime_id) = 0;
+END;
+-- ANK <--

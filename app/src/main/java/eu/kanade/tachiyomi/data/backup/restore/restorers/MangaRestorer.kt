@@ -23,6 +23,7 @@ import tachiyomi.domain.manga.interactor.GetMangaByUrlAndSourceId
 import tachiyomi.domain.manga.interactor.SetCustomMangaInfo
 import tachiyomi.domain.manga.model.CustomMangaInfo
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.sync.SyncKind
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.domain.track.model.Track
@@ -83,11 +84,18 @@ class MangaRestorer(
         handler.await(inTransaction = true) {
             val dbManga = findExistingManga(backupManga)
             val manga = backupManga.getMangaImpl()
+            // ANK -->
+            val remoteWins = dbManga == null || !isSync || manga.version >= dbManga.version
+            // ANK <--
             val restoredManga = if (dbManga == null) {
                 restoreNewManga(manga)
             } else {
                 restoreExistingManga(manga, dbManga)
             }
+            // ANK -->
+            val restoredIds = mutableListOf(restoredManga.id)
+            if (isSync && remoteWins) setSyncedFavoriteTime(restoredManga.id, backupManga, dbManga)
+            // ANK <--
 
             // AY -->
             backupSeasons.forEach { bs ->
@@ -95,11 +103,32 @@ class MangaRestorer(
                 val anime = bs.getMangaImpl().copy(
                     parentId = restoredManga.id,
                 )
-                if (dbAnime == null) {
+                val restoredSeason = if (dbAnime == null) {
                     restoreNewManga(anime)
                 } else {
                     restoreExistingManga(anime, dbAnime)
                 }
+                // ANK -->
+                restoredIds += restoredSeason.id
+                val seasonWins = dbAnime == null || !isSync || anime.version >= dbAnime.version
+                if (isSync && seasonWins) setSyncedFavoriteTime(restoredSeason.id, bs, dbAnime)
+                // A synced season carries its own episodes, history and tracks
+                if (isSync) {
+                    restoreMangaDetails(
+                        manga = restoredSeason,
+                        chapters = bs.episodes,
+                        categories = bs.categories,
+                        backupCategories = backupCategories,
+                        history = bs.history,
+                        tracks = bs.tracking,
+                        excludedScanlators = bs.excludedScanlators,
+                        mergedMangaReferences = bs.mergedMangaReferences,
+                        customManga = bs.getCustomMangaInfo(),
+                        remoteWins = seasonWins,
+                        customInfoIncluded = bs.customInfoIncluded,
+                    )
+                }
+                // ANK <--
             }
             // <-- AY
 
@@ -115,20 +144,54 @@ class MangaRestorer(
                 mergedMangaReferences = backupManga.mergedMangaReferences,
                 customManga = backupManga.getCustomMangaInfo(),
                 // SY <--
+                // ANK -->
+                remoteWins = remoteWins,
+                customInfoIncluded = backupManga.customInfoIncluded,
+                // ANK <--
             )
 
-            if (isSync) {
-                animesQueries.resetIsSyncing()
-                episodesQueries.resetIsSyncing()
-            }
+            // ANK -->
+            // Only this entry's rows: resetting whole tables per entry made large restores quadratic, and an
+            // ordinary restore left the marker set until the next sync, so local edits did not bump versions
+            syncQueries.resetIsSyncingForEpisodesOfAnimes(restoredIds)
+            syncQueries.resetIsSyncingForAnimes(restoredIds)
+            // ANK <--
         }
     }
+
+    // ANK -->
+    /** The remote favorite time instead of the time of the restore (Komi-kun, deferred from Phase 4). */
+    private suspend fun setSyncedFavoriteTime(animeId: Long, backupManga: BackupManga, dbManga: Manga?) {
+        val time = backupManga.favoriteModifiedAt ?: dbManga?.favoriteModifiedAt ?: return
+        handler.await { syncQueries.setFavoriteModifiedAtFromSync(time, animeId) }
+    }
+    // ANK <--
 
     private suspend fun findExistingManga(backupManga: BackupManga): Manga? {
         return getMangaByUrlAndSourceId.await(backupManga.url, backupManga.source)
     }
 
     private suspend fun restoreExistingManga(manga: Manga, dbManga: Manga): Manga {
+        // ANK -->
+        // The SyncYomi server already decided: an equal version is one it resolved in the remote's favour.
+        // The remote's flags, notes and season data apply too, and a losing remote changes nothing.
+        if (isSync) {
+            if (manga.version < dbManga.version) return dbManga
+            return updateManga(
+                dbManga.copyFrom(manga).copy(
+                    id = dbManga.id,
+                    viewerFlags = manga.viewerFlags,
+                    chapterFlags = manga.chapterFlags,
+                    notes = manga.notes,
+                    updateStrategy = manga.updateStrategy,
+                    seasonFlags = manga.seasonFlags,
+                    seasonNumber = manga.seasonNumber,
+                    seasonSourceOrder = manga.seasonSourceOrder,
+                    parentId = manga.parentId,
+                ),
+            )
+        }
+        // ANK <--
         return if (manga.version > dbManga.version) {
             updateManga(
                 dbManga.copyFrom(manga).copy(id = dbManga.id, /* AY --> */ parentId = manga.parentId /* <-- AY */),
@@ -205,12 +268,17 @@ class MangaRestorer(
     private suspend fun restoreNewManga(
         manga: Manga,
     ): Manga {
-        return manga.copy(
-            id = insertManga(manga),
-        )
+        // ANK -->
+        val id = insertManga(manga)
+        // A restored entry is not a local change: the rest of this restore must not bump it
+        if (isSync) handler.await { syncQueries.markAnimeSyncing(id) }
+        return manga.copy(id = id)
+        // ANK <--
     }
 
     private suspend fun restoreChapters(manga: Manga, backupChapters: List<BackupChapter>) {
+        // ANK: nothing to compare, so the entry's episodes are not read
+        if (backupChapters.isEmpty()) return
         val dbChaptersByUrl = getChaptersByMangaId.await(manga.id)
             .associateBy { it.url }
 
@@ -233,11 +301,19 @@ class MangaRestorer(
 
     private fun updateChapterBasedOnSyncState(chapter: Chapter, dbChapter: Chapter): Chapter {
         return if (isSync) {
+            // ANK: a remote episode older than the local one changes nothing (version first, as the server)
+            if (chapter.version < dbChapter.version) {
+                return dbChapter.copy(
+                    sourceOrder = max(chapter.sourceOrder, dbChapter.sourceOrder),
+                    dateUpload = min(chapter.dateUpload, dbChapter.dateUpload),
+                )
+            }
             chapter.copy(
                 id = dbChapter.id,
-                bookmark = chapter.bookmark || dbChapter.bookmark,
+                // ANK: the newer side decides, so a mark removed on another device stays removed
+                bookmark = chapter.bookmark,
                 // AY -->
-                fillermark = chapter.fillermark || dbChapter.fillermark,
+                fillermark = chapter.fillermark,
                 // <-- AY
                 read = chapter.read,
                 lastPageRead = chapter.lastPageRead,
@@ -402,16 +478,30 @@ class MangaRestorer(
         mergedMangaReferences: List<BackupMergedMangaReference>,
         customManga: CustomMangaInfo?,
         // SY <--
+        // ANK -->
+        remoteWins: Boolean = true,
+        customInfoIncluded: Boolean = false,
+        // ANK <--
     ): Manga {
-        restoreCategories(manga, categories, backupCategories)
+        // ANK: entry-level state only follows a remote that won; episodes and history decide per row
+        if (remoteWins) restoreCategories(manga, categories, backupCategories)
         restoreChapters(manga, chapters)
-        restoreTracking(manga, tracks)
+        restoreTracking(manga, tracks, /* ANK --> */ remoteWins /* ANK <-- */)
         restoreHistory(manga, history)
         restoreExcludedScanlators(manga, excludedScanlators)
         updateManga.awaitUpdateFetchInterval(manga, now, currentFetchWindow)
         // SY -->
         restoreMergedMangaReferencesForManga(manga.id, mergedMangaReferences)
-        restoreEditedInfo(customManga?.copy(id = manga.id))
+        // ANK -->
+        if (isSync && customInfoIncluded) {
+            // The payload is the entry's complete custom information, so an absent field was cleared
+            if (remoteWins) {
+                restoreEditedInfo(customManga?.copy(id = manga.id) ?: CustomMangaInfo(id = manga.id, title = null))
+            }
+        } else {
+            restoreEditedInfo(customManga?.copy(id = manga.id))
+        }
+        // ANK <--
         // SY <--
 
         return manga
@@ -431,17 +521,24 @@ class MangaRestorer(
     ) {
         val dbCategories = getCategories.await()
         val dbCategoriesByName = dbCategories.associateBy { it.name }
+        // ANK: the uid first, so a category renamed on another device still matches
+        val dbCategoriesByUid = dbCategories.filter { it.uid != 0L }.associateBy { it.uid }
 
         val backupCategoriesByOrder = backupCategories.associateBy { it.order }
 
         val mangaCategoriesToUpdate = categories.mapNotNull { backupCategoryOrder ->
             backupCategoriesByOrder[backupCategoryOrder]?.let { backupCategory ->
-                dbCategoriesByName[backupCategory.name]?.let { dbCategory ->
+                (dbCategoriesByUid[backupCategory.uid] ?: dbCategoriesByName[backupCategory.name])?.let { dbCategory ->
                     Pair(manga.id, dbCategory.id)
                 }
             }
         }
 
+        // ANK: a synced entry moved out of every category is moved out here too
+        val replaceEmpty = isSync && backupCategories.isNotEmpty() && categories.isEmpty()
+        if (replaceEmpty) {
+            handler.await { animes_categoriesQueries.deleteAnimeCategoryByAnimeId(manga.id) }
+        }
         if (mangaCategoriesToUpdate.isNotEmpty()) {
             handler.await(true) {
                 animes_categoriesQueries.deleteAnimeCategoryByAnimeId(manga.id)
@@ -457,8 +554,20 @@ class MangaRestorer(
         // Mihon 553762fae: a backup holds one entry per copy of a duplicated episode, so group them by episode
         // before comparing with the stored row. Otherwise watch time is added once per copy and the last watched
         // date can move backwards.
+        // ANK -->
+        // A removal this device has not sent yet wins over the remote read, or the entry would come back
+        val pendingRemovals = if (isSync && backupHistory.isNotEmpty()) {
+            handler.awaitList { syncQueries.getPendingDeletionKeys(SyncKind.HISTORY) }.toSet()
+        } else {
+            emptySet()
+        }
+        val keyPrefix = "${manga.source}|${manga.url}\u001f"
+        // ANK <--
         val toUpdate = backupHistory
             .mergeByEpisode()
+            // ANK -->
+            .filterNot { (url, _) -> pendingRemovals.isNotEmpty() && (keyPrefix + url) in pendingRemovals }
+            // ANK <--
             .mapNotNull { (url, merged) ->
                 val readAt = merged.readAt
                 val readDuration = merged.readDuration
@@ -505,7 +614,13 @@ class MangaRestorer(
         }
     }
 
-    private suspend fun restoreTracking(manga: Manga, backupTracks: List<BackupTracking>) {
+    private suspend fun restoreTracking(
+        manga: Manga,
+        backupTracks: List<BackupTracking>,
+        // ANK -->
+        remoteWins: Boolean = true,
+        // ANK <--
+    ) {
         val dbTrackByTrackerId = getTracks.await(manga.id).associateBy { it.trackerId }
 
         val (existingTracks, newTracks) = backupTracks
@@ -523,6 +638,18 @@ class MangaRestorer(
                     return@mapNotNull null
                 }
 
+                // ANK -->
+                // A synced entry that won carries its tracker state too: status, score and dates changed on
+                // another device used to be dropped. Progress never goes back.
+                if (isSync) {
+                    if (!remoteWins) return@mapNotNull null
+                    return@mapNotNull track.copy(
+                        id = dbTrack.id,
+                        mangaId = dbTrack.mangaId,
+                        lastChapterRead = max(dbTrack.lastChapterRead, track.lastChapterRead),
+                    )
+                }
+                // ANK <--
                 // Update to an existing track
                 dbTrack.copy(
                     remoteId = track.remoteId,
@@ -597,7 +724,8 @@ class MangaRestorer(
                     // KMK -->
                 }.firstOrNull()
                     // KMK <--
-                    ?: return@forEach
+                    // ANK: a sync may deliver the member later; the row waits for it with no member id
+                    ?: if (isSync) null else return@forEach
                 backupMergedMangaReference.getMergedMangaReference().run {
                     handler.await {
                         mergedQueries.insert(
@@ -608,7 +736,7 @@ class MangaRestorer(
                             downloadEpisodes = downloadChapters,
                             mergeId = mergeMangaId,
                             mergeUrl = mergeUrl,
-                            animeId = mergedManga.id,
+                            animeId = mergedManga?.id,
                             animeUrl = mangaUrl,
                             animeSource = mangaSourceId,
                         )

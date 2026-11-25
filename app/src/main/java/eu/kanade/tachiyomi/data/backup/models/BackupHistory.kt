@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package eu.kanade.tachiyomi.data.backup.models
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.domain.history.model.History
@@ -7,8 +11,10 @@ import java.util.Date
 
 @Serializable
 data class BackupHistory(
-    @ProtoNumber(1) var url: String,
-    @ProtoNumber(2) var lastRead: Long,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(1) var url: String = "",
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(2) var lastRead: Long = 0,
     @ProtoNumber(3) var readDuration: Long = 0,
 ) {
     fun getHistoryImpl(): History {

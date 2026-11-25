@@ -12,6 +12,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.SyncStatus
@@ -61,7 +62,12 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         setForegroundSafely()
 
         return try {
-            SyncManager(context).syncData()
+            // ANK -->
+            SyncManager(context).syncData(
+                forceFull = inputData.getBoolean(KEY_FORCE_FULL, false),
+                forcePush = inputData.getBoolean(KEY_FORCE_PUSH, false),
+            )
+            // ANK <--
             Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
@@ -116,7 +122,19 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             }
         }
 
-        fun startNow(context: Context, manual: Boolean = false) {
+        // ANK -->
+        private const val KEY_FORCE_FULL = "force_full"
+        private const val KEY_FORCE_PUSH = "force_push"
+        // ANK <--
+
+        fun startNow(
+            context: Context,
+            manual: Boolean = false,
+            // ANK -->
+            forceFull: Boolean = false,
+            forcePush: Boolean = false,
+            // ANK <--
+        ) {
             val wm = context.workManager
             if (wm.isRunning(TAG_JOB)) {
                 // Already running either as a scheduled or manual job
@@ -126,6 +144,9 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             val request = OneTimeWorkRequestBuilder<SyncDataJob>()
                 .addTag(TAG_JOB)
                 .addTag(tag)
+                // ANK -->
+                .setInputData(workDataOf(KEY_FORCE_FULL to forceFull, KEY_FORCE_PUSH to forcePush))
+                // ANK <--
                 .build()
             context.workManager.enqueueUniqueWork(tag, ExistingWorkPolicy.KEEP, request)
         }

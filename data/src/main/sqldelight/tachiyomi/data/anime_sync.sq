@@ -20,6 +20,34 @@ CREATE TABLE anime_sync(
     ON DELETE CASCADE
 );
 
+-- ANK -->
+-- Tracks travel inside the entry, so a tracking change has to bump the entry's version
+CREATE TRIGGER insert_anime_track_update_version AFTER INSERT ON anime_sync
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = new.anime_id AND (SELECT is_syncing FROM animes WHERE _id = new.anime_id) = 0;
+END;
+
+CREATE TRIGGER update_anime_track_update_version AFTER UPDATE ON anime_sync
+WHEN new.status IS NOT old.status OR new.score IS NOT old.score OR
+    new.last_episode_seen IS NOT old.last_episode_seen OR new.start_date IS NOT old.start_date OR
+    new.finish_date IS NOT old.finish_date OR new.private IS NOT old.private OR
+    new.remote_id IS NOT old.remote_id OR new.library_id IS NOT old.library_id
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = new.anime_id AND (SELECT is_syncing FROM animes WHERE _id = new.anime_id) = 0;
+END;
+
+CREATE TRIGGER delete_anime_track_update_version AFTER DELETE ON anime_sync
+BEGIN
+    UPDATE animes
+    SET version = version + 1
+    WHERE _id = old.anime_id AND (SELECT is_syncing FROM animes WHERE _id = old.anime_id) = 0;
+END;
+-- ANK <--
+
 delete:
 DELETE FROM anime_sync
 WHERE anime_id = :animeId AND sync_id = :syncId;

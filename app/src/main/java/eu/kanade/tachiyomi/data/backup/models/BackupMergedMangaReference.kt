@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package eu.kanade.tachiyomi.data.backup.models
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.domain.manga.model.MergedMangaReference
@@ -9,14 +13,22 @@ import tachiyomi.domain.manga.model.MergedMangaReference
  */
 @Serializable
 data class BackupMergedMangaReference(
-    @ProtoNumber(1) var isInfoManga: Boolean,
-    @ProtoNumber(2) var getChapterUpdates: Boolean,
-    @ProtoNumber(3) var chapterSortMode: Int,
-    @ProtoNumber(4) var chapterPriority: Int,
-    @ProtoNumber(5) var downloadChapters: Boolean,
-    @ProtoNumber(6) var mergeUrl: String,
-    @ProtoNumber(7) var mangaUrl: String,
-    @ProtoNumber(8) var mangaSourceId: Long,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(1) var isInfoManga: Boolean = false,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(2) var getChapterUpdates: Boolean = false,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(3) var chapterSortMode: Int = 0,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(4) var chapterPriority: Int = 0,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(5) var downloadChapters: Boolean = false,
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(6) var mergeUrl: String = "",
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(7) var mangaUrl: String = "",
+    // ANK: a proto3 server omits zero values; always written for older readers
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) @ProtoNumber(8) var mangaSourceId: Long = 0,
 ) {
     fun getMergedMangaReference(): MergedMangaReference {
         return MergedMangaReference(

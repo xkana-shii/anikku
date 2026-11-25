@@ -49,7 +49,7 @@ interface MangaRepository {
 
     suspend fun getAll(): List<Manga>
 
-    suspend fun deleteManga(mangaId: Long)
+    suspend fun deleteManga(mangaId: Long, /* ANK --> */ queueForSync: Boolean = false /* ANK <-- */)
 
     suspend fun getReadMangaNotInLibraryView(): List<LibraryManga>
     // SY <--

@@ -56,9 +56,17 @@ class ChapterRepositoryImpl(
         removedChapterIds: List<Long>,
         chaptersToAdd: List<Chapter>,
         chapterUpdates: List<ChapterUpdate>,
+        queueRemovalsForSync: Boolean,
     ): List<Chapter> {
         return handler.await(inTransaction = true) {
             if (removedChapterIds.isNotEmpty()) {
+                // ANK --> queued first: the keys are read from the rows being removed
+                if (queueRemovalsForSync) {
+                    removedChapterIds.chunked(500).forEach {
+                        syncQueries.queueEpisodeDeletionsByIds(System.currentTimeMillis(), it)
+                    }
+                }
+                // ANK <--
                 episodesQueries.removeEpisodesWithIds(removedChapterIds)
             }
             val added = chaptersToAdd.map { insertChapter(it) }

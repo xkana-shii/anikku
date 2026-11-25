@@ -44,7 +44,39 @@ anime-only fields survive a round trip:
    categories absent from the response. Anikku must never share an account with a manga client; the settings
    must say so, and the client should refuse a server library whose payloads are manga from another app.
 
-## Decision needed
+## Implementation (option A, chosen 2026-11-25)
+
+| Piece | Where |
+|---|---|
+| Server layout mapping, markers, season links, classification of a server library, streamed gzip request | `data/sync/syncyomi/SyncYomiTransport.kt` |
+| Capability probe, v2 merge, paged deletions, snapshot, v1 fallback | `data/sync/service/SyncYomiSyncService.kt` |
+| Run order, commit after restore, force push, v1 migration, tombstones, pending links | `data/sync/SyncManager.kt`, `data/sync/SyncPlans.kt` |
+| Queues, keys, triggers | `migrations/50.sqm`, `data/sync.sq` |
+| Settings and confirmations | `presentation/more/settings/screen/data/SyncYomiV2Preferences.kt` |
+
+**Verified against a real server.** syncyomi `d13f97e`, built locally and run on 127.0.0.1 only, with
+`SyncYomiServerIntegrationTest` (run with `SYNCYOMI_TEST_URL` and `SYNCYOMI_TEST_KEYS`, skipped otherwise). Two
+devices with different ids: every anime-only field (season data, episode duration, fillers, summaries, preview
+and background images, fetch type, custom information and its inclusion marker) survives merge, delta, full
+render and snapshot; seasons are re-linked to their parent; merged references survive; categories keep their
+uid; a delta carries only changes and absence deletes nothing; an equal version goes to the newer change;
+history deletions keep a later watch and reach the other device as timestamped tombstones; episode and
+category tombstones; cleared custom information is cleared; a manga app's library is classified foreign; an
+Anikku v1 library is found for the move; an old Anikku v1 upload does not change v2 entries. Running it found
+one real incompatibility: Go omits zero values, which some Anikku models required (fixed).
+
+**Limitations of the stock server:**
+
+- Feeds and the library marker are stored in the server's one opaque item, which the last writer replaces.
+  Feeds therefore sync last-writer-wins, and an old Anikku v1 client writing to the account removes the
+  marker; entries keep their own markers, so detection does not depend on it.
+- Custom buttons are not synced (as before).
+- Deletions need a server with SyncYomi #335 (applied counts) for anything but episodes; older servers keep
+  them queued. Action times need #340.
+- All devices on an account need this version. Older versions keep syncing their own copy in the opaque item
+  and do not see v2 changes.
+
+## Options considered
 
 Sync v2 can work two ways:
 

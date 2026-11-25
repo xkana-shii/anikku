@@ -9,17 +9,21 @@ import tachiyomi.domain.category.model.CategoryUpdate
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.sync.SyncDeletionTracker
 
 /* ANK --> */ @Inject /* ANK <-- */
 class DeleteCategory(
     private val categoryRepository: CategoryRepository,
     private val libraryPreferences: LibraryPreferences,
     private val downloadPreferences: DownloadPreferences,
+    // ANK -->
+    private val syncDeletionTracker: SyncDeletionTracker,
+    // ANK <--
 ) {
 
     suspend fun await(categoryId: Long) = withNonCancellableContext {
         try {
-            categoryRepository.delete(categoryId)
+            categoryRepository.delete(categoryId, /* ANK --> */ syncDeletionTracker.isTracking() /* ANK <-- */)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             return@withNonCancellableContext Result.InternalError(e)

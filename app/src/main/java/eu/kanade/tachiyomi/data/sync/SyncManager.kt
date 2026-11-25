@@ -1,35 +1,38 @@
 package eu.kanade.tachiyomi.data.sync
 
 import android.content.Context
-import android.net.Uri
-import app.cash.sqldelight.async.coroutines.awaitAsList
 import eu.kanade.domain.sync.SyncPreferences
+import eu.kanade.domain.sync.models.SyncSettings
+import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
-import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
+import eu.kanade.tachiyomi.data.backup.restore.BackupRestorer
 import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
 import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSyncService
 import eu.kanade.tachiyomi.data.sync.service.SyncData
+import eu.kanade.tachiyomi.data.sync.service.SyncResult
+import eu.kanade.tachiyomi.data.sync.service.SyncService
 import eu.kanade.tachiyomi.data.sync.service.SyncYomiSyncService
 import eu.kanade.tachiyomi.data.sync.service.WebDavSyncService
+import eu.kanade.tachiyomi.data.sync.syncyomi.DecodedRemote
+import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
+import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiBackup
+import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiTransport
+import eu.kanade.tachiyomi.di.appGraph
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
-import logcat.logcat
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
-import tachiyomi.data.Episodes
-import tachiyomi.data.manga.MangaMapper.mapManga
-import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.manga.model.Manga
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import java.io.File
-import java.io.IOException
+import tachiyomi.domain.sync.SyncKind
+import tachiyomi.domain.sync.SyncRepository
+import tachiyomi.i18n.ank.AMR
 import java.util.Date
 import kotlin.system.measureTimeMillis
 
@@ -37,21 +40,28 @@ import kotlin.system.measureTimeMillis
  * A manager to handle synchronization tasks in the app, such as updating
  * sync preferences and performing synchronization with a remote server.
  *
+ * ANK: SyncYomi protocol v2 with client-side mapping onto the stock server (see SyncYomiTransport),
+ * adapted from Komi-kun's SyncManager (Komi-kun #1, #42-#63, #91-#110), which ports TachiyomiSY #1559
+ * and #1648. Google Drive, WebDAV and SyncYomi v1 keep the local merge.
+ *
  * @property context The application context.
  */
 class SyncManager(
     private val context: Context,
-    private val handler: DatabaseHandler = Injekt.get(),
-    private val syncPreferences: SyncPreferences = Injekt.get(),
-    private var json: Json = Json {
+) {
+    // ANK -->
+    private val graph = context.appGraph
+    private val handler: DatabaseHandler = graph.databaseHandler
+    private val syncPreferences: SyncPreferences = graph.syncPreferences
+    private val syncRepository: SyncRepository = graph.syncRepository
+    private val json = Json {
         encodeDefaults = true
         ignoreUnknownKeys = true
-    },
-    private val getCategories: GetCategories = Injekt.get(),
-) {
+    }
+    // ANK <--
     private val backupCreator: BackupCreator = BackupCreator(context, false)
     private val notifier: SyncNotifier = SyncNotifier(context)
-    private val mangaRestorer: MangaRestorer = MangaRestorer()
+    private val mangaRestorer: MangaRestorer = MangaRestorer(isSync = true)
 
     enum class SyncService(val value: Int) {
         NONE(0),
@@ -70,65 +80,31 @@ class SyncManager(
     /**
      * Syncs data with a sync service.
      *
-     * This function retrieves local data (favorites, manga, extensions, and categories)
-     * from the database using the BackupManager, then synchronizes the data with a sync service.
+     * ANK: [forceFull] uploads and receives the whole library once. [forcePush] is a SyncYomi v2 repair:
+     * this device's versions are raised above every peer's, so its entries, episodes and watch progress
+     * win the server's merge. An interrupted force push resumes on the next sync.
      */
-    suspend fun syncData() {
-        // Reset isSyncing in case it was left over or failed syncing during restore.
-        handler.await(inTransaction = true) {
-            animesQueries.resetIsSyncing()
-            episodesQueries.resetIsSyncing()
+    suspend fun syncData(
+        // ANK -->
+        forceFull: Boolean = false,
+        forcePush: Boolean = false,
+        // ANK <--
+    ) {
+        // ANK -->
+        // Epoch seconds. Everything modified before this instant is in this upload; the next delta starts here.
+        val syncStart = System.currentTimeMillis() / 1000
+
+        // A different account must never get this device's cursor or queued state
+        if (syncPreferences.syncStateIdentity().get() != syncPreferences.accountIdentity()) {
+            syncPreferences.resetV2State()
         }
+        // ANK <--
+
+        // Reset isSyncing in case it was left over or failed syncing during restore.
+        syncRepository.resetSyncing()
 
         val syncOptions = syncPreferences.getSyncSettings()
-        val databaseManga = getAllMangaThatNeedsSync()
-
-        val backupOptions = BackupOptions(
-            libraryEntries = syncOptions.libraryEntries,
-            categories = syncOptions.categories,
-            chapters = syncOptions.episodes,
-            tracking = syncOptions.tracking,
-            history = syncOptions.history,
-            extensionRepoSettings = syncOptions.extensionRepoSettings,
-            appSettings = syncOptions.appSettings,
-            sourceSettings = syncOptions.sourceSettings,
-            privateSettings = syncOptions.privateSettings,
-
-            // SY -->
-            customInfo = syncOptions.customInfo,
-            readEntries = syncOptions.seenEntries,
-            savedSearchesFeeds = syncOptions.savedSearchesFeeds,
-            // SY <--
-            // ANK -->
-            seasons = syncOptions.seasons,
-            // ANK <--
-        )
-
-        logcat(LogPriority.DEBUG) { "Begin create backup" }
-        val backupManga = backupCreator.backupMangas(databaseManga, backupOptions)
-        val backup = Backup(
-            backupManga = backupManga,
-            backupCategories = backupCreator.backupCategories(backupOptions),
-            backupSources = backupCreator.backupSources(backupManga),
-            backupPreferences = backupCreator.backupAppPreferences(backupOptions),
-            backupExtensionRepo = backupCreator.backupExtensionRepos(backupOptions),
-            backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
-
-            // SY -->
-            backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
-            // SY <--
-
-            // KMK -->
-            backupFeeds = backupCreator.backupFeeds(backupOptions),
-            // KMK <--
-        )
-        logcat(LogPriority.DEBUG) { "End create backup" }
-
-        // Create the SyncData object
-        val syncData = SyncData(
-            deviceId = syncPreferences.uniqueDeviceID(),
-            backup = backup,
-        )
+        val backupOptions = backupOptions(syncOptions)
 
         // Handle sync based on the selected service
         val syncService = when (val syncService = SyncService.fromInt(syncPreferences.syncService().get())) {
@@ -138,6 +114,9 @@ class SyncManager(
                     json,
                     syncPreferences,
                     notifier,
+                    graph.protoBuf,
+                    syncRepository,
+                    TransportMapping(syncOptions).prepare(),
                 )
             }
 
@@ -155,100 +134,445 @@ class SyncManager(
                 logcat(LogPriority.ERROR) { "Invalid sync service type: $syncService" }
                 null
             }
+        } ?: return
+
+        // ANK -->
+        // Deletions only reach a SyncYomi v2 server; another service would never send them
+        if (syncService !is SyncYomiSyncService) {
+            syncRepository.clearPendingDeletionsOfKinds(ALL_DELETION_KINDS)
         }
 
-        val remoteBackup = syncService?.doSync(syncData)
-
-        if (remoteBackup == null) {
-            logcat(LogPriority.DEBUG) { "Skip restore due to network issues" }
-            // should we call showSyncError?
+        // A force push resumes only on SyncYomi, where its raised versions mean something
+        val effectiveForcePush = forcePush || (syncPreferences.forcePushPending().get() && syncService is SyncYomiSyncService)
+        var forcePushV2 = false
+        val full = try {
+            if (effectiveForcePush && syncService is SyncYomiSyncService) {
+                forcePushV2 = syncPreferences.isV2Confirmed() && syncService.supportsV2(forceProbe = true)
+            }
+            forcePushV2 || forceFull || syncService.needsFullSync()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e) { "Failed to probe the sync server" }
+            notifier.showSyncError(e.message)
+            return
+        }
+        if (effectiveForcePush && !forcePushV2) {
+            notifier.showSyncError(context.stringResource(AMR.strings.sync_force_push_requires_v2))
+            return
+        }
+        if (forcePushV2 && !syncOptions.supportsForcePush) {
+            notifier.showSyncError(context.stringResource(AMR.strings.sync_force_push_requires_sections))
             return
         }
 
-        if (remoteBackup === syncData.backup) {
-            // nothing changed
-            logcat(LogPriority.DEBUG) { "Skip restore due to remote was overwrite from local" }
-            syncPreferences.lastSyncTimestamp().set(Date().time)
-            notifier.showSyncSuccess("Sync completed successfully")
-            return
-        }
+        val lastPushedAt = syncPreferences.lastPushedAt().get()
+        val databaseManga = if (full) syncRepository.getAnimesToSync() else syncRepository.getAnimesModifiedSince(lastPushedAt)
+        // ANK <--
 
-        // Stop the sync early if the remote backup is null or empty
-        if (remoteBackup.backupManga.isEmpty()) {
-            notifier.showSyncError("No data found on remote server.")
-            return
-        }
-
-        // Check if it's first sync based on lastSyncTimestamp
-        if (syncPreferences.lastSyncTimestamp().get() == 0L && databaseManga.isNotEmpty()) {
-            // It's first sync no need to restore data. (just update remote data)
-            syncPreferences.lastSyncTimestamp().set(Date().time)
-            notifier.showSyncSuccess("Updated remote data successfully")
-            return
-        }
-
-        val (filteredFavorites, nonFavorites) = filterFavoritesAndNonFavorites(remoteBackup)
-        updateNonFavorites(nonFavorites)
-
-        val newSyncData = backup.copy(
-            backupManga = filteredFavorites,
-            backupCategories = remoteBackup.backupCategories,
-            backupSources = remoteBackup.backupSources,
-            backupPreferences = remoteBackup.backupPreferences,
-            backupSourcePreferences = remoteBackup.backupSourcePreferences,
-            backupExtensionRepo = remoteBackup.backupExtensionRepo,
+        logcat(LogPriority.DEBUG) { "Begin create backup (full=$full)" }
+        // ANK -->
+        val backupManga = backupCreator.backupMangas(databaseManga, backupOptions)
+            .let { if (full) it else changedSince(it, lastPushedAt) }
+        // ANK <--
+        val backup = Backup(
+            backupManga = backupManga,
+            backupCategories = backupCreator.backupCategories(backupOptions),
+            backupSources = backupCreator.backupSources(backupManga),
+            // ANK: device-specific and credential settings never travel
+            backupPreferences = filterSyncableAppPreferences(
+                backupCreator.backupAppPreferences(backupOptions),
+                syncOptions.syncPinnedSources,
+            ),
+            backupExtensionRepo = backupCreator.backupExtensionRepos(backupOptions),
+            backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
 
             // SY -->
-            backupSavedSearches = remoteBackup.backupSavedSearches,
+            backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
             // SY <--
 
             // KMK -->
-            backupFeeds = remoteBackup.backupFeeds,
+            backupFeeds = backupCreator.backupFeeds(backupOptions),
             // KMK <--
         )
+        logcat(LogPriority.DEBUG) { "End create backup" }
 
-        // It's local sync no need to restore data. (just update remote data)
-        if (filteredFavorites.isEmpty()) {
-            // update the sync timestamp
-            syncPreferences.lastSyncTimestamp().set(Date().time)
+        // ANK -->
+        var forceVersion = 0L
+        var forceModifiedAt = 0L
+        if (forcePushV2) {
+            syncService as SyncYomiSyncService
+            if (syncOptions.forcePushNeedsSnapshot) {
+                // The server's copy of the sections this device does not sync, so the forced entries keep them
+                val snapshot = try {
+                    syncService.fetchSnapshot()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e) { "Failed to fetch the server library for a force push" }
+                    null
+                }
+                val hadRemoteSync = syncPreferences.syncCursor().get() != 0L || syncPreferences.lastFullSync().get() != 0L
+                if (snapshot == null && hadRemoteSync) {
+                    notifier.showSyncError(context.stringResource(AMR.strings.sync_force_push_snapshot_unavailable))
+                    return
+                }
+                if (snapshot != null) {
+                    val remote = TransportMapping(syncOptions).prepare().decode(snapshot).backup
+                    if (!syncOptions.categories) backup.backupCategories = remote.backupCategories
+                    preserveForcePushSections(backup.backupManga, remote.backupManga, syncOptions)
+                }
+            }
+            forceVersion = System.currentTimeMillis()
+            forceModifiedAt = (syncStart - 1).coerceAtLeast(0)
+            applyForcePushVersions(backup, forceVersion, forceModifiedAt, syncStart, syncOptions.categories)
+            // Persisted before the upload: a run that dies after the server accepted it resumes the repair
+            syncPreferences.forcePushPending().set(true)
+        }
+        // ANK <--
+
+        // Create the SyncData object
+        val syncData = SyncData(
+            deviceId = syncPreferences.uniqueDeviceID(),
+            backup = backup,
+        )
+
+        // ANK -->
+        val result = syncService.doSync(syncData, full)
+        result.blockedReason?.let {
+            notifier.showSyncError(it)
+            return
+        }
+        val remoteBackup = result.backup
+        if (remoteBackup == null) {
+            logcat(LogPriority.DEBUG) { "Skip restore due to network issues" }
+            // A null result can mean the server accepted the merge and only the answer was lost, so a force
+            // push keeps its resume marker unless the server rejected it for good
+            if (forcePushV2 && isPermanentForcePushFailure(result.failureStatus, result.permanentFailure)) {
+                syncPreferences.forcePushPending().set(false)
+            }
+            return
+        }
+
+        if (result.legacyMigration) {
+            migrateLegacyLibrary(remoteBackup, backup, syncOptions)
+            return
+        }
+
+        if (forcePushV2) {
+            // The server has the forced state: keep the local rows above every peer even if the restore fails
+            syncRepository.markForForcePush(forceVersion, forceModifiedAt, syncOptions.categories)
+        }
+
+        if (result.ownBackup || (result.protocolV2 && !result.changed && result.deletions.isEmpty())) {
+            logcat(LogPriority.DEBUG) { "Skip restore, nothing new on the remote" }
+            commit(result, full, syncStart, forcePushV2)
             notifier.showSyncSuccess("Sync completed successfully")
             return
         }
 
-        val backupUri = writeSyncDataToCache(context, newSyncData)
-        logcat(LogPriority.DEBUG) { "Got Backup Uri: $backupUri" }
-        if (backupUri != null) {
-            BackupRestoreJob.start(
-                context,
-                backupUri,
-                sync = true,
-                options = RestoreOptions(
-                    appSettings = true,
-                    sourceSettings = true,
-                    libraryEntries = true,
-                    extensionRepoSettings = true,
-                ),
+        // Explicit deletions first, so nothing the server deleted elsewhere is restored from this payload
+        val tombstones = deletionPlan(result.deletions)
+        if (result.deletions.isNotEmpty()) applyDeletions(tombstones, syncOptions)
+
+        val completeEpisodeList = result.protocolV2 && syncOptions.episodes
+        val (changedFavorites, nonFavorites) = filterFavoritesAndNonFavorites(remoteBackup, completeEpisodeList)
+        // Applying remote non-favorites removes local entries from the library, so only when the library syncs
+        if (syncOptions.libraryEntries) updateNonFavorites(nonFavorites)
+        // the restore below may not run, so its reset of the sync flag cannot be relied on
+        syncRepository.resetSyncing()
+
+        val categories = when {
+            !syncOptions.categories -> emptyList()
+            // A full v2 response lists every live category
+            full && result.protocolV2 -> remoteBackup.backupCategories.ifEmpty { backup.backupCategories }
+            result.protocolV2 -> mergeSyncCategories(
+                backup.backupCategories.filterNot { it.uid in tombstones.categoryUids || it.name in tombstones.categoryNames },
+                remoteBackup.backupCategories,
             )
+            else -> remoteBackup.backupCategories.ifEmpty { backup.backupCategories }
+        }
+        val savedSearches = remoteBackup.backupSavedSearches.filterNot { (it.name to it.source) in tombstones.savedSearches }
+        val newSyncData = backup.copy(
+            backupManga = withoutDisabledSections(changedFavorites, syncOptions),
+            backupCategories = categories,
+            // a v2 delta only carries changed sources
+            backupSources = remoteBackup.backupSources.ifEmpty { backup.backupSources },
+            backupPreferences = filterSyncableAppPreferences(remoteBackup.backupPreferences, syncOptions.syncPinnedSources),
+            backupSourcePreferences = remoteBackup.backupSourcePreferences,
+            backupExtensionRepo = remoteBackup.backupExtensionRepo,
+            backupSavedSearches = savedSearches,
+            // a feed naming a deleted saved search would recreate it
+            backupFeeds = remoteBackup.backupFeeds.filterNot { feed ->
+                val search = feed.savedSearch ?: return@filterNot false
+                (search.name to feed.source) in tombstones.savedSearches
+            },
+        )
 
-            // update the sync timestamp
-            syncPreferences.lastSyncTimestamp().set(Date().time)
-        } else {
-            logcat(LogPriority.ERROR) { "Failed to write sync data to file" }
+        // Only a complete category list says a category was deleted elsewhere; an empty one deletes nothing
+        if (syncOptions.categories && (full || !result.protocolV2)) {
+            pruneCategoriesMissingFromRemote(newSyncData, backup, requireUploaded = result.protocolV2)
+        }
+
+        if (newSyncData.hasNothingToRestore()) {
+            storePendingLinks(result.pendingSeasonLinks)
+            commit(result, full, syncStart, forcePushV2)
+            notifier.showSyncSuccess("Sync completed successfully")
+            return
+        }
+
+        // Awaited, so a failed restore fails the sync instead of reporting success with nothing written
+        val failures = try {
+            BackupRestorer(context, BackupNotifier(context), isSync = true, mangaRestorer = mangaRestorer)
+                .restoreSync(newSyncData, syncRestoreOptions(syncOptions))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e) { "Sync restore failed" }
+            -1
+        }
+        if (failures != 0) {
+            // Nothing is committed: the next run asks the server for everything and tries again
+            syncPreferences.fullSyncRequested().set(true)
+            notifier.showSyncError("Failed to apply synced data; will retry with a full sync")
+            return
+        }
+
+        storePendingLinks(result.pendingSeasonLinks)
+        resolvePendingLinks()
+        commit(result, full, syncStart, forcePushV2)
+        notifier.showSyncSuccess("Sync completed successfully")
+        // ANK <--
+    }
+
+    // ANK -->
+    private fun backupOptions(syncOptions: SyncSettings) = BackupOptions(
+        libraryEntries = syncOptions.libraryEntries,
+        categories = syncOptions.categories,
+        chapters = syncOptions.episodes,
+        tracking = syncOptions.tracking,
+        history = syncOptions.history,
+        extensionRepoSettings = syncOptions.extensionRepoSettings,
+        appSettings = syncOptions.appSettings,
+        sourceSettings = syncOptions.sourceSettings,
+        privateSettings = syncOptions.privateSettings,
+
+        // SY -->
+        customInfo = syncOptions.customInfo,
+        readEntries = syncOptions.seenEntries,
+        savedSearchesFeeds = syncOptions.savedSearchesFeeds,
+        // SY <--
+        seasons = syncOptions.seasons,
+    )
+
+    private fun syncRestoreOptions(syncOptions: SyncSettings) = RestoreOptions(
+        libraryEntries = syncOptions.libraryEntries,
+        categories = syncOptions.categories,
+        appSettings = syncOptions.appSettings,
+        extensionRepoSettings = syncOptions.extensionRepoSettings,
+        customButtons = false,
+        sourceSettings = syncOptions.sourceSettings,
+        extensions = false,
+        savedSearchesFeeds = syncOptions.savedSearchesFeeds,
+    )
+
+    /**
+     * The SyncYomi adapter's view of the local database: a season's parent by source and URL on the way
+     * out, local ids on the way in. A season whose parent link is still pending keeps naming its parent.
+     */
+    private inner class TransportMapping(private val syncOptions: SyncSettings) : SyncYomiSyncService.Mapping {
+        private var parents: Map<Long, Pair<Long, String>> = emptyMap()
+        private var pendingParents: Map<Pair<Long, String>, Pair<Long, String>> = emptyMap()
+
+        suspend fun prepare() = apply {
+            parents = handler.awaitList { syncQueries.getAnimeKeys() }.associate { it._id to (it.source to it.url) }
+            pendingParents = handler.awaitList { syncQueries.getPendingLinks(PENDING_SEASON) }
+                .associate { (it.source to it.url) to (it.target_source to it.target_url) }
+        }
+
+        override fun encode(backup: Backup): SyncYomiBackup {
+            // The removal of a history entry travels as a tombstone, not as a zero row
+            dropRemovedHistory(backup.backupManga)
+            val encoded = SyncYomiTransport.encode(backup, parents, syncOptions.customInfo)
+            if (pendingParents.isEmpty()) return encoded
+            return encoded.copy(
+                backupManga = encoded.backupManga.map { entry ->
+                    val pending = pendingParents[entry.source to entry.url]
+                    if (entry.parentUrl == null && pending != null) {
+                        entry.copy(parentSource = pending.first, parentUrl = pending.second)
+                    } else {
+                        entry
+                    }
+                },
+            )
+        }
+
+        override suspend fun decode(remote: SyncYomiBackup): DecodedRemote {
+            val keys = handler.awaitList { syncQueries.getAnimeKeys() }
+            return SyncYomiTransport.decode(remote, keys.associate { (it.source to it.url) to it._id })
         }
     }
 
-    private fun writeSyncDataToCache(context: Context, backup: Backup): Uri? {
-        val cacheFile = File(context.cacheDir, "aniyomi_sync_data.proto.gz")
-        return try {
-            cacheFile.outputStream().use { output ->
-                output.write(ProtoBuf.encodeToByteArray(Backup.serializer(), backup))
-                Uri.fromFile(cacheFile)
+    /**
+     * Commits what the server reported once the sync reached it, and only then: the cursor, the server's
+     * full-sync request, the delta start and the end of a force push move together.
+     */
+    private fun commit(result: SyncResult, full: Boolean, syncStart: Long, forcePushCompleted: Boolean) {
+        result.cursor?.let { syncPreferences.syncCursor().set(it) }
+        syncPreferences.fullSyncRequested().set(result.fullSyncRequested)
+        if (full && result.protocolV2) syncPreferences.lastFullSync().set(System.currentTimeMillis())
+        syncPreferences.lastSyncTimestamp().set(Date().time)
+        // everything modified before this instant reached the server; the next delta starts here
+        syncPreferences.lastPushedAt().set(syncStart)
+        if (forcePushCompleted) syncPreferences.forcePushPending().set(false)
+    }
+
+    /**
+     * Merges what Anikku's protocol v1 left on an account into this device once, like a v1 download, then
+     * runs the first v2 sync, which uploads the merged library as individual entries. The v1 data stays on
+     * the server untouched.
+     */
+    private suspend fun migrateLegacyLibrary(legacy: Backup, local: Backup, syncOptions: SyncSettings) {
+        logcat(LogPriority.INFO) { "Merging the account's protocol v1 library before the first v2 sync" }
+        val (favorites, nonFavorites) = filterFavoritesAndNonFavorites(legacy, completeEpisodeList = false)
+        if (syncOptions.libraryEntries) updateNonFavorites(nonFavorites)
+        val restore = local.copy(
+            backupManga = withoutDisabledSections(favorites, syncOptions),
+            backupCategories = if (syncOptions.categories) {
+                mergeSyncCategories(local.backupCategories, legacy.backupCategories)
+            } else {
+                emptyList()
+            },
+        )
+        val failures = BackupRestorer(context, BackupNotifier(context), isSync = true, mangaRestorer = MangaRestorer(isSync = true))
+            .restoreSync(restore, syncRestoreOptions(syncOptions).copy(appSettings = false, sourceSettings = false))
+        if (failures != 0) {
+            notifier.showSyncError("Failed to merge the previous sync library; nothing was uploaded")
+            return
+        }
+        syncPreferences.v2MigratedIdentity().set(syncPreferences.accountIdentity())
+        syncPreferences.fullSyncRequested().set(true)
+        syncData(forceFull = true)
+    }
+
+    /** Applies a response's explicit deletions to the sections the user syncs. */
+    private suspend fun applyDeletions(plan: DeletionPlan, syncOptions: SyncSettings) {
+        val needsAnime = plan.anime.isNotEmpty() || plan.episodes.isNotEmpty() || plan.history.isNotEmpty()
+        val localByKey = if (needsAnime) syncRepository.getAllAnime().associateBy { it.source to it.url } else emptyMap()
+
+        if (syncOptions.libraryEntries) {
+            plan.anime.forEach { tombstone ->
+                val anime = localByKey[tombstone.source to tombstone.url] ?: return@forEach
+                if (!animeTombstoneApplies(anime.favorite, anime.favoriteModifiedAt, tombstone.atSeconds)) return@forEach
+                deleteAnimeRow(anime)
             }
-        } catch (e: IOException) {
-            logcat(LogPriority.ERROR, throwable = e) { "Failed to write sync data to cache" }
-            null
+        }
+
+        val episodeKeys = plan.episodes + plan.history.map { it.episode }
+        if (episodeKeys.isEmpty()) return
+        val animeIds = episodeKeys.mapNotNull { localByKey[it.source to it.animeUrl]?.id }.distinct()
+        if (animeIds.isEmpty()) return
+        val episodes = animeIds.chunked(500).flatMap { ids ->
+            handler.awaitList { syncQueries.getEpisodeStatesByAnimeIds(ids) }
+        }
+        val episodeByKey = episodes.associateBy { it.anime_id to it.url }
+        fun idOf(tombstone: EpisodeTombstone): Long? =
+            localByKey[tombstone.source to tombstone.animeUrl]?.id?.let { episodeByKey[it to tombstone.episodeUrl]?._id }
+
+        val liveHistoryByEpisode = handler.awaitList { syncQueries.getHistoryByAnimeIds(animeIds) }
+            .filter { (it.last_seen?.time ?: 0L) > 0L }
+            .associateBy { it.episode_id }
+
+        if (syncOptions.episodes) {
+            // An episode cascades its history; without history sync, one with local history stays
+            val deletable = plan.episodes.mapNotNull(::idOf).filter { syncOptions.history || it !in liveHistoryByEpisode }
+            if (deletable.isNotEmpty()) {
+                handler.await(inTransaction = true) { deletable.chunked(500).forEach { episodesQueries.removeEpisodesWithIds(it) } }
+            }
+        }
+        if (syncOptions.history) {
+            val historyIds = plan.history.mapNotNull { tombstone ->
+                val history = idOf(tombstone.episode)?.let(liveHistoryByEpisode::get) ?: return@mapNotNull null
+                history._id.takeIf { historyTombstoneApplies(tombstone.atSeconds, history.last_seen?.time ?: 0L) }
+            }
+            // A plain reset: queueing it here would send the peer's deletion back as one of ours
+            if (historyIds.isNotEmpty()) graph.historyRepository.resetHistory(historyIds, queueForSync = false)
+        }
+        if (syncOptions.categories && (plan.categoryUids.isNotEmpty() || plan.categoryNames.isNotEmpty())) {
+            val ids = graph.getCategories.await()
+                .filterNot { it.isSystemCategory }
+                .filter { (it.uid != 0L && it.uid in plan.categoryUids) || it.name in plan.categoryNames }
+                .map { it.id }
+            graph.categoryRepository.deleteFromSync(ids)
+        }
+        if (syncOptions.savedSearchesFeeds && plan.savedSearches.isNotEmpty()) {
+            plan.savedSearches.groupBy({ it.second }, { it.first }).forEach { (source, names) ->
+                graph.savedSearchRepository.getBySourceId(source)
+                    .filter { it.name in names }
+                    .forEach { graph.savedSearchRepository.delete(it.id) }
+            }
         }
     }
+
+    /** Removes an entry the server deleted, with its downloads, which nothing would name afterwards. */
+    private suspend fun deleteAnimeRow(anime: Manga) {
+        try {
+            graph.downloadManager.deleteManga(anime, graph.sourceManager.getOrStub(anime.source))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Failed to clean up the downloads of ${anime.url}" }
+        }
+        syncRepository.deleteAnime(anime.id)
+    }
+
+    private suspend fun pruneCategoriesMissingFromRemote(restore: Backup, uploaded: Backup, requireUploaded: Boolean) {
+        val local = graph.getCategories.await().filterNot { it.isSystemCategory }
+        val localBackup = local.map { eu.kanade.tachiyomi.data.backup.models.backupCategoryMapper(it) }
+        val missing = categoriesMissingFromRemote(
+            local = localBackup,
+            remote = restore.backupCategories,
+            uploaded = if (requireUploaded) uploaded.backupCategories else localBackup,
+        )
+        if (missing.isEmpty()) return
+        val ids = local.filter { category -> missing.any { it.uid == category.uid && it.name == category.name } }.map { it.id }
+        graph.categoryRepository.deleteFromSync(ids)
+        // deleted here because a peer deleted them: the server already knows, so nothing is queued
+    }
+
+    private suspend fun storePendingLinks(links: List<PendingSeasonLink>) {
+        if (links.isEmpty()) return
+        handler.await(inTransaction = true) {
+            links.forEach {
+                syncQueries.addPendingLink(PENDING_SEASON, it.source, it.url, it.parentSource, it.parentUrl, "")
+            }
+        }
+    }
+
+    /** Seasons and merged members whose other half arrived in this or an earlier sync. */
+    private suspend fun resolvePendingLinks() {
+        val links = handler.awaitList { syncQueries.getResolvablePendingLinks() }
+        handler.await(inTransaction = true) {
+            links.forEach { link ->
+                if (link.kind == PENDING_SEASON) syncQueries.setParentFromSync(link.targetId, link.animeId)
+                syncQueries.deletePendingLink(link.kind, link.source, link.url, link.target_source, link.target_url)
+            }
+            syncQueries.resolveMergedMembers()
+            animesQueries.resetIsSyncing()
+        }
+    }
+
+    // SY -->
+    private fun Backup.hasNothingToRestore() = backupManga.isEmpty() &&
+        backupCategories.isEmpty() &&
+        backupSources.isEmpty() &&
+        backupPreferences.isEmpty() &&
+        backupSourcePreferences.isEmpty() &&
+        backupExtensionRepo.isEmpty() &&
+        backupSavedSearches.isEmpty() &&
+        backupFeeds.isEmpty()
+    // SY <--
+    // ANK <--
 
     /**
      * Retrieves all manga from the local database.
@@ -256,59 +580,7 @@ class SyncManager(
      * @return a list of all manga stored in the database
      */
     private suspend fun getAllMangaFromDB(): List<Manga> {
-        return handler.awaitList { animesQueries.getAllAnime(::mapManga) }
-    }
-
-    private suspend fun getAllMangaThatNeedsSync(): List<Manga> {
-        return handler.awaitList { animesQueries.getAnimesWithFavoriteTimestamp(::mapManga) }
-    }
-
-    private suspend fun isMangaDifferent(localManga: Manga, remoteManga: BackupManga): Boolean {
-        val localChapters = handler.await {
-            episodesQueries.getEpisodesByAnimeId(
-                localManga.id,
-                0,
-                // KMK -->
-                Manga.EPISODE_SHOW_NOT_BOOKMARKED,
-                Manga.EPISODE_SHOW_BOOKMARKED,
-                // KMK <--
-            ).awaitAsList()
-        }
-        val localCategories = getCategories.await(localManga.id).map { it.order }
-
-        if (areChaptersDifferent(localChapters, remoteManga.episodes)) {
-            return true
-        }
-
-        if (localManga.version != remoteManga.version) {
-            return true
-        }
-
-        if (localCategories.toSet() != remoteManga.categories.toSet()) {
-            return true
-        }
-
-        return false
-    }
-
-    private fun areChaptersDifferent(localChapters: List<Episodes>, remoteChapters: List<BackupChapter>): Boolean {
-        val localChapterMap = localChapters.associateBy { it.url }
-        val remoteChapterMap = remoteChapters.associateBy { it.url }
-
-        if (localChapterMap.size != remoteChapterMap.size) {
-            return true
-        }
-
-        for ((url, localChapter) in localChapterMap) {
-            val remoteChapter = remoteChapterMap[url]
-
-            // If a matching remote chapter doesn't exist, or the version numbers are different, consider them different
-            if (remoteChapter == null || localChapter.version != remoteChapter.version) {
-                return true
-            }
-        }
-
-        return false
+        return syncRepository.getAllAnime()
     }
 
     /**
@@ -318,49 +590,82 @@ class SyncManager(
      * @return a Pair of lists, where the first list contains different favorite manga
      * and the second list contains non-favorite manga.
      */
-    private suspend fun filterFavoritesAndNonFavorites(backup: Backup): Pair<List<BackupManga>, List<BackupManga>> {
+    private suspend fun filterFavoritesAndNonFavorites(
+        backup: Backup,
+        // ANK: a v2 response carries an entry's complete episode list
+        completeEpisodeList: Boolean,
+    ): Pair<List<BackupManga>, List<BackupManga>> {
         val favorites = mutableListOf<BackupManga>()
         val nonFavorites = mutableListOf<BackupManga>()
         val logTag = "filterFavoritesAndNonFavorites"
 
         val elapsedTimeMillis = measureTimeMillis {
-            val databaseManga = getAllMangaFromDB()
-            val localMangaMap = databaseManga.associateBy {
-                Triple(it.source, it.url, it.title)
-            }
-
-            logcat(LogPriority.DEBUG, logTag) { "Starting to filter favorites and non-favorites from backup data." }
+            // ANK: an entry is its source and URL; the title changes with every metadata update
+            val localMangaMap = getAllMangaFromDB().associateBy { it.source to it.url }
+            val seasonParents = backup.backupManga.mapNotNullTo(HashSet()) { it.parentId }
 
             backup.backupManga.forEach { remoteManga ->
-                val compositeKey = Triple(remoteManga.source, remoteManga.url, remoteManga.title)
-                val localManga = localMangaMap[compositeKey]
+                val localManga = localMangaMap[remoteManga.source to remoteManga.url]
                 when {
-                    // Checks if the manga is in favorites and needs updating or adding
-                    remoteManga.favorite -> {
-                        if (localManga == null || isMangaDifferent(localManga, remoteManga)) {
-                            logcat(LogPriority.DEBUG, logTag) { "Adding to favorites: ${remoteManga.title}" }
+                    // ANK: a season travels with its parent's restore, favorite or not
+                    remoteManga.favorite || remoteManga.parentId != null || remoteManga.id in seasonParents -> {
+                        // ANK -->
+                        // Removed from the library here more recently than the remote added it: keep it removed
+                        val localFavTime = localManga?.favoriteModifiedAt
+                        val remoteFavTime = remoteManga.favoriteModifiedAt
+                        val localUnfavoritedMoreRecently = localManga != null && remoteManga.favorite &&
+                            !localManga.favorite && localFavTime != null &&
+                            (remoteFavTime == null || localFavTime > remoteFavTime)
+                        if (!localUnfavoritedMoreRecently &&
+                            (localManga == null || isMangaDifferent(localManga, remoteManga, completeEpisodeList))
+                        ) {
                             favorites.add(remoteManga)
-                        } else {
-                            logcat(LogPriority.DEBUG, logTag) { "Already up-to-date favorite: ${remoteManga.title}" }
                         }
+                        // ANK <--
                     }
-                    // Handle non-favorites
-                    !remoteManga.favorite -> {
-                        logcat(LogPriority.DEBUG, logTag) { "Adding to non-favorites: ${remoteManga.title}" }
-                        nonFavorites.add(remoteManga)
-                    }
+                    else -> nonFavorites.add(remoteManga)
                 }
             }
         }
 
-        val minutes = elapsedTimeMillis / 60000
-        val seconds = (elapsedTimeMillis % 60000) / 1000
-        logcat(LogPriority.DEBUG, logTag) {
-            "Filtering completed in ${minutes}m ${seconds}s. Favorites found: ${favorites.size}, " +
+        logcat(LogPriority.DEBUG, tag = logTag) {
+            "Filtering completed in ${elapsedTimeMillis}ms. Favorites found: ${favorites.size}, " +
                 "Non-favorites found: ${nonFavorites.size}"
         }
 
         return Pair(favorites, nonFavorites)
+    }
+
+    private suspend fun isMangaDifferent(localManga: Manga, remoteManga: BackupManga, completeEpisodeList: Boolean): Boolean {
+        if (localManga.favorite != remoteManga.favorite || localManga.version != remoteManga.version) return true
+        if (localManga.chapterFlags != remoteManga.episodeFlags.toLong() || localManga.notes != remoteManga.notes) return true
+        val localEpisodes = handler.awaitList { syncQueries.getEpisodeStatesByAnimeIds(listOf(localManga.id)) }
+        if (areEpisodesDifferent(localEpisodes.map { it.url to it.version }, remoteManga.episodes, completeEpisodeList)) {
+            return true
+        }
+        // A v2 delta leaves out categories that did not change; an absent list is not a change
+        if (remoteManga.categories.isNotEmpty()) {
+            val localCategories = graph.getCategories.await(localManga.id).map { it.order }
+            if (localCategories.toSet() != remoteManga.categories.toSet()) return true
+        }
+        // A device that watched further must win even when nothing else about the entry moved
+        if (remoteManga.history.isNotEmpty()) {
+            val lastSeenByUrl = handler.awaitList { syncQueries.getHistoryByAnimeIds(listOf(localManga.id)) }
+                .associate { it.url to (it.last_seen?.time ?: 0L) }
+            if (remoteManga.history.any { it.lastRead > (lastSeenByUrl[it.url] ?: 0L) }) return true
+        }
+        return remoteManga.customInfoIncluded
+    }
+
+    private fun areEpisodesDifferent(
+        local: List<Pair<String, Long>>,
+        remote: List<BackupChapter>,
+        completeEpisodeList: Boolean,
+    ): Boolean {
+        if (!completeEpisodeList && remote.isEmpty()) return false
+        val localVersions = local.toMap()
+        if (completeEpisodeList && local.size != remote.size) return true
+        return remote.any { localVersions[it.url] != it.version }
     }
 
     /**
@@ -368,18 +673,35 @@ class SyncManager(
      * @param nonFavorites the list of non-favorite BackupManga objects from the backup.
      */
     private suspend fun updateNonFavorites(nonFavorites: List<BackupManga>) {
-        val localMangaList = getAllMangaFromDB()
-
-        val localMangaMap = localMangaList.associateBy { Triple(it.source, it.url, it.title) }
+        val localMangaMap = getAllMangaFromDB().associateBy { it.source to it.url }
 
         nonFavorites.forEach { nonFavorite ->
-            val key = Triple(nonFavorite.source, nonFavorite.url, nonFavorite.title)
-            localMangaMap[key]?.let { localManga ->
-                if (localManga.favorite != nonFavorite.favorite) {
-                    val updatedManga = localManga.copy(favorite = nonFavorite.favorite)
-                    mangaRestorer.updateManga(updatedManga)
-                }
+            val localManga = localMangaMap[nonFavorite.source to nonFavorite.url] ?: return@forEach
+            if (!localManga.favorite) return@forEach
+            // ANK -->
+            // Only a removal newer than the local addition removes the entry here (Komi-kun)
+            val remoteFavTime = nonFavorite.favoriteModifiedAt
+            val localFavTime = localManga.favoriteModifiedAt
+            val shouldUnfavorite = when {
+                remoteFavTime != null && localFavTime != null -> remoteFavTime > localFavTime
+                remoteFavTime != null -> remoteFavTime > localManga.dateAdded / 1000
+                else -> nonFavorite.version >= localManga.version
             }
+            if (shouldUnfavorite) {
+                mangaRestorer.updateManga(
+                    localManga.copy(favorite = false, version = maxOf(localManga.version, nonFavorite.version)),
+                )
+                remoteFavTime?.let { handler.await { syncQueries.setFavoriteModifiedAtFromSync(it, localManga.id) } }
+            }
+            // ANK <--
         }
+        syncRepository.resetSyncing()
     }
+
+    // ANK -->
+    companion object {
+        private const val PENDING_SEASON = "season"
+        private val ALL_DELETION_KINDS = listOf(SyncKind.ANIME, SyncKind.EPISODE, SyncKind.HISTORY, SyncKind.CATEGORY)
+    }
+    // ANK <--
 }

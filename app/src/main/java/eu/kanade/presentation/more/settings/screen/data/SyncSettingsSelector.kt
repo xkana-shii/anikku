@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.di.graphViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.update
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.LazyColumnWithAction
@@ -67,6 +68,15 @@ class SyncSettingsSelector : Screen() {
                 item {
                     SectionCard(MR.strings.label_settings) {
                         Options(BackupOptions.settingsOptions, state, model)
+                        // ANK -->
+                        // Device-local unless chosen here (Komi-kun #97)
+                        LabeledCheckbox(
+                            label = stringResource(AMR.strings.sync_pinned_sources),
+                            checked = state.syncPinnedSources,
+                            onCheckedChange = model::setSyncPinnedSources,
+                            enabled = state.options.appSettings,
+                        )
+                        // ANK <--
                     }
                 }
             }
@@ -99,15 +109,32 @@ class SyncSettingsSelector : Screen() {
 internal class SyncSettingsSelectorModel(
     val syncPreferences: SyncPreferences,
 ) : StateViewModel<SyncSettingsSelectorModel.State>(
-    State(syncOptionsToBackupOptions(syncPreferences.getSyncSettings())),
+    State(
+        syncOptionsToBackupOptions(syncPreferences.getSyncSettings()),
+        // ANK -->
+        syncPinnedSources = syncPreferences.getSyncSettings().syncPinnedSources,
+        // ANK <--
+    ),
 ) {
     fun toggle(setter: (BackupOptions, Boolean) -> BackupOptions, enabled: Boolean) {
         mutableState.update {
             val updatedOptions = setter(it.options, enabled)
-            syncPreferences.setSyncSettings(backupOptionsToSyncOptions(updatedOptions))
+            // ANK: settings without a backup option are kept
+            syncPreferences.setSyncSettings(
+                backupOptionsToSyncOptions(updatedOptions).copy(syncPinnedSources = it.syncPinnedSources),
+            )
             it.copy(options = updatedOptions)
         }
     }
+
+    // ANK -->
+    fun setSyncPinnedSources(enabled: Boolean) {
+        mutableState.update {
+            syncPreferences.setSyncSettings(syncPreferences.getSyncSettings().copy(syncPinnedSources = enabled))
+            it.copy(syncPinnedSources = enabled)
+        }
+    }
+    // ANK <--
 
     fun syncNow(context: Context) {
         SyncDataJob.startNow(context)
@@ -116,6 +143,9 @@ internal class SyncSettingsSelectorModel(
     @Immutable
     data class State(
         val options: BackupOptions = BackupOptions(),
+        // ANK -->
+        val syncPinnedSources: Boolean = false,
+        // ANK <--
     ) companion object {
         private fun syncOptionsToBackupOptions(syncSettings: SyncSettings): BackupOptions {
             return BackupOptions(

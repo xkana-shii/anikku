@@ -59,9 +59,14 @@ class HistoryRepositoryImpl(
     }
 
     // KMK -->
-    override suspend fun resetHistory(historyIds: List<Long>) {
+    override suspend fun resetHistory(historyIds: List<Long>, queueForSync: Boolean) {
         try {
-            handler.await { historyQueries.resetHistoryByIds(historyIds) }
+            // ANK -->
+            handler.await(inTransaction = true) {
+                if (queueForSync) syncQueries.queueHistoryDeletionsByIds(System.currentTimeMillis(), historyIds)
+                historyQueries.resetHistoryByIds(historyIds)
+            }
+            // ANK <--
             // KMK <--
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
@@ -69,18 +74,28 @@ class HistoryRepositoryImpl(
     }
 
     // KMK -->
-    override suspend fun resetHistoryByMangaIds(mangaIds: List<Long>) {
+    override suspend fun resetHistoryByMangaIds(mangaIds: List<Long>, queueForSync: Boolean) {
         try {
-            handler.await { historyQueries.resetHistoryByAnimeIds(mangaIds) }
+            // ANK -->
+            handler.await(inTransaction = true) {
+                if (queueForSync) syncQueries.queueHistoryDeletionsByAnimeIds(System.currentTimeMillis(), mangaIds)
+                historyQueries.resetHistoryByAnimeIds(mangaIds)
+            }
+            // ANK <--
             // KMK <--
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
         }
     }
 
-    override suspend fun deleteAllHistory(): Boolean {
+    override suspend fun deleteAllHistory(queueForSync: Boolean): Boolean {
         return try {
-            handler.await { historyQueries.removeAllHistory() }
+            // ANK -->
+            handler.await(inTransaction = true) {
+                if (queueForSync) syncQueries.queueAllHistoryDeletions(System.currentTimeMillis())
+                historyQueries.removeAllHistory()
+            }
+            // ANK <--
             true
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)

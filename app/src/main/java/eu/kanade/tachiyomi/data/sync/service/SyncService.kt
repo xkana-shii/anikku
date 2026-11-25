@@ -10,6 +10,8 @@ import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.sync.syncyomi.BackupDeletedItem
+import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
@@ -21,12 +23,47 @@ data class SyncData(
     val backup: Backup? = null,
 )
 
+// ANK -->
+/**
+ * What a sync service returned. [backup] is the remote state to restore, null when the sync failed.
+ * The v2 fields are only set by SyncYomi protocol v2; SyncManager commits them only after the restore
+ * succeeded, so a failed or cancelled restore never advances the sync state.
+ */
+data class SyncResult(
+    val backup: Backup?,
+    /** The remote state is the merged upload itself, so there is nothing to restore. */
+    val ownBackup: Boolean = false,
+    val changed: Boolean = true,
+    val protocolV2: Boolean = false,
+    val cursor: Long? = null,
+    val fullSyncRequested: Boolean = false,
+    val deletions: List<BackupDeletedItem> = emptyList(),
+    val pendingSeasonLinks: List<PendingSeasonLink> = emptyList(),
+    /** HTTP status of a failed request, to tell a permanent rejection from a transient failure. */
+    val failureStatus: Int? = null,
+    val permanentFailure: Boolean = false,
+    /** Why the sync stopped before uploading, shown to the user. */
+    val blockedReason: String? = null,
+    /**
+     * [backup] is what Anikku's protocol v1 left on an account moving to v2. It is merged in like a v1
+     * download, after which the first v2 sync runs.
+     */
+    val legacyMigration: Boolean = false,
+)
+// ANK <--
+
 abstract class SyncService(
     val context: Context,
     val json: Json,
     val syncPreferences: SyncPreferences,
 ) {
-    abstract suspend fun doSync(syncData: SyncData): Backup?
+    // ANK -->
+    /** Syncs [syncData]. [full] asks a delta-capable service for the whole library both ways. */
+    abstract suspend fun doSync(syncData: SyncData, full: Boolean): SyncResult
+
+    /** Whether this run has to upload the whole library. Services without deltas always do. */
+    open suspend fun needsFullSync(): Boolean = true
+    // ANK <--
 
     /**
      * Merges the local and remote sync data into a single JSON string.
@@ -70,6 +107,15 @@ abstract class SyncService(
             backupSources = mergedSourcesList,
             backupPreferences = mergedPreferencesList,
             backupSourcePreferences = mergedSourcePreferencesList,
+            // ANK -->
+            // Repositories and feeds were left out of the merge, so the next upload removed them remotely
+            backupExtensionRepo = (
+                localSyncData.backup?.backupExtensionRepo.orEmpty() +
+                    remoteSyncData.backup?.backupExtensionRepo.orEmpty()
+                ).distinctBy { it.baseUrl },
+            backupFeeds = (remoteSyncData.backup?.backupFeeds.orEmpty() + localSyncData.backup?.backupFeeds.orEmpty())
+                .distinctBy { Triple(it.source, it.global, it.savedSearch?.name) },
+            // ANK <--
 
             // SY -->
             backupSavedSearches = mergedSavedSearchesList,
@@ -108,8 +154,9 @@ abstract class SyncService(
             "Starting merge. Local list size: ${localMangaListSafe.size}, Remote list size: ${remoteMangaListSafe.size}"
         }
 
+        // ANK: an entry is its source and URL; a renamed title or author is the same entry (Komi-kun)
         fun mangaCompositeKey(manga: BackupManga): String {
-            return "${manga.source}|${manga.url}|${manga.title.lowercase().trim()}|${manga.author?.lowercase()?.trim()}"
+            return "${manga.source}|${manga.url}"
         }
 
         // Create maps using composite keys
@@ -144,7 +191,10 @@ abstract class SyncService(
                 local == null && remote != null -> updateCategories(remote, remoteCategoriesMapByOrder)
                 local != null && remote != null -> {
                     // Compare versions to decide which manga to keep
-                    if (local.version >= remote.version) {
+                    // ANK: an equal version goes to the newer change, as the SyncYomi server decides
+                    if (local.version > remote.version ||
+                        (local.version == remote.version && local.lastModifiedAt >= remote.lastModifiedAt)
+                    ) {
                         logcat(LogPriority.DEBUG, logTag) {
                             "Keeping local version of ${local.title} with merged episodes."
                         }
@@ -200,8 +250,9 @@ abstract class SyncService(
     ): List<BackupChapter> {
         val logTag = "MergeChapters"
 
+        // ANK: an episode is its URL; a renamed or renumbered episode is the same one (Komi-kun)
         fun chapterCompositeKey(chapter: BackupChapter): String {
-            return "${chapter.url}|${chapter.name}|${chapter.episodeNumber}"
+            return chapter.url
         }
 
         val localChapterMap = localChapters.associateBy { chapterCompositeKey(it) }
@@ -232,7 +283,14 @@ abstract class SyncService(
                 }
                 localChapter != null && remoteChapter != null -> {
                     // Use version number to decide which chapter to keep
-                    val chosenChapter = if (localChapter.version >= remoteChapter.version) {
+                    // ANK -->
+                    val localWins = localChapter.version > remoteChapter.version ||
+                        (
+                            localChapter.version == remoteChapter.version &&
+                                localChapter.lastModifiedAt >= remoteChapter.lastModifiedAt
+                            )
+                    // ANK <--
+                    val chosenChapter = if (localWins) {
                         // If there mare more chapter on remote, local sourceOrder will need to be updated to maintain correct source order.
                         if (localChapters.size < remoteChapters.size) {
                             localChapter.copy(sourceOrder = remoteChapter.sourceOrder)
@@ -244,7 +302,7 @@ abstract class SyncService(
                     }
                     logcat(LogPriority.DEBUG, logTag) {
                         "Merging episode: ${chosenChapter.name}. Chosen version from: ${
-                            if (localChapter.version >= remoteChapter.version) "Local" else "Remote"
+                            if (localWins) "Local" else "Remote"
                         }, Local version: ${localChapter.version}, Remote version: ${remoteChapter.version}."
                     }
                     chosenChapter
@@ -276,6 +334,7 @@ abstract class SyncService(
     ): List<BackupCategory> {
         if (localCategoriesList == null) return remoteCategoriesList ?: emptyList()
         if (remoteCategoriesList == null) return localCategoriesList
+        // ANK: one category per name; the version decides a rename-free conflict, then the old order rule
         val localCategoriesMap = localCategoriesList.associateBy { it.name }
         val remoteCategoriesMap = remoteCategoriesList.associateBy { it.name }
 
@@ -285,7 +344,10 @@ abstract class SyncService(
             val remoteCategory = remoteCategoriesMap[name]
             if (remoteCategory != null) {
                 // Compare and merge local and remote categories
-                val mergedCategory = if (localCategory.order > remoteCategory.order) {
+                val mergedCategory = if (
+                    localCategory.version > remoteCategory.version ||
+                    (localCategory.version == remoteCategory.version && localCategory.order > remoteCategory.order)
+                ) {
                     localCategory
                 } else {
                     remoteCategory

@@ -39,6 +39,7 @@ import eu.kanade.domain.source.interactor.ToggleIncognito
 import eu.kanade.domain.source.interactor.ToggleLanguage
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.ToggleSourcePin
+import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.domain.track.interactor.RefreshTracks
 import eu.kanade.domain.track.interactor.SyncChapterProgressWithTrack
@@ -73,6 +74,7 @@ import tachiyomi.data.source.FeedSavedSearchRepositoryImpl
 import tachiyomi.data.source.SavedSearchRepositoryImpl
 import tachiyomi.data.source.SourceRepositoryImpl
 import tachiyomi.data.source.StubSourceRepositoryImpl
+import tachiyomi.data.sync.SyncRepositoryImpl
 import tachiyomi.data.track.TrackRepositoryImpl
 import tachiyomi.data.updates.UpdatesRepositoryImpl
 import tachiyomi.domain.anime.interactor.SetAnimeSeasonFlags
@@ -171,6 +173,8 @@ import tachiyomi.domain.source.repository.FeedSavedSearchRepository
 import tachiyomi.domain.source.repository.SavedSearchRepository
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
+import tachiyomi.domain.sync.SyncDeletionTracker
+import tachiyomi.domain.sync.SyncRepository
 import tachiyomi.domain.track.interactor.DeleteTrack
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.GetTracksPerManga
@@ -245,6 +249,10 @@ interface DomainGraph {
     val getAvailableScanlators: GetAvailableScanlators
     val filterChaptersForDownload: FilterChaptersForDownload
     val historyRepository: HistoryRepository
+    // ANK -->
+    val syncRepository: SyncRepository
+    val syncDeletionTracker: SyncDeletionTracker
+    // ANK <--
     val getHistory: GetHistory
     val upsertHistory: UpsertHistory
     val removeHistory: RemoveHistory
@@ -368,6 +376,18 @@ object DomainBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun bindHistoryRepository(implementation: HistoryRepositoryImpl): HistoryRepository = implementation
+
+    // ANK -->
+    @Provides
+    @SingleIn(AppScope::class)
+    fun bindSyncRepository(implementation: SyncRepositoryImpl): SyncRepository = implementation
+
+    /** Deletions are queued for the SyncYomi server while it is the sync service. */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSyncDeletionTracker(syncPreferences: SyncPreferences): SyncDeletionTracker =
+        SyncDeletionTracker { syncPreferences.tracksDeletions() }
+    // ANK <--
 
     @Provides
     @SingleIn(AppScope::class)

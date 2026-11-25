@@ -22,6 +22,7 @@ import tachiyomi.domain.chapter.service.ChapterRecognition
 import tachiyomi.domain.episode.model.NoEpisodesException
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.sync.SyncDeletionTracker
 import tachiyomi.source.local.isLocal
 import java.lang.Long.max
 import java.time.ZonedDateTime
@@ -37,6 +38,9 @@ class SyncChaptersWithSource(
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val getExcludedScanlators: GetExcludedScanlators,
     private val libraryPreferences: LibraryPreferences,
+    // ANK -->
+    private val syncDeletionTracker: SyncDeletionTracker,
+    // ANK <--
 ) {
 
     /**
@@ -228,6 +232,9 @@ class SyncChaptersWithSource(
             removedChapterIds = removedChapters.map { it.id },
             chaptersToAdd = updatedToAdd,
             chapterUpdates = updatedChapters.map { it.toChapterUpdate() },
+            // ANK -->
+            queueRemovalsForSync = syncDeletionTracker.isTracking(),
+            // ANK <--
         )
         // ANK <--
         updateManga.awaitUpdateFetchInterval(manga, now, fetchWindow)

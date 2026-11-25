@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.data.sync.SyncManager
 import eu.kanade.tachiyomi.data.sync.models.SyncTriggerOptions
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
+import java.security.MessageDigest
 import java.util.UUID
 
 class SyncPreferences(
@@ -53,6 +54,69 @@ class SyncPreferences(
         return syncService().get() != SyncManager.SyncService.NONE.value
     }
 
+    // ANK -->
+    // SyncYomi protocol v2 state (TachiyomiSY #1648, Komi-kun #1, #42-#63). Everything below belongs to
+    // one server account: [syncStateIdentity] records which, and SyncManager resets the rest when the
+    // host or API key changes, so a cursor is never sent to an account it does not belong to.
+
+    /** The server's sequence number this device has applied up to; 0 before the first v2 sync. */
+    fun syncCursor() = preferenceStore.getLong(Preference.appStateKey("sync_v2_cursor"), 0L)
+
+    /** Epoch seconds: everything modified before this reached the server. */
+    fun lastPushedAt() = preferenceStore.getLong(Preference.appStateKey("sync_v2_last_pushed_at"), 0L)
+
+    /** Epoch milliseconds of the last full v2 sync whose restore succeeded. */
+    fun lastFullSync() = preferenceStore.getLong(Preference.appStateKey("sync_v2_last_full_sync"), 0L)
+
+    /** Set by the server or by a failed restore: the next sync uploads and receives everything. */
+    fun fullSyncRequested() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_full_requested"), false)
+
+    /** A force push the server may have accepted but whose local half did not finish. */
+    fun forcePushPending() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_force_push_pending"), false)
+
+    fun v2ProbedIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_probed_identity"), "")
+    fun serverSupportsV2() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_supported"), false)
+
+    /**
+     * The account the user confirmed as used by Anikku alone. Protocol v2 stores anime as the server's
+     * manga entries, so sharing the account with a manga app would mix both libraries. Until the user
+     * confirms, SyncYomi keeps using protocol v1.
+     */
+    fun v2ConfirmedIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_confirmed_identity"), "")
+
+    /** The account whose server library was found to belong to another app; sync stops until changed. */
+    fun v2BlockedIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_blocked_identity"), "")
+
+    /** The account whose protocol v1 library (if any) was merged in before the first v2 upload. */
+    fun v2MigratedIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_migrated_identity"), "")
+
+    fun syncStateIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_state_identity"), "")
+
+    /** Host plus a hash of the API key, so the key itself is not stored a second time. */
+    fun accountIdentity(): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(clientAPIKey().get().toByteArray())
+        val hash = digest.take(8).joinToString("") { "%02x".format(it) }
+        return "${clientHost().get().trimEnd('/')}|$hash"
+    }
+
+    fun isV2Confirmed(): Boolean = v2ConfirmedIdentity().get() == accountIdentity()
+
+    /** Local deletions are queued while SyncYomi is the sync service; other services never send them. */
+    fun tracksDeletions(): Boolean = syncService().get() == SyncManager.SyncService.SYNCYOMI.value
+
+    /** Forgets every per-account v2 state, for a different account or a reset. */
+    fun resetV2State() {
+        syncCursor().delete()
+        lastPushedAt().delete()
+        lastFullSync().delete()
+        fullSyncRequested().delete()
+        forcePushPending().delete()
+        v2ProbedIdentity().delete()
+        serverSupportsV2().delete()
+        syncStateIdentity().set(accountIdentity())
+    }
+    // ANK <--
+
     fun getSyncSettings(): SyncSettings {
         return SyncSettings(
             libraryEntries = preferenceStore.getBoolean("sync_anime_lib_entries", true).get(),
@@ -73,6 +137,7 @@ class SyncPreferences(
 
             // ANK -->
             seasons = preferenceStore.getBoolean("sync_seasons", true).get(),
+            syncPinnedSources = preferenceStore.getBoolean("sync_pinned_sources", false).get(),
             // ANK <--
         )
     }
@@ -96,6 +161,7 @@ class SyncPreferences(
 
         // ANK -->
         preferenceStore.getBoolean("sync_seasons", true).set(syncSettings.seasons)
+        preferenceStore.getBoolean("sync_pinned_sources", false).set(syncSettings.syncPinnedSources)
         // ANK <--
     }
 

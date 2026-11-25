@@ -1,0 +1,57 @@
+// ANK -->
+package tachiyomi.domain.sync
+
+import tachiyomi.domain.manga.model.Manga
+
+/** A deletion the server has not acknowledged yet. [removedAt] is epoch milliseconds, 0 when unknown. */
+data class PendingDeletion(
+    val id: Long,
+    val kind: String,
+    val key: String,
+    val removedAt: Long,
+)
+
+/**
+ * The SyncYomi item kinds this client produces, named like the server's (`internal/merge/types.go`).
+ * Anime travel as the server's manga and episodes as its chapters.
+ */
+object SyncKind {
+    const val ANIME = "manga"
+    const val EPISODE = "chapter"
+    const val HISTORY = "history"
+    const val CATEGORY = "category"
+    const val SAVED_SEARCH = "saved_search"
+}
+
+interface SyncRepository {
+    /** Entries that are or were in the library, plus the seasons of library entries. */
+    suspend fun getAnimesToSync(): List<Manga>
+
+    /** The same entries changed at or after [since] (epoch seconds). */
+    suspend fun getAnimesModifiedSince(since: Long): List<Manga>
+
+    suspend fun getAllAnime(): List<Manga>
+
+    /** Clears the restore marker every table carries. */
+    suspend fun resetSyncing()
+
+    /** Raises every synced row's version above every peer's (force push). */
+    suspend fun markForForcePush(version: Long, lastModifiedAt: Long, bumpCategories: Boolean)
+
+    suspend fun deleteAnime(animeId: Long)
+
+    suspend fun queueDeletion(kind: String, key: String, removedAt: Long)
+
+    suspend fun getPendingDeletions(kinds: Collection<String>, afterId: Long, limit: Long): List<PendingDeletion>
+
+    suspend fun countPendingDeletions(kinds: Collection<String>): Long
+
+    suspend fun pendingDeletionKeys(kind: String): Set<String>
+
+    suspend fun clearPendingDeletions(ids: Collection<Long>)
+
+    suspend fun clearPendingDeletionsOfKinds(kinds: Collection<String>)
+
+    suspend fun clearPendingDeletion(kind: String, key: String)
+}
+// ANK <--

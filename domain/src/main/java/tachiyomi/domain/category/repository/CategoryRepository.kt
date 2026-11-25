@@ -26,5 +26,9 @@ interface CategoryRepository {
 
     suspend fun updateAllFlags(flags: Long?)
 
-    suspend fun delete(categoryId: Long)
+    suspend fun delete(categoryId: Long, /* ANK --> */ queueForSync: Boolean = false /* ANK <-- */)
+
+    // ANK --> Categories a sync deleted on another device; not queued again
+    suspend fun deleteFromSync(categoryIds: List<Long>)
+    // ANK <--
 }

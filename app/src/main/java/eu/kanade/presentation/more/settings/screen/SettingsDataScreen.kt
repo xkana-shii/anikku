@@ -53,6 +53,7 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.StorageInfo
 import eu.kanade.presentation.more.settings.screen.data.SyncSettingsSelector
 import eu.kanade.presentation.more.settings.screen.data.SyncTriggerOptionsScreen
+import eu.kanade.presentation.more.settings.screen.data.syncYomiV2Preferences
 import eu.kanade.presentation.more.settings.widget.BasePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
@@ -747,7 +748,7 @@ object SettingsDataScreen : SearchableSettings {
                     },
                 )
             },
-        )
+        ) /* ANK --> */ + syncYomiV2Preferences(syncPreferences) /* ANK <-- */
     }
 
     // KMK -->

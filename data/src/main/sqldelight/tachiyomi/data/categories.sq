@@ -6,7 +6,14 @@ CREATE TABLE categories(
     name TEXT NOT NULL,
     sort INTEGER NOT NULL,
     flags INTEGER NOT NULL,
-    hidden INTEGER NOT NULL DEFAULT 0
+    hidden INTEGER NOT NULL DEFAULT 0,
+    -- ANK -->
+    -- Device-independent identity for sync (Komi-kun #46)
+    uid INTEGER NOT NULL DEFAULT 0,
+    version INTEGER NOT NULL DEFAULT 0,
+    last_modified_at INTEGER NOT NULL DEFAULT 0,
+    is_syncing INTEGER NOT NULL DEFAULT 0
+    -- ANK <--
 );
 
 -- Insert system category
@@ -20,8 +27,35 @@ BEGIN SELECT CASE
     END;
 END;
 
+-- ANK -->
+CREATE UNIQUE INDEX categories_uid_index ON categories(uid) WHERE uid != 0;
+
+CREATE TRIGGER insert_category_uid AFTER INSERT ON categories
+WHEN new._id > 0 AND (new.uid = 0 OR (new.last_modified_at = 0 AND new.is_syncing = 0))
+BEGIN
+    UPDATE categories
+    SET uid = CASE WHEN uid = 0 THEN abs(random() % 9007199254740991) + 1 ELSE uid END,
+        last_modified_at = CASE WHEN last_modified_at = 0 THEN strftime('%s', 'now') ELSE last_modified_at END
+    WHERE _id = new._id;
+END;
+
+CREATE TRIGGER update_category_version AFTER UPDATE ON categories
+WHEN new.is_syncing = 0 AND new.version = old.version AND (
+    new.name IS NOT old.name OR
+    new.sort IS NOT old.sort OR
+    new.flags IS NOT old.flags OR
+    new.hidden IS NOT old.hidden
+)
+BEGIN
+    UPDATE categories
+    SET version = version + 1,
+        last_modified_at = strftime('%s', 'now')
+    WHERE _id = new._id;
+END;
+-- ANK <--
+
 getCategory:
-SELECT _id,name,sort,flags,hidden
+SELECT _id,name,sort,flags,hidden,uid,version,last_modified_at
 FROM categories
 WHERE _id = :id
 LIMIT 1;
@@ -32,7 +66,10 @@ _id AS id,
 name,
 sort AS `order`,
 flags,
-hidden
+hidden,
+uid,
+version,
+last_modified_at
 FROM categories
 ORDER BY sort;
 
@@ -42,7 +79,10 @@ C._id AS id,
 C.name,
 C.sort AS `order`,
 C.flags,
-C.hidden
+C.hidden,
+C.uid,
+C.version,
+C.last_modified_at
 FROM categories C
 JOIN animes_categories AC
 ON C._id = AC.category_id
@@ -73,3 +113,37 @@ WHERE _id = :categoryId;
 updateAllFlags:
 UPDATE categories SET
 flags = coalesce(?, flags);
+
+-- ANK -->
+-- Sync restore: keeps the backup's identity and version, and does not count as a local change
+insertFromSync:
+INSERT INTO categories(name, sort, flags, hidden, uid, version, last_modified_at, is_syncing)
+VALUES (:name, :order, :flags, :hidden, :uid, :version, :lastModifiedAt, 1)
+RETURNING _id;
+
+updateFromSync:
+UPDATE categories
+SET name = :name,
+    sort = :order,
+    flags = :flags,
+    hidden = :hidden,
+    uid = :uid,
+    version = :version,
+    last_modified_at = :lastModifiedAt,
+    is_syncing = 1
+WHERE _id = :categoryId;
+
+resetIsSyncing:
+UPDATE categories SET is_syncing = 0 WHERE is_syncing = 1;
+
+forcePushVersions:
+UPDATE categories
+SET version = max(version, :version),
+    last_modified_at = max(last_modified_at, :lastModifiedAt),
+    is_syncing = 1
+WHERE _id > 0;
+
+deleteByIds:
+DELETE FROM categories
+WHERE _id IN :categoryIds AND _id > 0;
+-- ANK <--

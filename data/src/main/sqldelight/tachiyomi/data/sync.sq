@@ -1,0 +1,216 @@
+-- ANK -->
+-- Sync state that does not belong to one table.
+
+-- Deletions this device still owes the SyncYomi v2 server, keyed exactly like the server's items:
+-- anime `<source>|<url>`, episode and history `<source>|<anime url>` + '' + `<episode url>`,
+-- category `uid:<uid>`. No foreign key, so a queued deletion outlives the rows it names.
+-- removed_at is epoch milliseconds, 0 when unknown. Komi-kun #106-#110 (pending_history_deletion).
+CREATE TABLE sync_pending_deletions(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    removed_at INTEGER NOT NULL,
+    UNIQUE(kind, item_key)
+);
+
+-- Relationships a sync delivered before their target: a season whose parent, or a merged entry whose
+-- member, is not in the local library yet. Resolved once the target arrives.
+CREATE TABLE sync_pending_links(
+    kind TEXT NOT NULL,
+    source INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    target_source INTEGER NOT NULL,
+    target_url TEXT NOT NULL,
+    data TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY(kind, source, url, target_source, target_url)
+);
+
+addPendingLink:
+INSERT OR REPLACE INTO sync_pending_links(kind, source, url, target_source, target_url, data)
+VALUES (:kind, :source, :url, :targetSource, :targetUrl, :data);
+
+-- Links whose target is local now
+getResolvablePendingLinks:
+SELECT L.kind, L.source, L.url, L.target_source, L.target_url, L.data, A._id AS animeId, T._id AS targetId
+FROM sync_pending_links L
+JOIN animes A ON A.source = L.source AND A.url = L.url
+JOIN animes T ON T.source = L.target_source AND T.url = L.target_url;
+
+getPendingLinks:
+SELECT kind, source, url, target_source, target_url, data
+FROM sync_pending_links
+WHERE kind = :kind;
+
+deletePendingLink:
+DELETE FROM sync_pending_links
+WHERE kind = :kind AND source = :source AND url = :url AND target_source = :targetSource AND target_url = :targetUrl;
+
+-- Written while restoring, so the link is not uploaded again as a local change
+setParentFromSync:
+UPDATE animes
+SET parent_id = :parentId,
+    is_syncing = 1
+WHERE _id = :animeId;
+
+getAnimeKeys:
+SELECT _id, source, url FROM animes;
+
+-- Only what a restore decision or a tombstone needs
+getEpisodeStatesByAnimeIds:
+SELECT anime_id, _id, url, version
+FROM episodes
+WHERE anime_id IN :animeIds;
+
+getHistoryByAnimeIds:
+SELECT H._id, H.episode_id, H.last_seen, EP.anime_id, EP.url
+FROM history H
+JOIN episodes EP ON EP._id = H.episode_id
+WHERE EP.anime_id IN :animeIds;
+
+markAnimeSyncing:
+UPDATE animes SET is_syncing = 1 WHERE _id = :animeId;
+
+-- Merged members a sync delivered after their merged entry
+resolveMergedMembers:
+UPDATE merged
+SET anime_id = (SELECT A._id FROM animes A WHERE A.url = merged.anime_url AND A.source = merged.anime_source)
+WHERE anime_id IS NULL
+AND EXISTS (SELECT 1 FROM animes A WHERE A.url = merged.anime_url AND A.source = merged.anime_source);
+
+queueDeletion:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+VALUES (:kind, :itemKey, :removedAt)
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+-- Read the keys while the rows still know their episode and anime
+queueHistoryDeletionsByIds:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'history', A.source || '|' || A.url || '' || EP.url, :removedAt
+FROM history H
+JOIN episodes EP ON EP._id = H.episode_id
+JOIN animes A ON A._id = EP.anime_id
+WHERE H._id IN :historyIds AND H.last_seen > 0
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+queueHistoryDeletionsByAnimeIds:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'history', A.source || '|' || A.url || '' || EP.url, :removedAt
+FROM history H
+JOIN episodes EP ON EP._id = H.episode_id
+JOIN animes A ON A._id = EP.anime_id
+WHERE A._id IN :animeIds AND H.last_seen > 0
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+queueAllHistoryDeletions:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'history', A.source || '|' || A.url || '' || EP.url, :removedAt
+FROM history H
+JOIN episodes EP ON EP._id = H.episode_id
+JOIN animes A ON A._id = EP.anime_id
+WHERE H.last_seen > 0
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+queueEpisodeDeletionsByIds:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'chapter', A.source || '|' || A.url || '' || EP.url, :removedAt
+FROM episodes EP
+JOIN animes A ON A._id = EP.anime_id
+WHERE EP._id IN :episodeIds
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+-- Only entries another device can know: ever in the library
+queueAnimeDeletionsByIds:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'manga', A.source || '|' || A.url, :removedAt
+FROM animes A
+WHERE A._id IN :animeIds AND (A.favorite = 1 OR A.favorite_modified_at IS NOT NULL)
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+-- Paged by row id, so clearing a large history never builds one unbounded request
+getPendingDeletions:
+SELECT _id, kind, item_key, removed_at
+FROM sync_pending_deletions
+WHERE kind IN :kinds AND _id > :afterId
+ORDER BY _id
+LIMIT :limit;
+
+countPendingDeletions:
+SELECT count(*) FROM sync_pending_deletions WHERE kind IN :kinds;
+
+isPendingDeletion:
+SELECT count(*) FROM sync_pending_deletions WHERE kind = :kind AND item_key = :itemKey;
+
+getPendingDeletionKeys:
+SELECT item_key FROM sync_pending_deletions WHERE kind = :kind;
+
+clearPendingDeletions:
+DELETE FROM sync_pending_deletions
+WHERE _id IN :ids;
+
+clearPendingDeletionsByKind:
+DELETE FROM sync_pending_deletions
+WHERE kind IN :kinds;
+
+clearPendingDeletion:
+DELETE FROM sync_pending_deletions
+WHERE kind = :kind AND item_key = :itemKey;
+
+-- Everything a full upload carries: entries that are or were in the library, and the seasons of
+-- library entries (a season is its own row and usually not a favorite)
+getAnimesToSync:
+SELECT *
+FROM animes
+WHERE favorite = 1 OR favorite_modified_at IS NOT NULL
+OR parent_id IN (SELECT P._id FROM animes P WHERE P.favorite = 1)
+-- the members of merged library entries, which a merged entry cannot work without
+OR _id IN (SELECT M.anime_id FROM merged M JOIN animes P ON P._id = M.merge_id WHERE P.favorite = 1);
+
+-- A delta: the same entries, changed at or after `since` (epoch seconds). History has no own stamp in
+-- seconds, so its watch time (milliseconds) is compared directly.
+getAnimesModifiedSince:
+SELECT A.*
+FROM animes A
+WHERE (
+    A.favorite = 1 OR A.favorite_modified_at IS NOT NULL
+    OR A.parent_id IN (SELECT P._id FROM animes P WHERE P.favorite = 1)
+    OR A._id IN (SELECT M.anime_id FROM merged M JOIN animes P ON P._id = M.merge_id WHERE P.favorite = 1)
+)
+AND (
+    A.last_modified_at >= :since
+    OR A.favorite_modified_at >= :since
+    OR EXISTS (SELECT 1 FROM episodes EP WHERE EP.anime_id = A._id AND EP.last_modified_at >= :since)
+    OR EXISTS (
+        SELECT 1 FROM history H JOIN episodes EP ON EP._id = H.episode_id
+        WHERE EP.anime_id = A._id AND H.last_seen >= :since * 1000
+    )
+);
+
+-- Restore writes happen with is_syncing = 1; clear it for the rows of one restored entry only
+resetIsSyncingForAnimes:
+UPDATE animes SET is_syncing = 0 WHERE _id IN :animeIds AND is_syncing = 1;
+
+resetIsSyncingForEpisodesOfAnimes:
+UPDATE episodes SET is_syncing = 0 WHERE anime_id IN :animeIds AND is_syncing = 1;
+
+-- The restore keeps the remote favorite time instead of stamping the time of the restore
+setFavoriteModifiedAtFromSync:
+UPDATE animes
+SET favorite_modified_at = :favoriteModifiedAt,
+    is_syncing = 1
+WHERE _id = :animeId;
+
+-- Force push: raise every synced row above every peer (Komi-kun #49, b0718fef5)
+forcePushAnimeVersions:
+UPDATE animes
+SET version = max(version, :version),
+    last_modified_at = max(last_modified_at, :lastModifiedAt),
+    is_syncing = 1
+WHERE favorite = 1 OR favorite_modified_at IS NOT NULL;
+
+forcePushEpisodeVersions:
+UPDATE episodes
+SET version = max(version, :version),
+    last_modified_at = max(last_modified_at, :lastModifiedAt),
+    is_syncing = 1
+WHERE anime_id IN (SELECT _id FROM animes WHERE favorite = 1 OR favorite_modified_at IS NOT NULL);
+-- ANK <--
