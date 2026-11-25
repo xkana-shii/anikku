@@ -1,22 +1,22 @@
 -- AY -->
+-- ANK: driven by history, so entries without history cost nothing; joins treat a missing row as never watched
 CREATE VIEW historystatsView AS
 SELECT
     episodes.anime_id,
     max(history.last_seen) AS lastSeen
-FROM episodes
-LEFT JOIN history ON episodes._id = history.episode_id
+FROM history
+JOIN episodes ON episodes._id = history.episode_id
 GROUP BY episodes.anime_id;
 -- <-- AY
 
 -- ANK -->
+-- Only merged entries' episodes, instead of grouping every other episode under a NULL merge id
 CREATE VIEW historymergestatsView AS
 SELECT
     merged.merge_id,
     max(history.last_seen) AS lastSeen
-FROM episodes
-LEFT JOIN history ON episodes._id = history.episode_id
--- KMK -->
-LEFT JOIN merged ON merged.anime_id = episodes.anime_id
+FROM merged
+JOIN episodes ON episodes.anime_id = merged.anime_id
+JOIN history ON history.episode_id = episodes._id
 GROUP BY merged.merge_id;
--- KMK <--
 -- ANK <--

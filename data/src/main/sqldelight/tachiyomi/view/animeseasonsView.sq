@@ -45,8 +45,102 @@ LEFT JOIN animeseasonstatsView AS ASS
 ON A._id = ASS.parent_id
 WHERE A.parent_id IS NOT NULL;
 
+-- ANK -->
+-- Same rows as animeseasonsView for one parent, but the stats only cover that parent's seasons and their
+-- children instead of every episode in the database. It runs for every opened entry and on every episode change.
 getAnimeSeasonsById:
-SELECT *
-FROM animeseasonsView
-WHERE parent_id = :parentId;
+WITH
+seasonIds AS (
+    SELECT _id FROM animes WHERE parent_id = :parentId
+),
+scope AS (
+    SELECT _id FROM seasonIds
+    UNION
+    SELECT _id FROM animes WHERE parent_id IN seasonIds
+),
+ES AS (
+    SELECT
+        episodes.anime_id,
+        count(*) AS total,
+        sum(episodes.seen) AS seenCount,
+        max(episodes.date_upload) AS latestUpload,
+        max(episodes.date_fetch) AS fetchedAt,
+        sum(episodes.bookmark) AS bookmarkCount,
+        sum(CASE WHEN episodes.bookmark = 1 AND episodes.seen = 1 THEN 1 ELSE 0 END) AS bookmarkSeenCount,
+        sum(episodes.fillermark) AS fillermarkCount
+    FROM episodes
+    LEFT JOIN excluded_scanlators
+        ON episodes.anime_id = excluded_scanlators.anime_id
+        AND episodes.scanlator = excluded_scanlators.scanlator
+    WHERE episodes.anime_id IN scope
+    AND excluded_scanlators.scanlator IS NULL
+    GROUP BY episodes.anime_id
+),
+HS AS (
+    SELECT episodes.anime_id, max(history.last_seen) AS lastSeen
+    FROM history
+    JOIN episodes ON episodes._id = history.episode_id
+    WHERE episodes.anime_id IN scope
+    GROUP BY episodes.anime_id
+),
+ASS AS (
+    SELECT
+        season.parent_id,
+        count(*) AS child_count,
+        sum(CASE WHEN season.fetch_type = 1 AND coalesce(ES.total, 0) = coalesce(ES.seenCount, 0)
+            THEN 1 ELSE 0 END) AS fully_seen_seasons,
+        max(coalesce(ES.latestUpload, 0)) AS max_latest_upload,
+        max(coalesce(ES.fetchedAt, 0)) AS max_fetched_at,
+        max(coalesce(HS.lastSeen, 0)) AS max_last_seen,
+        sum(coalesce(ES.bookmarkCount, 0)) AS total_bookmarks,
+        sum(coalesce(ES.bookmarkSeenCount, 0)) AS total_bookmarksSeenCount,
+        sum(coalesce(ES.fillermarkCount, 0)) AS total_fillermarks
+    FROM animes season
+    LEFT JOIN ES ON season._id = ES.anime_id
+    LEFT JOIN HS ON season._id = HS.anime_id
+    WHERE season.parent_id IN seasonIds
+    GROUP BY season.parent_id
+)
+SELECT
+    A.*,
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.total, 0)
+        WHEN 0 THEN coalesce(ASS.child_count, 0)
+    END AS totalCount,
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.seenCount, 0)
+        WHEN 0 THEN coalesce(ASS.fully_seen_seasons, 0)
+    END AS seenCount,
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.latestUpload, 0)
+        WHEN 0 THEN coalesce(ASS.max_latest_upload, 0)
+    END AS latestUpload,
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.fetchedAt, 0)
+        WHEN 0 THEN coalesce(ASS.max_fetched_at, 0)
+    END AS episodeFetchedAt,
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(HS.lastSeen, 0)
+        WHEN 0 THEN coalesce(ASS.max_last_seen, 0)
+    END AS lastSeen,
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.bookmarkCount, 0)
+        WHEN 0 THEN coalesce(ASS.total_bookmarks, 0)
+    END AS bookmarkCount,
+    -- KMK -->
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.bookmarkSeenCount, 0)
+        WHEN 0 THEN coalesce(ASS.total_bookmarksSeenCount, 0)
+    END AS bookmarkedSeenCount,
+    -- KMK <--
+    CASE A.fetch_type
+        WHEN 1 THEN coalesce(ES.fillermarkCount, 0)
+        WHEN 0 THEN coalesce(ASS.total_fillermarks, 0)
+    END AS fillermarkCount
+FROM animes AS A
+LEFT JOIN ES ON A._id = ES.anime_id
+LEFT JOIN HS ON A._id = HS.anime_id
+LEFT JOIN ASS ON A._id = ASS.parent_id
+WHERE A.parent_id = :parentId;
+-- ANK <--
 -- <-- AY

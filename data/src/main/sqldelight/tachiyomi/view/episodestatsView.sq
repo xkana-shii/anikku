@@ -42,14 +42,12 @@ SELECT
     , sum(CASE WHEN episodes.fillermark = 1 AND episodes.seen = 1 THEN 1 ELSE 0 END) AS fillermarkSeenCount
     , sum(CASE WHEN episodes.fillermark = 1 AND episodes.bookmark = 1 THEN 1 ELSE 0 END) AS fillermarkBookmarkCount
     , sum(CASE WHEN episodes.fillermark = 1 AND episodes.bookmark = 1 AND episodes.seen = 1 THEN 1 ELSE 0 END) AS fillermarkBookmarkSeenCount
-FROM episodes
+-- Only merged entries' episodes, instead of grouping every other episode under a NULL merge id
+FROM merged
+JOIN episodes ON episodes.anime_id = merged.anime_id
 LEFT JOIN excluded_scanlators
     ON episodes.anime_id = excluded_scanlators.anime_id
     AND episodes.scanlator = excluded_scanlators.scanlator
--- KMK -->
-LEFT JOIN merged
-ON merged.anime_id = episodes.anime_id
--- KMK <--
 WHERE ex_scanlator IS NULL
 -- KMK -->
 GROUP BY merged.merge_id;
