@@ -46,6 +46,13 @@ This file is the readable record of completed batches. The full per-commit audit
 | jobobby04/TachiyomiSY | #1613 | `cd52aad08` | Swap to Room3 Encrypted Driver | Driver | Adapted | `e2c097009b` | `8c480c6355` | Same `SQLCipherDriver` route | Emulator encrypted upgrade |
 | komikku-app/komikku | #1919 | `8efcaecbc5` | Route encrypted database through AndroidX sqlite driver | Driver | Adapted | `e2c097009b` | `cd52aad08` | No statement cache in debug builds, for the Database Inspector | Emulator encrypted upgrade |
 | mihonapp/mihon | Unknown | `cb0e329716` | Fix wrong exception being caught after 8c480c6355 migration | Driver | Adapted | `44243ccbbc` | `8c480c6355` | Also applied to custom buttons | Compile only |
+| mihonapp/mihon | Unknown | `553762fae8` | Fix reading history being double counted | Backup | Adapted | `3e5ad0784e` | None | Player part does not apply: Anikku saves no watch duration | `BackupHistoryTest` |
+| animiruorg/Animiru | #239 | `48fb087f2` (Mihon `6ee529c5aa`) | Apply chapter sync in one transaction | Episodes, seasons | Adapted | `35968f1b03` | `8e0c911f93` | Episode and season syncs each in one transaction; failures now reach the caller | `ChapterRepositoryImplTest` |
+| animiruorg/Animiru | #239 | `94f7c259b` (Mihon `4df0e6b168`) | Keep category orders unique while reordering | Categories | Adapted | `31a8586622` | None | Delete keeps the system category at -1; migration 48 repairs existing rows | Emulator upgrade |
+| animiruorg/Animiru | #245 | `812d2cb8b` (Mihon `179bfaca72`) | Load all tracks in one query for statistics | Statistics | Adapted | `42889612a5` | None | Watch time also summed in SQL | `ChapterRepositoryImplTest` |
+| animiruorg/Animiru | #245 | `50be5c79a` (Mihon `5df78e305e`) | Read the library's last read time without joining history to chapters | Library | Adapted | `85f0ee7a4c` | None | History has no anime id here; scoped stats views and a scoped seasons query instead | `SeasonsQueryTest`, `DatabaseMigrationTest`, emulator |
+| animiruorg/Animiru | #246 | `1ec679d31` | Fix season and episode stats not showing for non-favorite items | Library | Not applicable | None | None | Anikku's views never filtered on favorites | None |
+| komi-kun/komi-kun | #45 | `181a16b797` | Harden manga flags, reading progress, and preference reconciliation | Sync triggers | Adapted | `d511139b85` | None | Favorite stamp on real changes only, insert stamp, `IS NOT` in the version trigger; sync guards wait for Phase 5 | `AnimeTriggersTest`, emulator |
 
 ## Library
 

@@ -43,3 +43,16 @@ b4a3ec0b32	Adapted	e2c097009b	insertReturningId for every insert whose id is rea
 61cd786e7f	Ported	e2c097009b	One reader on low-RAM devices, four otherwise	Emulator journal_mode check
 8efcaecbc5	Adapted	e2c097009b	Same SQLCipherDriver route; no statement cache in debug builds for the Database Inspector	Emulator encrypted upgrade from the old helper
 cb0e329716	Adapted	44243ccbbc	Also applied to the custom button repository	Compile only
+553762fae8	Adapted	3e5ad0784e	Restore groups history copies by episode; tracker start date skips removed history. The player part does not apply: Anikku saves no watch duration	BackupHistoryTest
+6ee529c5aa	Adapted	35968f1b03	Via Animiru 48fb087f2: episode sync and season sync each run in one transaction and report failures	ChapterRepositoryImplTest
+4df0e6b168	Adapted	31a8586622	Delete no longer renumbers the system category; migration 48 repairs it. Temporary negative orders are unnecessary without a unique index on sort	Emulator upgrade check
+179bfaca72	Adapted	42889612a5	Also sums watch time in SQL instead of loading every episode	ChapterRepositoryImplTest
+5df78e305e	Adapted	85f0ee7a4c	Anikku's history has no anime id; history and merged stats views are scoped instead. Library query 244 to 87 ms, seasons 98 to 0.3 ms on a 108k-episode library	SeasonsQueryTest; DatabaseMigrationTest; emulator upgrade with the generated library
+1ec679d316	Not applicable		Anikku's stats views never filtered on favorites	None
+a999e49f2f	Not applicable		Only for Mihon's duplicate merge in its schema redesign migration	None
+181a16b797	Adapted	d511139b85	Favorite stamp only on real changes and IS NOT in the version trigger. is_syncing guards and new version fields wait for SyncYomi v2 in Phase 5	AnimeTriggersTest; emulator
+c67a33f3d4	Not applicable		Anikku keeps SyncYomi, so its sync scaffold stays	None
+a4abb6292b	Not applicable		Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
+f8fff318ba	Not applicable		Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
+986f46c09a	Not applicable		favorite_at belongs to Mihon's schema redesign; Anikku keeps favorite, date_added and favorite_modified_at, which SyncYomi uses	None
+93cc075116	Not applicable		Mihon's table and column rename; not taken, see PROGRESS decisions	None

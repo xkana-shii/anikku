@@ -163,13 +163,13 @@ komikku	#1762	bd490b86c5	2026-07-12	fix(database): Fix migrating default value o
 komikku	#1776	5d6ea9fbb8	2026-07-13	fix(merged-chapters): Fix sorting merged-manga's chapters by source order (#1776)	Cuong-Tran	database	4	Pending review					
 mihon	#3693	21c6357967	2026-08-05	Replace CategoryUpdate with dedicated update queries (#3693)	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#4008	532575e29e	2026-09-26	Fixed entries being incorrectly marked as duplicates when tracked with some trackers (#4008)	Secozzi	database	4	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		986f46c09a	2026-09-27	Merge manga favorite related fields into favorite_at	AntsyLich	database	4	Pending review			tachiyomisy,animiru		
-mihon		a4abb6292b	2026-09-27	Split the universal update queries into case-specific ones	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		986f46c09a	2026-09-27	Merge manga favorite related fields into favorite_at	AntsyLich	database	4	Not applicable			tachiyomisy,animiru	favorite_at belongs to Mihon's schema redesign; Anikku keeps favorite, date_added and favorite_modified_at, which SyncYomi uses	None
+mihon		a4abb6292b	2026-09-27	Split the universal update queries into case-specific ones	AntsyLich	database	4	Not applicable			tachiyomisy,animiru,komi-kun	Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
 mihon		b74e010bfe	2026-09-27	Order updates by fetch date in the queries themselves	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		ed17ece4e3	2026-09-27	Return an entry's categories in display order	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#4022	2d1d2e4cab	2026-09-28	Rework database queries for the new schema (#4022)	AntsyLich	database	4	Pending review			tachiyomisy		
-mihon	#3805	93cc075116	2026-09-28	Tweak database table and view schema (#3805)	AntsyLich	database	4	Pending review			tachiyomisy		
-mihon		5df78e305e	2026-10-07	Read the library's last read time without joining history to chapters	AntsyLich	database	4	Pending review			animiru		
+mihon	#3805	93cc075116	2026-09-28	Tweak database table and view schema (#3805)	AntsyLich	database	4	Not applicable			tachiyomisy	Mihon's table and column rename; not taken, see PROGRESS decisions	None
+mihon		5df78e305e	2026-10-07	Read the library's last read time without joining history to chapters	AntsyLich	database	4	Adapted	85f0ee7a4c		animiru	Anikku's history has no anime id; history and merged stats views are scoped instead. Library query 244 to 87 ms, seasons 98 to 0.3 ms on a 108k-episode library	SeasonsQueryTest; DatabaseMigrationTest; emulator upgrade with the generated library
 komi-kun	#1	3ecefda83c	2026-10-09	feat(sync): plumb SyncYomi v2 state through the database	Luca Auer	database	4	Pending review					
 komikku	#3170	00b9be1ff7	2026-10-10	Run SQLDelight database migration verification task in CI (mihonapp/mihon#3170)	MajorTanya	database	4	Pending review					
 komi-kun	#1	29362b6b81	2026-10-10	Fix SyncYomi v2 convergence issues found by the E2E suite	Luca Auer	database	4	Pending review					
@@ -188,7 +188,7 @@ komi-kun	#1	8f57dc3806	2026-10-11	chore(db): drop unused getHistoryByChapterUrlA
 komi-kun	#1	c4b7e21525	2026-10-11	fix(db): use re-runnable scratch tables in 49.sqm	Luca Auer	database	4	Pending review					
 mihon		6dffca1593	2026-10-12	Keep a missing date added as is when merging it into favorite_at	AntsyLich	database	4	Pending review					
 mihon		9dbb7148c5	2026-10-12	Show failed migrations instead of waiting on them forever	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		a999e49f2f	2026-10-12	Index duplicate entries so moving their chapters doesn't take hours	AntsyLich	database	4	Pending review					
+mihon		a999e49f2f	2026-10-12	Index duplicate entries so moving their chapters doesn't take hours	AntsyLich	database	4	Not applicable				Only for Mihon's duplicate merge in its schema redesign migration	None
 mihon		ea2b73ad78	2026-10-12	Guard the database update against duplicates and damaged indexes	AntsyLich	database	4	Pending review					
 komi-kun	#1	125d1f20e4	2026-10-13	Keep a missing date added as is when merging it into favorite_at	Luca Auer	database	4	Pending review					
 komi-kun	#1	1dfc9d5459	2026-10-13	Guard the database update against duplicates and damaged indexes	Luca Auer	database	4	Pending review					
@@ -249,7 +249,7 @@ komi-kun	#70	7c1119534d	2026-10-24	Count only merged entries' chapters for merge
 tachiyomisy		8d7a67bbb7	2026-10-24	Merge dedupe in database	Jobobby04	database	4	Pending review			komi-kun,komikku-fork		
 komi-kun	#70	ca48f28f45	2026-10-24	Show chapters of every entry in a merge in updates	Luca Auer	database	4	Pending review			komikku-fork		
 tachiyomisy	#1673	cf3f4eddbf	2026-10-24	Fix database migrations that fail on older databases (#1673)	AntsyLich	database	4	Not applicable			komi-kun,komikku-fork	Anikku has migrations 1, 2 and 39-46 only, with no history_temp or COL_MANGA_SOURCE	
-animiru	#246	1ec679d316	2026-10-25	db/views: fix season and episode stats not showing for non-favorite items	Secozzi	database	4	Pending review					
+animiru	#246	1ec679d316	2026-10-25	db/views: fix season and episode stats not showing for non-favorite items	Secozzi	database	4	Not applicable				Anikku's stats views never filtered on favorites	None
 komikku-fork		5b863208b2	2026-10-25	fix(kns): align PR #70 SQL mappings	kana-shii	database	4	Pending review					
 animiru	#246	5d980053a3	2026-10-25	anime: Fix sources not being updated for disconnected parentIds	Secozzi	database	4	Pending review					
 animiru	#246	7f94888a97	2026-10-25	Fix some regressions caused by mihon merge (#246)	Secozzi	database	4	Pending review					
@@ -1932,9 +1932,9 @@ animiru	#220	4a35a1cf10	2026-09-26	restore: fix parentIds not being correctly se
 animiru	#225	2f0da7e120	2026-09-27	Add `thumbnail_last_modified_at` to Episode	Secozzi	backup	11	Pending review					
 mihon		306befb214	2026-09-27	Restrict raw database access to the data module	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		4b48a84ec9	2026-09-27	Keep a stored track's remote entry when restoring	AntsyLich	backup	11	Pending review			tachiyomisy,animiru		
-mihon		6ee529c5aa	2026-09-27	Apply chapter sync in one transaction	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		6ee529c5aa	2026-09-27	Apply chapter sync in one transaction	AntsyLich	backup	11	Adapted	35968f1b03		tachiyomisy,animiru,komi-kun	Via Animiru 48fb087f2: episode sync and season sync each run in one transaction and report failures	ChapterRepositoryImplTest
 mihon		8bfa495f34	2026-09-27	Assign category positions inside the database	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		c67a33f3d4	2026-09-27	Remove unused sync scaffold	AntsyLich	backup	11	Pending review			animiru		
+mihon		c67a33f3d4	2026-09-27	Remove unused sync scaffold	AntsyLich	backup	11	Not applicable			animiru	Anikku keeps SyncYomi, so its sync scaffold stays	None
 mihon		5910a51eb4	2026-10-07	Keep the names of uninstalled sources across backup restores	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
 komi-kun	#1	ca7159035c	2026-10-09	fix(backup): default model fields for proto3 payloads	Luca Auer	backup	11	Pending review					
 mihon		292381662a	2026-10-10	Follow weekday and monthly release patterns for next update and back it up	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
@@ -1951,7 +1951,7 @@ animiru	#241	a6dcba0fc3	2026-10-14	backup: Remote custom entry option	Secozzi	ba
 animiru	#245	64d171fd1e	2026-10-17	query - chapter	Secozzi	backup	11	Pending review					
 animiru	#245	8175e73223	2026-10-17	query - excluded_scanlator	Secozzi	backup	11	Pending review					
 animiru	#245	e0bfec0395	2026-10-17	query - history	Secozzi	backup	11	Pending review					
-komi-kun	#45	181a16b797	2026-10-20	fix(sync): harden manga flags, reading progress, and preference reconciliation (#45)	Luca Auer	backup	11	Pending review			komikku-fork		
+komi-kun	#45	181a16b797	2026-10-20	fix(sync): harden manga flags, reading progress, and preference reconciliation (#45)	Luca Auer	backup	11	Adapted	d511139b85		komikku-fork	Favorite stamp only on real changes and IS NOT in the version trigger. is_syncing guards and new version fields wait for SyncYomi v2 in Phase 5	AnimeTriggersTest; emulator
 komi-kun	#48	224a1f36b5	2026-10-20	fix(sync): drop chapters tombstoned on the SyncYomi server (#48)	Luca Auer	backup	11	Pending review			komikku-fork		
 komi-kun	#46	249ae243b1	2026-10-20	fix(sync): resolve cross-device category identity mismatch and prevent category wiping (#46)	Luca Auer	backup	11	Pending review			komikku-fork		
 komi-kun	#43	3991bd8537	2026-10-20	fix(sync): resolve silent unfavoriting, WebDAV/Drive wipes, and reconciliation bugs (#43)	Luca Auer	backup	11	Pending review			komikku-fork		
@@ -2298,11 +2298,11 @@ animiru	#210	3e4922a4a5	2026-09-14	Add enrichEpisodesWithAniZip to TrackInfoDial
 animiru	#208	4e1a18e952	2026-09-14	Fixes (#208)	Secozzi	trackers	13	Pending review					
 animiru	#210	b1b8d5f774	2026-09-14	Update TrackPreferences.kt	Itsmechinmoy	trackers	13	Pending review					
 mihon	#3828	01e3f8c605	2026-09-20	Add refresh button to tracker for new profile info (#3828)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		553762fae8	2026-09-27	Fix reading history being double counted	AntsyLich	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		553762fae8	2026-09-27	Fix reading history being double counted	AntsyLich	trackers	13	Adapted	3e5ad0784e		tachiyomisy,animiru,komi-kun	Restore groups history copies by episode; tracker start date skips removed history. The player part does not apply: Anikku saves no watch duration	BackupHistoryTest
 mihon		9a77baedcc	2026-09-27	Update an existing track in place instead of replacing it	AntsyLich	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		f8fff318ba	2026-09-27	Build manga and chapter updates with a lambda and track assigned fields	AntsyLich	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		f8fff318ba	2026-09-27	Build manga and chapter updates with a lambda and track assigned fields	AntsyLich	trackers	13	Not applicable			tachiyomisy,animiru,komi-kun	Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
 mihon	#3827	ec614bb4c3	2026-09-28	Use Apollo GraphQL for Trackers with GraphQL APIs (#3827)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		179bfaca72	2026-10-07	Load all tracks in one query for statistics	AntsyLich	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		179bfaca72	2026-10-07	Load all tracks in one query for statistics	AntsyLich	trackers	13	Adapted	42889612a5		tachiyomisy,animiru,komi-kun	Also sums watch time in SQL instead of loading every episode	ChapterRepositoryImplTest
 mihon		dd46413e10	2026-10-09	List MangaBaka first among trackers	AntsyLich	trackers	13	Pending review			tachiyomisy,komi-kun		
 mihon		44c1e1915d	2026-10-10	Store every date in the database as an Instant	AntsyLich	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
 komi-kun	#1	68bc20b958	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 11: tabs, trackers, activities)	Luca Auer	trackers	13	Pending review					
@@ -3577,7 +3577,7 @@ animiru	#210	b8aad0aba5	2026-09-14	Create EnrichEpisodesWithAniZip.kt	Itsmechinm
 animiru	#210	c862add6c2	2026-09-14	Update EnrichEpisodesWithAniZip.kt	Itsmechinmoy	other	14	Pending review					
 mihon	#3970	1e142c4255	2026-09-16	Fix padded year & 31-clamped month in local source (#3970)	MajorTanya	other	14	Pending review			tachiyomisy,komi-kun		
 mihon		0de91a9c53	2026-09-20	Remove redundant dimens.xm in :app	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		4df0e6b168	2026-09-27	Keep category orders unique while reordering	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		4df0e6b168	2026-09-27	Keep category orders unique while reordering	AntsyLich	other	14	Adapted	31a8586622		tachiyomisy,animiru,komi-kun	Delete no longer renumbers the system category; migration 48 repairs it. Temporary negative orders are unnecessary without a unique index on sort	Emulator upgrade check
 animiru	#228	2ec7a833cc	2026-09-28	discordrpc: Fix service being recreated in background when rpc is turned off	Secozzi	other	14	Pending review					
 animiru	#232	6a27711ad4	2026-09-30	player: Fix being unable to open external player (#232)	Secozzi	other	14	Pending review					
 mihon		38e93086c8	2026-10-02	Configure database connections like Room	AntsyLich	other	14	Ported	e2c097009b		animiru	Also applied to the encrypted path	Emulator
