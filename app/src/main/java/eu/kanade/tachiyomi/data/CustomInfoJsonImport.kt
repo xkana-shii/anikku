@@ -1,12 +1,9 @@
-package mihon.core.migration.migrations
+package eu.kanade.tachiyomi.data
 
-import android.app.Application
+import android.content.Context
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
-import mihon.core.migration.Migration
-import mihon.core.migration.MigrationContext
-import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.model.CustomMangaInfo
 import tachiyomi.domain.manga.repository.MangaRepository
@@ -16,37 +13,14 @@ import java.io.File
 /**
  * Copies the user's edited details from edits.json into the entries' rows (Animiru #241, TachiyomiSY 992d7972f).
  *
- * Runs on every start but only works while edits.json exists. The file is renamed to edits.json.migrated only
- * after every stored entry reads back with the same values, so a failed or interrupted run is simply repeated.
- * Edits of entries that no longer exist are skipped: the old file could never show them again either.
+ * The app starts it on every launch, and it only works while edits.json exists. It is not an app migration:
+ * preview builds keep the last release's version code, so a migration would not run on their updates
+ * (the same problem Komi-kun f0293ff4e4 fixed).
+ *
+ * The file is renamed to edits.json.migrated only after every stored entry reads back with the same values, so a
+ * failed or interrupted run is simply repeated on the next start. Edits of entries that no longer exist are
+ * skipped: the old file could never show them again either.
  */
-class CustomInfoJsonToDbMigration : Migration {
-    override val version = Migration.ALWAYS
-
-    override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
-        val context = migrationContext.get<Application>() ?: return@withIOContext false
-        val file = File(context.getExternalFilesDir(null) ?: return@withIOContext true, EDITS_FILE)
-        if (!file.isFile) return@withIOContext true
-        val repository = migrationContext.get<MangaRepository>() ?: return@withIOContext false
-
-        val result = CustomInfoJsonImport(
-            file = file,
-            store = repository::updateCustomInfoAll,
-            readBack = { id -> runCatching { repository.getMangaById(id) }.getOrNull()?.customMangaInfo },
-            exists = { id -> runCatching { repository.getMangaById(id) }.isSuccess },
-        ).run()
-        logcat(if (result is CustomInfoJsonImport.Result.Mismatch) LogPriority.ERROR else LogPriority.INFO) {
-            "Custom information import: $result"
-        }
-        result !is CustomInfoJsonImport.Result.Mismatch
-    }
-
-    companion object {
-        const val EDITS_FILE = "edits.json"
-        const val MIGRATED_SUFFIX = ".migrated"
-    }
-}
-
 class CustomInfoJsonImport(
     private val file: File,
     private val store: suspend (List<CustomMangaInfo>) -> Unit,
@@ -71,7 +45,7 @@ class CustomInfoJsonImport(
         val mismatched = present.filter { readBack(it.id) != it.takeUnless(CustomMangaInfo::isEmpty) }.map { it.id }
         if (mismatched.isNotEmpty()) return Result.Mismatch(mismatched)
 
-        val target = File(file.parentFile, file.name + CustomInfoJsonToDbMigration.MIGRATED_SUFFIX)
+        val target = File(file.parentFile, file.name + MIGRATED_SUFFIX)
         target.delete()
         if (!file.renameTo(target)) {
             // Keep the original if it cannot be renamed; the next start finds the same values already stored
@@ -81,7 +55,25 @@ class CustomInfoJsonImport(
     }
 
     companion object {
+        const val EDITS_FILE = "edits.json"
+        const val MIGRATED_SUFFIX = ".migrated"
+
         private val json = Json { ignoreUnknownKeys = true }
+
+        /** Imports edits.json if it is still there. Cheap when it is not. */
+        suspend fun importIfPresent(context: Context, repository: MangaRepository) {
+            val file = File(context.getExternalFilesDir(null) ?: return, EDITS_FILE)
+            if (!file.isFile) return
+            val result = CustomInfoJsonImport(
+                file = file,
+                store = repository::updateCustomInfoAll,
+                readBack = { id -> runCatching { repository.getMangaById(id) }.getOrNull()?.customMangaInfo },
+                exists = { id -> runCatching { repository.getMangaById(id) }.isSuccess },
+            ).run()
+            logcat(if (result is Result.Mismatch) LogPriority.ERROR else LogPriority.INFO) {
+                "Custom information import: $result"
+            }
+        }
 
         /** Reads edits.json with the same rules the old repository applied. Returns null if unreadable. */
         fun parse(text: String): List<CustomMangaInfo>? {

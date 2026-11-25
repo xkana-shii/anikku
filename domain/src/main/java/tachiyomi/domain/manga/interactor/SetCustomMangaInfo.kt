@@ -7,7 +7,7 @@ import tachiyomi.domain.manga.repository.MangaRepository
 /* ANK --> */ @Inject /* ANK <-- */
 class SetCustomMangaInfo(
     // ANK -->
-    // Edits live in the entry's row; edits.json is only read once by CustomInfoJsonToDbMigration
+    // Edits live in the entry's row; edits.json is only read once by CustomInfoJsonImport
     private val mangaRepository: MangaRepository,
     // ANK <--
 ) {

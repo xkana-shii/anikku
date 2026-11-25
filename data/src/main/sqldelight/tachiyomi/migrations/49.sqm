@@ -1,6 +1,6 @@
 -- ANK -->
--- Custom information moves from edits.json into the entry itself. The app migration
--- CustomInfoJsonToDbMigration copies the file's contents into these columns after this runs.
+-- Custom information moves from edits.json into the entry itself.
+-- CustomInfoJsonImport copies the file's contents into these columns on the next start.
 import kotlin.String;
 import kotlin.collections.List;
 

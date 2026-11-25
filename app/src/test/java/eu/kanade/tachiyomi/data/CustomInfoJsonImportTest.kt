@@ -1,4 +1,4 @@
-package mihon.core.migration.migrations
+package eu.kanade.tachiyomi.data
 
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
