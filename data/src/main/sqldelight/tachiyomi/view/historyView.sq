@@ -3,8 +3,9 @@ SELECT
     history._id AS id,
     animes._id AS animeId,
     episodes._id AS episodeId,
-    animes.title,
-    animes.thumbnail_url AS thumbnailUrl,
+    -- ANK: the user's title applies everywhere, their cover only to library entries
+    coalesce(animes.custom_title, animes.title) AS title,
+    coalesce(CASE WHEN animes.favorite = 1 THEN animes.custom_thumbnail_url END, animes.thumbnail_url) AS thumbnailUrl,
     animes.source,
     animes.favorite,
     animes.cover_last_modified,

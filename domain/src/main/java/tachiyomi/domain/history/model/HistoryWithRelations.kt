@@ -1,8 +1,6 @@
 package tachiyomi.domain.history.model
 
-import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
 import tachiyomi.domain.manga.model.MangaCover
-import uy.kohesive.injekt.injectLazy
 import java.util.Date
 
 data class HistoryWithRelations(
@@ -10,6 +8,7 @@ data class HistoryWithRelations(
     val chapterId: Long,
     val mangaId: Long,
     // SY -->
+    // ANK: historyView already applies the user's title
     val ogTitle: String,
     // SY <--
     val chapterNumber: Double,
@@ -25,11 +24,7 @@ data class HistoryWithRelations(
     val coverData: MangaCover,
 ) {
     // SY -->
-    val title: String = customMangaManager.get(mangaId)?.title ?: ogTitle
-
-    companion object {
-        private val customMangaManager: GetCustomMangaInfo by injectLazy()
-    }
+    val title: String = ogTitle
     // SY <--
 
     // KMK -->

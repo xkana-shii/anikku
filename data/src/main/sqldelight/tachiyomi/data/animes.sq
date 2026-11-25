@@ -38,8 +38,18 @@ CREATE TABLE animes(
     season_number REAL NOT NULL,
     season_source_order INTEGER NOT NULL,
     background_url TEXT,
-    background_last_modified INTEGER NOT NULL
+    background_last_modified INTEGER NOT NULL,
     -- <-- AY
+    -- ANK -->
+    -- The user's edits; null means the source's value is shown
+    custom_title TEXT,
+    custom_author TEXT,
+    custom_artist TEXT,
+    custom_thumbnail_url TEXT,
+    custom_description TEXT,
+    custom_genre TEXT AS List<String>,
+    custom_status INTEGER
+    -- ANK <--
 );
 
 CREATE INDEX library_favorite_index ON animes(favorite) WHERE favorite = 1;
@@ -316,6 +326,20 @@ insertNetworkAnime {
     AND url = :url
     LIMIT 1;
 }
+
+-- ANK -->
+-- Writes every edited field, so a null clears it
+updateCustomInfo:
+UPDATE animes SET
+    custom_title = :title,
+    custom_author = :author,
+    custom_artist = :artist,
+    custom_thumbnail_url = :thumbnailUrl,
+    custom_description = :description,
+    custom_genre = :genre,
+    custom_status = :status
+WHERE _id = :animeId;
+-- ANK <--
 
 getBySource:
 SELECT * FROM animes WHERE source = :sourceId;

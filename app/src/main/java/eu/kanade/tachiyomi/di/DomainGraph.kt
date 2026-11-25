@@ -66,7 +66,6 @@ import tachiyomi.data.history.HistoryRepositoryImpl
 import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorRepositoryImpl
 import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorWithRelationsRepositoryImpl
 import tachiyomi.data.libraryUpdateErrorMessage.LibraryUpdateErrorMessageRepositoryImpl
-import tachiyomi.data.manga.CustomMangaRepositoryImpl
 import tachiyomi.data.manga.MangaMergeRepositoryImpl
 import tachiyomi.data.manga.MangaRepositoryImpl
 import tachiyomi.data.release.ReleaseServiceImpl
@@ -127,7 +126,6 @@ import tachiyomi.domain.manga.interactor.DeleteMangaById
 import tachiyomi.domain.manga.interactor.DeleteMergeById
 import tachiyomi.domain.manga.interactor.FetchInterval
 import tachiyomi.domain.manga.interactor.GetAllManga
-import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.interactor.GetLibraryManga
@@ -147,7 +145,6 @@ import tachiyomi.domain.manga.interactor.SetCustomMangaInfo
 import tachiyomi.domain.manga.interactor.SetMangaChapterFlags
 import tachiyomi.domain.manga.interactor.UpdateMangaNotes
 import tachiyomi.domain.manga.interactor.UpdateMergedSettings
-import tachiyomi.domain.manga.repository.CustomMangaRepository
 import tachiyomi.domain.manga.repository.MangaMergeRepository
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.release.interactor.GetApplicationRelease
@@ -343,8 +340,6 @@ interface DomainGraph {
     val getSavedSearchGlobalFeed: GetSavedSearchGlobalFeed
     val getSavedSearchBySourceIdFeed: GetSavedSearchBySourceIdFeed
     val reorderFeed: ReorderFeed
-    val customMangaRepository: CustomMangaRepository
-    val getCustomMangaInfo: GetCustomMangaInfo
     val setCustomMangaInfo: SetCustomMangaInfo
 }
 
@@ -420,9 +415,5 @@ object DomainBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun bindFeedSavedSearchRepository(implementation: FeedSavedSearchRepositoryImpl): FeedSavedSearchRepository = implementation
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun bindCustomMangaRepository(implementation: CustomMangaRepositoryImpl): CustomMangaRepository = implementation
 }
 // ANK <--

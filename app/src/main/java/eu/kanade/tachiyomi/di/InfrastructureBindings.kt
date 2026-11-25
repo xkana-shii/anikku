@@ -152,6 +152,9 @@ object InfrastructureBindings {
             // AY -->
             fetch_typeAdapter = FetchTypeColumnAdapter,
             // <-- AY
+            // ANK -->
+            custom_genreAdapter = StringListColumnAdapter,
+            // ANK <--
         ),
     )
 

@@ -62,7 +62,9 @@ class DatabaseMigrationTest {
 
             connect(database).use { connection ->
                 SEEDED_TABLES.forEach { table ->
-                    val after = rows(connection, table)
+                    // ANK: columns added by the upgrade are compared by the test below
+                    val oldColumns = before.getValue(table).firstOrNull()?.keys.orEmpty()
+                    val after = rows(connection, table).map { row -> row.filterKeys { it in oldColumns } }
                     after.size shouldBe before.getValue(table).size
                     after.shouldContainAll(before.getValue(table))
                 }
@@ -95,7 +97,14 @@ class DatabaseMigrationTest {
             connect(database).use(::seedLibrary)
             migrated(database, version)
 
-            connect(database).use(::libraryRows) shouldBe expected
+            // ANK -->
+            // Columns added after this version start empty on upgraded installs; compare them separately
+            val added = ADDED_COLUMNS.filterKeys { it > version }.values.flatten().toSet()
+            val upgraded = connect(database).use(::libraryRows)
+            upgraded.map { row -> row.filterKeys { it !in added } } shouldBe
+                expected.map { row -> row.filterKeys { it !in added } }
+            upgraded.forEach { row -> added.forEach { column -> row.getValue(column) shouldBe null } }
+            // ANK <--
         }
     }
 
@@ -253,9 +262,22 @@ class DatabaseMigrationTest {
     }
 
     private companion object {
-        val RELEASED_VERSIONS = listOf(46L, 47L, 48L, 49L).filter { it < Database.Schema.version }
+        val RELEASED_VERSIONS = listOf(46L, 47L, 48L, 49L, 50L).filter { it < Database.Schema.version }
         val SEEDED_TABLES = listOf("animes", "episodes", "categories", "animes_categories", "history", "anime_sync")
         const val SEED_ID = 100
+
+        // ANK: animes columns each schema version added, so older snapshots can be compared with fresh installs
+        val ADDED_COLUMNS = mapOf(
+            50L to listOf(
+                "custom_title",
+                "custom_author",
+                "custom_artist",
+                "custom_thumbnail_url",
+                "custom_description",
+                "custom_genre",
+                "custom_status",
+            ),
+        )
 
         val COMMENT = Regex("--[^\\n]*")
         val WHITESPACE = Regex("\\s+")

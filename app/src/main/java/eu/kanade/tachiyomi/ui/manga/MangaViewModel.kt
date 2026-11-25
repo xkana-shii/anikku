@@ -803,19 +803,32 @@ class MangaViewModel(
             } else {
                 null
             }
-            setCustomMangaInfo.set(
-                CustomMangaInfo(
-                    state.manga.id,
-                    title?.trimOrNull(),
-                    author?.trimOrNull(),
-                    artist?.trimOrNull(),
-                    thumbnailUrl?.trimOrNull(),
-                    description?.trimOrNull(),
-                    genre,
-                    status.takeUnless { it == state.manga.ogStatus },
-                ),
+            // ANK -->
+            val info = CustomMangaInfo(
+                state.manga.id,
+                title?.trimOrNull(),
+                author?.trimOrNull(),
+                artist?.trimOrNull(),
+                thumbnailUrl?.trimOrNull(),
+                description?.trimOrNull(),
+                genre,
+                status.takeUnless { it == state.manga.ogStatus },
             )
-            manga = manga.copy(lastUpdate = manga.lastUpdate + 1)
+            viewModelScope.launchNonCancellable {
+                setCustomMangaInfo.set(info)
+            }
+            // Shown at once; the stored entry follows from the database
+            manga = manga.copy(
+                customTitle = info.title,
+                customAuthor = info.author,
+                customArtist = info.artist,
+                customThumbnailUrl = info.thumbnailUrl,
+                customDescription = info.description,
+                customGenre = info.genre,
+                customStatus = info.status,
+                lastUpdate = manga.lastUpdate + 1,
+            )
+            // ANK <--
         }
 
         updateSuccessState { successState ->

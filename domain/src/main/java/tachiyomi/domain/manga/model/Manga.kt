@@ -5,8 +5,6 @@ import aniyomi.domain.anime.SeasonDisplayMode
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import tachiyomi.core.common.preference.TriState
-import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
-import uy.kohesive.injekt.injectLazy
 import java.io.Serializable
 import java.time.Instant
 import kotlin.math.pow
@@ -52,35 +50,57 @@ data class Manga(
     val seasonNumber: Double,
     val seasonSourceOrder: Long,
     // <-- AY
+    // ANK -->
+    // The user's edits, stored with the entry. They show only while it is in the library.
+    val customTitle: String? = null,
+    val customAuthor: String? = null,
+    val customArtist: String? = null,
+    val customThumbnailUrl: String? = null,
+    val customDescription: String? = null,
+    val customGenre: List<String>? = null,
+    val customStatus: Long? = null,
+    // ANK <--
 ) : Serializable {
 
     // SY -->
-    private val customMangaInfo = if (favorite) {
-        getCustomMangaInfo.get(id)
-    } else {
-        null
-    }
+    // ANK -->
+    /** The stored edits, or null when there are none. Kept while the entry is out of the library. */
+    val customMangaInfo: CustomMangaInfo?
+        get() = CustomMangaInfo(
+            id = id,
+            title = customTitle,
+            author = customAuthor,
+            artist = customArtist,
+            thumbnailUrl = customThumbnailUrl,
+            description = customDescription,
+            genre = customGenre,
+            status = customStatus,
+        ).takeUnless { it.isEmpty }
+
+    private val shownCustomInfo: CustomMangaInfo?
+        get() = if (favorite) customMangaInfo else null
+    // ANK <--
 
     val title: String
-        get() = customMangaInfo?.title ?: ogTitle
+        get() = shownCustomInfo?.title ?: ogTitle
 
     val author: String?
-        get() = customMangaInfo?.author ?: ogAuthor
+        get() = shownCustomInfo?.author ?: ogAuthor
 
     val artist: String?
-        get() = customMangaInfo?.artist ?: ogArtist
+        get() = shownCustomInfo?.artist ?: ogArtist
 
     val thumbnailUrl: String?
-        get() = customMangaInfo?.thumbnailUrl ?: ogThumbnailUrl
+        get() = shownCustomInfo?.thumbnailUrl ?: ogThumbnailUrl
 
     val description: String?
-        get() = customMangaInfo?.description ?: ogDescription
+        get() = shownCustomInfo?.description ?: ogDescription
 
     val genre: List<String>?
-        get() = customMangaInfo?.genre ?: ogGenre
+        get() = shownCustomInfo?.genre ?: ogGenre
 
     val status: Long
-        get() = customMangaInfo?.status ?: ogStatus
+        get() = shownCustomInfo?.status ?: ogStatus
     // SY <--
 
     val expectedNextUpdate: Instant?
@@ -406,9 +426,5 @@ data class Manga(
             seasonSourceOrder = 0L,
             // <-- AY
         )
-
-        // SY -->
-        private val getCustomMangaInfo: GetCustomMangaInfo by injectLazy()
-        // SY <--
     }
 }

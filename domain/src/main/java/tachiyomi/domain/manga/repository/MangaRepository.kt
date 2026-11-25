@@ -4,6 +4,7 @@ import aniyomi.domain.anime.SeasonAnime
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.manga.model.CustomMangaInfo
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
@@ -61,6 +62,12 @@ interface MangaRepository {
     suspend fun removeParentIdByIds(animeIds: List<Long>)
 
     // ANK -->
+    /** Stores the user's edits for one entry; null fields are cleared. */
+    suspend fun updateCustomInfo(info: CustomMangaInfo)
+
+    /** Stores the edits of several entries in one transaction. */
+    suspend fun updateCustomInfoAll(infos: List<CustomMangaInfo>)
+
     /** Unlinks removed seasons and applies season updates in one transaction. Throws if any step fails. */
     suspend fun syncSeasonsFromSource(removedSeasonIds: List<Long>, seasonUpdates: List<MangaUpdate>)
     // ANK <--

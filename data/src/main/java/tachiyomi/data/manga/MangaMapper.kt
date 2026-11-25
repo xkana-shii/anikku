@@ -50,6 +50,15 @@ object MangaMapper {
         backgroundUrl: String?,
         backgroundLastModified: Long,
         // <-- AY
+        // ANK -->
+        customTitle: String?,
+        customAuthor: String?,
+        customArtist: String?,
+        customThumbnailUrl: String?,
+        customDescription: String?,
+        customGenre: List<String>?,
+        customStatus: Long?,
+        // ANK <--
     ): Manga = Manga(
         id = id,
         source = source,
@@ -90,6 +99,15 @@ object MangaMapper {
         seasonNumber = seasonNumber,
         seasonSourceOrder = seasonSourceOrder,
         // <-- AY
+        // ANK -->
+        customTitle = customTitle,
+        customAuthor = customAuthor,
+        customArtist = customArtist,
+        customThumbnailUrl = customThumbnailUrl,
+        customDescription = customDescription,
+        customGenre = customGenre,
+        customStatus = customStatus,
+        // ANK <--
     )
 
     fun mapLibraryManga(
@@ -130,6 +148,15 @@ object MangaMapper {
         backgroundUrl: String?,
         backgroundLastModified: Long,
         // <-- AY
+        // ANK -->
+        customTitle: String?,
+        customAuthor: String?,
+        customArtist: String?,
+        customThumbnailUrl: String?,
+        customDescription: String?,
+        customGenre: List<String>?,
+        customStatus: Long?,
+        // ANK <--
         totalCount: Long,
         readCount: Double,
         latestUpload: Long,
@@ -185,6 +212,15 @@ object MangaMapper {
             backgroundUrl,
             backgroundLastModified,
             // <-- AY
+            // ANK -->
+            customTitle,
+            customAuthor,
+            customArtist,
+            customThumbnailUrl,
+            customDescription,
+            customGenre,
+            customStatus,
+            // ANK <--
         ),
         categories = categories.split(",").map { it.toLong() },
         totalChapters = totalCount,
@@ -243,6 +279,15 @@ object MangaMapper {
         backgroundUrl: String?,
         backgroundLastModified: Long,
         // <-- AY
+        // ANK -->
+        customTitle: String?,
+        customAuthor: String?,
+        customArtist: String?,
+        customThumbnailUrl: String?,
+        customDescription: String?,
+        customGenre: List<String>?,
+        customStatus: Long?,
+        // ANK <--
         totalCount: Long,
     ): MangaWithChapterCount = MangaWithChapterCount(
         manga = mapManga(
@@ -283,6 +328,15 @@ object MangaMapper {
             backgroundUrl,
             backgroundLastModified,
             // <-- AY
+            // ANK -->
+            customTitle,
+            customAuthor,
+            customArtist,
+            customThumbnailUrl,
+            customDescription,
+            customGenre,
+            customStatus,
+            // ANK <--
         ),
         chapterCount = totalCount,
     )
@@ -324,6 +378,15 @@ object MangaMapper {
         seasonSourceOrder: Long,
         backgroundUrl: String?,
         backgroundLastModified: Long,
+        // ANK -->
+        customTitle: String?,
+        customAuthor: String?,
+        customArtist: String?,
+        customThumbnailUrl: String?,
+        customDescription: String?,
+        customGenre: List<String>?,
+        customStatus: Long?,
+        // ANK <--
         totalCount: Long,
         seenCount: Double,
         latestUpload: Long,
@@ -369,6 +432,15 @@ object MangaMapper {
             seasonSourceOrder,
             backgroundUrl,
             backgroundLastModified,
+            // ANK -->
+            customTitle,
+            customAuthor,
+            customArtist,
+            customThumbnailUrl,
+            customDescription,
+            customGenre,
+            customStatus,
+            // ANK <--
         ),
         totalCount = totalCount,
         seenCount = seenCount.toLong(),

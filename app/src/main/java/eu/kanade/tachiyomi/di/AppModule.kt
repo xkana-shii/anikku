@@ -29,7 +29,6 @@ import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.storage.AndroidStorageFolderProvider
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
-import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.LocalFetchTypeManager
@@ -93,10 +92,6 @@ class AppModule(val app: Application, private val graph: AppGraph) : InjektModul
             get<Database>()
 
             get<DownloadManager>()
-
-            // SY -->
-            get<GetCustomMangaInfo>()
-            // SY <--
         }
     }
 }

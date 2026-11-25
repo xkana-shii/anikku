@@ -618,7 +618,7 @@ class MangaRestorer(
         }
     }
 
-    private fun restoreEditedInfo(mangaJson: CustomMangaInfo?) {
+    private suspend fun restoreEditedInfo(mangaJson: CustomMangaInfo?) {
         mangaJson ?: return
         setCustomMangaInfo.set(mangaJson)
     }

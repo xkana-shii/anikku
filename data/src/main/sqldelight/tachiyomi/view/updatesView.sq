@@ -2,7 +2,7 @@
 CREATE VIEW updatesView AS
 SELECT
     animes._id AS animeId,
-    animes.title AS animeTitle,
+    coalesce(animes.custom_title, animes.title) AS animeTitle,
     episodes._id AS episodeId,
     episodes.name AS episodeName,
     episodes.scanlator,
@@ -15,7 +15,7 @@ SELECT
     episodes.total_seconds AS totalSeconds,
     animes.source,
     animes.favorite,
-    animes.thumbnail_url AS thumbnailUrl,
+    coalesce(animes.custom_thumbnail_url, animes.thumbnail_url) AS thumbnailUrl,
     animes.cover_last_modified AS coverLastModified,
     episodes.date_upload AS dateUpload,
     episodes.date_fetch AS datefetch,
@@ -30,7 +30,7 @@ AND date_fetch > date_added
 UNION
 SELECT
     animes._id AS animeId,
-    animes.title AS animeTitle,
+    coalesce(animes.custom_title, animes.title) AS animeTitle,
     episodes._id AS episodeId,
     episodes.name AS episodeName,
     episodes.scanlator,
@@ -43,7 +43,7 @@ SELECT
     episodes.total_seconds AS totalSeconds,
     animes.source,
     animes.favorite,
-    animes.thumbnail_url AS thumbnailUrl,
+    coalesce(animes.custom_thumbnail_url, animes.thumbnail_url) AS thumbnailUrl,
     animes.cover_last_modified AS coverLastModified,
     episodes.date_upload AS dateUpload,
     episodes.date_fetch AS datefetch,

@@ -36,6 +36,9 @@ class ChapterRepositoryImplTest {
                     genreAdapter = StringListColumnAdapter,
                     update_strategyAdapter = UpdateStrategyColumnAdapter,
                     fetch_typeAdapter = FetchTypeColumnAdapter,
+                    // ANK -->
+                    custom_genreAdapter = StringListColumnAdapter,
+                    // ANK <--
                 ),
             ),
         ),

@@ -1,7 +1,6 @@
 package eu.kanade.domain
 
 import eu.kanade.tachiyomi.di.AppGraph
-import tachiyomi.domain.manga.repository.CustomMangaRepository
 import tachiyomi.domain.manga.repository.MangaMergeRepository
 import tachiyomi.domain.source.repository.FeedSavedSearchRepository
 import tachiyomi.domain.source.repository.SavedSearchRepository
@@ -68,8 +67,6 @@ class SYDomainModule(private val graph: AppGraph) : InjektModule {
         addFactory { graph.reorderFeed }
         // KMK <--
 
-        addSingletonFactory<CustomMangaRepository> { graph.customMangaRepository }
-        addFactory { graph.getCustomMangaInfo }
         addFactory { graph.setCustomMangaInfo }
     }
 }

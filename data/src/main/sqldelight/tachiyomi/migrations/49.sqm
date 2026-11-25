@@ -1,0 +1,158 @@
+-- ANK -->
+-- Custom information moves from edits.json into the entry itself. The app migration
+-- CustomInfoJsonToDbMigration copies the file's contents into these columns after this runs.
+import kotlin.String;
+import kotlin.collections.List;
+
+ALTER TABLE animes ADD COLUMN custom_title TEXT;
+ALTER TABLE animes ADD COLUMN custom_author TEXT;
+ALTER TABLE animes ADD COLUMN custom_artist TEXT;
+ALTER TABLE animes ADD COLUMN custom_thumbnail_url TEXT;
+ALTER TABLE animes ADD COLUMN custom_description TEXT;
+ALTER TABLE animes ADD COLUMN custom_genre TEXT AS List<String>;
+ALTER TABLE animes ADD COLUMN custom_status INTEGER;
+
+-- Views listing their columns show the user's title and cover; views selecting A.* pick the columns up as is
+DROP VIEW IF EXISTS historyView;
+DROP VIEW IF EXISTS updatesView;
+DROP VIEW IF EXISTS libraryUpdateErrorView;
+
+CREATE VIEW historyView AS
+SELECT
+    history._id AS id,
+    animes._id AS animeId,
+    episodes._id AS episodeId,
+    -- ANK: the user's title applies everywhere, their cover only to library entries
+    coalesce(animes.custom_title, animes.title) AS title,
+    coalesce(CASE WHEN animes.favorite = 1 THEN animes.custom_thumbnail_url END, animes.thumbnail_url) AS thumbnailUrl,
+    animes.source,
+    animes.favorite,
+    animes.cover_last_modified,
+    episodes.episode_number AS episodeNumber,
+    -- KMK -->
+    animes.episode_flags AS episodeFlags,
+    episodes.seen AS seen,
+    episodes.last_second_seen AS lastSecondSeen,
+    episodes.total_seconds AS totalSeconds,
+    coalesce(EP.total, 0) AS totalCount,
+    coalesce(EP.seenCount, 0) AS seenCount,
+    coalesce(EP.bookmarkCount, 0) AS bookmarkCount,
+    coalesce(EP.bookmarkSeenCount, 0) AS bookmarkSeenCount,
+    -- KMK <--
+    history.last_seen AS seenAt,
+    history.time_watch AS watchDuration,
+    max_last_seen.last_seen AS maxSeenAt,
+    max_last_seen.episode_id AS maxSeenAtEpisodeId
+FROM animes
+JOIN episodes
+ON animes._id = episodes.anime_id
+JOIN history
+ON episodes._id = history.episode_id
+JOIN (
+    SELECT episodes.anime_id,episodes._id AS episode_id, MAX(history.last_seen) AS last_seen
+    FROM episodes JOIN history
+    ON episodes._id = history.episode_id
+    GROUP BY episodes.anime_id
+) AS max_last_seen
+ON episodes.anime_id = max_last_seen.anime_id
+-- KMK -->
+LEFT JOIN(
+    SELECT
+        episodes.anime_id,
+        count(*) AS total,
+        sum(seen) AS seenCount,
+        sum(bookmark) AS bookmarkCount,
+        sum(CASE WHEN bookmark = 1 AND seen = 1 THEN 1 ELSE 0 END) AS bookmarkSeenCount,
+        excluded_scanlators.scanlator AS ex_scanlator
+    FROM episodes
+    LEFT JOIN excluded_scanlators
+    ON episodes.anime_id = excluded_scanlators.anime_id
+    AND episodes.scanlator = excluded_scanlators.scanlator
+    WHERE ex_scanlator IS NULL
+    GROUP BY episodes.anime_id
+) AS EP
+ON animes._id = EP.anime_id;
+
+CREATE VIEW updatesView AS
+SELECT
+    animes._id AS animeId,
+    coalesce(animes.custom_title, animes.title) AS animeTitle,
+    episodes._id AS episodeId,
+    episodes.name AS episodeName,
+    episodes.scanlator,
+    episodes.seen,
+    episodes.bookmark,
+    -- AY -->
+    episodes.fillermark,
+    -- <-- AY
+    episodes.last_second_seen,
+    episodes.total_seconds AS totalSeconds,
+    animes.source,
+    animes.favorite,
+    coalesce(animes.custom_thumbnail_url, animes.thumbnail_url) AS thumbnailUrl,
+    animes.cover_last_modified AS coverLastModified,
+    episodes.date_upload AS dateUpload,
+    episodes.date_fetch AS datefetch,
+    excluded_scanlators.scanlator AS excludedScanlator
+FROM animes JOIN episodes
+ON animes._id = episodes.anime_id
+LEFT JOIN excluded_scanlators
+ON animes._id = excluded_scanlators.anime_id
+AND episodes.scanlator = excluded_scanlators.scanlator
+WHERE favorite = 1 AND source <> 6969
+AND date_fetch > date_added
+UNION
+SELECT
+    animes._id AS animeId,
+    coalesce(animes.custom_title, animes.title) AS animeTitle,
+    episodes._id AS episodeId,
+    episodes.name AS episodeName,
+    episodes.scanlator,
+    episodes.seen,
+    episodes.bookmark,
+    -- AY -->
+    episodes.fillermark,
+    -- <-- AY
+    episodes.last_second_seen,
+    episodes.total_seconds AS totalSeconds,
+    animes.source,
+    animes.favorite,
+    coalesce(animes.custom_thumbnail_url, animes.thumbnail_url) AS thumbnailUrl,
+    animes.cover_last_modified AS coverLastModified,
+    episodes.date_upload AS dateUpload,
+    episodes.date_fetch AS datefetch,
+    excluded_scanlators.scanlator AS excludedScanlator
+FROM animes
+LEFT JOIN (
+    SELECT merged.anime_id,merged.merge_id
+    FROM merged
+    GROUP BY merged.merge_id
+) AS ME
+ON ME.merge_id = animes._id
+JOIN episodes
+ON ME.anime_id = episodes.anime_id
+LEFT JOIN excluded_scanlators
+ON animes._id = excluded_scanlators.anime_id
+AND episodes.scanlator = excluded_scanlators.scanlator
+WHERE favorite = 1 AND source = 6969
+AND date_fetch > date_added
+ORDER BY datefetch DESC;
+
+CREATE VIEW libraryUpdateErrorView AS
+SELECT
+    animes._id AS animeId,
+    animes.title AS animeTitle,
+    animes.source,
+    animes.favorite,
+    -- ANK: only library entries have errors, so the user's cover always applies
+    coalesce(animes.custom_thumbnail_url, animes.thumbnail_url) AS thumbnailUrl,
+    animes.cover_last_modified AS coverLastModified,
+    libraryUpdateError._id AS errorId,
+    libraryUpdateError.message_id AS messageId,
+    libraryUpdateError.last_update AS lastUpdate
+FROM animes JOIN libraryUpdateError
+ON animes._id = libraryUpdateError.anime_id
+WHERE favorite = 1
+ORDER BY lastUpdate DESC;
+
+-- ANK <--

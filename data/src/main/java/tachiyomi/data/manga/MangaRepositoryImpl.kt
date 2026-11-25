@@ -6,11 +6,13 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.FetchTypeColumnAdapter
 import tachiyomi.data.StringListColumnAdapter
 import tachiyomi.data.UpdateStrategyColumnAdapter
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.manga.model.CustomMangaInfo
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
@@ -198,6 +200,27 @@ class MangaRepositoryImpl(
     }
 
     // ANK -->
+    override suspend fun updateCustomInfo(info: CustomMangaInfo) {
+        handler.await { writeCustomInfo(info) }
+    }
+
+    override suspend fun updateCustomInfoAll(infos: List<CustomMangaInfo>) {
+        handler.await(inTransaction = true) { infos.forEach { writeCustomInfo(it) } }
+    }
+
+    private suspend fun Database.writeCustomInfo(info: CustomMangaInfo) {
+        animesQueries.updateCustomInfo(
+            title = info.title,
+            author = info.author,
+            artist = info.artist,
+            thumbnailUrl = info.thumbnailUrl,
+            description = info.description,
+            genre = info.genre,
+            status = info.status,
+            animeId = info.id,
+        )
+    }
+
     // Animiru 48fb087f2: a season sync lands together or not at all
     override suspend fun syncSeasonsFromSource(removedSeasonIds: List<Long>, seasonUpdates: List<MangaUpdate>) {
         handler.await(inTransaction = true) {

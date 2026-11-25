@@ -1,7 +1,5 @@
 package tachiyomi.domain.manga.model
 
-import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
-import uy.kohesive.injekt.injectLazy
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -12,17 +10,13 @@ data class MangaCover(
     val sourceId: Long,
     val isMangaFavorite: Boolean,
     // SY -->
+    // ANK: the cover to show, with the user's cover already applied (Manga.thumbnailUrl or the views do it)
     val ogUrl: String?,
     // SY <--
     val lastModified: Long,
 ) {
     // SY -->
-    private val customThumbnailUrl = if (isMangaFavorite) {
-        getCustomMangaInfo.get(mangaId)?.thumbnailUrl
-    } else {
-        null
-    }
-    val url: String? = customThumbnailUrl ?: ogUrl
+    val url: String? = ogUrl
     // SY <--
 
     // KMK -->
@@ -86,10 +80,6 @@ data class MangaCover(
 
         var coverRatioMap = ConcurrentHashMap<Long, Float>()
         // KMK <--
-
-        // SY -->
-        private val getCustomMangaInfo: GetCustomMangaInfo by injectLazy()
-        // SY <--
     }
 }
 

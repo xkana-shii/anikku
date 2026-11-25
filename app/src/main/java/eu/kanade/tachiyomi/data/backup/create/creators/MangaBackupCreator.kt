@@ -11,7 +11,6 @@ import exh.source.MERGED_SOURCE_ID
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.history.interactor.GetHistory
-import tachiyomi.domain.manga.interactor.GetCustomMangaInfo
 import tachiyomi.domain.manga.model.CustomMangaInfo
 import tachiyomi.domain.manga.model.Manga
 import uy.kohesive.injekt.Injekt
@@ -21,9 +20,6 @@ class MangaBackupCreator(
     private val handler: DatabaseHandler = Injekt.get(),
     private val getCategories: GetCategories = Injekt.get(),
     private val getHistory: GetHistory = Injekt.get(),
-    // SY -->
-    private val getCustomMangaInfo: GetCustomMangaInfo = Injekt.get(),
-    // SY <--
 ) {
 
     suspend operator fun invoke(mangas: List<Manga>, options: BackupOptions): List<BackupManga> {
@@ -37,7 +33,8 @@ class MangaBackupCreator(
         val mangaObject = manga.toBackupManga(
             // SY -->
             if (options.customInfo) {
-                getCustomMangaInfo.get(manga.id)
+                // ANK: the edits are stored with the entry
+                manga.customMangaInfo
             } else {
                 null
             },

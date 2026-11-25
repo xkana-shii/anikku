@@ -4,7 +4,8 @@ SELECT
     animes.title AS animeTitle,
     animes.source,
     animes.favorite,
-    animes.thumbnail_url AS thumbnailUrl,
+    -- ANK: only library entries have errors, so the user's cover always applies
+    coalesce(animes.custom_thumbnail_url, animes.thumbnail_url) AS thumbnailUrl,
     animes.cover_last_modified AS coverLastModified,
     libraryUpdateError._id AS errorId,
     libraryUpdateError.message_id AS messageId,

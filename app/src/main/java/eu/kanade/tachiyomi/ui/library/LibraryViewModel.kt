@@ -960,20 +960,13 @@ class LibraryViewModel(
 
     // SY -->
     fun resetInfo() {
-        state.value.selection.forEach { id ->
-            val mangaInfo = CustomMangaInfo(
-                id = id,
-                title = null,
-                author = null,
-                artist = null,
-                thumbnailUrl = null,
-                description = null,
-                genre = null,
-                status = null,
-            )
-
-            setCustomMangaInfo.set(mangaInfo)
+        // ANK -->
+        // One transaction for the whole selection; the library updates from the database
+        val cleared = state.value.selection.map { id -> CustomMangaInfo(id = id, title = null) }
+        viewModelScope.launchNonCancellable {
+            setCustomMangaInfo.setAll(cleared)
         }
+        // ANK <--
         clearSelection()
     }
     // SY <--
