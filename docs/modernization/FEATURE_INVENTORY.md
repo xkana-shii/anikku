@@ -194,7 +194,7 @@ means the behavior can only be confirmed on real hardware.
 | A02 | TV app bar focus | D-pad reaches app bar actions | `p/components/AppBar.kt` | `fun rememberTvAppBarContentFocusRequesters` | Device |
 | A03 | TV media play key | Play key activates focused items | `p/util/TvMediaPlay.kt` | `fun Modifier.tvMediaPlayAction` | Device |
 | A04 | Themes | App themes | `d/ui/model/AppTheme.kt` | `AppTheme` | None |
-| A05 | App icons | Selectable launcher icons | `d/ui/model/AppIcon.kt` | `AppIcon` | None |
+| A05 | Main app icon | Fixed launcher icon | `app/src/main/AndroidManifest.xml` | `MainActivity` | None |
 | A06 | App updater | Checks and installs updates | `~/data/updater/AppUpdateChecker.kt` | `class AppUpdateChecker` | GetApplicationReleaseTest, AppUpdateProgressTest |
 | A07 | Preference migrations | Versioned app migrations | `a/mihon/core/migration/Migrator.kt` | `object Migrator` | MigratorTest |
 | A08 | Security settings | Lock and secure screen | `core/common/src/main/kotlin/eu/kanade/tachiyomi/core/security/SecurityPreferences.kt` | `class SecurityPreferences` | None |
