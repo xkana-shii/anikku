@@ -22,7 +22,7 @@ fun LogoHeader() {
     val uiPreferences by lazy { applicationGraph.uiPreferences }
     val appIcon = uiPreferences.appIcon().get()
     val painter = when (appIcon) {
-        AppIcon.DEFAULT -> painterResource(R.drawable.ic_launcher_monochrome)
+        AppIcon.DEFAULT -> painterResource(R.drawable.ic_anikku)
         AppIcon.ANIKUN1 -> painterResource(R.drawable.ic_launcher_monochrome_anikun_1)
         AppIcon.ANIKUN2 -> painterResource(R.drawable.ic_launcher_monochrome_anikun_2)
         AppIcon.ANIKUN3 -> painterResource(R.drawable.ic_launcher_monochrome_anikun_3)
