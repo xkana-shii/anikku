@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Tech Stack**: Jetpack Compose + Material3 • Voyager navigation • SQLDelight database • Injekt DI
 
-**JDK/Gradle**: JVM 17 (compiles to Kotlin JVM 17 target) • Gradle 9.3+ • Android SDK 36 (compileSdk)
+**JDK/Gradle**: JDK 21 (compiles to Kotlin JVM 17 target) • Gradle 9.3+ • Android SDK 36 (compileSdk)
 
 ### Essential Build Commands
 
