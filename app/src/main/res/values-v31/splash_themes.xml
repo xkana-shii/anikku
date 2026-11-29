@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_monet_light">@color/m3_sys_color_dynamic_light_background</color>
+    <color name="splash_monet_dark">@color/m3_sys_color_dynamic_dark_background</color>
+    <color name="splash_monet_auto">@color/m3_sys_color_dynamic_light_background</color>
+    <color name="splash_monet_auto_amoled">@color/m3_sys_color_dynamic_light_background</color>
+</resources>

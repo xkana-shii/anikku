@@ -27,9 +27,9 @@ class SyncNotifier(private val context: Context) {
     private val progressNotificationBuilder = context.notificationBuilder(
         Notifications.CHANNEL_SYNC_LIBRARY,
     ) {
-        setSmallIcon(R.drawable.ic_launcher_monochrome)
+        setSmallIcon(R.drawable.ic_anikku)
         setColor(ContextCompat.getColor(context, R.color.ic_launcher))
-        setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher_foreground))
+        setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.anikku))
         setAutoCancel(false)
         setOngoing(true)
         setOnlyAlertOnce(true)
@@ -38,9 +38,9 @@ class SyncNotifier(private val context: Context) {
     private val completeNotificationBuilder = context.notificationBuilder(
         Notifications.CHANNEL_SYNC_LIBRARY,
     ) {
-        setSmallIcon(R.drawable.ic_launcher_monochrome)
+        setSmallIcon(R.drawable.ic_anikku)
         setColor(ContextCompat.getColor(context, R.color.ic_launcher))
-        setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher_foreground))
+        setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.anikku))
         setAutoCancel(false)
     }
 

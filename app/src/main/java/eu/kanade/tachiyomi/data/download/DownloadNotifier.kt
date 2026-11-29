@@ -33,7 +33,7 @@ internal class DownloadNotifier(private val context: Context) {
     private val progressNotificationBuilder by lazy {
         context.notificationBuilder(Notifications.CHANNEL_DOWNLOADER_PROGRESS) {
             setColor(ContextCompat.getColor(context, R.color.ic_launcher))
-            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher_foreground))
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.anikku))
             setAutoCancel(false)
             setOnlyAlertOnce(true)
         }
@@ -42,7 +42,7 @@ internal class DownloadNotifier(private val context: Context) {
     private val errorNotificationBuilder by lazy {
         context.notificationBuilder(Notifications.CHANNEL_DOWNLOADER_ERROR) {
             setColor(ContextCompat.getColor(context, R.color.ic_launcher))
-            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher_foreground))
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.anikku))
             setAutoCancel(false)
         }
     }
