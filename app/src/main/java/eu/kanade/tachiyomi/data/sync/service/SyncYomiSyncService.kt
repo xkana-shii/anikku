@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.data.sync.SyncNotifier
 import eu.kanade.tachiyomi.data.sync.syncyomi.DecodedRemote
 import eu.kanade.tachiyomi.data.sync.syncyomi.RemoteLibraryKind
 import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiBackup
+import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiParts
 import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiRequestBody
 import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiTransport
 import eu.kanade.tachiyomi.network.GET
@@ -25,6 +26,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
 import okhttp3.Headers
@@ -78,13 +84,26 @@ class SyncYomiSyncService(
         val message: String? = null,
     )
 
+    // Komi-kun #118: a merge, snapshot or deletions page may import or render the whole library on the
+    // server, which allows ten minutes; giving up at 30 s re-sent the whole delta on the next attempt.
+    // Only the capabilities probe and status events stay short, so a hung server is noticed at once.
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(SYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(SYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val quickClient: OkHttpClient by lazy {
+        client.newBuilder()
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
     }
+
+    /** The part count the server suggested in this run's probe; 0 when it cannot answer in parts. */
+    private var suggestedParts = 0
 
     private fun host() = syncPreferences.clientHost().get().trimEnd('/')
 
@@ -134,15 +153,21 @@ class SyncYomiSyncService(
      */
     suspend fun supportsV2(forceProbe: Boolean = false): Boolean {
         val identity = syncPreferences.accountIdentity()
+        // A probe already made for this account is reused; parts are only learnt by probing, so a full sync
+        // probes again (cheap: one fixed-size request).
         if (!forceProbe && syncPreferences.v2ProbedIdentity().get() == identity) {
             return syncPreferences.serverSupportsV2().get()
         }
-        val response = client.newCall(GET("${host()}/api/sync/v2/capabilities", baseHeaders().build())).await()
-        response.close()
-        val supported = when (response.code) {
-            HttpStatus.SC_OK -> true
-            HttpStatus.SC_NOT_FOUND -> false
-            else -> throw SyncYomiException("Failed to probe server capabilities: ${response.code}", response.code)
+        val response = quickClient.newCall(GET("${host()}/api/sync/v2/capabilities", baseHeaders().build())).await()
+        val supported = response.use { resp ->
+            when (resp.code) {
+                HttpStatus.SC_OK -> {
+                    suggestedParts = parseSuggestedParts(json, resp.body.string())
+                    true
+                }
+                HttpStatus.SC_NOT_FOUND -> false
+                else -> throw SyncYomiException("Failed to probe server capabilities: ${resp.code}", resp.code)
+            }
         }
         syncPreferences.serverSupportsV2().set(supported)
         syncPreferences.v2ProbedIdentity().set(identity)
@@ -222,47 +247,113 @@ class SyncYomiSyncService(
 
         submitPendingDeletions()
 
+        val baseline = syncPreferences.syncCursor().get()
+        val upload = mapping.encode(backup)
+        if (full && suggestedParts == 0) supportsV2(forceProbe = true)
+        val count = if (full && suggestedParts > 0) {
+            SyncYomiParts.count(suggestedParts, upload.backupManga.size)
+        } else {
+            1
+        }
+
+        val answers = ArrayList<MergeAnswer>(count)
+        if (count == 1) {
+            answers += postMergeWithRetry(upload, baseline, full, part = null)
+        } else {
+            for (index in 0 until count) {
+                val answer = postMergeWithRetry(SyncYomiParts.split(upload, index, count), baseline, true, "$index/$count")
+                answers += answer
+                // A server that does not echo the header answered with the whole library: nothing is left
+                if (answer.part == null) {
+                    logcat(LogPriority.WARN) { "SyncYomi v2 merge: the server ignored X-Sync-Part, sending no more parts" }
+                    if (index != 0) throw SyncYomiException("The server stopped answering in parts")
+                    break
+                }
+            }
+        }
+
+        val remote = SyncYomiParts.combine(answers.map { it.remote })
+        if (SyncYomiTransport.hasForeignEntries(remote)) {
+            syncPreferences.v2BlockedIdentity().set(identity)
+            return SyncResult(
+                null,
+                protocolV2 = true,
+                blockedReason = context.stringResource(AMR.strings.sync_v2_foreign_library),
+            )
+        }
+        // The smallest cursor of a run: a larger one may be newer than changes other devices made to parts
+        // already answered (SyncYomi #368)
+        val cursor = answers.minOf { it.cursor }
+        val changed = answers.any { it.changed }
+        val fullRequested = answers.any { it.fullRequested }
+        val decoded = mapping.decode(remote)
+        logcat(LogPriority.DEBUG) {
+            "SyncYomi v2 merge: parts=$count cursor=$cursor changed=$changed fullRequested=$fullRequested " +
+                "entries=${decoded.backup.backupManga.size} deletions=${decoded.deletions.size}"
+        }
+        return SyncResult(
+            backup = decoded.backup,
+            changed = changed,
+            protocolV2 = true,
+            cursor = cursor,
+            fullSyncRequested = fullRequested,
+            deletions = decoded.deletions,
+            pendingSeasonLinks = decoded.pendingSeasonLinks,
+        )
+    }
+
+    private class MergeAnswer(
+        val remote: SyncYomiBackup,
+        val cursor: Long,
+        val changed: Boolean,
+        val fullRequested: Boolean,
+        val part: String?,
+    )
+
+    /**
+     * One merge request. Parts are idempotent on the server, so a dropped connection or a 5xx is retried on
+     * its own with a growing pause; a 4xx is the request's fault and is not.
+     */
+    private suspend fun postMergeWithRetry(upload: SyncYomiBackup, cursor: Long, full: Boolean, part: String?): MergeAnswer {
+        var attempt = 0
+        while (true) {
+            try {
+                return postMerge(upload, cursor, full, part)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val status = (e as? SyncYomiException)?.statusCode
+                val transient = (status == null && e is java.io.IOException) || (status != null && status >= 500)
+                if (!transient || ++attempt >= MERGE_ATTEMPTS) throw e
+                logcat(LogPriority.WARN, e) { "SyncYomi v2 merge ${part ?: ""} failed, retry $attempt" }
+                kotlinx.coroutines.delay(RETRY_BASE_MS shl (attempt - 1))
+            }
+        }
+    }
+
+    private suspend fun postMerge(upload: SyncYomiBackup, cursor: Long, full: Boolean, part: String?): MergeAnswer {
         val headers = baseHeaders()
-            .add("X-Sync-Cursor", syncPreferences.syncCursor().get().toString())
+            .add("X-Sync-Cursor", cursor.toString())
             .add("X-Sync-Full", full.toString())
+            .apply { if (part != null) add("X-Sync-Part", part) }
             .add("Content-Encoding", "gzip")
             .build()
-        val body = SyncYomiRequestBody(mapping.encode(backup), protoBuf, gzip = true)
+        val body = SyncYomiRequestBody(upload, protoBuf, gzip = true)
         val response = client.newCall(POST("${host()}/api/sync/v2/merge", headers, body)).await()
-
         response.use { resp ->
             if (!resp.isSuccessful) {
                 val message = resp.body.string()
                 logcat(LogPriority.ERROR) { "SyncYomi v2 merge failed (${resp.code}): $message" }
                 throw SyncYomiException("Failed to sync: ${resp.code} $message", resp.code)
             }
-            val cursor = resp.headers["X-Sync-Cursor"]?.toLongOrNull()
-                ?: throw SyncYomiException("Missing X-Sync-Cursor")
-            val changed = resp.headers["X-Sync-Changed"]?.toBoolean() ?: true
-            val fullRequested = resp.headers["X-Sync-Full-Requested"]?.toBoolean() ?: false
-            val remote = protoBuf.decodeFromByteArray(SyncYomiBackup.serializer(), resp.body.bytes())
-
-            if (SyncYomiTransport.hasForeignEntries(remote)) {
-                syncPreferences.v2BlockedIdentity().set(identity)
-                return SyncResult(
-                    null,
-                    protocolV2 = true,
-                    blockedReason = context.stringResource(AMR.strings.sync_v2_foreign_library),
-                )
-            }
-            val decoded = mapping.decode(remote)
-            logcat(LogPriority.DEBUG) {
-                "SyncYomi v2 merge: cursor=$cursor changed=$changed fullRequested=$fullRequested " +
-                    "entries=${decoded.backup.backupManga.size} deletions=${decoded.deletions.size}"
-            }
-            return SyncResult(
-                backup = decoded.backup,
-                changed = changed,
-                protocolV2 = true,
-                cursor = cursor,
-                fullSyncRequested = fullRequested,
-                deletions = decoded.deletions,
-                pendingSeasonLinks = decoded.pendingSeasonLinks,
+            return MergeAnswer(
+                remote = resp.body.source().inputStream().use {
+                    protoBuf.decodeFromByteArray(SyncYomiBackup.serializer(), it.readBytes())
+                },
+                cursor = resp.headers["X-Sync-Cursor"]?.toLongOrNull() ?: throw SyncYomiException("Missing X-Sync-Cursor"),
+                changed = resp.headers["X-Sync-Changed"]?.toBoolean() ?: true,
+                fullRequested = resp.headers["X-Sync-Full-Requested"]?.toBoolean() ?: false,
+                part = resp.headers["X-Sync-Part"]?.takeIf { it == part },
             )
         }
     }
@@ -451,7 +542,7 @@ class SyncYomiSyncService(
                     SyncEvent.serializer(),
                     SyncEvent(event, syncPreferences.uniqueDeviceID(), Build.MODEL ?: "Android", message),
                 ).toRequestBody("application/json; charset=utf-8".toMediaType())
-                client.newCall(POST("${host()}/api/sync/event", baseHeaders().build(), body)).await().close()
+                quickClient.newCall(POST("${host()}/api/sync/event", baseHeaders().build(), body)).await().close()
             } catch (e: Exception) {
                 logcat(LogPriority.DEBUG) { "Failed to report sync event: ${e.message}" }
             }
@@ -460,6 +551,11 @@ class SyncYomiSyncService(
 
     companion object {
         private const val TIMEOUT_SECONDS = 30L
+
+        /** The server bounds one sync request at ten minutes. */
+        private const val SYNC_TIMEOUT_SECONDS = 10 * 60L
+        private const val MERGE_ATTEMPTS = 3
+        private const val RETRY_BASE_MS = 2_000L
         private val FULL_SYNC_INTERVAL_MS = 24.hours.inWholeMilliseconds
 
         /** Deletions per request: "clear all history" can queue a whole library. */
@@ -514,5 +610,18 @@ internal fun acknowledgedDeletions(responseBody: String, page: List<PendingDelet
         null
     }
     return if (response?.applied != null) page else page.filter { it.kind == SyncKind.EPISODE }
+}
+
+/** `fullSync.parts` of a capabilities answer when it lists the `parts` feature (SyncYomi #368), else 0. */
+internal fun parseSuggestedParts(json: Json, body: String): Int {
+    val root = try {
+        json.parseToJsonElement(body) as? JsonObject
+    } catch (_: SerializationException) {
+        null
+    } ?: return 0
+    val features = (root["features"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+    if ("parts" !in features) return 0
+    val parts = ((root["fullSync"] as? JsonObject)?.get("parts") as? JsonPrimitive)?.intOrNull ?: 1
+    return parts.coerceIn(1, SyncYomiParts.MAX_PARTS)
 }
 // ANK <--

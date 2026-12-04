@@ -102,3 +102,16 @@ Before 5.2, compare TachiyomiSY #1648 (the original v2 client) with Komi-kun's v
 each has. Trigger changes deferred from Phase 4 (no stamps or versions for `is_syncing` writes, flags and
 notes in the version, episode reads bumping only the episode version, restore writing the backup's favorite
 time) land in 5.3 together with the merge code that depends on them.
+
+## SyncYomi 1.8.1 follow-up (2026-12-04)
+
+- Full sync in parts (SyncYomi #368): `SyncYomiParts` buckets entries by `crc32("<source>|<url>") % count`, the
+  server's test vectors pinned in `SyncYomiPartsTest`. The count is the capabilities' `fullSync.parts`, raised so a
+  part holds at most 400 entries. Every part carries the categories, part 0 the settings; every part sends the
+  cursor held before the run and the smallest returned cursor is kept. A server that does not echo `X-Sync-Part`
+  answered with the whole library and the run stops there. Servers without the feature get one request as before.
+- Each merge request (a part or a whole delta) is retried up to three times on I/O errors and 5xx; 4xx is not retried.
+- Komi-kun #118: merge, snapshot and deletions use the server's ten-minute budget; the capabilities probe and
+  status events keep 30 s.
+- Not done: restoring each part as it arrives. Answers are combined and restored once, as before, because season
+  links can point across parts; the upload is still encoded once per run.
