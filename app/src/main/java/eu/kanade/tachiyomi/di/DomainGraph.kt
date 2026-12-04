@@ -63,6 +63,7 @@ import mihon.domain.upcoming.interactor.GetUpcomingManga
 import tachiyomi.data.category.CategoryRepositoryImpl
 import tachiyomi.data.chapter.ChapterRepositoryImpl
 import tachiyomi.data.custombutton.CustomButtonRepositoryImpl
+import tachiyomi.data.download.PendingDownloadDeletionRepositoryImpl
 import tachiyomi.data.history.HistoryRepositoryImpl
 import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorRepositoryImpl
 import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorWithRelationsRepositoryImpl
@@ -107,6 +108,7 @@ import tachiyomi.domain.custombuttons.interactor.ReorderCustomButton
 import tachiyomi.domain.custombuttons.interactor.ToggleFavoriteCustomButton
 import tachiyomi.domain.custombuttons.interactor.UpdateCustomButton
 import tachiyomi.domain.custombuttons.repository.CustomButtonRepository
+import tachiyomi.domain.download.repository.PendingDownloadDeletionRepository
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
@@ -404,6 +406,14 @@ object DomainBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun bindExtensionRepoRepository(implementation: ExtensionRepoRepositoryImpl): ExtensionRepoRepository = implementation
+
+    // ANK -->
+    @Provides
+    @SingleIn(AppScope::class)
+    fun bindPendingDownloadDeletionRepository(
+        implementation: PendingDownloadDeletionRepositoryImpl,
+    ): PendingDownloadDeletionRepository = implementation
+    // ANK <--
 
     @Provides
     @SingleIn(AppScope::class)

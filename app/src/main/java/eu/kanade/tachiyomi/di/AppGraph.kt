@@ -137,6 +137,9 @@ interface AppGraph : DomainGraph, ViewModelFactories {
 
     // ANK: native downloader (Animiru #236)
     val videoDownloader: eu.kanade.tachiyomi.data.download.downloader.VideoDownloader
+
+    // ANK: filtered download sweep (Komi-kun #113)
+    val filteredDownloadCleanupService: eu.kanade.tachiyomi.data.download.FilteredDownloadCleanupService
     val downloadCache: DownloadCache
     val trackerManager: TrackerManager
     val delayedTrackingStore: DelayedTrackingStore

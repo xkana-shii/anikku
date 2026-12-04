@@ -1,0 +1,40 @@
+-- ANK: downloaded episodes a persistent episode filter hides, with the time first seen hidden; a later
+-- sweep deletes them once that is older than the grace period (Komi-kun #113). No foreign key: the
+-- row must outlive a removed episode or entry until a sweep drops it. The url guards against a
+-- reused episode id.
+CREATE TABLE pending_download_deletion(
+    chapter_id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER NOT NULL,
+    first_hidden_at INTEGER NOT NULL,
+    chapter_url TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS pending_download_deletion_first_hidden_at
+    ON pending_download_deletion (first_hidden_at);
+CREATE INDEX IF NOT EXISTS pending_download_deletion_manga_id
+    ON pending_download_deletion (manga_id);
+
+-- OR IGNORE keeps the first time an episode was seen hidden
+insert:
+INSERT OR IGNORE INTO pending_download_deletion(chapter_id, manga_id, first_hidden_at, chapter_url)
+VALUES (:chapterId, :mangaId, :firstHiddenAt, :chapterUrl);
+
+deleteByChapterIds:
+DELETE FROM pending_download_deletion
+WHERE chapter_id IN :chapterIds;
+
+deleteByMangaIds:
+DELETE FROM pending_download_deletion
+WHERE manga_id IN :mangaIds;
+
+deleteAll:
+DELETE FROM pending_download_deletion;
+
+selectExpired:
+SELECT *
+FROM pending_download_deletion
+WHERE first_hidden_at <= :cutoff;
+
+selectAll:
+SELECT *
+FROM pending_download_deletion;

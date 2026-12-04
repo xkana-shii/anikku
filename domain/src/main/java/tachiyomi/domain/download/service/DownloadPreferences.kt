@@ -48,6 +48,9 @@ class DownloadPreferences(
     // ANK -->
     /** Delete the files of episodes a source stopped listing (Komi-kun #91). */
     fun removeOrphanedDownloads() = preferenceStore.getBoolean("pref_remove_orphaned_downloads", true)
+
+    /** Delete downloads an episode filter has hidden for an hour (Komi-kun #113). */
+    fun removeFilteredDownloads() = preferenceStore.getBoolean("pref_remove_filtered_downloads", false)
     // ANK <--
 
     // AY -->

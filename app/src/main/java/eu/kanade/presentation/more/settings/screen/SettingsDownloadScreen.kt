@@ -20,11 +20,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastMap
+import androidx.core.content.ContextCompat
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.presentation.player.components.OutlinedNumericChooser
+import eu.kanade.tachiyomi.data.download.FilteredDownloadCleanupWorker
 import eu.kanade.tachiyomi.data.download.downloader.VideoDownloader
 import eu.kanade.tachiyomi.di.rememberGraph
 import kotlinx.collections.immutable.persistentListOf
@@ -191,6 +193,22 @@ object SettingsDownloadScreen : SearchableSettings {
                     title = stringResource(AMR.strings.pref_remove_orphaned_downloads),
                     subtitle = stringResource(AMR.strings.pref_remove_orphaned_downloads_summary),
                 ),
+                kotlin.run {
+                    val context = LocalContext.current
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = downloadPreferences.removeFilteredDownloads(),
+                        title = stringResource(AMR.strings.pref_remove_filtered_downloads),
+                        subtitle = stringResource(AMR.strings.pref_remove_filtered_downloads_summary),
+                        onValueChanged = { enabled ->
+                            // The value is stored after this returns, so the job is set up after that
+                            ContextCompat.getMainExecutor(context).execute {
+                                FilteredDownloadCleanupWorker.setupTask(context, enabled)
+                                if (enabled) FilteredDownloadCleanupWorker.enqueueImmediate(context)
+                            }
+                            true
+                        },
+                    )
+                },
                 // ANK <--
                 // AY -->
                 Preference.PreferenceItem.SwitchPreference(

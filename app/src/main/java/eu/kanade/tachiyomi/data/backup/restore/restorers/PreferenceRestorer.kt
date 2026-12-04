@@ -11,8 +11,10 @@ import eu.kanade.tachiyomi.data.backup.models.IntPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.LongPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringSetPreferenceValue
+import eu.kanade.tachiyomi.data.download.FilteredDownloadCleanupWorker
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.updater.AppUpdateJob
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.source.sourcePreferences
 import exh.log.xLogE
 import tachiyomi.core.common.preference.AndroidPreferenceStore
@@ -42,6 +44,12 @@ class PreferenceRestorer(
 
         LibraryUpdateJob.setupTask(context)
         BackupCreateJob.setupTask(context)
+        // ANK --> The restored settings may have turned the filtered download sweep on or off
+        FilteredDownloadCleanupWorker.setupTask(
+            context,
+            context.appGraph.downloadPreferences.removeFilteredDownloads().get(),
+        )
+        // ANK <--
         // KMK -->
         AppUpdateJob.setupTask(context)
         // KMK <--

@@ -10,6 +10,8 @@
     <string name="pref_category_background_playback">Background playback</string>
     <string name="pref_remove_orphaned_downloads">Delete episodes the source removed</string>
     <string name="pref_remove_orphaned_downloads_summary">When a source stops listing an episode, its download is deleted unless another episode still uses the same files</string>
+    <string name="pref_remove_filtered_downloads">Delete episodes hidden by filters</string>
+    <string name="pref_remove_filtered_downloads_summary">Downloads of library entries that stay hidden for an hour by the bookmark or filler filter or an excluded fansub are deleted. Watched and downloaded filters never delete anything</string>
     <string name="orphaned_downloads">Orphaned downloads</string>
     <string name="orphaned_downloads_summary">Downloads no episode can play any more, to review and delete</string>
     <string name="orphaned_downloads_scanning">Looking through the downloads folder…</string>

@@ -110,6 +110,35 @@ class DownloadCache(
         get() = AtomicFile(File(context.cacheDir, "dl_index_cache_v3"))
     // ANK <--
 
+    // ANK --> Whether a disk index was read or a walk finished in this process (Komi-kun #113): an
+    // index never built looks exactly like an empty downloads folder
+    @Volatile
+    private var indexBuilt = false
+
+    fun isIndexBuilt(): Boolean = indexBuilt
+
+    /** The [mangas] with downloaded episodes in the index, without renewing it. */
+    fun getMangaWithDownloads(mangas: List<Manga>): List<Manga> {
+        val sourceDirs = rootDownloadsDir.sourceDirs
+        return mangas.filter { manga ->
+            val mangaDirs = sourceDirs[manga.source]?.mangaDirs
+            !mangaDirs.isNullOrEmpty() &&
+                mangaDirs[provider.getMangaDirName(manga.ogTitle)]?.chapterDirs?.isNotEmpty() == true
+        }
+    }
+
+    /** The ids of [chapters] the index has as downloaded, without renewing it. */
+    fun getDownloadedChapterIdsNoRenew(chapters: List<Chapter>, manga: Manga): List<Long> {
+        val chapterDirs = rootDownloadsDir.sourceDirs[manga.source]
+            ?.mangaDirs?.get(provider.getMangaDirName(manga.ogTitle))
+            ?.chapterDirs
+        if (chapterDirs.isNullOrEmpty()) return emptyList()
+        return chapters
+            .filter { chapter -> provider.getValidChapterDirNames(chapter.name, chapter.scanlator).any { it in chapterDirs } }
+            .map { it.id }
+    }
+    // ANK <--
+
     private val rootDownloadsDirMutex = Mutex()
     private var rootDownloadsDir = RootDirectory(storageManager.getDownloadsDirectory())
 
@@ -135,6 +164,9 @@ class DownloadCache(
                         // ANK <--
                         rootDownloadsDir = diskCache
                         lastRenew = System.currentTimeMillis()
+                        // ANK -->
+                        indexBuilt = true
+                        // ANK <--
                     }
                 } catch (e: Throwable) {
                     logcat(LogPriority.ERROR, e) { "Failed to initialize from disk cache" }
@@ -513,6 +545,9 @@ class DownloadCache(
                     .awaitAll()
 
                 rootDownloadsDir = updatedRootDir
+                // ANK -->
+                indexBuilt = true
+                // ANK <--
             }
 
             _isInitializing.emit(false)

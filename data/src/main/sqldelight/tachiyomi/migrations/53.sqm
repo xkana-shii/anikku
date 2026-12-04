@@ -1,0 +1,11 @@
+-- ANK: queue for deleting downloads a persistent episode filter hides (Komi-kun #113)
+CREATE TABLE pending_download_deletion(
+    chapter_id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER NOT NULL,
+    first_hidden_at INTEGER NOT NULL,
+    chapter_url TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pending_download_deletion_first_hidden_at
+    ON pending_download_deletion (first_hidden_at);
+CREATE INDEX IF NOT EXISTS pending_download_deletion_manga_id
+    ON pending_download_deletion (manga_id);

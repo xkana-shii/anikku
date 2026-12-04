@@ -88,6 +88,7 @@ import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.coil.MangaCoverMetadata
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.download.DownloadCache
+import eu.kanade.tachiyomi.data.download.FilteredDownloadCleanupWorker
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
@@ -519,6 +520,16 @@ class MainActivity : BaseActivity() {
                         ).show()
                     }
                 }
+                // ANK --> Idempotent, and also what cancels the sweep when it is off
+                try {
+                    FilteredDownloadCleanupWorker.setupTask(
+                        context,
+                        context.appGraph.downloadPreferences.removeFilteredDownloads().get(),
+                    )
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e)
+                }
+                // ANK <--
                 try {
                     if (!BackupCreateJob.isPeriodicBackupScheduled(context)) {
                         BackupCreateJob.setupTask(context)
