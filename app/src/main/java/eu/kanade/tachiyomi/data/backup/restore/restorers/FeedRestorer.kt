@@ -32,20 +32,18 @@ class FeedRestorer(
                     (
                         backupFeed.savedSearch != null &&
                             currentFeeds.none { currentFeed ->
+                                // ANK: a source's saved search names are unique (TachiyomiSY 0a33d238fb)
                                 currentFeed.source == backupFeed.source &&
                                     currentFeed.global == backupFeed.global &&
-                                    currentFeed.name == backupFeed.savedSearch.name &&
-                                    currentFeed.query.orEmpty() == backupFeed.savedSearch.query &&
-                                    (currentFeed.filters_json ?: "[]") == backupFeed.savedSearch.filterList
+                                    currentFeed.name == backupFeed.savedSearch.name
                             }
                         )
             }.forEach { backupFeed ->
                 val savedSearchId = backupFeed.savedSearch?.let {
                     val existedSavedSearchId = currentSavedSearches.find { currentSavedSearch ->
+                        // ANK: the restored saved search of that name wins over the copy in the feed
                         currentSavedSearch.source == backupFeed.source &&
-                            currentSavedSearch.name == backupFeed.savedSearch.name &&
-                            currentSavedSearch.query.orEmpty() == backupFeed.savedSearch.query &&
-                            (currentSavedSearch.filters_json ?: "[]") == backupFeed.savedSearch.filterList
+                            currentSavedSearch.name == backupFeed.savedSearch.name
                     }?._id
 
                     existedSavedSearchId ?: handler.awaitOneExecutable(true) {

@@ -177,3 +177,32 @@ fun SavedSearchRenameDialog(
     )
 }
 // ANK <--
+
+// ANK -->
+@Composable
+fun SavedSearchUpdateDialog(
+    onDismissRequest: () -> Unit,
+    updateSavedSearch: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    updateSavedSearch()
+                    onDismissRequest()
+                },
+            ) {
+                Text(text = stringResource(MR.strings.action_ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
+        title = { Text(text = stringResource(AMR.strings.save_search_update)) },
+        text = { Text(text = stringResource(AMR.strings.save_search_update_message)) },
+    )
+}
+// ANK <--

@@ -671,6 +671,7 @@ open class BrowseSourceViewModel(
         // ANK -->
         data class RenameSavedSearch(val id: Long, val name: String) : Dialog
         data class AddSavedSearchToFeed(val id: Long, val name: String) : Dialog
+        data class UpdateSavedSearch(val id: Long) : Dialog
         // ANK <--
         // SY <--
     }
@@ -807,7 +808,12 @@ open class BrowseSourceViewModel(
     }
 
     /** Replaces the search's query and filters with the current ones. */
-    fun onSavedSearchUpdate(search: EXHSavedSearch, onToast: (StringResource) -> Unit) {
+    // Asks first: the update replaces the search's query and filters (TachiyomiSY 07abbcdf8)
+    fun onSavedSearchUpdate(search: EXHSavedSearch) {
+        mutableState.update { it.copy(dialog = Dialog.UpdateSavedSearch(search.id)) }
+    }
+
+    fun updateSavedSearch(savedSearchId: Long, onToast: (StringResource) -> Unit) {
         val source = source
         if (source !is CatalogueSource) return
         viewModelScope.launchNonCancellable {
@@ -821,7 +827,7 @@ open class BrowseSourceViewModel(
                 withUIContext { onToast(SYMR.strings.save_search_invalid) }
                 return@launchNonCancellable
             }
-            manageSavedSearches.update(search.id, query, filtersJson)
+            manageSavedSearches.update(savedSearchId, query, filtersJson)
         }
     }
 

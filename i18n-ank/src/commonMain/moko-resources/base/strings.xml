@@ -370,6 +370,7 @@ Use it when another device keeps undoing your changes.</string>
     <string name="save_search_add_to_feed">Add to feed</string>
     <string name="save_search_reorder">Reorder</string>
     <string name="save_search_reorder_done">Done</string>
+    <string name="save_search_update_message">This replaces the query and filters of the saved search with the current ones.</string>
     <string name="saved_searches_manage">Manage saved searches</string>
     <string name="saved_searches_manage_summary">Rename, reorder or delete the saved searches of every source</string>
     <string name="sync_parts_too_large">A part of the library is still larger than the server allows at 1024 parts. Raise syncMaxBodySizeMB on the server.</string>
