@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.animesource
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
+import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
+import eu.kanade.tachiyomi.animesource.model.TileInfo
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import io.kotest.matchers.collections.shouldContainAll
@@ -60,6 +62,11 @@ class ExtensionLibContractTest {
         http.hasMethod("getHosterList", SEpisode::class.java, Continuation::class.java) shouldBe true
         http.hasMethod("getVideoList", Hoster::class.java, Continuation::class.java) shouldBe true
         http.hasMethod("getSeasonList", SAnime::class.java, Continuation::class.java) shouldBe true
+        // Seek thumbnails (lib 17): yuzono's AniSource overrides both
+        http.hasMethod("getVideoThumbnails", Video::class.java, Continuation::class.java) shouldBe true
+        http.hasMethod("getImageTile", String::class.java, Continuation::class.java) shouldBe true
+        ThumbnailInfo::class.java.constructors.any { it.parameterCount == 2 } shouldBe true
+        TileInfo::class.java.constructors.any { it.parameterCount == 6 } shouldBe true
     }
 
     @Test

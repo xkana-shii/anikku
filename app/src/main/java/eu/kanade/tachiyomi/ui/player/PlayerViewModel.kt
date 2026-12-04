@@ -23,7 +23,10 @@
 package eu.kanade.tachiyomi.ui.player
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -45,8 +48,11 @@ import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.ChapterType
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SerializableHoster.Companion.toHosterList
+import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
+import eu.kanade.tachiyomi.animesource.model.TileInfo
 import eu.kanade.tachiyomi.animesource.model.TimeStamp
 import eu.kanade.tachiyomi.animesource.model.Video
+import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.data.database.models.Episode
 import eu.kanade.tachiyomi.data.database.models.toDomainEpisode
 import eu.kanade.tachiyomi.data.download.DownloadManager
@@ -234,6 +240,102 @@ class PlayerViewModel @JvmOverloads constructor(
 
     private val _currentSource = MutableStateFlow<AnimeSource?>(null)
     val currentSource = _currentSource.asStateFlow()
+
+    // ANK --> Seek preview thumbnails (Aniyomi #2343)
+    private val _seekPosition = MutableStateFlow(0f)
+    val seekPosition = _seekPosition.asStateFlow()
+
+    private val _isSeeking = MutableStateFlow(false)
+    val isSeeking = _isSeeking.asStateFlow()
+
+    private val _thumbnailImage = MutableStateFlow<ImageBitmap?>(null)
+    val thumbnailImage = _thumbnailImage.asStateFlow()
+
+    private val thumbnailInfo = MutableStateFlow<ThumbnailInfo?>(null)
+    private val thumbnailTileCache =
+        object : LinkedHashMap<Int, Bitmap>(4, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, Bitmap>?) = size > 3
+        }
+    private var thumbnailFetchJob: Job? = null
+    private var thumbnailLoadJob: Job? = null
+    private var lastThumbnailFetch = 0L
+
+    fun updateSeekPos(pos: Float) {
+        _seekPosition.update { _ -> pos }
+
+        val thumbInfo = thumbnailInfo.value ?: return
+        val info = thumbInfo.tileInfo.lastOrNull { it.timeMs <= pos * 1000L } ?: return
+        val tileBitmap = synchronized(thumbnailTileCache) { thumbnailTileCache[info.imageIndex] }
+        if (tileBitmap != null) {
+            createThumbnail(tileBitmap, info)
+            return
+        }
+        val now = System.currentTimeMillis()
+        if (now - lastThumbnailFetch < 2_000L) return
+        lastThumbnailFetch = now
+
+        thumbnailFetchJob?.cancel()
+        thumbnailFetchJob = viewModelScope.launchIO {
+            val source = currentSource.value as? AnimeHttpSource ?: return@launchIO
+            try {
+                val tileUrl = thumbInfo.imageTileUrls.getOrNull(info.imageIndex) ?: return@launchIO
+                val bitmap = source.getImageTile(tileUrl) ?: return@launchIO
+                synchronized(thumbnailTileCache) { thumbnailTileCache[info.imageIndex] = bitmap }
+                if (_isSeeking.value) createThumbnail(bitmap, info)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                logcat(LogPriority.ERROR, e) { "Failed to fetch thumbnail tiles" }
+            }
+        }
+    }
+
+    private fun createThumbnail(tileBitmap: Bitmap, tileInfo: TileInfo) {
+        val thumbnail = runCatching {
+            Bitmap.createBitmap(tileBitmap, tileInfo.x, tileInfo.y, tileInfo.width, tileInfo.height)
+        }.getOrNull() ?: return
+        _thumbnailImage.update { _ -> thumbnail.asImageBitmap() }
+    }
+
+    fun updateIsSeeking(value: Boolean) {
+        _isSeeking.update { _ -> value }
+        if (!value) {
+            _thumbnailImage.update { _ -> null }
+        }
+    }
+
+    private fun resetThumbnails() {
+        thumbnailLoadJob?.cancel()
+        thumbnailFetchJob?.cancel()
+        thumbnailInfo.update { _ -> null }
+        _thumbnailImage.update { _ -> null }
+        synchronized(thumbnailTileCache) { thumbnailTileCache.clear() }
+        lastThumbnailFetch = 0L
+    }
+
+    private fun loadThumbnails(video: Video, source: AnimeSource?) {
+        resetThumbnails()
+        if (source !is AnimeHttpSource) return
+        thumbnailLoadJob = viewModelScope.launchIO {
+            try {
+                val thumbInfo = source.getVideoThumbnails(video) ?: return@launchIO
+                thumbnailInfo.update { _ ->
+                    ThumbnailInfo(
+                        tileInfo = thumbInfo.tileInfo.sortedBy { it.timeMs },
+                        imageTileUrls = thumbInfo.imageTileUrls,
+                    )
+                }
+                // Preload the first two tile maps
+                thumbInfo.imageTileUrls.take(2).forEachIndexed { index, tileUrl ->
+                    val bitmap = source.getImageTile(tileUrl) ?: return@forEachIndexed
+                    synchronized(thumbnailTileCache) { thumbnailTileCache[index] = bitmap }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                logcat(LogPriority.ERROR, e) { "Failed to fetch thumbnails" }
+            }
+        }
+    }
+    // ANK <--
 
     private val _isEpisodeOnline = MutableStateFlow(false)
     val isEpisodeOnline = _isEpisodeOnline.asStateFlow()
@@ -1257,6 +1359,9 @@ class PlayerViewModel @JvmOverloads constructor(
         _hosterList.update { _ -> emptyList() }
         _hosterExpandedList.update { _ -> emptyList() }
         _selectedHosterVideoIndex.update { _ -> Pair(-1, -1) }
+        // ANK -->
+        resetThumbnails()
+        // ANK <--
     }
 
     fun changeEpisode(previous: Boolean, autoPlay: Boolean = false) {
@@ -1964,6 +2069,9 @@ class PlayerViewModel @JvmOverloads constructor(
 
         // ANK --> Playback resumed, so drop any postponed selection
         hasPendingVideoFallback.set(false)
+        // ANK <--
+        // ANK -->
+        loadThumbnails(resolvedVideo, source)
         // ANK <--
 
         eventChannel.send(Event.SetVideo(resolvedVideo))

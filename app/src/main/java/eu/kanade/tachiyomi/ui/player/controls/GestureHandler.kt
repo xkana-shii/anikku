@@ -199,8 +199,14 @@ fun GestureHandler(
                         startingX = it.x
                         wasPlayerAlreadyPause = paused ?: false
                         viewModel.pause()
+                        // ANK -->
+                        viewModel.updateIsSeeking(true)
+                        // ANK <--
                     },
                     onDragEnd = {
+                        // ANK -->
+                        viewModel.updateIsSeeking(false)
+                        // ANK <--
                         viewModel.gestureSeekAmount.update { null }
                         viewModel.hideSeekBar()
                         if (!wasPlayerAlreadyPause) viewModel.unpause()
@@ -216,6 +222,9 @@ fun GestureHandler(
                                     .coerceIn(0 - startingPosition, ((duration ?: 0) - startingPosition)),
                             )
                         }
+                        // ANK -->
+                        viewModel.updateSeekPos(it.coerceIn(0, (duration ?: 0)).toFloat())
+                        // ANK <--
                         viewModel.seekTo(it.coerceIn(0, (duration ?: 0)), preciseSeeking)
                     }
 

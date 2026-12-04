@@ -33,6 +33,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -80,6 +81,7 @@ import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
 import eu.kanade.tachiyomi.ui.player.controls.components.DoubleSpeedPlayerUpdate
 import eu.kanade.tachiyomi.ui.player.controls.components.SeekbarWithTimers
 import eu.kanade.tachiyomi.ui.player.controls.components.TextPlayerUpdate
+import eu.kanade.tachiyomi.ui.player.controls.components.ThumbnailPreview
 import eu.kanade.tachiyomi.ui.player.controls.components.VolumeSlider
 import eu.kanade.tachiyomi.ui.player.controls.components.panels.SubColorType
 import eu.kanade.tachiyomi.ui.player.controls.components.panels.SubtitlesBorderStyle
@@ -214,6 +216,9 @@ fun PlayerControls(
                     bottomRightControls, bottomLeftControls,
                     centerControls, seekbar, playerUpdates,
                 ) = createRefs()
+                // ANK -->
+                val thumbnail = createRef()
+                // ANK <--
 
                 val hasPreviousEpisode by viewModel.hasPreviousEpisode.collectAsState()
                 val hasNextEpisode by viewModel.hasNextEpisode.collectAsState()
@@ -436,15 +441,39 @@ fun PlayerControls(
                         readAheadValue = readAhead ?: 0f,
                         onValueChange = {
                             isSeeking = true
+                            // ANK -->
+                            viewModel.updateSeekPos(it)
+                            viewModel.updateIsSeeking(true)
+                            // ANK <--
                             viewModel.seekTo(it.roundToInt(), preciseSeeking)
                         },
-                        onValueChangeFinished = { isSeeking = false },
+                        onValueChangeFinished = {
+                            isSeeking = false
+                            // ANK -->
+                            viewModel.updateIsSeeking(false)
+                            // ANK <--
+                        },
                         timersInverted = Pair(false, invertDuration),
                         durationTimerOnCLick = { playerPreferences.invertDuration().set(!invertDuration) },
                         positionTimerOnClick = {},
                         chapters = chapters,
                     )
                 }
+                // ANK -->
+                val thumbnailImage by viewModel.thumbnailImage.collectAsState()
+                val seekPosition by viewModel.seekPosition.collectAsState()
+                val vmSeeking by viewModel.isSeeking.collectAsState()
+                ThumbnailPreview(
+                    visible = vmSeeking,
+                    image = thumbnailImage,
+                    positionS = seekPosition.toLong(),
+                    durationS = duration?.toLong() ?: 0L,
+                    chapters = chapters,
+                    modifier = Modifier.fillMaxWidth().constrainAs(thumbnail) {
+                        bottom.linkTo(seekbar.top, spacing.medium)
+                    },
+                )
+                // ANK <--
                 val mediaTitle by viewModel.mediaTitle.collectAsState()
                 val animeTitle by viewModel.animeTitle.collectAsState()
                 AnimatedVisibility(
