@@ -75,6 +75,10 @@ class PlayerPreferences(
     fun enablePip() = preferenceStore.getBoolean("pref_enable_pip", true)
     fun pipEpisodeToasts() = preferenceStore.getBoolean("pref_pip_episode_toasts", true)
     fun pipOnExit() = preferenceStore.getBoolean("pref_pip_on_exit", false)
+
+    // ANK -->
+    fun playInBackground() = preferenceStore.getBoolean("pref_play_in_background", false)
+    // ANK <--
     fun pipReplaceWithPrevious() = preferenceStore.getBoolean("pip_replace_with_previous", false)
 
     // External player

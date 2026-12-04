@@ -7,6 +7,9 @@
     <string name="pref_category_torrentserver">TorrentServer Preferences</string>
     <string name="pref_torrentserver_port">TorrentServer Port</string>
     <string name="torrentserver_is_running">Torrent Server is running</string>
+    <string name="pref_category_background_playback">Background playback</string>
+    <string name="pref_play_in_background">Play in background</string>
+    <string name="pref_play_in_background_summary">Keep playing when you leave the player or turn off the screen, with controls in a notification. Picture-in-picture takes priority when it starts on exit</string>
     <string name="http_server_name">HTTP server</string>
     <string name="http_server_is_running">HTTP server is running</string>
     <string name="http_server_start_failure">Couldn\'t start the extension\'s HTTP server</string>

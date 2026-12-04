@@ -51,6 +51,9 @@
         tools:ignore="ProtectedPermissions" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- ANK -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- ANK -->
 
     <application
         android:name=".App"
@@ -272,6 +275,10 @@
             />
 
         <!-- ANK -->
+        <service
+            android:name=".ui.player.PlayerBackgroundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <service
             android:name=".data.player.service.HttpServerService"
             android:exported="false"

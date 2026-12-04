@@ -98,6 +98,7 @@ import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -179,6 +180,11 @@ class PlayerActivity : BaseActivity() {
     }
 
     companion object {
+        // ANK -->
+        /** Set by the background playback notification: bring the player back without reloading. */
+        const val EXTRA_RETURN_FROM_BACKGROUND = "returnFromBackground"
+        // ANK <--
+
         fun newIntent(
             context: Context,
             animeId: Long?,
@@ -213,6 +219,10 @@ class PlayerActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+
+        // ANK -->
+        if (intent.getBooleanExtra(EXTRA_RETURN_FROM_BACKGROUND, false)) return
+        // ANK <--
 
         val animeId = intent.extras?.getLong("animeId") ?: -1
         val episodeId = intent.extras?.getLong("episodeId") ?: -1
@@ -276,6 +286,9 @@ class PlayerActivity : BaseActivity() {
         setupPlayerAudio()
         setupMediaSession()
         setupPlayerOrientation()
+        // ANK -->
+        setupBackgroundPlayback()
+        // ANK <--
 
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
             runOnUiThread {
@@ -411,6 +424,9 @@ class PlayerActivity : BaseActivity() {
         }
         audioFocusRequest = null
 
+        // ANK -->
+        PlayerBackgroundService.stop(this)
+        // ANK <--
         mediaSession?.let {
             it.isActive = false
             it.release()
@@ -455,6 +471,13 @@ class PlayerActivity : BaseActivity() {
             super.onPause()
             return
         }
+
+        // ANK --> Keep playing with a media notification instead of pausing
+        if (!isFinishing && startBackgroundPlayback()) {
+            super.onPause()
+            return
+        }
+        // ANK <--
 
         player.isExiting = true
         if (isFinishing) {
@@ -509,6 +532,9 @@ class PlayerActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
+        // ANK -->
+        PlayerBackgroundService.stop(this)
+        // ANK <--
         setPictureInPictureParams(createPipParams())
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.setFlags(
@@ -1053,6 +1079,44 @@ class PlayerActivity : BaseActivity() {
     }
 
     // ==== END MPVKT ====
+
+    // ANK -->
+    private fun backgroundPlaybackState() = PlayerBackgroundService.State(
+        title = viewModel.animeTitle.value,
+        subtitle = viewModel.mediaTitle.value,
+        paused = mpv.getPropertyBoolean("pause") ?: false,
+        session = mediaSession?.sessionToken,
+    )
+
+    /** Starts background playback when it is on and something plays; returns whether it did. */
+    private fun startBackgroundPlayback(): Boolean {
+        if (!playerPreferences.playInBackground().get()) return false
+        if (viewModel.paused != false || viewModel.currentVideo.value == null) return false
+        if (castManager.castState.value == CastManager.CastState.CONNECTED) return false
+        return PlayerBackgroundService.start(this, backgroundPlaybackState())
+    }
+
+    private fun setupBackgroundPlayback() {
+        PlayerBackgroundService.actions
+            .onEach { action ->
+                when (action) {
+                    PlayerBackgroundService.Action.PlayPause -> viewModel.pauseUnpause()
+                    PlayerBackgroundService.Action.Close -> {
+                        viewModel.pause()
+                        finishAndRemoveTask()
+                    }
+                }
+            }
+            .launchIn(lifecycleScope)
+        combine(
+            mpv.propFlow<Boolean>("pause"),
+            viewModel.animeTitle,
+            viewModel.mediaTitle,
+        ) { _, _, _ -> backgroundPlaybackState() }
+            .onEach { PlayerBackgroundService.update(it) }
+            .launchIn(lifecycleScope)
+    }
+    // ANK <--
 
     override fun onSaveInstanceState(outState: Bundle) {
         if (!isChangingConfigurations) {

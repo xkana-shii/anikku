@@ -95,6 +95,9 @@ object PlayerSettingsPlayerScreen : SearchableSettings {
             getDisplayGroup(playerPreferences = playerPreferences),
             getIntroSkipGroup(playerPreferences = playerPreferences),
             if (deviceSupportsPip) getPipGroup(playerPreferences = playerPreferences) else null,
+            // ANK -->
+            getBackgroundPlaybackGroup(playerPreferences = playerPreferences),
+            // ANK <--
             getExternalPlayerGroup(
                 playerPreferences = playerPreferences,
                 basePreferences = basePreferences,
@@ -343,6 +346,22 @@ object PlayerSettingsPlayerScreen : SearchableSettings {
             ),
         )
     }
+
+    // ANK -->
+    @Composable
+    private fun getBackgroundPlaybackGroup(playerPreferences: PlayerPreferences): Preference.PreferenceGroup {
+        return Preference.PreferenceGroup(
+            title = stringResource(AMR.strings.pref_category_background_playback),
+            preferenceItems = persistentListOf(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = playerPreferences.playInBackground(),
+                    title = stringResource(AMR.strings.pref_play_in_background),
+                    subtitle = stringResource(AMR.strings.pref_play_in_background_summary),
+                ),
+            ),
+        )
+    }
+    // ANK <--
 
     // enable or destabilizes the use of cast that enable or disable it either with switch
     @Composable

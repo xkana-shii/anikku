@@ -85,6 +85,12 @@ object Notifications {
      */
     const val CHANNEL_HTTP_SERVER = "http_server_channel"
     const val ID_HTTP_SERVER = -901
+
+    /**
+     * Notification channel and id used for playing on in the background
+     */
+    const val CHANNEL_PLAYER_BACKGROUND = "player_background_channel"
+    const val ID_PLAYER_BACKGROUND = -902
     // ANK <--
 
     // AM (DISCORD) -->
@@ -208,6 +214,10 @@ object Notifications {
                 // ANK -->
                 buildNotificationChannel(CHANNEL_HTTP_SERVER, IMPORTANCE_LOW) {
                     setName(context.stringResource(AMR.strings.http_server_name))
+                    setShowBadge(false)
+                },
+                buildNotificationChannel(CHANNEL_PLAYER_BACKGROUND, IMPORTANCE_LOW) {
+                    setName(context.stringResource(AMR.strings.pref_category_background_playback))
                     setShowBadge(false)
                 },
                 // ANK <--
