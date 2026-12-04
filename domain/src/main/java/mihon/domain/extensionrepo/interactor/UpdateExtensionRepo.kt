@@ -21,11 +21,18 @@ class UpdateExtensionRepo(
     }
 
     suspend fun await(repo: ExtensionRepo) {
-        val newRepo = service.fetchRepoDetails(repo.baseUrl) ?: return
+        // ANK: also moves a legacy repo to the store index it now points at (Mihon #3398, #3408)
+        val newRepo = service.refresh(repo) ?: return
         if (
             repo.signingKeyFingerprint.startsWith("NOFINGERPRINT") ||
             repo.signingKeyFingerprint == newRepo.signingKeyFingerprint
         ) {
+            // ANK -->
+            if (newRepo.baseUrl != repo.baseUrl) {
+                // The old url goes first, so its signing key does not clash with the moved store
+                repository.deleteRepo(repo.baseUrl)
+            }
+            // ANK <--
             repository.upsertRepo(newRepo)
         }
     }

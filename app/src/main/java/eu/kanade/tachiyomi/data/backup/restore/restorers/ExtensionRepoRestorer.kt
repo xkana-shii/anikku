@@ -35,6 +35,10 @@ class ExtensionRepoRestorer(
                     backupRepo.shortName,
                     backupRepo.website,
                     backupRepo.signingKeyFingerprint,
+                    // ANK: a store whose flag was lost is found again on the next refresh
+                    if (backupRepo.isLegacy == false) 0L else 1L,
+                    backupRepo.extensionListUrl,
+                    backupRepo.discord,
                 )
             }
         }

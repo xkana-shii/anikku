@@ -19,11 +19,17 @@ class CreateExtensionRepo(
     suspend fun await(indexUrl: String): Result {
         val formattedIndexUrl = indexUrl.toHttpUrlOrNull()
             ?.toString()
-            ?.takeIf { it.matches(repoRegex) }
+            // ANK: a store index can be any https url (Mihon #3349, Aniyomi #2375)
+            ?.takeIf { it.startsWith("https://") }
             ?: return Result.InvalidUrl
 
-        val baseUrl = formattedIndexUrl.removeSuffix("/index.min.json")
-        return service.fetchRepoDetails(baseUrl)?.let { insert(it) } ?: Result.InvalidUrl
+        // ANK -->
+        if (formattedIndexUrl.matches(repoRegex)) {
+            val baseUrl = formattedIndexUrl.removeSuffix("/index.min.json")
+            return service.fetchRepoDetails(baseUrl)?.let { insert(it) } ?: Result.InvalidUrl
+        }
+        return service.fetchStore(formattedIndexUrl)?.let { insert(it) } ?: Result.InvalidUrl
+        // ANK <--
     }
 
     private suspend fun insert(repo: ExtensionRepo): Result {
@@ -34,6 +40,11 @@ class CreateExtensionRepo(
                 repo.shortName,
                 repo.website,
                 repo.signingKeyFingerprint,
+                // ANK -->
+                repo.isLegacy,
+                repo.extensionListUrl,
+                repo.discord,
+                // ANK <--
             )
             Result.Success
         } catch (e: SaveExtensionRepoException) {

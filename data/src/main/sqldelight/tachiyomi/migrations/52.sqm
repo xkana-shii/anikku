@@ -1,0 +1,4 @@
+-- ANK: extension stores in the new index format (Mihon #3349, Aniyomi #2375)
+ALTER TABLE extension_repos ADD COLUMN is_legacy INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE extension_repos ADD COLUMN extension_list_url TEXT;
+ALTER TABLE extension_repos ADD COLUMN discord TEXT;

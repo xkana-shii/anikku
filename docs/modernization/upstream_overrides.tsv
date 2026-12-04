@@ -282,3 +282,4 @@ d694c7e4d4	Already present		Show anime action on download notifications
 43bcdc9bd0	Equivalent		Superseded by the native downloader	
 55fedef4ad	Equivalent		Superseded by the native downloader	
 e21beff4d3	Equivalent		Superseded by the native downloader	
+e7879d8219	Ported	72aaf66974	Follow-up to the shared-folder fix	Compile only

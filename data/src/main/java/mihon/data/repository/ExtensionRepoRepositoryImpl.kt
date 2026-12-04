@@ -41,9 +41,27 @@ class ExtensionRepoRepositoryImpl(
         shortName: String?,
         website: String,
         signingKeyFingerprint: String,
+        // ANK -->
+        isLegacy: Boolean,
+        extensionListUrl: String?,
+        discord: String?,
+        // ANK <--
     ) {
         try {
-            handler.await { extension_reposQueries.insert(baseUrl, name, shortName, website, signingKeyFingerprint) }
+            handler.await {
+                extension_reposQueries.insert(
+                    baseUrl,
+                    name,
+                    shortName,
+                    website,
+                    signingKeyFingerprint,
+                    // ANK -->
+                    isLegacy.toLong(),
+                    extensionListUrl,
+                    discord,
+                    // ANK <--
+                )
+            }
         } catch (ex: SQLException) {
             throw SaveExtensionRepoException(ex)
         }
@@ -55,9 +73,27 @@ class ExtensionRepoRepositoryImpl(
         shortName: String?,
         website: String,
         signingKeyFingerprint: String,
+        // ANK -->
+        isLegacy: Boolean,
+        extensionListUrl: String?,
+        discord: String?,
+        // ANK <--
     ) {
         try {
-            handler.await { extension_reposQueries.upsert(baseUrl, name, shortName, website, signingKeyFingerprint) }
+            handler.await {
+                extension_reposQueries.upsert(
+                    baseUrl,
+                    name,
+                    shortName,
+                    website,
+                    signingKeyFingerprint,
+                    // ANK -->
+                    isLegacy.toLong(),
+                    extensionListUrl,
+                    discord,
+                    // ANK <--
+                )
+            }
         } catch (ex: SQLException) {
             throw SaveExtensionRepoException(ex)
         }
@@ -71,6 +107,11 @@ class ExtensionRepoRepositoryImpl(
                 newRepo.shortName,
                 newRepo.website,
                 newRepo.signingKeyFingerprint,
+                // ANK -->
+                newRepo.isLegacy.toLong(),
+                newRepo.extensionListUrl,
+                newRepo.discord,
+                // ANK <--
             )
         }
     }
@@ -85,11 +126,25 @@ class ExtensionRepoRepositoryImpl(
         shortName: String?,
         website: String,
         signingKeyFingerprint: String,
+        // ANK -->
+        isLegacy: Long,
+        extensionListUrl: String?,
+        discord: String?,
+        // ANK <--
     ): ExtensionRepo = ExtensionRepo(
         baseUrl = baseUrl,
         name = name,
         shortName = shortName,
         website = website,
         signingKeyFingerprint = signingKeyFingerprint,
+        // ANK -->
+        isLegacy = isLegacy != 0L,
+        extensionListUrl = extensionListUrl,
+        discord = discord,
+        // ANK <--
     )
+
+    // ANK -->
+    private fun Boolean.toLong() = if (this) 1L else 0L
+    // ANK <--
 }

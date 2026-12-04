@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.parseAs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.serialization.Serializable
@@ -18,10 +19,14 @@ import logcat.LogPriority
 import mihon.domain.extensionrepo.interactor.GetExtensionRepo
 import mihon.domain.extensionrepo.interactor.UpdateExtensionRepo
 import mihon.domain.extensionrepo.model.ExtensionRepo
+import mihon.domain.extensionrepo.service.ExtensionRepoService
+import mihon.domain.extensionrepo.service.NetworkExtensionStore
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
 import java.time.Instant
 import kotlin.time.Duration.Companion.days
@@ -62,6 +67,9 @@ internal class ExtensionApi {
 
     private suspend fun getExtensions(extRepo: ExtensionRepo): List<Extension.Available> {
         val repoBaseUrl = extRepo.baseUrl
+        // ANK -->
+        if (!extRepo.isLegacy) return getStoreExtensions(extRepo)
+        // ANK <--
         return try {
             val response = networkService.client
                 .newCall(GET("$repoBaseUrl/index.min.json"))
@@ -162,8 +170,50 @@ internal class ExtensionApi {
     }
 
     fun getApkUrl(extension: Extension.Available): String {
+        // ANK: a store lists the apk's full url
+        if (extension.apkName.startsWith("https://")) return extension.apkName
         return "${extension.repoUrl}/apk/${extension.apkName}"
     }
+
+    // ANK --> Extension stores (Mihon #3349, #3472; Aniyomi #2375)
+    private suspend fun getStoreExtensions(store: ExtensionRepo): List<Extension.Available> {
+        return try {
+            Injekt.get<ExtensionRepoService>().fetchStoreExtensions(store).mapNotNull { it.toAvailable(store) }
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.ERROR, e) { "Failed to get extensions from ${store.baseUrl}" }
+            emptyList()
+        }
+    }
+
+    private fun NetworkExtensionStore.Extension.toAvailable(store: ExtensionRepo): Extension.Available? {
+        val libVersion = extensionLib.toDoubleOrNull() ?: return null
+        if (libVersion < ExtensionLoader.LIB_VERSION_MIN || libVersion > ExtensionLoader.LIB_VERSION_MAX) return null
+        val languages = sources.map { it.language }.toSet()
+        return Extension.Available(
+            name = name.substringAfter("Aniyomi: "),
+            pkgName = packageName,
+            versionName = versionName,
+            versionCode = versionCode,
+            libVersion = libVersion,
+            lang = languages.singleOrNull() ?: "all",
+            // Mixed stores hold some adult sources, which the old flag also marked
+            isNsfw = contentWarning == NetworkExtensionStore.ContentWarning.NSFW ||
+                contentWarning == NetworkExtensionStore.ContentWarning.MIXED,
+            isTorrent = isTorrent,
+            sources = sources.map {
+                Extension.Available.Source(id = it.id, lang = it.language, name = it.name, baseUrl = it.homeUrl)
+            },
+            apkName = resources.apkUrl,
+            iconUrl = resources.iconUrl,
+            repoUrl = store.baseUrl,
+            // KMK -->
+            signatureHash = store.signingKeyFingerprint,
+            repoName = store.shortName ?: store.name,
+            // KMK <--
+        )
+    }
+    // ANK <--
 
     private fun ExtensionJsonObject.extractLibVersion(): Double {
         return version.substringBeforeLast('.').toDouble()

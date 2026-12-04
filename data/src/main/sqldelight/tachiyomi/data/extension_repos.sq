@@ -3,7 +3,13 @@ CREATE TABLE extension_repos (
     name TEXT NOT NULL,
     short_name TEXT,
     website TEXT NOT NULL,
-    signing_key_fingerprint TEXT UNIQUE NOT NULL
+    signing_key_fingerprint TEXT UNIQUE NOT NULL,
+    -- ANK --> Extension stores (Mihon #3349, Aniyomi #2375): a store in the new index format keeps its
+    -- index url in base_url, and its extension list may live in a file of its own
+    is_legacy INTEGER NOT NULL DEFAULT 1,
+    extension_list_url TEXT,
+    discord TEXT
+    -- ANK <--
 );
 
 findOne:
@@ -25,31 +31,37 @@ SELECT COUNT(*)
 FROM extension_repos;
 
 insert:
-INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint)
-VALUES (:base_url, :name, :short_name, :website, :fingerprint);
+INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint, is_legacy, extension_list_url, discord)
+VALUES (:base_url, :name, :short_name, :website, :fingerprint, :is_legacy, :extension_list_url, :discord);
 
 upsert:
-INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint)
-VALUES (:base_url, :name, :short_name, :website, :fingerprint)
+INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint, is_legacy, extension_list_url, discord)
+VALUES (:base_url, :name, :short_name, :website, :fingerprint, :is_legacy, :extension_list_url, :discord)
 ON CONFLICT(base_url)
 DO UPDATE
 SET
     name = :name,
     short_name = :short_name,
     website =: website,
-    signing_key_fingerprint = :fingerprint
+    signing_key_fingerprint = :fingerprint,
+    is_legacy = :is_legacy,
+    extension_list_url = :extension_list_url,
+    discord = :discord
 WHERE base_url = base_url;
 
 replace:
-INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint)
-VALUES (:base_url, :name, :short_name, :website, :fingerprint)
+INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint, is_legacy, extension_list_url, discord)
+VALUES (:base_url, :name, :short_name, :website, :fingerprint, :is_legacy, :extension_list_url, :discord)
 ON CONFLICT(signing_key_fingerprint)
 DO UPDATE
 SET
     base_url = :base_url,
     name = :name,
     short_name = :short_name,
-    website =: website
+    website =: website,
+    is_legacy = :is_legacy,
+    extension_list_url = :extension_list_url,
+    discord = :discord
 WHERE signing_key_fingerprint = signing_key_fingerprint;
 
 delete:

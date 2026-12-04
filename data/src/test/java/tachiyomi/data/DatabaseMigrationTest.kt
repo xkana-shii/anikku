@@ -137,6 +137,32 @@ class DatabaseMigrationTest {
             }
         }
     }
+
+    @Test
+    fun `extension repos stay legacy repos after the store columns are added`() {
+        val database = copySnapshot(52)
+        connect(database).use { connection ->
+            connection.createStatement().use {
+                it.executeUpdate(
+                    "INSERT INTO extension_repos(base_url, name, short_name, website, signing_key_fingerprint) " +
+                        "VALUES ('https://example.org/repo', 'Repo', NULL, 'https://example.org', 'abc')",
+                )
+            }
+        }
+
+        migrated(database, 52)
+
+        connect(database).use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT base_url, is_legacy, extension_list_url FROM extension_repos").use { r ->
+                    r.next() shouldBe true
+                    r.getString(1) shouldBe "https://example.org/repo"
+                    r.getLong(2) shouldBe 1L
+                    r.getString(3) shouldBe null
+                }
+            }
+        }
+    }
     // ANK <--
 
     private fun seedLibrary(connection: Connection) {
@@ -293,7 +319,7 @@ class DatabaseMigrationTest {
     }
 
     private companion object {
-        val RELEASED_VERSIONS = listOf(46L, 47L, 48L, 49L, 50L, 51L).filter { it < Database.Schema.version }
+        val RELEASED_VERSIONS = listOf(46L, 47L, 48L, 49L, 50L, 51L, 52L).filter { it < Database.Schema.version }
         val SEEDED_TABLES = listOf("animes", "episodes", "categories", "animes_categories", "history", "anime_sync")
         const val SEED_ID = 100
 

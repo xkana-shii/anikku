@@ -1,11 +1,14 @@
 package mihon.domain.extensionrepo.service
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import mihon.domain.extensionrepo.model.ExtensionRepo
 
 @Serializable
 data class ExtensionRepoMetaDto(
     val meta: ExtensionRepoDto,
+    // ANK: a legacy repo that moved to the store format points at its new index (Mihon #3398)
+    @SerialName("index_v2") val indexV2: String? = null,
 )
 
 @Serializable

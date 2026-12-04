@@ -21,6 +21,11 @@ interface ExtensionRepoRepository {
         shortName: String?,
         website: String,
         signingKeyFingerprint: String,
+        // ANK -->
+        isLegacy: Boolean = true,
+        extensionListUrl: String? = null,
+        discord: String? = null,
+        // ANK <--
     )
 
     suspend fun upsertRepo(
@@ -29,6 +34,11 @@ interface ExtensionRepoRepository {
         shortName: String?,
         website: String,
         signingKeyFingerprint: String,
+        // ANK -->
+        isLegacy: Boolean = true,
+        extensionListUrl: String? = null,
+        discord: String? = null,
+        // ANK <--
     )
 
     suspend fun upsertRepo(repo: ExtensionRepo) {
@@ -38,6 +48,11 @@ interface ExtensionRepoRepository {
             shortName = repo.shortName,
             website = repo.website,
             signingKeyFingerprint = repo.signingKeyFingerprint,
+            // ANK -->
+            isLegacy = repo.isLegacy,
+            extensionListUrl = repo.extensionListUrl,
+            discord = repo.discord,
+            // ANK <--
         )
     }
 
