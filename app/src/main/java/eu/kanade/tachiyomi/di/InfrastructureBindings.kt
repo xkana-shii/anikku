@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
+import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.network.JavaScriptEngine
@@ -251,7 +252,7 @@ object InfrastructureBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideTrackerManager(): TrackerManager = TrackerManager()
+    fun provideTrackerManager(deps: TrackerDependencies): TrackerManager = TrackerManager(deps)
 
     @Provides
     @SingleIn(AppScope::class)

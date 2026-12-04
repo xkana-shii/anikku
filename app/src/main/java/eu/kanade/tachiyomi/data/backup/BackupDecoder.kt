@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.data.backup
 
-import android.content.Context
+import android.app.Application
 import android.net.Uri
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.LegacyBackup
@@ -13,13 +14,13 @@ import okio.gzip
 import okio.source
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.IOException
 
+// ANK: Metro
+@Inject
 class BackupDecoder(
-    private val context: Context,
-    private val parser: ProtoBuf = Injekt.get(),
+    private val context: Application,
+    private val parser: ProtoBuf,
 ) {
     // ANK -->
     /** The backup's sections and the header of each entry, without decoding the entries in full. */

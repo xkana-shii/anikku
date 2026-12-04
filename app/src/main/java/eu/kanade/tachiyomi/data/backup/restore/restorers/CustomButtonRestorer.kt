@@ -1,14 +1,15 @@
 package eu.kanade.tachiyomi.data.backup.restore.restorers
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.BackupCustomButtons
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.custombuttons.interactor.GetCustomButtons
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+// ANK: Metro
+@Inject
 class CustomButtonRestorer(
-    private val handler: DatabaseHandler = Injekt.get(),
-    private val getCustomButtons: GetCustomButtons = Injekt.get(),
+    private val handler: DatabaseHandler,
+    private val getCustomButtons: GetCustomButtons,
 ) {
     suspend operator fun invoke(
         backupCustomButtons: List<BackupCustomButtons>,

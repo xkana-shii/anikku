@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.BaseTracker
+import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.simkl.dto.SimklOAuth
@@ -12,11 +13,10 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.Json
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
-import uy.kohesive.injekt.injectLazy
 import java.util.concurrent.ConcurrentHashMap
 import tachiyomi.domain.track.model.Track as DomainTrack
 
-class Simkl(id: Long) : BaseTracker(id, "Simkl") {
+class Simkl(id: Long, deps: TrackerDependencies) : BaseTracker(id, "Simkl", deps) {
 
     companion object {
         const val WATCHING = 1L
@@ -31,11 +31,11 @@ class Simkl(id: Long) : BaseTracker(id, "Simkl") {
             .toImmutableList()
     }
 
-    private val json: Json by injectLazy()
+    private val json: Json get() = deps.json
 
     private val interceptor by lazy { SimklInterceptor(this) }
 
-    private val api by lazy { SimklApi(client, interceptor) }
+    private val api by lazy { SimklApi(client, interceptor, json) }
 
     /** Active session ids are re-discovered from Simkl after an app restart when needed. */
     private val activeRewatchIds = ConcurrentHashMap<Long, Long>()

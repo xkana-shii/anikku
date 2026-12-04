@@ -18,20 +18,23 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.track.interactor.InsertTrack
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import tachiyomi.domain.track.model.Track as DomainTrack
 
 abstract class BaseTracker(
     override val id: Long,
     override val name: String,
+    // ANK -->
+    val deps: TrackerDependencies,
+    // ANK <--
 ) : Tracker {
 
-    val trackPreferences: TrackPreferences by injectLazy()
-    val networkService: NetworkHelper by injectLazy()
-    private val addTracks: AddTracks by injectLazy()
-    private val insertTrack: InsertTrack by injectLazy()
+    // ANK -->
+    val trackPreferences: TrackPreferences get() = deps.trackPreferences
+    val networkService: NetworkHelper get() = deps.networkService
+    private val addTracks: AddTracks get() = deps.addTracks
+    private val insertTrack: InsertTrack get() = deps.insertTrack
+    // ANK <--
 
     override val client: OkHttpClient
         get() = networkService.client
@@ -83,7 +86,7 @@ abstract class BaseTracker(
             addTracks.bind(this, item, anime)
             // <-- AM
         } catch (e: Throwable) {
-            withUIContext { Injekt.get<Application>().toast(e.message) }
+            withUIContext { deps.application.toast(e.message) }
         }
     }
 
@@ -146,7 +149,7 @@ abstract class BaseTracker(
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to update remote track data id=$id" }
-            withUIContext { Injekt.get<Application>().toast(e.message) }
+            withUIContext { deps.application.toast(e.message) }
         }
     }
 }

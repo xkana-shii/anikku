@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.data.backup.create
 
-import android.content.Context
+import android.app.Application
 import android.net.Uri
 import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.backup.BackupFileValidator
@@ -41,39 +44,48 @@ import tachiyomi.domain.manga.interactor.GetMergedManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.util.Date
 import java.util.Locale
 
+// ANK: Metro
+@AssistedInject
 class BackupCreator(
-    private val context: Context,
-    private val isAutoBackup: Boolean,
+    private val context: Application,
+    @Assisted private val isAutoBackup: Boolean,
 
-    private val parser: ProtoBuf = Injekt.get(),
-    private val getFavorites: GetFavorites = Injekt.get(),
-    private val getLibraryManga: GetLibraryManga = Injekt.get(),
-    private val backupPreferences: BackupPreferences = Injekt.get(),
-    private val mangaRepository: MangaRepository = Injekt.get(),
+    private val parser: ProtoBuf,
+    private val getFavorites: GetFavorites,
+    private val getLibraryManga: GetLibraryManga,
+    private val backupPreferences: BackupPreferences,
+    private val mangaRepository: MangaRepository,
 
-    private val categoriesBackupCreator: CategoriesBackupCreator = CategoriesBackupCreator(),
-    private val mangaBackupCreator: MangaBackupCreator = MangaBackupCreator(),
-    private val preferenceBackupCreator: PreferenceBackupCreator = PreferenceBackupCreator(),
-    private val extensionRepoBackupCreator: ExtensionRepoBackupCreator = ExtensionRepoBackupCreator(),
-    private val customButtonBackupCreator: CustomButtonBackupCreator = CustomButtonBackupCreator(),
-    private val sourcesBackupCreator: SourcesBackupCreator = SourcesBackupCreator(),
-    private val extensionsBackupCreator: ExtensionsBackupCreator = ExtensionsBackupCreator(context),
+    private val categoriesBackupCreator: CategoriesBackupCreator,
+    private val mangaBackupCreator: MangaBackupCreator,
+    private val preferenceBackupCreator: PreferenceBackupCreator,
+    private val extensionRepoBackupCreator: ExtensionRepoBackupCreator,
+    private val customButtonBackupCreator: CustomButtonBackupCreator,
+    private val sourcesBackupCreator: SourcesBackupCreator,
+    private val extensionsBackupCreator: ExtensionsBackupCreator,
     // KMK -->
-    private val feedBackupCreator: FeedBackupCreator = FeedBackupCreator(),
+    private val feedBackupCreator: FeedBackupCreator,
     // KMK <--
     // SY -->
-    private val savedSearchBackupCreator: SavedSearchBackupCreator = SavedSearchBackupCreator(),
-    private val getMergedManga: GetMergedManga = Injekt.get(),
+    private val savedSearchBackupCreator: SavedSearchBackupCreator,
+    private val getMergedManga: GetMergedManga,
     // SY <--
+    // ANK -->
+    private val backupFileValidator: BackupFileValidator,
+    // ANK <--
 ) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(isAutoBackup: Boolean): BackupCreator
+    }
+    // ANK <--
 
     suspend fun backup(
         uri: Uri,
@@ -184,7 +196,7 @@ class BackupCreator(
             val fileUri = file.uri
 
             // Make sure it's a valid backup file
-            BackupFileValidator(context).validate(fileUri)
+            backupFileValidator.validate(fileUri)
 
             if (isAutoBackup) {
                 backupPreferences.lastAutoBackupTimestamp().set(Instant.now().toEpochMilli())

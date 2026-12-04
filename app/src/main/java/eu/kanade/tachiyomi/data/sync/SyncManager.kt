@@ -69,9 +69,9 @@ class SyncManager(
         ignoreUnknownKeys = true
     }
     // ANK <--
-    private val backupCreator: BackupCreator = BackupCreator(context, false)
+    private val backupCreator: BackupCreator = graph.backupCreatorFactory.create(false)
     private val notifier: SyncNotifier = SyncNotifier(context)
-    private val mangaRestorer: MangaRestorer = MangaRestorer(isSync = true)
+    private val mangaRestorer: MangaRestorer = graph.mangaRestorerFactory.create(true)
 
     enum class SyncService(val value: Int) {
         NONE(0),
@@ -355,7 +355,7 @@ class SyncManager(
 
         // Awaited, so a failed restore fails the sync instead of reporting success with nothing written
         val failures = try {
-            BackupRestorer(context, BackupNotifier(context), isSync = true, mangaRestorer = mangaRestorer)
+            graph.backupRestorerFactory.create(graph.backupNotifier, isSync = true, mangaRestorer = mangaRestorer)
                 .restoreSync(newSyncData, syncRestoreOptions(syncOptions))
         } catch (e: CancellationException) {
             throw e
@@ -638,7 +638,7 @@ class SyncManager(
             extensions = false,
             savedSearchesFeeds = false,
         )
-        val failures = BackupRestorer(context, BackupNotifier(context), isSync = true, mangaRestorer = MangaRestorer(isSync = true))
+        val failures = graph.backupRestorerFactory.create(graph.backupNotifier, isSync = true, mangaRestorer = null)
             .restoreSync(restore, options)
         if (failures != 0) {
             logcat(LogPriority.ERROR) { "Merging the protocol v1 library failed for $failures items; nothing was uploaded" }

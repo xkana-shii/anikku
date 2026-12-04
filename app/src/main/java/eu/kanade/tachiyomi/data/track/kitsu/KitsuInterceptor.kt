@@ -6,11 +6,10 @@ import eu.kanade.tachiyomi.data.track.kitsu.dto.isExpired
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.Response
-import uy.kohesive.injekt.injectLazy
 
 class KitsuInterceptor(private val kitsu: Kitsu) : Interceptor {
 
-    private val json: Json by injectLazy()
+    private val json: Json get() = kitsu.deps.json
 
     /**
      * OAuth object used for authenticated requests.

@@ -1,21 +1,30 @@
 package eu.kanade.tachiyomi.data.backup.restore.restorers
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.service.LibraryPreferences
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+// ANK: Metro
+@AssistedInject
 class CategoriesRestorer(
-    private val handler: DatabaseHandler = Injekt.get(),
-    private val getCategories: GetCategories = Injekt.get(),
-    private val libraryPreferences: LibraryPreferences = Injekt.get(),
+    private val handler: DatabaseHandler,
+    private val getCategories: GetCategories,
+    private val libraryPreferences: LibraryPreferences,
     // ANK -->
-    private val isSync: Boolean = false,
+    @Assisted private val isSync: Boolean,
     // ANK <--
 ) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(isSync: Boolean): CategoriesRestorer
+    }
+    // ANK <--
 
     suspend operator fun invoke(backupCategories: List<BackupCategory>) {
         if (backupCategories.isNotEmpty()) {

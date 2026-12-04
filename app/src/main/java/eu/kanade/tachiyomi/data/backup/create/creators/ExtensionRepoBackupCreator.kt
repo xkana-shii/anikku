@@ -1,13 +1,14 @@
 package eu.kanade.tachiyomi.data.backup.create.creators
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.BackupExtensionRepos
 import eu.kanade.tachiyomi.data.backup.models.backupExtensionReposMapper
 import mihon.domain.extensionrepo.interactor.GetExtensionRepo
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+// ANK: Metro
+@Inject
 class ExtensionRepoBackupCreator(
-    private val getExtensionRepos: GetExtensionRepo = Injekt.get(),
+    private val getExtensionRepos: GetExtensionRepo,
 ) {
 
     suspend operator fun invoke(): List<BackupExtensionRepos> {

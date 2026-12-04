@@ -1,13 +1,16 @@
 package eu.kanade.tachiyomi.data.backup.restore.restorers
 
-import android.content.Context
+import android.app.Application
 import android.content.Intent
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.BackupExtension
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import java.io.File
 
+// ANK: Metro
+@Inject
 class ExtensionsRestorer(
-    private val context: Context,
+    private val context: Application,
 ) {
 
     fun restoreExtensions(extensions: List<BackupExtension>) {

@@ -1,13 +1,14 @@
 package eu.kanade.tachiyomi.data.backup.create.creators
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.backupSavedSearchMapper
 import tachiyomi.data.DatabaseHandler
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+// ANK: Metro
+@Inject
 class SavedSearchBackupCreator(
-    private val handler: DatabaseHandler = Injekt.get(),
+    private val handler: DatabaseHandler,
 ) {
 
     suspend operator fun invoke(): List<BackupSavedSearch> {

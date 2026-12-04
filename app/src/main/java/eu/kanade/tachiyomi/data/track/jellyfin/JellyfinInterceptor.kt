@@ -6,13 +6,14 @@ import eu.kanade.tachiyomi.source.sourcePreferences
 import okhttp3.Interceptor
 import okhttp3.Response
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.injectLazy
 import java.io.IOException
 import java.security.MessageDigest
 
-class JellyfinInterceptor : Interceptor {
-
-    private val sourceManager: SourceManager by injectLazy()
+class JellyfinInterceptor(
+    // ANK -->
+    private val sourceManager: SourceManager,
+    // ANK <--
+) : Interceptor {
 
     private val apiKeys = mutableMapOf<String, String>()
 

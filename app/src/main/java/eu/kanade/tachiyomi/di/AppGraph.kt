@@ -142,6 +142,14 @@ interface AppGraph : DomainGraph, ViewModelFactories {
     val filteredDownloadCleanupService: eu.kanade.tachiyomi.data.download.FilteredDownloadCleanupService
     val downloadCache: DownloadCache
     val trackerManager: TrackerManager
+
+    // ANK -->
+    val backupNotifier: eu.kanade.tachiyomi.data.backup.BackupNotifier
+    val backupFileValidator: eu.kanade.tachiyomi.data.backup.BackupFileValidator
+    val backupCreatorFactory: eu.kanade.tachiyomi.data.backup.create.BackupCreator.Factory
+    val backupRestorerFactory: eu.kanade.tachiyomi.data.backup.restore.BackupRestorer.Factory
+    val mangaRestorerFactory: eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer.Factory
+    // ANK <--
     val delayedTrackingStore: DelayedTrackingStore
     val imageSaver: ImageSaver
     val localSourceFileSystem: LocalSourceFileSystem

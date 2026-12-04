@@ -22,7 +22,6 @@ import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tachiyomi.core.common.util.lang.withIOContext
-import uy.kohesive.injekt.injectLazy
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -31,9 +30,10 @@ class BangumiApi(
     private val trackId: Long,
     private val client: OkHttpClient,
     interceptor: BangumiInterceptor,
+    // ANK -->
+    private val json: Json,
+    // ANK <--
 ) {
-
-    private val json: Json by injectLazy()
 
     private val authClient = client.newBuilder().addInterceptor(interceptor).build()
 

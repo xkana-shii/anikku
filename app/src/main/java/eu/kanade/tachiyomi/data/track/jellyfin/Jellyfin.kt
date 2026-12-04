@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.BaseTracker
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
+import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.source.Source
@@ -17,7 +18,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.domain.manga.model.Manga as Anime
 import tachiyomi.domain.track.model.Track as DomainTrack
 
-class Jellyfin(id: Long) : BaseTracker(id, "Jellyfin"), EnhancedTracker {
+class Jellyfin(id: Long, deps: TrackerDependencies) : BaseTracker(id, "Jellyfin", deps), EnhancedTracker {
 
     companion object {
         const val UNSEEN = 1L
@@ -27,12 +28,12 @@ class Jellyfin(id: Long) : BaseTracker(id, "Jellyfin"), EnhancedTracker {
 
     override val client by lazy {
         networkService.client.newBuilder()
-            .addInterceptor(JellyfinInterceptor())
+            .addInterceptor(JellyfinInterceptor(deps.sourceManager))
             .dns(Dns.SYSTEM) // don't use DNS over HTTPS as it breaks IP addressing
             .build()
     }
 
-    val api by lazy { JellyfinApi(id, client) }
+    val api by lazy { JellyfinApi(id, client, deps.json) }
 
     override fun getLogo() = R.drawable.brand_jellyfin
 

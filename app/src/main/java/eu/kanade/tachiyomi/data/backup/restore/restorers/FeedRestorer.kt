@@ -1,13 +1,14 @@
 package eu.kanade.tachiyomi.data.backup.restore.restorers
 
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.BackupFeed
 import exh.util.nullIfBlank
 import tachiyomi.data.DatabaseHandler
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 
+// ANK: Metro
+@Inject
 class FeedRestorer(
-    private val handler: DatabaseHandler = Injekt.get(),
+    private val handler: DatabaseHandler,
 ) {
     suspend fun restoreFeeds(backupFeeds: List<BackupFeed>) {
         if (backupFeeds.isEmpty()) return

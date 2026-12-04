@@ -1,17 +1,20 @@
 package eu.kanade.tachiyomi.data.backup
 
-import android.content.Context
 import android.net.Uri
+import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+// ANK: Metro
+@Inject
 class BackupFileValidator(
-    private val context: Context,
+    // ANK -->
+    private val backupDecoder: BackupDecoder,
+    // ANK <--
 
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val trackerManager: TrackerManager = Injekt.get(),
+    private val sourceManager: SourceManager,
+    private val trackerManager: TrackerManager,
 ) {
 
     /**
@@ -22,7 +25,7 @@ class BackupFileValidator(
     fun validate(uri: Uri): Results {
         // ANK: only the sources and the entries' trackers are needed, so entries are not decoded in full
         val index = try {
-            BackupDecoder(context).index(uri)
+            backupDecoder.index(uri)
         } catch (e: Exception) {
             throw IllegalStateException(e)
         }

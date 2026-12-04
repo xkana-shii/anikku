@@ -7,11 +7,10 @@ import kotlinx.serialization.json.Json
 import okhttp3.FormBody
 import okhttp3.Interceptor
 import okhttp3.Response
-import uy.kohesive.injekt.injectLazy
 
 class BangumiInterceptor(private val bangumi: Bangumi) : Interceptor {
 
-    private val json: Json by injectLazy()
+    private val json: Json get() = bangumi.deps.json
 
     /**
      * OAuth object used for authenticated requests.

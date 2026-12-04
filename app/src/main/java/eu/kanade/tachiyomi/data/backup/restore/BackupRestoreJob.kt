@@ -37,7 +37,7 @@ class BackupRestoreJob(private val context: Context, workerParams: WorkerParamet
     }
     // ANK <--
 
-    private val notifier = BackupNotifier(context)
+    private val notifier = context.appGraph.backupNotifier
 
     // KMK -->
     // ANK -->
@@ -62,7 +62,7 @@ class BackupRestoreJob(private val context: Context, workerParams: WorkerParamet
         setForegroundSafely()
 
         return try {
-            BackupRestorer(context, notifier, isSync).restore(uri, options)
+            context.appGraph.backupRestorerFactory.create(notifier, isSync, null).restore(uri, options)
             context.appGraph.webhookNotifier.notify(WebhookEvent.BACKUP_RESTORED)
             Result.success()
         } catch (e: Exception) {

@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit
 class BackupCreateJob(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
-    private val notifier = BackupNotifier(context)
+    private val notifier = context.appGraph.backupNotifier
 
     override suspend fun doWork(): Result {
         val isAutoBackup = inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)
@@ -59,7 +59,7 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
                 includeUncategorized = inputData.getBoolean(INCLUDE_UNCATEGORIZED_KEY, true),
                 enabled = inputData.getBoolean(FILTER_LIBRARY_ENTRIES_KEY, false),
             )
-            val location = BackupCreator(context, isAutoBackup).backup(uri, options, entryFilter)
+            val location = context.appGraph.backupCreatorFactory.create(isAutoBackup).backup(uri, options, entryFilter)
             if (!isAutoBackup) {
                 notifier.showBackupComplete(UniFile.fromUri(context, location.toUri())!!)
             }

@@ -1,7 +1,10 @@
 package eu.kanade.tachiyomi.data.backup.restore
 
-import android.content.Context
+import android.app.Application
 import android.net.Uri
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.tachiyomi.data.backup.BackupDecoder
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.backup.BackupStream
@@ -50,24 +53,40 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
+// ANK: Metro
+@AssistedInject
 class BackupRestorer(
-    private val context: Context,
-    private val notifier: BackupNotifier,
-    private val isSync: Boolean,
+    @Assisted private val notifier: BackupNotifier,
+    @Assisted private val isSync: Boolean,
+    // ANK: a sync shares its restorer, which remembers what it restored
+    @Assisted mangaRestorer: MangaRestorer?,
+    private val context: Application,
 
-    private val categoriesRestorer: CategoriesRestorer = CategoriesRestorer(/* ANK --> */ isSync = isSync /* ANK <-- */),
-    private val preferenceRestorer: PreferenceRestorer = PreferenceRestorer(context),
-    private val extensionRepoRestorer: ExtensionRepoRestorer = ExtensionRepoRestorer(),
-    private val customButtonRestorer: CustomButtonRestorer = CustomButtonRestorer(),
-    private val mangaRestorer: MangaRestorer = MangaRestorer(isSync),
-    private val extensionsRestorer: ExtensionsRestorer = ExtensionsRestorer(context),
+    categoriesRestorerFactory: CategoriesRestorer.Factory,
+    private val preferenceRestorer: PreferenceRestorer,
+    private val extensionRepoRestorer: ExtensionRepoRestorer,
+    private val customButtonRestorer: CustomButtonRestorer,
+    mangaRestorerFactory: MangaRestorer.Factory,
+    private val extensionsRestorer: ExtensionsRestorer,
     // SY -->
-    private val savedSearchRestorer: SavedSearchRestorer = SavedSearchRestorer(),
+    private val savedSearchRestorer: SavedSearchRestorer,
     // SY <--
     // KMK -->
-    private val feedRestorer: FeedRestorer = FeedRestorer(),
+    private val feedRestorer: FeedRestorer,
     // KMK <--
+    // ANK -->
+    private val backupDecoder: BackupDecoder,
+    // ANK <--
 ) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(notifier: BackupNotifier, isSync: Boolean, mangaRestorer: MangaRestorer?): BackupRestorer
+    }
+
+    private val categoriesRestorer = categoriesRestorerFactory.create(isSync)
+    private val mangaRestorer = mangaRestorer ?: mangaRestorerFactory.create(isSync)
+    // ANK <--
 
     private var restoreAmount = 0
     private val restoreProgress = AtomicInteger(0)
@@ -116,7 +135,7 @@ class BackupRestorer(
         // ANK -->
         // Streamed: a first pass reads every section but the entries, and only a header of each entry;
         // the entries are then decoded one at a time, so the library is never in memory as a whole
-        val decoder = BackupDecoder(context)
+        val decoder = backupDecoder
         val index = decoder.index(uri)
         restoreBackup(index.rest, options, StreamedEntries(decoder, uri, index.entries))
     }

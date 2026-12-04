@@ -9,7 +9,8 @@ import eu.kanade.tachiyomi.data.track.shikimori.Shikimori
 import eu.kanade.tachiyomi.data.track.simkl.Simkl
 import kotlinx.coroutines.flow.combine
 
-class TrackerManager {
+// ANK: trackers get their dependencies from the graph
+class TrackerManager(deps: TrackerDependencies) {
 
     companion object {
         const val MYANIMELIST = 1L
@@ -21,13 +22,13 @@ class TrackerManager {
         const val JELLYFIN = 102L
     }
 
-    val myAnimeList = MyAnimeList(MYANIMELIST)
-    val aniList = Anilist(ANILIST)
-    val kitsu = Kitsu(KITSU)
-    val shikimori = Shikimori(SHIKIMORI)
-    val bangumi = Bangumi(BANGUMI)
-    val simkl = Simkl(SIMKL)
-    private val jellyfin = Jellyfin(JELLYFIN)
+    val myAnimeList = MyAnimeList(MYANIMELIST, deps)
+    val aniList = Anilist(ANILIST, deps)
+    val kitsu = Kitsu(KITSU, deps)
+    val shikimori = Shikimori(SHIKIMORI, deps)
+    val bangumi = Bangumi(BANGUMI, deps)
+    val simkl = Simkl(SIMKL, deps)
+    private val jellyfin = Jellyfin(JELLYFIN, deps)
 
     val trackers: List<BaseTracker> = listOf(
         myAnimeList,
