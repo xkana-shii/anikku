@@ -418,6 +418,16 @@ class Downloader(
         }
 
         val episodeDirname = provider.getChapterDirName(download.episode.name, download.episode.scanlator)
+
+        // ANK --> Stopped after the download moved into place but before it was indexed: it is finished
+        // on disk though still queued, and downloading it again would save a second copy (Mihon 611578313e)
+        if (animeDir.findFile(episodeDirname) != null) {
+            animeDir.findFile(episodeDirname + TMP_DIR_SUFFIX)?.delete()
+            cache.addChapter(episodeDirname, animeDir, download.anime)
+            download.status = Download.State.DOWNLOADED
+            return
+        }
+        // ANK <--
         val tmpDir = animeDir.createDirectory(episodeDirname + TMP_DIR_SUFFIX)!!
 
         try {

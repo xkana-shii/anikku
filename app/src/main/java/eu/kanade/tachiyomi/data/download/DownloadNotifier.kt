@@ -40,13 +40,13 @@ internal class DownloadNotifier(private val context: Context) {
         }
     }
 
-    private val errorNotificationBuilder by lazy {
+    // ANK: a new builder for each error, so one never keeps the time, text or timeout of the last (Mihon f82a7a68f4)
+    private fun errorNotificationBuilder() =
         context.notificationBuilder(Notifications.CHANNEL_DOWNLOADER_ERROR) {
             setColor(ContextCompat.getColor(context, R.color.ic_launcher))
             setLargeIcon(context.notificationLargeIcon() /* ANK */)
             setAutoCancel(false)
         }
-    }
 
     /**
      * Status of download. Used for correct notification icon.
@@ -85,6 +85,8 @@ internal class DownloadNotifier(private val context: Context) {
      *
      * @param download download object containing download information.
      */
+    // ANK: downloads of several sources report progress at once, and they share the builder (Mihon 730e43fd14)
+    @Synchronized
     fun onProgressChange(download: Download) {
         with(progressNotificationBuilder) {
             if (!isDownloading) {
@@ -190,7 +192,7 @@ internal class DownloadNotifier(private val context: Context) {
      * Only works on Android 8+.
      */
     fun onWarning(reason: String, timeout: Long? = null, contentIntent: PendingIntent? = null, mangaId: Long? = null) {
-        with(errorNotificationBuilder) {
+        with(errorNotificationBuilder()) {
             setContentTitle(context.stringResource(MR.strings.download_notifier_downloader_title))
             setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             setSmallIcon(R.drawable.ic_warning_white_24dp)
@@ -225,7 +227,7 @@ internal class DownloadNotifier(private val context: Context) {
      */
     fun onError(error: String? = null, chapter: String? = null, mangaTitle: String? = null, mangaId: Long? = null) {
         // Create notification
-        with(errorNotificationBuilder) {
+        with(errorNotificationBuilder()) {
             setContentTitle(
                 mangaTitle?.plus(": $chapter") ?: context.stringResource(MR.strings.download_notifier_downloader_title),
             )
