@@ -115,3 +115,12 @@ time) land in 5.3 together with the merge code that depends on them.
   status events keep 30 s.
 - Not done: restoring each part as it arrives. Answers are combined and restored once, as before, because season
   links can point across parts; the upload is still encoded once per run.
+- TachiyomiSY #1708 taken: the safety-net full sync runs weekly instead of daily. #1709 was already equivalent
+  (nothing is committed after a failed restore and a full sync is requested). #1707 (one retrying client) is
+  covered for merges by the per-request retry; deletions stay queued on failure, so they need no retry.
+- Google Drive and WebDAV (Komi-kun #43): the merge keeps the remote copy of every section this device does
+  not sync (entries, categories, app and source settings, repositories, saved searches and feeds), and Drive
+  always merges instead of overwriting when this device wrote last. Neither backend has a tombstone list;
+  Komi-kun has none either, so deletions there stay last-writer-wins as before.
+- Komi-kun #43's restore-side items (un-favouriting only on a newer favourite time, per-field track merge,
+  episode version checks) still need comparing with `MangaRestorer` and are not yet verified.

@@ -73,32 +73,50 @@ abstract class SyncService(
      * @return The JSON string containing the merged sync data.
      */
     protected fun mergeSyncData(localSyncData: SyncData, remoteSyncData: SyncData): SyncData {
-        val mergedCategoriesList =
-            mergeCategoriesLists(localSyncData.backup?.backupCategories, remoteSyncData.backup?.backupCategories)
+        // ANK -->
+        // Komi-kun #43: a section this device does not sync is absent from its backup, so merging it would
+        // drop the remote copy on upload (a WebDAV or Drive wipe). The remote copy is kept as it is.
+        val settings = syncPreferences.getSyncSettings()
+        val remote = remoteSyncData.backup
+        val mergedCategoriesList = if (!settings.categories) {
+            remote?.backupCategories.orEmpty()
+        } else {
+            mergeCategoriesLists(localSyncData.backup?.backupCategories, remote?.backupCategories)
+        }
 
-        val mergedMangaList = mergeMangaLists(
-            localSyncData.backup?.backupManga,
-            remoteSyncData.backup?.backupManga,
-            localSyncData.backup?.backupCategories ?: emptyList(),
-            remoteSyncData.backup?.backupCategories ?: emptyList(),
-            mergedCategoriesList,
-        )
+        val mergedMangaList = if (!settings.libraryEntries) {
+            remote?.backupManga.orEmpty()
+        } else {
+            mergeMangaLists(
+                localSyncData.backup?.backupManga,
+                remote?.backupManga,
+                localSyncData.backup?.backupCategories ?: emptyList(),
+                remote?.backupCategories ?: emptyList(),
+                mergedCategoriesList,
+            )
+        }
 
         val mergedSourcesList =
-            mergeSourcesLists(localSyncData.backup?.backupSources, remoteSyncData.backup?.backupSources)
-        val mergedPreferencesList =
-            mergePreferencesLists(localSyncData.backup?.backupPreferences, remoteSyncData.backup?.backupPreferences)
-        val mergedSourcePreferencesList = mergeSourcePreferencesLists(
-            localSyncData.backup?.backupSourcePreferences,
-            remoteSyncData.backup?.backupSourcePreferences,
-        )
+            mergeSourcesLists(localSyncData.backup?.backupSources, remote?.backupSources)
+        val mergedPreferencesList = if (!settings.appSettings) {
+            remote?.backupPreferences.orEmpty()
+        } else {
+            mergePreferencesLists(localSyncData.backup?.backupPreferences, remote?.backupPreferences)
+        }
+        val mergedSourcePreferencesList = if (!settings.sourceSettings) {
+            remote?.backupSourcePreferences.orEmpty()
+        } else {
+            mergeSourcePreferencesLists(localSyncData.backup?.backupSourcePreferences, remote?.backupSourcePreferences)
+        }
 
         // SY -->
-        val mergedSavedSearchesList = mergeSavedSearchesLists(
-            localSyncData.backup?.backupSavedSearches,
-            remoteSyncData.backup?.backupSavedSearches,
-        )
+        val mergedSavedSearchesList = if (!settings.savedSearchesFeeds) {
+            remote?.backupSavedSearches.orEmpty()
+        } else {
+            mergeSavedSearchesLists(localSyncData.backup?.backupSavedSearches, remote?.backupSavedSearches)
+        }
         // SY <--
+        // ANK <--
 
         // Create the merged Backup object
         val mergedBackup = Backup(
@@ -109,12 +127,18 @@ abstract class SyncService(
             backupSourcePreferences = mergedSourcePreferencesList,
             // ANK -->
             // Repositories and feeds were left out of the merge, so the next upload removed them remotely
-            backupExtensionRepo = (
-                localSyncData.backup?.backupExtensionRepo.orEmpty() +
-                    remoteSyncData.backup?.backupExtensionRepo.orEmpty()
-                ).distinctBy { it.baseUrl },
-            backupFeeds = (remoteSyncData.backup?.backupFeeds.orEmpty() + localSyncData.backup?.backupFeeds.orEmpty())
-                .distinctBy { Triple(it.source, it.global, it.savedSearch?.name) },
+            backupExtensionRepo = if (!settings.extensionRepoSettings) {
+                remote?.backupExtensionRepo.orEmpty()
+            } else {
+                (localSyncData.backup?.backupExtensionRepo.orEmpty() + remote?.backupExtensionRepo.orEmpty())
+                    .distinctBy { it.baseUrl }
+            },
+            backupFeeds = if (!settings.savedSearchesFeeds) {
+                remote?.backupFeeds.orEmpty()
+            } else {
+                (remote?.backupFeeds.orEmpty() + localSyncData.backup?.backupFeeds.orEmpty())
+                    .distinctBy { Triple(it.source, it.global, it.savedSearch?.name) }
+            },
             // ANK <--
 
             // SY -->

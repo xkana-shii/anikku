@@ -46,7 +46,7 @@ import tachiyomi.domain.sync.SyncRepository
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
 import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.days
 
 class SyncYomiSyncService(
     context: Context,
@@ -138,7 +138,7 @@ class SyncYomiSyncService(
 
     /**
      * A full library is needed on the first v2 sync, when the server or a failed restore asks for it,
-     * and once a day as a safety net. Protocol v1 always uploads everything.
+     * and once a week as a safety net. Protocol v1 always uploads everything.
      */
     override suspend fun needsFullSync(): Boolean {
         if (!syncPreferences.isV2Confirmed() || !supportsV2()) return true
@@ -556,7 +556,8 @@ class SyncYomiSyncService(
         private const val SYNC_TIMEOUT_SECONDS = 10 * 60L
         private const val MERGE_ATTEMPTS = 3
         private const val RETRY_BASE_MS = 2_000L
-        private val FULL_SYNC_INTERVAL_MS = 24.hours.inWholeMilliseconds
+        // TachiyomiSY #1708: a week, since a full sync of a large library is costly and deltas carry the rest
+        private val FULL_SYNC_INTERVAL_MS = 7.days.inWholeMilliseconds
 
         /** Deletions per request: "clear all history" can queue a whole library. */
         internal const val DELETION_BATCH = 500
