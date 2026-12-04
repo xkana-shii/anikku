@@ -104,7 +104,11 @@ class WebDavSyncService(
     // ANK -->
     override suspend fun doSync(syncData: SyncData, full: Boolean): SyncResult {
         val remote = syncFile(syncData)
-        return SyncResult(backup = remote, ownBackup = remote === syncData.backup)
+        return SyncResult(
+            backup = remote,
+            ownBackup = remote === syncData.backup,
+            deletions = if (remote === syncData.backup) emptyList() else mergeDeletions,
+        )
     }
     // ANK <--
 

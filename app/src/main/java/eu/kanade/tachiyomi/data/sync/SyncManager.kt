@@ -485,6 +485,7 @@ class SyncManager(
         syncPreferences.fullSyncRequested().set(run.fullRequested)
         syncPreferences.lastFullSync().set(System.currentTimeMillis())
         syncPreferences.lastSyncTimestamp().set(Date().time)
+        syncPreferences.lastSyncedService().set(syncPreferences.syncService().get()) // ANK
         // Changes made while the run went on are newer than its start and go with the next delta
         syncPreferences.lastPushedAt().set(run.startedAt)
         syncPreferences.fullSyncRun().delete()
@@ -603,6 +604,7 @@ class SyncManager(
         syncPreferences.fullSyncRequested().set(result.fullSyncRequested)
         if (full && result.protocolV2) syncPreferences.lastFullSync().set(System.currentTimeMillis())
         syncPreferences.lastSyncTimestamp().set(Date().time)
+        syncPreferences.lastSyncedService().set(syncPreferences.syncService().get()) // ANK
         // everything modified before this instant reached the server; the next delta starts here
         syncPreferences.lastPushedAt().set(syncStart)
         if (forcePushCompleted) syncPreferences.forcePushPending().set(false)

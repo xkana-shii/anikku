@@ -10,12 +10,15 @@ import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.sync.animeSyncKey
+import eu.kanade.tachiyomi.data.sync.episodeSyncKey
 import eu.kanade.tachiyomi.data.sync.syncyomi.BackupDeletedItem
 import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import logcat.logcat
+import tachiyomi.domain.sync.SyncKind
 
 @Serializable
 data class SyncData(
@@ -72,8 +75,24 @@ abstract class SyncService(
      * @param remoteSyncData The SData containing the remote sync data.
      * @return The JSON string containing the merged sync data.
      */
+    // ANK -->
+    // Epoch seconds of the last sync through this same service, or 0 when there is none: a sync through
+    // another service says nothing about what this remote file has seen
+    // The local entries and episodes the last mergeSyncData dropped because the remote had deleted them, as
+    // deletions SyncManager applies like a SyncYomi server's, so the deletion reaches this device too
+    protected var mergeDeletions: List<BackupDeletedItem> = emptyList()
+        private set
+
+    private fun tombstoneSince(): Long {
+        val service = syncPreferences.syncService().get()
+        if (syncPreferences.lastSyncedService().get() != service) return 0L
+        return syncPreferences.lastSyncTimestamp().get() / 1000
+    }
+    // ANK <--
+
     protected fun mergeSyncData(localSyncData: SyncData, remoteSyncData: SyncData): SyncData {
         // ANK -->
+        mergeDeletions = emptyList()
         // Komi-kun #43: a section this device does not sync is absent from its backup, so merging it would
         // drop the remote copy on upload (a WebDAV or Drive wipe). The remote copy is kept as it is.
         val settings = syncPreferences.getSyncSettings()
@@ -205,14 +224,30 @@ abstract class SyncService(
             "Starting merge. Local list size: ${localMangaListSafe.size}, Remote list size: ${remoteMangaListSafe.size}"
         }
 
+        // ANK -->
+        // Timestamp tombstones (TachiyomiSY, Komi-kun #43): an entry on one side only, unchanged since the
+        // last sync, was deleted on the other side, so it is dropped instead of coming back.
+        val since = tombstoneSince()
+        val syncingEpisodes = syncPreferences.getSyncSettings().episodes
+        val dropped = mutableListOf<BackupDeletedItem>()
+        // ANK <--
+
         val mergedList = (localMangaMap.keys + remoteMangaMap.keys).distinct().mapNotNull { compositeKey ->
             val local = localMangaMap[compositeKey]
             val remote = remoteMangaMap[compositeKey]
 
             // New version comparison logic
             when {
-                local != null && remote == null -> updateCategories(local, localCategoriesMapByOrder)
-                local == null && remote != null -> updateCategories(remote, remoteCategoriesMapByOrder)
+                // ANK -->
+                local != null && remote == null -> if (isKept(local.lastModifiedAt, since)) {
+                    updateCategories(local, localCategoriesMapByOrder)
+                } else {
+                    dropped += BackupDeletedItem(SyncKind.ANIME, animeSyncKey(local.source, local.url), at = since)
+                    null
+                }
+                local == null && remote != null ->
+                    remote.takeIf { isKept(it.lastModifiedAt, since) }?.let { updateCategories(it, remoteCategoriesMapByOrder) }
+                // ANK <--
                 local != null && remote != null -> {
                     // Compare versions to decide which manga to keep
                     // ANK: an equal version goes to the newer change, as the SyncYomi server decides
@@ -223,7 +258,7 @@ abstract class SyncService(
                             "Keeping local version of ${local.title} with merged episodes."
                         }
                         updateCategories(
-                            local.copy(episodes = mergeChapters(local.episodes, remote.episodes)),
+                            local.copy(episodes = mergeChapters(local.episodes, remote.episodes, since, syncingEpisodes) { dropped += episodeDeletion(local, it, since) }),
                             localCategoriesMapByOrder,
                         )
                     } else {
@@ -231,7 +266,7 @@ abstract class SyncService(
                             "Keeping remote version of ${remote.title} with merged episodes."
                         }
                         updateCategories(
-                            remote.copy(episodes = mergeChapters(local.episodes, remote.episodes)),
+                            remote.copy(episodes = mergeChapters(local.episodes, remote.episodes, since, syncingEpisodes) { dropped += episodeDeletion(local, it, since) }),
                             remoteCategoriesMapByOrder,
                         )
                     }
@@ -239,6 +274,9 @@ abstract class SyncService(
                 else -> null // No manga found for key
             }
         }
+
+        // ANK
+        mergeDeletions = dropped
 
         // Counting favorites and non-favorites
         val (favorites, nonFavorites) = mergedList.partition { it.favorite }
@@ -271,8 +309,15 @@ abstract class SyncService(
     private fun mergeChapters(
         localChapters: List<BackupChapter>,
         remoteChapters: List<BackupChapter>,
+        // ANK -->
+        since: Long,
+        syncingEpisodes: Boolean,
+        onLocalDropped: (BackupChapter) -> Unit,
+        // ANK <--
     ): List<BackupChapter> {
         val logTag = "MergeChapters"
+        // ANK: episodes this device does not sync stay as the remote has them
+        if (!syncingEpisodes) return remoteChapters
 
         // ANK: an episode is its URL; a renamed or renumbered episode is the same one (Komi-kun)
         fun chapterCompositeKey(chapter: BackupChapter): String {
@@ -297,14 +342,14 @@ abstract class SyncService(
             }
 
             when {
-                localChapter != null && remoteChapter == null -> {
-                    logcat(LogPriority.DEBUG, logTag) { "Keeping local episode: ${localChapter.name}." }
+                // ANK: an episode on one side only, unchanged since the last sync, was removed on the other
+                localChapter != null && remoteChapter == null -> if (isKept(localChapter.lastModifiedAt, since)) {
                     localChapter
+                } else {
+                    onLocalDropped(localChapter)
+                    null
                 }
-                localChapter == null && remoteChapter != null -> {
-                    logcat(LogPriority.DEBUG, logTag) { "Taking remote episode: ${remoteChapter.name}." }
-                    remoteChapter
-                }
+                localChapter == null && remoteChapter != null -> remoteChapter.takeIf { isKept(it.lastModifiedAt, since) }
                 localChapter != null && remoteChapter != null -> {
                     // Use version number to decide which chapter to keep
                     // ANK -->
@@ -609,3 +654,11 @@ abstract class SyncService(
     }
     // SY <--
 }
+
+// ANK -->
+/** Kept unless it was there at the last sync [since] (epoch seconds) and is unchanged since. */
+private fun episodeDeletion(anime: BackupManga, episode: BackupChapter, since: Long) =
+    BackupDeletedItem(SyncKind.EPISODE, episodeSyncKey(anime.source, anime.url, episode.url), at = since)
+
+internal fun isKept(lastModifiedAt: Long, since: Long): Boolean = since == 0L || lastModifiedAt == 0L || lastModifiedAt > since
+// ANK <--

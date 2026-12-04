@@ -21,6 +21,8 @@ class SyncPreferences(
     )
     fun clientExtraHeaders() = preferenceStore.getString(Preference.privateKey("sync_client_extra_headers"), "")
     // ANK <--
+    // ANK: the sync service of the last successful sync, so timestamp tombstones never cross services
+    fun lastSyncedService() = preferenceStore.getInt(Preference.appStateKey("last_synced_service"), -1)
     fun lastSyncTimestamp() = preferenceStore.getLong(Preference.appStateKey("last_sync_timestamp"), 0L)
 
     fun lastSyncEtag() = preferenceStore.getString("sync_etag", "")
