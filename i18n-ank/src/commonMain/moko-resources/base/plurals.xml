@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="unfinished_downloads">
+        <item quantity="one">%1$d download kept to resume</item>
+        <item quantity="other">%1$d downloads kept to resume</item>
+    </plurals>
+</resources>

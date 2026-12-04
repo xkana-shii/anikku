@@ -365,6 +365,11 @@ dependencies {
     implementation(aniyomilibs.truetypeparser)
     // torrserver
     implementation(aniyomilibs.torrentserver)
+    // ANK --> Native downloader (Animiru #236)
+    implementation(aniyomilibs.mpd.parser)
+    implementation(aniyomilibs.stax.api)
+    implementation(aniyomilibs.stax2.api)
+    // ANK <--
     // Cast
     implementation(aniyomilibs.bundles.cast)
     // nanohttpd server

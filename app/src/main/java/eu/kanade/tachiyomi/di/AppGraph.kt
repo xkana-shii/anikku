@@ -134,6 +134,9 @@ interface AppGraph : DomainGraph, ViewModelFactories {
     val extensionManager: ExtensionManager
     val downloadProvider: DownloadProvider
     val downloadManager: DownloadManager
+
+    // ANK: native downloader (Animiru #236)
+    val videoDownloader: eu.kanade.tachiyomi.data.download.downloader.VideoDownloader
     val downloadCache: DownloadCache
     val trackerManager: TrackerManager
     val delayedTrackingStore: DelayedTrackingStore

@@ -6,16 +6,23 @@ import okio.Buffer
 import okio.BufferedSource
 import okio.ForwardingSource
 import okio.Source
+import okio.Throttler
 import okio.buffer
 import java.io.IOException
 
 class ProgressResponseBody(
     private val responseBody: ResponseBody,
     private val progressListener: ProgressListener,
+    // ANK --> Bytes already on disk, and an optional speed limit (Animiru #236)
+    private val existingSize: Long = 0L,
+    private val throttler: Throttler? = null,
+    // ANK <--
 ) : ResponseBody() {
 
     private val bufferedSource: BufferedSource by lazy {
-        source(responseBody.source()).buffer()
+        // ANK -->
+        source(throttler?.source(responseBody.source()) ?: responseBody.source()).buffer()
+        // ANK <--
     }
 
     override fun contentType(): MediaType? {
@@ -32,18 +39,17 @@ class ProgressResponseBody(
 
     private fun source(source: Source): Source {
         return object : ForwardingSource(source) {
-            var totalBytesRead = 0L
+            var totalBytesRead = existingSize
 
             @Throws(IOException::class)
             override fun read(sink: Buffer, byteCount: Long): Long {
                 val bytesRead = super.read(sink, byteCount)
                 // read() returns the number of bytes read, or -1 if this source is exhausted.
                 totalBytesRead += if (bytesRead != -1L) bytesRead else 0
-                progressListener.update(
-                    totalBytesRead,
-                    responseBody.contentLength(),
-                    bytesRead == -1L,
-                )
+                // ANK -->
+                val totalLength = responseBody.contentLength().let { if (it != -1L) it + existingSize else -1L }
+                progressListener.update(totalBytesRead, totalLength, bytesRead == -1L)
+                // ANK <--
                 return bytesRead
             }
         }

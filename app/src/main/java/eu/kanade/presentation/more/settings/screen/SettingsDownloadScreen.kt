@@ -1,22 +1,38 @@
 package eu.kanade.presentation.more.settings.screen
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastMap
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
+import eu.kanade.presentation.player.components.OutlinedNumericChooser
+import eu.kanade.tachiyomi.data.download.downloader.VideoDownloader
 import eu.kanade.tachiyomi.di.rememberGraph
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.launch
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.download.service.DownloadPreferences
@@ -25,10 +41,12 @@ import tachiyomi.i18n.animiru.AMMR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.api.get
+import java.io.File
 
 object SettingsDownloadScreen : SearchableSettings {
     private fun readResolve(): Any = SettingsDownloadScreen
@@ -45,6 +63,29 @@ object SettingsDownloadScreen : SearchableSettings {
         val downloadPreferences = rememberGraph { downloadPreferences }
         val parallelSourceLimit by downloadPreferences.parallelSourceLimit().collectAsState()
         val basePreferences = rememberGraph { basePreferences }
+        // ANK --> Native downloader (Animiru #236)
+        val internalDownloader by downloadPreferences.useInternalDownloader.collectAsState()
+        val speedLimit by downloadPreferences.downloadSpeedLimit.collectAsState()
+        var showSpeedLimitDialog by rememberSaveable { mutableStateOf(false) }
+        if (showSpeedLimitDialog) {
+            DownloadSpeedLimitDialog(
+                initialValue = speedLimit,
+                onDismissRequest = { showSpeedLimitDialog = false },
+                onConfirm = {
+                    downloadPreferences.downloadSpeedLimit.set(it)
+                    showSpeedLimitDialog = false
+                },
+            )
+        }
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val downloadManager = rememberGraph { downloadManager }
+        val queue by downloadManager.queueState.collectAsState()
+        var unfinishedRefresh by remember { mutableIntStateOf(0) }
+        val unfinished by produceState(emptyList<File>(), queue, unfinishedRefresh) {
+            value = withIOContext { VideoDownloader.unfinishedDownloads(context, queue) }
+        }
+        // ANK <--
         return listOf(
             Preference.PreferenceItem.SwitchPreference(
                 preference = downloadPreferences.downloadOnlyOverWifi(),
@@ -62,6 +103,41 @@ object SettingsDownloadScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_download_concurrent_sources),
                 onValueChanged = { downloadPreferences.parallelSourceLimit().set(it) },
             ),
+            // ANK -->
+            Preference.PreferenceItem.SwitchPreference(
+                preference = downloadPreferences.useInternalDownloader,
+                title = stringResource(AMR.strings.pref_download_use_internal),
+                subtitle = stringResource(AMR.strings.pref_download_use_internal_summary),
+            ),
+            Preference.PreferenceItem.ListPreference(
+                preference = downloadPreferences.downloadThreads,
+                entries = (1..64).associateWith { it.toString() }.toImmutableMap(),
+                title = stringResource(AMR.strings.pref_download_threads),
+                enabled = internalDownloader,
+            ),
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(AMR.strings.pref_download_speed_limit),
+                subtitle = if (speedLimit == 0) {
+                    stringResource(MR.strings.off)
+                } else {
+                    stringResource(AMR.strings.download_speed_limit_value, speedLimit)
+                },
+                enabled = internalDownloader,
+                onClick = { showSpeedLimitDialog = true },
+            ),
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(AMR.strings.pref_download_clear_unfinished),
+                subtitle = pluralStringResource(AMR.plurals.unfinished_downloads, unfinished.size, unfinished.size),
+                enabled = unfinished.isNotEmpty(),
+                onClick = {
+                    val dirs = unfinished
+                    scope.launch {
+                        withIOContext { dirs.forEach { it.deleteRecursively() } }
+                        unfinishedRefresh++
+                    }
+                },
+            ),
+            // ANK <--
             getDeleteChaptersGroup(
                 downloadPreferences = downloadPreferences,
                 categories = allCategories,
@@ -287,4 +363,41 @@ object SettingsDownloadScreen : SearchableSettings {
         )
     }
     // KMK <--
+
+    // ANK -->
+    @Composable
+    private fun DownloadSpeedLimitDialog(
+        initialValue: Int,
+        onDismissRequest: () -> Unit,
+        onConfirm: (Int) -> Unit,
+    ) {
+        var value by remember { mutableIntStateOf(initialValue) }
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            title = { Text(stringResource(AMR.strings.pref_download_speed_limit)) },
+            text = {
+                Column {
+                    OutlinedNumericChooser(
+                        value = value,
+                        onChange = { value = it.coerceIn(0, MAX_SPEED_LIMIT) },
+                        max = MAX_SPEED_LIMIT,
+                        step = 100,
+                        min = 0,
+                        modifier = Modifier.padding(bottom = MaterialTheme.padding.medium),
+                        suffix = { Text(stringResource(AMR.strings.download_speed_limit_unit)) },
+                    )
+                    Text(text = stringResource(AYMR.strings.download_speed_limit_hint))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissRequest) { Text(text = stringResource(MR.strings.action_cancel)) }
+            },
+            confirmButton = {
+                TextButton(onClick = { onConfirm(value) }) { Text(text = stringResource(MR.strings.action_ok)) }
+            },
+        )
+    }
+
+    private const val MAX_SPEED_LIMIT = 1_000_000
+    // ANK <--
 }

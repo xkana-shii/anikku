@@ -188,3 +188,24 @@ ea6b70a190	Not applicable		Release, rebrand or version change of the unmerged Vi
 91f3eec150	Not applicable		Fixes a pause-state carry-over of #206's own holder; Anikku has no previousPauseState	
 55be95dd5d	Adapted	9efd41d455	setUserAgent with metadata; UA version from the installed WebView (bd496123a5)	WebViewUtilTest
 f61a205ed7	Ported	9efd41d455	Chrome brand list and exact version	WebViewUtilTest
+d65554ac5b	Adapted	0a33d238fb	Migration 51 merges duplicates and repoints their feeds; unique index instead of a table constraint, as SY finalized	DatabaseMigrationTest
+855b12de3c	Adapted	4c381d9ed5	Long-press menu on the browse chips; add to feed respects the feed limit	Compile only
+2e531fd302	Adapted	4c381d9ed5	Reorder mode on the chips with a Done button; name sorts removed	Compile only
+776c4e7b00	Equivalent	99644c165a	Restore already updates a search of the same source and name (Komi-kun #43); feeds create a missing search instead of being skipped, resolved by source and name in cd69136bd6	Compile only
+4194e550af	Equivalent		Each call site already serializes empty filters as null and falls back to empty filters on a decode failure; refactor only	
+b26e9d553d	Already present		Anikku has a single saved search repository	
+805b716bc7	Adapted	8f41ed9e9c	Voyager screen under Settings > Browse; list follows the database	Compile only
+07abbcdf89	Adapted	cd69136bd6	Update confirmation dialog; draggable handle and unique index were already in place	Compile only
+b32a72ab35	Equivalent		The recommendations paging source is a getter that builds a new source on every refresh	
+dc7fe8dedb	Not applicable		E-Hentai and other manga source metadata; Anikku has no flat metadata backup	
+2f98f7be69	Not applicable		E-Hentai favorites sync	
+fc43b1221f	Not applicable		E-Hentai alternatives table	
+b391aab6e9	Not applicable		E-Hentai favorites sync	
+445dfe8cab	Not applicable		Manga page previews	
+c6e6707f1f	Not applicable		Manga page previews	
+6bb1b8a360	Not applicable		Manga reader auto scroll	
+a354d8e4a0	Not applicable		Manga reader auto scroll migration	
+a7d9aca6f4	Not applicable		Manga WebGPU viewer	
+b6d2512f31	Not applicable		Manga WebGPU viewer	
+13f31f90d5	Not applicable		E-Hentai source	
+31facfdeaf	Not applicable		SY agent instructions	

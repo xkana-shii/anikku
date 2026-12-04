@@ -278,9 +278,9 @@ komi-kun	#108	402d50f171	2026-11-22	feat(sync): keep the history tombstone queue
 komi-kun	#108	9647865946	2026-11-22	perf(history): index the pending-deletion queue	Luca Auer	database	4	Pending review					
 komi-kun	#109	bbd060a6b9	2026-11-22	Dispatch the clear-all history write off the main thread	Luca Auer	database	4	Pending review					
 komi-kun	#110	2876dfa25e	2026-11-23	Match the queue's unique index when a read clears its entry	Luca Auer	database	4	Pending review					
-tachiyomisy		2f98f7be69	2026-12-02	Improve favorites sync alternatives implementation	Jobobby04	database	4	Pending review					
-tachiyomisy		fc43b1221f	2026-12-02	Add eh_alternatives healing	Jobobby04	database	4	Pending review					
-tachiyomisy		d65554ac5b	2026-12-03	Add search_order and unique (source, name) to saved_search	Jobobby04	database	4	Pending review					
+tachiyomisy		2f98f7be69	2026-12-02	Improve favorites sync alternatives implementation	Jobobby04	database	4	Not applicable				E-Hentai favorites sync	
+tachiyomisy		fc43b1221f	2026-12-02	Add eh_alternatives healing	Jobobby04	database	4	Not applicable				E-Hentai alternatives table	
+tachiyomisy		d65554ac5b	2026-12-03	Add search_order and unique (source, name) to saved_search	Jobobby04	database	4	Adapted	0a33d238fb			Migration 51 merges duplicates and repoints their feeds; unique index instead of a table constraint, as SY finalized	DatabaseMigrationTest
 tachiyomisy	#1005	334e9fb680	2024-03-16	feat: add cross device sync (#1005)	KaiserBh	sync	5	Already present			komikku	Sync stack inherited from the SY base	
 tachiyomisy		54cb379a50	2024-03-16	Update Detekt baseline	Jobobby04	sync	5	Not applicable			komikku	Detekt baseline of another repository	
 tachiyomisy	#1119	a425cae73b	2024-03-16	fix: The trigger for library update wasn't working properly. (#1119)	KaiserBh	sync	5	Already present			komikku	Library update trigger inherited from the SY base	
@@ -924,13 +924,13 @@ komikku-fork		883f633694	2026-11-29	fix(updater): reverify APK on delayed instal
 mihon		2dad27243c	2026-11-30	Pass migration manga IDs as a list so the back stack can be saved	AntsyLich	browse	7	Pending review			tachiyomisy		
 mihon		1c8c1a9321	2026-12-01	List sources implementing Source directly in the filter and migration	AntsyLich	browse	7	Pending review			tachiyomisy		
 mihon		d16a3867f5	2026-12-02	Keep a stable download folder for sources implementing Source directly	AntsyLich	browse	7	Pending review			tachiyomisy		
-tachiyomisy		07abbcdf89	2026-12-03	Finalize saved search refactor	Jobobby04	browse	7	Pending review					
-tachiyomisy		2e531fd302	2026-12-03	Make saved search chips reorderable	Jobobby04	browse	7	Pending review					
-tachiyomisy		4194e550af	2026-12-03	Consolidate the saved search filter codec	Jobobby04	browse	7	Pending review					
+tachiyomisy		07abbcdf89	2026-12-03	Finalize saved search refactor	Jobobby04	browse	7	Adapted	cd69136bd6			Update confirmation dialog; draggable handle and unique index were already in place	Compile only
+tachiyomisy		2e531fd302	2026-12-03	Make saved search chips reorderable	Jobobby04	browse	7	Adapted	4c381d9ed5			Reorder mode on the chips with a Done button; name sorts removed	Compile only
+tachiyomisy		4194e550af	2026-12-03	Consolidate the saved search filter codec	Jobobby04	browse	7	Equivalent				Each call site already serializes empty filters as null and falls back to empty filters on a decode failure; refactor only	
 komikku		43ef0b09fc	2026-12-03	Don't use animateItem's fade-in/fade-out in SourceFeedList	Cuong-Tran	browse	7	Pending review					
 komikku		46e6a0e9c9	2026-12-03	Update Compose	arkon	browse	7	Pending review					
-tachiyomisy		855b12de3c	2026-12-03	Add rename, update and add-to-feed to saved searches	Jobobby04	browse	7	Pending review					
-tachiyomisy		b26e9d553d	2026-12-03	Consolidate the saved search repositories	Jobobby04	browse	7	Pending review					
+tachiyomisy		855b12de3c	2026-12-03	Add rename, update and add-to-feed to saved searches	Jobobby04	browse	7	Adapted	4c381d9ed5			Long-press menu on the browse chips; add to feed respects the feed limit	Compile only
+tachiyomisy		b26e9d553d	2026-12-03	Consolidate the saved search repositories	Jobobby04	browse	7	Already present				Anikku has a single saved search repository	
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	c79edd41fb	2022-04-29	Add filler filter option	Quickdesh	details	7	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	4bbdc3fd5d	2022-07-12	remove custom anime information	Quickdesh	details	7	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	b9b07f1ef2	2022-07-12	delete uselss manga files	Quickdesh	details	7	Pending review					
@@ -1467,7 +1467,7 @@ komikku	#1990	ba85053fa1	2026-11-22	fix(mangadex): stop syncing follows from log
 komikku	#1988	e2407d1363	2026-11-22	fix(mangadex): stop syncing follows from re-downloading every cover (#1988)	Cuong-Tran	library	7	Pending review					
 komikku	#2008	084750b89b	2026-11-24	feat(library): confirm before resetting info of selected entries (#2008)	Cuong-Tran	library	7	Pending review					
 komikku	#1953	0a30cf2317	2026-11-27	fix(library-update): unblock library update stuck at 0% on Android 8 (TransactionTooLargeException) (#1953)	Watson-Will	library	7	Pending review					
-tachiyomisy		b391aab6e9	2026-12-02	Added progress support for favorites sync	Jobobby04	library	7	Pending review					
+tachiyomisy		b391aab6e9	2026-12-02	Added progress support for favorites sync	Jobobby04	library	7	Not applicable				E-Hentai favorites sync	
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	a0395e44c2	2022-04-18	Fix Hiding Status Bar in dialogs	Quickdesh	player	8	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	0290bd56be	2022-04-19	make extra settings fade in and out	Quickdesh	player	8	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	596e6d6abe	2022-04-19	Add Portrait mode option	Quickdesh	player	8	Pending review					
@@ -2045,8 +2045,8 @@ komi-kun	#110	0edc7d5514	2026-11-23	Refuse a restore read over a queued removal 
 komikku-fork		6bc8e01fb4	2026-11-23	fix(kns): adapt the Komi-kun #106-#110 port to the fork	kana-shii	backup	11	Pending review					
 komi-kun	#109	dd5540d99b	2026-11-23	Drop the comment on the tombstone time	Luca Auer	backup	11	Pending review					
 komikku		3fbc05df51	2026-11-27	fix(sync): Carry the newer copy's notes and memo when restoring an existing manga	Cuong-Tran	backup	11	Pending review					
-tachiyomisy		dc7fe8dedb	2026-12-02	Move SY metadata to the memo	Jobobby04	backup	11	Pending review					
-tachiyomisy		776c4e7b00	2026-12-03	Overwrite saved searches on restore	Jobobby04	backup	11	Pending review					
+tachiyomisy		dc7fe8dedb	2026-12-02	Move SY metadata to the memo	Jobobby04	backup	11	Not applicable				E-Hentai and other manga source metadata; Anikku has no flat metadata backup	
+tachiyomisy		776c4e7b00	2026-12-03	Overwrite saved searches on restore	Jobobby04	backup	11	Equivalent	99644c165a			Restore already updates a search of the same source and name (Komi-kun #43); feeds create a missing search instead of being skipped, resolved by source and name in cd69136bd6	Compile only
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	34b1a125ea	2022-08-10	add pngs for different tabs	Quickdesh	network	12	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	6467823ca9	2022-09-12	change default user agent	Quickdesh	network	12	Pending review					
 mihon		8a7d6a328a	2024-01-02	Update Mullvad DoH configuration	arkon	network	12	Pending review			tachiyomisy		
@@ -3114,10 +3114,10 @@ komikku		502b7a9363	2026-11-27	fix(r8): Keep the delegated sources and EhBasedSo
 komikku		87cb53a237	2026-11-27	fix(r8): Keep the WebView JavaScript bridges	Cuong-Tran	build	14	Pending review					
 komikku-fork		fc8b07b626	2026-11-30	chore: bump version	github-actions[bot]	build	14	Pending review					
 mihon	#4380	3866a85205	2026-12-01	Bump webgpuviewer to 60 (#4380)	w	build	14	Pending review			tachiyomisy		
-tachiyomisy	#1696	445dfe8cab	2026-12-01	Keep page preview models for extensions (#1696)	AwkwardPeak7	build	14	Pending review			komikku		
-tachiyomisy		6bb1b8a360	2026-12-01	Replace SY's auto scroll with Mihon's	AntsyLich	build	14	Pending review					
-tachiyomisy	#4243	a7d9aca6f4	2026-12-01	Bump webgpuviewer (#4243)	w	build	14	Pending review					
-tachiyomisy	#4242	b6d2512f31	2026-12-01	Bump webgpuviewer (#4242)	w	build	14	Pending review					
+tachiyomisy	#1696	445dfe8cab	2026-12-01	Keep page preview models for extensions (#1696)	AwkwardPeak7	build	14	Not applicable			komikku	Manga page previews	
+tachiyomisy		6bb1b8a360	2026-12-01	Replace SY's auto scroll with Mihon's	AntsyLich	build	14	Not applicable				Manga reader auto scroll	
+tachiyomisy	#4243	a7d9aca6f4	2026-12-01	Bump webgpuviewer (#4243)	w	build	14	Not applicable				Manga WebGPU viewer	
+tachiyomisy	#4242	b6d2512f31	2026-12-01	Bump webgpuviewer (#4242)	w	build	14	Not applicable				Manga WebGPU viewer	
 komikku	#2367	6c45cee4cf	2026-12-03	Tweak build and release actions (mihonapp/mihon#2367)	AntsyLich	build	14	Pending review					
 komikku		51ce20ba03	2026-12-04	fix(build): Generate the locales config only in :i18n	Cuong-Tran	build	14	Pending review					
 animiru	#2	e0238de61b	2022-03-22	Remove redundant History mapping in Anime Database	Quickdesh	other	14	Pending review					
@@ -3988,12 +3988,12 @@ mihon		d967fe5dcc	2026-11-29	Load ahead only in the chapter being read	AntsyLich
 mihon		692fac7c94	2026-12-01	Update agent instructions	AntsyLich	other	14	Pending review			tachiyomisy		
 mihon		9668cbaf6f	2026-12-01	Add support for zooming in and out in the reader with Ctrl + mouse wheel	AntsyLich	other	14	Pending review			tachiyomisy		
 komikku		bb9480a9c1	2026-12-01	feat(cherrypick-log): check SY copies against their mihon originals before marking them O	Cuong-Tran	other	14	Pending review					
-tachiyomisy		13f31f90d5	2026-12-02	Fix a stray println	Jobobby04	other	14	Pending review					
-tachiyomisy		31facfdeaf	2026-12-02	Add SY-specific agent instructions	Jobobby04	other	14	Pending review					
+tachiyomisy		13f31f90d5	2026-12-02	Fix a stray println	Jobobby04	other	14	Not applicable				E-Hentai source	
+tachiyomisy		31facfdeaf	2026-12-02	Add SY-specific agent instructions	Jobobby04	other	14	Not applicable				SY agent instructions	
 mihon		42edc14e37	2026-12-02	Go to the entry from the reader opened on its own	AntsyLich	other	14	Pending review					
-tachiyomisy		a354d8e4a0	2026-12-02	Add SY-specific file marker to missing file	Jobobby04	other	14	Pending review					
-tachiyomisy		b32a72ab35	2026-12-02	Create a new recommendation paging source on every refresh	Jobobby04	other	14	Pending review					
-tachiyomisy		c6e6707f1f	2026-12-02	Improve exposed extension model for page previews	Jobobby04	other	14	Pending review					
+tachiyomisy		a354d8e4a0	2026-12-02	Add SY-specific file marker to missing file	Jobobby04	other	14	Not applicable				Manga reader auto scroll migration	
+tachiyomisy		b32a72ab35	2026-12-02	Create a new recommendation paging source on every refresh	Jobobby04	other	14	Equivalent				The recommendations paging source is a getter that builds a new source on every refresh	
+tachiyomisy		c6e6707f1f	2026-12-02	Improve exposed extension model for page previews	Jobobby04	other	14	Not applicable				Manga page previews	
 mihon		dbc9af0098	2026-12-02	Remove the unused Manga.copyFrom	AntsyLich	other	14	Pending review			tachiyomisy		
 komikku		164c92154f	2026-12-03	chore(cherry-pick): Reorder the cherry-pick log	Cuong-Tran	other	14	Pending review					
 komikku		174d273c4e	2026-12-03	fix(mangadex): Update details and chapters through the delegated source's flags	Cuong-Tran	other	14	Pending review					
@@ -4434,6 +4434,6 @@ mihon		0cbc0f1713	2026-11-30	Don't crash when the wheel picker has no visible it
 mihon		ad4e9ed016	2026-11-30	Don't crash when no app can open a link, file or setting	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
 mihon		51084dd8bd	2026-12-01	Scroll long strip smoothly with keys, and on while one is held	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
 mihon		fb309c6c1c	2026-12-01	Add auto scroll and auto page flip to the reader	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
-tachiyomisy		805b716bc7	2026-12-03	Add a saved searches manage screen	Jobobby04	settings-ui	14	Pending review					
+tachiyomisy		805b716bc7	2026-12-03	Add a saved searches manage screen	Jobobby04	settings-ui	14	Adapted	8f41ed9e9c			Voyager screen under Settings > Browse; list follows the database	Compile only
 komikku	#2031	a882e032ec	2026-12-03	refactor(preferences): Replace Komikku preference getter functions with properties (#2031)	Cuong-Tran	settings-ui	14	Pending review					
 komikku-fork		99989a16e0	2026-12-04	fix: apply restored theme changes immediately	kana-shii	settings-ui	14	Pending review					

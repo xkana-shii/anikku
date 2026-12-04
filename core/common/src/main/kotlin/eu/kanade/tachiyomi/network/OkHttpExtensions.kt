@@ -120,15 +120,33 @@ suspend fun Call.awaitSuccess(): Response {
     return response
 }
 
-fun OkHttpClient.newCachelessCallWithProgress(request: Request, listener: ProgressListener): Call {
+fun OkHttpClient.newCachelessCallWithProgress(
+    request: Request,
+    listener: ProgressListener,
+    // ANK --> Resume and speed limit for the native downloader (Animiru #236)
+    existingSize: Long = 0L,
+    throttler: okio.Throttler? = null,
+    // ANK <--
+): Call {
     val progressClient = newBuilder()
         .cache(null)
         .callTimeout(30, java.util.concurrent.TimeUnit.HOURS)
         .addNetworkInterceptor { chain ->
-            val originalResponse = chain.proceed(chain.request())
-            originalResponse.newBuilder()
-                .body(ProgressResponseBody(originalResponse.body, listener))
+            // ANK -->
+            val request = chain.request().newBuilder()
+                .apply {
+                    if (existingSize > 0 && chain.request().header("Range") == null) {
+                        header("Range", "bytes=$existingSize-")
+                    }
+                }
                 .build()
+            val originalResponse = chain.proceed(request)
+            // A server that ignores the range sends everything again
+            val resumedFrom = if (originalResponse.code == 206) existingSize else 0L
+            originalResponse.newBuilder()
+                .body(ProgressResponseBody(originalResponse.body, listener, resumedFrom, throttler))
+                .build()
+            // ANK <--
         }
         .build()
 

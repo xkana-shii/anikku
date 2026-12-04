@@ -7,6 +7,9 @@ media = "1.8.0"
 seeker = "1.2.2"
 truetypeparser = "2.1.4"
 nanohttpd-version = "2.3.1"
+mpd-parser = "0.23"
+stax-api = "1.0-2"
+stax2-api = "4.2.2"
 
 [libraries]
 mpv-lib = { module = "io.github.secozzi:mpv-android-lib", version.ref = "mpv-lib" }
@@ -17,6 +20,10 @@ mediasession = { module = "androidx.media:media", version.ref = "media" }
 seeker = { module = "io.github.2307vivek:seeker", version.ref = "seeker" }
 truetypeparser = { module = "io.github.yubyf:truetypeparser-light", version.ref = "truetypeparser" }
 nanohttpd = { module = "org.nanohttpd:nanohttpd", version.ref = "nanohttpd-version" }
+# DASH manifests for the native downloader (Animiru #236)
+mpd-parser = { module = "io.lindstrom:mpd-parser", version.ref = "mpd-parser" }
+stax-api = { module = "javax.xml.stream:stax-api", version.ref = "stax-api" }
+stax2-api = { module = "org.codehaus.woodstox:stax2-api", version.ref = "stax2-api" }
 
 torrentserver = "com.github.Diegopyl1209:torrentserver-aniyomi:c18f58e51b"
 media-router = "androidx.mediarouter:mediarouter:1.8.1"

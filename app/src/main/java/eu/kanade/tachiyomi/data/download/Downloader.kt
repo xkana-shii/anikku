@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
+import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -509,7 +510,15 @@ class Downloader(
                             }
                         }
 
-                        downloadVideo(download, tmpDir, filename)
+                        // ANK --> Native downloader (Animiru #236); ffmpeg remains when it is off
+                        if (downloadPreferences.useInternalDownloader.get()) {
+                            val isTorrent = isTor(video)
+                            if (isTorrent) prepareTorrent(video)
+                            context.appGraph.videoDownloader.download(download, tmpDir, filename, isTorrent)
+                        } else {
+                            downloadVideo(download, tmpDir, filename)
+                        }
+                        // ANK <--
                     } else {
                         val betterFileName = DiskUtil.buildValidFilename(
                             "${/* SY --> */ download.anime.ogTitle /* SY <-- */} - ${download.episode.name}",
@@ -582,7 +591,14 @@ class Downloader(
         videoFile: UniFile,
         filename: String,
     ) {
-        val video = download.video!!
+        // ANK -->
+        prepareTorrent(download.video!!)
+        return ffmpegDownload(download, tmpDir, videoFile, filename)
+    }
+
+    // Points the video at the local torrent server's stream of the torrent
+    private fun prepareTorrent(video: Video) {
+        // ANK <--
         TorrentServerService.start()
         TorrentServerService.wait(10)
         val currentTorrent = TorrentServerApi.addTorrent(video.videoUrl, video.videoTitle, "", "", false)
@@ -597,7 +613,6 @@ class Downloader(
         }
         val torrentUrl = TorrentServerUtils.getTorrentPlayLink(currentTorrent, index)
         video.videoUrl = torrentUrl
-        return ffmpegDownload(download, tmpDir, videoFile, filename)
     }
 
     // ffmpeg is always on safe mode
