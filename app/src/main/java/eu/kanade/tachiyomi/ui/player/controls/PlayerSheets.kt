@@ -106,6 +106,14 @@ fun PlayerSheets(
     onSave: (() -> InputStream) -> Unit,
     takeScreenshot: (String, Boolean) -> InputStream?,
     onDismissScreenshot: () -> Unit,
+    // ANK -->
+    frameCount: Int,
+    currentFrame: Int,
+    paused: Boolean,
+    onPlayPause: () -> Unit,
+    onPreviousFrame: () -> Unit,
+    onNextFrame: () -> Unit,
+    // ANK <--
 
     onOpenPanel: (Panels) -> Unit,
     onDismissRequest: () -> Unit,
@@ -216,6 +224,14 @@ fun PlayerSheets(
                 onShare = onShare,
                 onSave = onSave,
                 takeScreenshot = takeScreenshot,
+                // ANK -->
+                frameCount = frameCount,
+                currentFrame = currentFrame,
+                paused = paused,
+                onPlayPause = onPlayPause,
+                onPreviousFrame = onPreviousFrame,
+                onNextFrame = onNextFrame,
+                // ANK <--
                 onDismissRequest = onDismissScreenshot,
             )
         }

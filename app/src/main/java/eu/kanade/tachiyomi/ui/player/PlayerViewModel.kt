@@ -162,6 +162,8 @@ import java.io.InputStream
 import java.util.Date
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.log2
+import kotlin.math.roundToInt
 import eu.kanade.domain.track.interactor.TrackChapter as TrackEpisode
 import tachiyomi.domain.episode.model.Episode as DomainEpisode
 
@@ -303,6 +305,30 @@ class PlayerViewModel @JvmOverloads constructor(
             _thumbnailImage.update { _ -> null }
         }
     }
+
+    // ANK -->
+    // Pinch to zoom and two-finger pan (Animiru d76e7c63d)
+    private val _videoTransform = MutableStateFlow(VideoTransform())
+    val videoTransform = _videoTransform.asStateFlow()
+
+    fun transformVideo(zoomChange: Float, panX: Float, panY: Float, width: Int, height: Int) {
+        if (width <= 0 || height <= 0) return
+        val transform = _videoTransform.value.transformed(zoomChange, panX, panY, width, height)
+        _videoTransform.update { _ -> transform }
+        mpv.setPropertyDouble("video-zoom", log2(transform.zoom.toDouble()))
+        mpv.setPropertyDouble("video-pan-x", transform.panX.toDouble())
+        mpv.setPropertyDouble("video-pan-y", transform.panY.toDouble())
+        playerUpdate.update { PlayerUpdates.Transform((transform.zoom * 100).roundToInt()) }
+    }
+
+    fun resetVideoTransform() {
+        if (_videoTransform.value == VideoTransform()) return
+        _videoTransform.update { _ -> VideoTransform() }
+        mpv.setPropertyDouble("video-zoom", 0.0)
+        mpv.setPropertyDouble("video-pan-x", 0.0)
+        mpv.setPropertyDouble("video-pan-y", 0.0)
+    }
+    // ANK <--
 
     private fun resetThumbnails() {
         thumbnailLoadJob?.cancel()
@@ -1355,6 +1381,9 @@ class PlayerViewModel @JvmOverloads constructor(
     }
 
     fun resetHosterState() {
+        // ANK -->
+        resetVideoTransform()
+        // ANK <--
         _pausedState.update { _ -> false }
         _hosterState.update { _ -> emptyList() }
         _hosterList.update { _ -> emptyList() }

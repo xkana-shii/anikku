@@ -421,4 +421,13 @@ Use it when another device keeps undoing your changes.</string>
     <string name="ext_not_loaded_lib_message">This extension was built for a version of the extension library this version of the app can\'t run. Update the extension, or the app.</string>
     <string name="ext_not_loaded_malformed_message">This extension is missing information it needs to load.</string>
     <string name="ext_not_loaded_failed_message">This extension failed while its sources were being created.</string>
+    <string name="player_screenshot_frame">Frame: %1$d / %2$d</string>
+    <string name="player_previous_frame">Previous frame</string>
+    <string name="player_next_frame">Next frame</string>
+    <string name="player_reset_zoom">Reset zoom</string>
+    <string name="pref_category_player_transform_gestures">Zoom and hold</string>
+    <string name="pref_gesture_zoom">Pinch to zoom</string>
+    <string name="pref_gesture_pan">Move the video with two fingers</string>
+    <string name="pref_gesture_long_press">Hold for faster playback</string>
+    <string name="pref_gesture_long_press_summary">Hold the right side to play faster; swipe while holding to change the speed</string>
 </resources>

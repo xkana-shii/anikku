@@ -19,6 +19,10 @@ package eu.kanade.tachiyomi.ui.player.controls
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -47,9 +51,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
@@ -71,6 +77,7 @@ import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.api.get
+import kotlin.math.roundToLong
 
 @Composable
 fun GestureHandler(
@@ -94,6 +101,12 @@ fun GestureHandler(
     val isSeekingForwards by viewModel.isSeekingForwards.collectAsState()
     var isDoubleTapSeeking by remember { mutableStateOf(false) }
     val holdSpeedForward by playerPreferences.holdSpeedForward().collectAsState()
+    // ANK -->
+    val zoomGesture by gesturePreferences.gestureZoom().collectAsState()
+    val panGesture by gesturePreferences.gesturePan().collectAsState()
+    val longPressGesture by gesturePreferences.gestureLongPress().collectAsState()
+    var isHoldingSpeed by remember { mutableStateOf(false) }
+    // ANK <--
 
     LaunchedEffect(seekAmount) {
         delay(800)
@@ -164,18 +177,31 @@ fun GestureHandler(
                         tryAwaitRelease()
                         if (isLongPressing) {
                             isLongPressing = false
-                            viewModel.mpv.setPropertyFloat("speed", originalSpeed)
-                            viewModel.playerUpdate.update { PlayerUpdates.None }
+                            // ANK -->
+                            if (isHoldingSpeed) {
+                                isHoldingSpeed = false
+                                viewModel.mpv.setPropertyFloat("speed", originalSpeed)
+                                viewModel.playerUpdate.update { PlayerUpdates.None }
+                            }
+                            // ANK <--
                         }
                         interactionSource.emit(PressInteraction.Release(press))
                     },
                     onLongPress = {
                         if (areControlsLocked) return@detectTapGestures
-                        if (it.x > size.width * 2 / 3 && !isLongPressing && viewModel.paused != true) {
+                        if (
+                            // ANK -->
+                            longPressGesture &&
+                            // ANK <--
+                            it.x > size.width * 2 / 3 && !isLongPressing && viewModel.paused != true
+                        ) {
                             // Hold right third: 2x forward speed
                             originalSpeed = playbackSpeed ?: 1f
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             isLongPressing = true
+                            // ANK -->
+                            isHoldingSpeed = true
+                            // ANK <--
                             viewModel.mpv.setPropertyDouble("speed", holdSpeedForward.toDouble())
                             viewModel.playerUpdate.update { PlayerUpdates.DoubleSpeed(holdSpeedForward) }
                         } else if (!isLongPressing) {
@@ -193,8 +219,27 @@ fun GestureHandler(
                 var startingPosition = position ?: 0
                 var startingX = 0f
                 var wasPlayerAlreadyPause = false
+                // ANK -->
+                var isSwipingSpeed = false
+                var swipedSpeed = holdSpeedForward.toDouble()
+                val endSeek = {
+                    viewModel.updateIsSeeking(false)
+                    viewModel.gestureSeekAmount.update { null }
+                    viewModel.hideSeekBar()
+                    if (!wasPlayerAlreadyPause) viewModel.unpause()
+                }
+                // ANK <--
                 detectHorizontalDragGestures(
                     onDragStart = {
+                        // ANK -->
+                        // Swiping while holding for speed changes the speed instead of seeking
+                        // (Animiru d76e7c63d)
+                        if (isHoldingSpeed) {
+                            isSwipingSpeed = true
+                            swipedSpeed = viewModel.mpv.getPropertyDouble("speed") ?: holdSpeedForward.toDouble()
+                            return@detectHorizontalDragGestures
+                        }
+                        // ANK <--
                         startingPosition = position ?: 0
                         startingX = it.x
                         wasPlayerAlreadyPause = paused ?: false
@@ -203,15 +248,25 @@ fun GestureHandler(
                         viewModel.updateIsSeeking(true)
                         // ANK <--
                     },
+                    // ANK -->
                     onDragEnd = {
-                        // ANK -->
-                        viewModel.updateIsSeeking(false)
-                        // ANK <--
-                        viewModel.gestureSeekAmount.update { null }
-                        viewModel.hideSeekBar()
-                        if (!wasPlayerAlreadyPause) viewModel.unpause()
+                        if (isSwipingSpeed) isSwipingSpeed = false else endSeek()
                     },
+                    // A second finger turns the drag into a pinch, which cancels it
+                    onDragCancel = {
+                        if (isSwipingSpeed) isSwipingSpeed = false else endSeek()
+                    },
+                    // ANK <--
                 ) { change, dragAmount ->
+                    // ANK -->
+                    if (isSwipingSpeed) {
+                        if (!isHoldingSpeed) return@detectHorizontalDragGestures
+                        swipedSpeed = swipeSpeed(swipedSpeed, dragAmount)
+                        viewModel.mpv.setPropertyDouble("speed", swipedSpeed)
+                        viewModel.playerUpdate.update { PlayerUpdates.DoubleSpeed(swipedSpeed.toFloat()) }
+                        return@detectHorizontalDragGestures
+                    }
+                    // ANK <--
                     if ((position ?: 0) <= 0f && dragAmount < 0) return@detectHorizontalDragGestures
                     if ((position ?: 0) >= (duration ?: 0) && dragAmount > 0) return@detectHorizontalDragGestures
                     calculateNewHorizontalGestureValue(startingPosition, startingX, change.position.x, 0.15f).let {
@@ -314,9 +369,36 @@ fun GestureHandler(
                         if (change.position.x < size.width / 2) changeBrightness() else changeVolume()
                     }
                 }
+            }
+            // ANK -->
+            // Two fingers zoom and move the video (Animiru d76e7c63d). This runs before the
+            // one-finger drags and takes their events, so a pinch never seeks or changes the volume.
+            .pointerInput(areControlsLocked, zoomGesture, panGesture) {
+                if (areControlsLocked || (!zoomGesture && !panGesture)) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            val zoom = if (zoomGesture) event.calculateZoom() else 1f
+                            val pan = if (panGesture) event.calculatePan() else Offset.Zero
+                            if (zoom != 1f || pan != Offset.Zero) {
+                                viewModel.transformVideo(zoom, pan.x, pan.y, size.width, size.height)
+                            }
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
             },
+        // ANK <--
     )
 }
+
+// ANK -->
+/** The speed after a horizontal swipe while holding: finer steps when slow, capped at 0.25x to 4x. */
+fun swipeSpeed(speed: Double, deltaX: Float): Double =
+    ((speed + deltaX * speed.coerceAtMost(2.5) / 1000.0).coerceIn(0.25, 4.0) * 100).roundToLong() / 100.0
+// ANK <--
 
 @Composable
 fun DoubleTapToSeekOvals(

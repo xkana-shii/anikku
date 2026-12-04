@@ -18,6 +18,12 @@ class GesturePreferences(
 
     fun gestureHorizontalSeek() = preferenceStore.getBoolean("pref_gesture_horizontal_seek", true)
     fun showSeekBar() = preferenceStore.getBoolean("pref_show_seekbar", false)
+
+    // ANK -->
+    fun gestureZoom() = preferenceStore.getBoolean("pref_gesture_zoom", true)
+    fun gesturePan() = preferenceStore.getBoolean("pref_gesture_pan", true)
+    fun gestureLongPress() = preferenceStore.getBoolean("pref_gesture_long_press", true)
+    // ANK <--
     fun defaultIntroLength() = preferenceStore.getInt("pref_default_intro_length", 85)
     fun skipLengthPreference() = preferenceStore.getInt("pref_skip_length_preference", 10)
     fun playerSmoothSeek() = preferenceStore.getBoolean("pref_player_smooth_seek", false)

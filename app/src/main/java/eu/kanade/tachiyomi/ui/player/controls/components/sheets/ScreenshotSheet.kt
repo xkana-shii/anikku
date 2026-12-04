@@ -3,12 +3,21 @@ package eu.kanade.tachiyomi.ui.player.controls.components.sheets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.Icons.AutoMirrored
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.player.components.PlayerSheet
 import eu.kanade.presentation.player.components.SwitchPreference
@@ -23,6 +33,7 @@ import eu.kanade.tachiyomi.ui.player.ArtType
 import eu.kanade.tachiyomi.ui.player.controls.components.dialogs.PlayerDialog
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.ActionButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -40,6 +51,15 @@ fun ScreenshotSheet(
     onShare: (() -> InputStream) -> Unit,
     onSave: (() -> InputStream) -> Unit,
     takeScreenshot: (String, Boolean) -> InputStream?,
+
+    // ANK -->
+    frameCount: Int,
+    currentFrame: Int,
+    paused: Boolean,
+    onPlayPause: () -> Unit,
+    onPreviousFrame: () -> Unit,
+    onNextFrame: () -> Unit,
+    // ANK <--
 
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,6 +112,36 @@ fun ScreenshotSheet(
                     },
                 )
             }
+
+            // ANK -->
+            // Step frame by frame to pick the shot (Animiru d76e7c63d)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = MaterialTheme.padding.small),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            ) {
+                Text(
+                    text = stringResource(AMR.strings.player_screenshot_frame, currentFrame, frameCount),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                FilledTonalIconButton(onClick = onPreviousFrame) {
+                    Icon(AutoMirrored.Filled.ArrowBack, stringResource(AMR.strings.player_previous_frame))
+                }
+                FilledTonalIconButton(onClick = onPlayPause) {
+                    Icon(
+                        if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                        stringResource(if (paused) MR.strings.action_resume else MR.strings.action_pause),
+                    )
+                }
+                FilledTonalIconButton(onClick = onNextFrame) {
+                    Icon(AutoMirrored.Filled.ArrowForward, stringResource(AMR.strings.player_next_frame))
+                }
+                Spacer(Modifier.width(MaterialTheme.padding.extraSmall))
+            }
+            // ANK <--
 
             if (hasSubTracks) {
                 SwitchPreference(

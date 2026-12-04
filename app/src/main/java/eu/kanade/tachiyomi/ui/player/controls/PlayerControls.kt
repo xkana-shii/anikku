@@ -37,9 +37,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +76,7 @@ import eu.kanade.tachiyomi.ui.player.Sheets
 import eu.kanade.tachiyomi.ui.player.VideoAspect
 import eu.kanade.tachiyomi.ui.player.VideoFilters
 import eu.kanade.tachiyomi.ui.player.VideoTrack
+import eu.kanade.tachiyomi.ui.player.VideoTransform
 import eu.kanade.tachiyomi.ui.player.cast.components.CastSheet
 import eu.kanade.tachiyomi.ui.player.controls.components.BrightnessOverlay
 import eu.kanade.tachiyomi.ui.player.controls.components.BrightnessSlider
@@ -108,6 +111,7 @@ import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.preference.deleteAndGet
 import tachiyomi.core.common.preference.minusAssign
 import tachiyomi.core.common.preference.plusAssign
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -146,6 +150,11 @@ fun PlayerControls(
     val pausedForCache by viewModel.mpv.propFlow<Boolean>("paused-for-cache").collectAsState()
     val coreIdle by viewModel.mpv.propFlow<Boolean>("core-idle").collectAsState()
     val paused by viewModel.mpv.propFlow<Boolean>("pause").collectAsState()
+
+    // ANK -->
+    val frameCount by viewModel.mpv.propFlow<Int>("estimated-frame-count").collectAsState()
+    val currentFrame by viewModel.mpv.propFlow<Int>("estimated-frame-number").collectAsState()
+    // ANK <--
     val duration by viewModel.mpv.propFlow<Int>("duration").collectAsState()
     val position by viewModel.mpv.propFlow<Int>("time-pos").collectAsState()
     val playbackSpeed by viewModel.mpv.propFlow<Float>("speed").collectAsState()
@@ -218,6 +227,21 @@ fun PlayerControls(
                 ) = createRefs()
                 // ANK -->
                 val thumbnail = createRef()
+                val resetZoomButton = createRef()
+                val videoTransform by viewModel.videoTransform.collectAsState()
+                AnimatedVisibility(
+                    controlsShown && !areControlsLocked && videoTransform != VideoTransform(),
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.constrainAs(resetZoomButton) {
+                        linkTo(parent.start, parent.end)
+                        linkTo(parent.top, parent.bottom, bias = 0.3f)
+                    },
+                ) {
+                    FilledTonalButton(onClick = viewModel::resetVideoTransform) {
+                        Text(stringResource(AMR.strings.player_reset_zoom))
+                    }
+                }
                 // ANK <--
 
                 val hasPreviousEpisode by viewModel.hasPreviousEpisode.collectAsState()
@@ -348,6 +372,11 @@ fun PlayerControls(
                         is PlayerUpdates.ShowText -> TextPlayerUpdate(
                             (currentPlayerUpdate as PlayerUpdates.ShowText).value,
                         )
+                        // ANK -->
+                        is PlayerUpdates.Transform -> TextPlayerUpdate(
+                            "${(currentPlayerUpdate as PlayerUpdates.Transform).zoomPercent}%",
+                        )
+                        // ANK <--
                         is PlayerUpdates.ShowTextResource -> TextPlayerUpdate(
                             stringResource((currentPlayerUpdate as PlayerUpdates.ShowTextResource).textResource),
                         )
@@ -746,6 +775,14 @@ fun PlayerControls(
                 viewModel.showSheet(Sheets.None)
                 viewModel.unpause()
             },
+            // ANK -->
+            frameCount = frameCount ?: 0,
+            currentFrame = currentFrame ?: 0,
+            paused = paused == true,
+            onPlayPause = viewModel::pauseUnpause,
+            onPreviousFrame = { viewModel.mpv.command("frame-back-step") },
+            onNextFrame = { viewModel.mpv.command("frame-step", "1", "seek") },
+            // ANK <--
             onOpenPanel = viewModel::showPanel,
             onDismissRequest = { viewModel.showSheet(Sheets.None) },
             dismissSheet = dismissSheet,

@@ -28,6 +28,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentMap
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.WheelTextPicker
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.api.get
@@ -46,6 +47,9 @@ object PlayerSettingsGesturesScreen : SearchableSettings {
         return listOf(
             getSlidersGroup(gesturePreferences = gesturePreferences),
             getSeekingGroup(gesturePreferences = gesturePreferences),
+            // ANK -->
+            getTransformGroup(gesturePreferences = gesturePreferences),
+            // ANK <--
             getDoubleTapGroup(gesturePreferences = gesturePreferences),
             getMediaControlsGroup(gesturePreferences = gesturePreferences),
         )
@@ -70,6 +74,30 @@ object PlayerSettingsGesturesScreen : SearchableSettings {
             ),
         )
     }
+
+    // ANK -->
+    @Composable
+    private fun getTransformGroup(gesturePreferences: GesturePreferences): Preference.PreferenceGroup {
+        return Preference.PreferenceGroup(
+            title = stringResource(AMR.strings.pref_category_player_transform_gestures),
+            preferenceItems = persistentListOf(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = gesturePreferences.gestureZoom(),
+                    title = stringResource(AMR.strings.pref_gesture_zoom),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = gesturePreferences.gesturePan(),
+                    title = stringResource(AMR.strings.pref_gesture_pan),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = gesturePreferences.gestureLongPress(),
+                    title = stringResource(AMR.strings.pref_gesture_long_press),
+                    subtitle = stringResource(AMR.strings.pref_gesture_long_press_summary),
+                ),
+            ),
+        )
+    }
+    // ANK <--
 
     @Composable
     private fun getSeekingGroup(gesturePreferences: GesturePreferences): Preference.PreferenceGroup {

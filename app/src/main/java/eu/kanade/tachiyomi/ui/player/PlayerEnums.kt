@@ -143,7 +143,34 @@ sealed class PlayerUpdates {
     data object AspectRatio : PlayerUpdates()
     data class ShowText(val value: String) : PlayerUpdates()
     data class ShowTextResource(val textResource: StringResource) : PlayerUpdates()
+
+    // ANK -->
+    data class Transform(val zoomPercent: Int) : PlayerUpdates()
+    // ANK <--
 }
+
+// ANK -->
+/**
+ * How far the video is zoomed and panned. The pan is in mpv's units, a fraction of the scaled video
+ * size, so a finger moving across the screen moves the picture with it.
+ */
+data class VideoTransform(val zoom: Float = 1f, val panX: Float = 0f, val panY: Float = 0f) {
+    fun transformed(zoomChange: Float, dx: Float, dy: Float, width: Int, height: Int): VideoTransform {
+        val newZoom = (zoom * zoomChange).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        return VideoTransform(
+            zoom = newZoom,
+            panX = (panX + dx / (width * newZoom)).coerceIn(-MAX_PAN, MAX_PAN),
+            panY = (panY + dy / (height * newZoom)).coerceIn(-MAX_PAN, MAX_PAN),
+        )
+    }
+
+    companion object {
+        const val MIN_ZOOM = 0.25f
+        const val MAX_ZOOM = 10f
+        const val MAX_PAN = 1f
+    }
+}
+// ANK <--
 
 enum class VideoFilters(
     val titleRes: StringResource,
