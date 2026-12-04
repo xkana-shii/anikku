@@ -202,7 +202,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             }
             .launchIn(scope)
 
-        setAppCompatDelegateThemeMode(graph.uiPreferences.themeMode().get())
+        graph.uiPreferences.themeMode().changes()
+            .onEach(::setAppCompatDelegateThemeMode)
+            .launchIn(scope)
 
         // KMK -->
         MangaCoverMetadata.load()

@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.materialkolor.DynamicMaterialExpressiveTheme
+import com.materialkolor.PaletteStyle
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
@@ -64,12 +65,18 @@ fun TachiyomiTheme(
     content: @Composable () -> Unit,
 ) {
     val uiPreferences = rememberUiPreferences()
+    val preferredAppTheme by uiPreferences.appTheme().collectAsState()
+    val preferredAmoled by uiPreferences.themeDarkAmoled().collectAsState()
+    val customColor by uiPreferences.colorTheme().collectAsState()
+    val customStyle by uiPreferences.customThemeStyle().collectAsState()
     val tvUiMode by uiPreferences.tvUiMode().collectAsState()
     val tvUiEnabled = resolveTvUiEnabled(tvUiMode, LocalContext.current.isTelevision())
     CompositionLocalProvider(LocalTvUiEnabled provides tvUiEnabled) {
         BaseTachiyomiTheme(
-            appTheme = appTheme ?: uiPreferences.appTheme().get(),
-            isAmoled = amoled ?: uiPreferences.themeDarkAmoled().get(),
+            appTheme = appTheme ?: preferredAppTheme,
+            isAmoled = amoled ?: preferredAmoled,
+            customColor = customColor,
+            customStyle = customStyle,
             content = content,
         )
     }
@@ -89,14 +96,16 @@ fun TachiyomiTheme(
         TachiyomiTheme(appTheme, amoled, content)
     } else {
         val uiPreferences = rememberUiPreferences()
-        val isAmoled = amoled ?: uiPreferences.themeDarkAmoled().get()
+        val preferredAmoled by uiPreferences.themeDarkAmoled().collectAsState()
+        val coverStyle by uiPreferences.themeCoverBasedStyle().collectAsState()
+        val isAmoled = amoled ?: preferredAmoled
         val tvUiMode by uiPreferences.tvUiMode().collectAsState()
         val tvUiEnabled = resolveTvUiEnabled(tvUiMode, LocalContext.current.isTelevision())
         CompositionLocalProvider(LocalTvUiEnabled provides tvUiEnabled) {
             DynamicMaterialExpressiveTheme(
                 seedColor = seedColor,
                 isAmoled = isAmoled,
-                style = uiPreferences.themeCoverBasedStyle().get(),
+                style = coverStyle,
                 typography = typography,
                 animate = true,
                 content = content,
@@ -111,23 +120,27 @@ fun TachiyomiPreviewTheme(
     appTheme: AppTheme = AppTheme.DEFAULT,
     isAmoled: Boolean = false,
     content: @Composable () -> Unit,
-) = BaseTachiyomiTheme(appTheme, isAmoled, content)
+) = BaseTachiyomiTheme(appTheme, isAmoled, content = content)
 
 @Composable
 private fun BaseTachiyomiTheme(
     appTheme: AppTheme,
     isAmoled: Boolean,
+    customColor: Int? = null,
+    customStyle: PaletteStyle? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val isDark = isSystemInDarkTheme()
     MaterialExpressiveTheme(
-        colorScheme = remember(appTheme, isDark, isAmoled) {
+        colorScheme = remember(appTheme, isDark, isAmoled, customColor, customStyle) {
             getThemeColorScheme(
                 context = context,
                 appTheme = appTheme,
                 isDark = isDark,
                 isAmoled = isAmoled,
+                customColor = customColor,
+                customStyle = customStyle,
             )
         },
         content = content,
@@ -139,6 +152,8 @@ private fun getThemeColorScheme(
     appTheme: AppTheme,
     isDark: Boolean,
     isAmoled: Boolean,
+    customColor: Int?,
+    customStyle: PaletteStyle?,
 ): ColorScheme {
     val colorScheme = when (appTheme) {
         AppTheme.MONET -> {
@@ -146,10 +161,9 @@ private fun getThemeColorScheme(
         }
         // KMK -->
         AppTheme.CUSTOM -> {
-            val uiPreferences = applicationGraph.uiPreferences
             CustomColorScheme(
-                seed = Color(uiPreferences.colorTheme().get()),
-                style = uiPreferences.customThemeStyle().get(),
+                seed = Color(customColor ?: applicationGraph.uiPreferences.colorTheme().get()),
+                style = customStyle ?: applicationGraph.uiPreferences.customThemeStyle().get(),
             )
         }
         // KMK <--
