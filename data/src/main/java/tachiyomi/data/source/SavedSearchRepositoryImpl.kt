@@ -23,6 +23,11 @@ class SavedSearchRepositoryImpl(
         return handler.subscribeToList { saved_searchQueries.selectBySource(sourceId, SavedSearchMapper::map) }
     }
 
+    // ANK -->
+    override fun getAllAsFlow(): Flow<List<SavedSearch>> =
+        handler.subscribeToList { saved_searchQueries.selectAll(SavedSearchMapper::map) }
+    // ANK <--
+
     override suspend fun delete(savedSearchId: Long) {
         handler.await { saved_searchQueries.deleteById(savedSearchId) }
     }

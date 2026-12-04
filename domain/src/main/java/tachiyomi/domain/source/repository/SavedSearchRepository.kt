@@ -21,6 +21,9 @@ interface SavedSearchRepository {
     /** False when the source already has a search with that name. */
     suspend fun rename(savedSearchId: Long, name: String): Boolean
 
+    // ANK: every saved search, by source and stored order
+    fun getAllAsFlow(): Flow<List<SavedSearch>>
+
     suspend fun updateSearch(savedSearchId: Long, query: String?, filtersJson: String?)
 
     /** Stores [savedSearchIds] as the order of their source's searches. */

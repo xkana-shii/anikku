@@ -15,12 +15,14 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionReposScreen
 import eu.kanade.tachiyomi.di.rememberGraph
+import eu.kanade.tachiyomi.ui.browse.source.savedsearches.SavedSearchesScreen
 import eu.kanade.tachiyomi.ui.category.sources.SourceCategoryScreen
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import kotlinx.collections.immutable.persistentListOf
 import mihon.domain.extensionrepo.interactor.GetExtensionRepoCount
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -130,6 +132,13 @@ object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(MR.strings.pref_hide_in_library_items),
                     ),
                     // KMK <--
+                    // ANK -->
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(AMR.strings.saved_searches_manage),
+                        subtitle = stringResource(AMR.strings.saved_searches_manage_summary),
+                        onClick = { navigator.push(SavedSearchesScreen()) },
+                    ),
+                    // ANK <--
                 ),
             ),
             // SY <--

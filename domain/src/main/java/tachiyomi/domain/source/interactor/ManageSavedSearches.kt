@@ -9,6 +9,8 @@ import tachiyomi.domain.source.repository.SavedSearchRepository
 class ManageSavedSearches(
     private val savedSearchRepository: SavedSearchRepository,
 ) {
+    fun subscribeAll() = savedSearchRepository.getAllAsFlow()
+
     /** False when the name is blank or already used by another search of the source. */
     suspend fun rename(savedSearchId: Long, name: String): Boolean {
         val trimmed = name.trim()
