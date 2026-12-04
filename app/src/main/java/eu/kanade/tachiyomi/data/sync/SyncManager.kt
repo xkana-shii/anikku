@@ -448,6 +448,7 @@ class SyncManager(
         saveFullSyncRun(run)
 
         while (!run.isFinished) {
+            notifier.showPartProgress(run.nextPart, run.count)
             val ids = refs.filter { SyncYomiParts.partOf(it.source, it.url, run.count) == run.nextPart }.map { it.id }
             val entries = backupCreator.backupMangas(syncRepository.getAnimesByIds(ids), backupOptions)
             val upload = if (run.nextPart == 0) {

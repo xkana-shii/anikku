@@ -364,5 +364,6 @@ Use it when another device keeps undoing your changes.</string>
     <string name="pref_sync_extra_headers">Extra headers</string>
     <string name="pref_sync_extra_headers_summ">Enter proxy headers as \"Name: value\", separated by commas</string>
     <string name="sync_extra_header_invalid">An extra sync header is not a valid \"Name: value\" pair. Check the extra headers in the sync settings.</string>
+    <string name="sync_part_progress">Syncing part %1$d of %2$d</string>
     <string name="sync_parts_too_large">A part of the library is still larger than the server allows at 1024 parts. Raise syncMaxBodySizeMB on the server.</string>
 </resources>

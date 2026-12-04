@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notificationLargeIcon
 import eu.kanade.tachiyomi.util.system.notify
+import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.i18n.ank.AMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
@@ -83,6 +85,17 @@ class SyncNotifier(private val context: Context) {
 
         return builder
     }
+
+    // ANK -->
+    /** A full sync in parts: how many parts are done, shown on the running notification and the banner. */
+    suspend fun showPartProgress(done: Int, count: Int) {
+        showSyncProgress(
+            content = context.stringResource(AMR.strings.sync_part_progress, done + 1, count),
+            progress = done,
+            maxAmount = count,
+        ).setProgress(count, done, false).show(Notifications.ID_SYNC_PROGRESS)
+    }
+    // ANK <--
 
     fun showSyncError(error: String?) {
         context.cancelNotification(Notifications.ID_SYNC_PROGRESS)
