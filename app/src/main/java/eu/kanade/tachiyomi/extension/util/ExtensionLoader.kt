@@ -57,6 +57,11 @@ internal object ExtensionLoader {
     private const val METADATA_TORRENT = "tachiyomi.animeextension.torrent"
     // ANK -->
     private const val METADATA_CONTENT_WARNING = "aniyomix.contentWarning"
+
+    // Newer extension builds (yuzono) also say their name, lib and torrent flag (Animiru 1b9f687a1)
+    private const val METADATA_NAME = "aniyomix.name"
+    private const val METADATA_EXTENSION_LIB = "aniyomix.extensionLib"
+    private const val METADATA_IS_TORRENT = "aniyomix.torrent"
     // ANK <--
     const val LIB_VERSION_MIN = 12
     const val LIB_VERSION_MAX = 16
@@ -257,12 +262,17 @@ internal object ExtensionLoader {
         val appInfo = pkgInfo.applicationInfo!!
         val pkgName = pkgInfo.packageName
 
-        val extName = pkgManager.getApplicationLabel(appInfo).toString().substringAfter("Aniyomi: ")
+        // ANK -->
+        val extName = appInfo.metaData?.getString(METADATA_NAME)?.takeIf { it.isNotBlank() }
+            ?: pkgManager.getApplicationLabel(appInfo).toString().substringAfter("Aniyomi: ")
+        // ANK <--
         val versionName = pkgInfo.versionName
         val versionCode = PackageInfoCompat.getLongVersionCode(pkgInfo)
 
         // ANK -->
-        val parsedLibVersion = versionName?.substringBeforeLast('.')?.toDoubleOrNull()
+        // A numeric meta-data value is stored as an int, so read it whatever its type (Animiru 02cfb8e51)
+        val parsedLibVersion = appInfo.metaData?.get(METADATA_EXTENSION_LIB)?.toString()?.toDoubleOrNull()
+            ?: versionName?.substringBeforeLast('.')?.toDoubleOrNull()
         val signatures = getSignatures(pkgInfo)
         val repoName = signatures?.let { found ->
             repos.firstOrNull { repo -> found.all { it == repo.signingKeyFingerprint } }
@@ -274,7 +284,8 @@ internal object ExtensionLoader {
                 ?.get(METADATA_CONTENT_WARNING)?.toString()?.toIntOrNull(),
             metaData?.getInt(METADATA_NSFW) ?: 0,
         )
-        val isTorrent = metaData?.getInt(METADATA_TORRENT) == 1
+        val isTorrent = metaData?.getInt(METADATA_TORRENT) == 1 ||
+            metaData?.get(METADATA_IS_TORRENT)?.toString().toBoolean()
 
         // Installed extensions that can't load still show up, with the reason (Mihon e6d8efe6f)
         fun notLoaded(reason: Extension.NotLoaded.Reason) = LoadResult.NotLoaded(
