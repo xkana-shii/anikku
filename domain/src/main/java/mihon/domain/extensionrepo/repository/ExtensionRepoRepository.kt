@@ -59,4 +59,14 @@ interface ExtensionRepoRepository {
     suspend fun replaceRepo(newRepo: ExtensionRepo)
 
     suspend fun deleteRepo(baseUrl: String)
+
+    // ANK -->
+    /**
+     * Writes a refreshed repo, which may have moved to [refreshed]'s url, only if [current] still
+     * exists, so a repo removed while it was being fetched stays removed (Mihon fc5592ff75).
+     *
+     * @return whether it was written.
+     */
+    suspend fun refreshRepo(current: ExtensionRepo, refreshed: ExtensionRepo): Boolean
+    // ANK <--
 }

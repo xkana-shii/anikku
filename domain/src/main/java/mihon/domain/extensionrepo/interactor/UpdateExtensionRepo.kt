@@ -28,12 +28,8 @@ class UpdateExtensionRepo(
             repo.signingKeyFingerprint == newRepo.signingKeyFingerprint
         ) {
             // ANK -->
-            if (newRepo.baseUrl != repo.baseUrl) {
-                // The old url goes first, so its signing key does not clash with the moved store
-                repository.deleteRepo(repo.baseUrl)
-            }
+            repository.refreshRepo(repo, newRepo)
             // ANK <--
-            repository.upsertRepo(newRepo)
         }
     }
 }

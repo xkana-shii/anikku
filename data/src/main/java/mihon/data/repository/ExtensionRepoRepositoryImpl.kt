@@ -120,6 +120,35 @@ class ExtensionRepoRepositoryImpl(
         return handler.await { extension_reposQueries.delete(baseUrl) }
     }
 
+    // ANK -->
+    override suspend fun refreshRepo(current: ExtensionRepo, refreshed: ExtensionRepo): Boolean {
+        return try {
+            handler.await(inTransaction = true) {
+                if (extension_reposQueries.findOne(current.baseUrl, ::mapExtensionRepo).executeAsOneOrNull() == null) {
+                    return@await false
+                }
+                if (refreshed.baseUrl != current.baseUrl) {
+                    // The old url goes first, so its signing key does not clash with the moved store
+                    extension_reposQueries.delete(current.baseUrl)
+                }
+                extension_reposQueries.upsert(
+                    refreshed.baseUrl,
+                    refreshed.name,
+                    refreshed.shortName,
+                    refreshed.website,
+                    refreshed.signingKeyFingerprint,
+                    refreshed.isLegacy.toLong(),
+                    refreshed.extensionListUrl,
+                    refreshed.discord,
+                )
+                true
+            }
+        } catch (ex: SQLException) {
+            throw SaveExtensionRepoException(ex)
+        }
+    }
+    // ANK <--
+
     private fun mapExtensionRepo(
         baseUrl: String,
         name: String,

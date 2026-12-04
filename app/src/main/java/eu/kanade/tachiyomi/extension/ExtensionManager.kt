@@ -26,17 +26,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import mihon.domain.extensionrepo.interactor.GetExtensionRepo
+import mihon.domain.extensionrepo.model.ExtensionRepo
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
+import uy.kohesive.injekt.injectLazy
 import java.util.Locale
 
 /**
@@ -65,6 +70,10 @@ class ExtensionManager(
      */
     private val api = ExtensionApi()
 
+    // ANK -->
+    private val getExtensionRepo: GetExtensionRepo by injectLazy()
+    // ANK <--
+
     /**
      * The installer which installs, updates and uninstalls the extensions.
      */
@@ -92,6 +101,19 @@ class ExtensionManager(
                 .drop(1)
                 .collectLatest { withContext(Dispatchers.IO) { applyContentWarnings() } }
         }
+        // A repo can be renamed or removed while its extensions stay installed (Mihon 09edf7dc8d)
+        scope.launch {
+            getExtensionRepo.subscribeAll()
+                .distinctUntilChanged()
+                .collect { repos ->
+                    installedExtensionMapFlow.update { map ->
+                        map.mapValues { (_, it) -> it.copy(repoName = repos.nameFor(it.signatureHash)) }
+                    }
+                    notLoadedExtensionMapFlow.update { map ->
+                        map.mapValues { (_, it) -> it.copy(repoName = repos.nameFor(it.signatureHash)) }
+                    }
+                }
+        }
         // ANK <--
     }
 
@@ -104,23 +126,27 @@ class ExtensionManager(
         val hidden = installedExtensionMapFlow.value.values
             .filterNot { preferences.allowsContentWarning(it.contentWarning) }
         if (hidden.isNotEmpty()) {
-            installedExtensionMapFlow.value -= hidden.map { it.pkgName }.toSet()
-            notLoadedExtensionMapFlow.value += hidden.associate { it.pkgName to it.toFiltered() }
+            installedExtensionMapFlow.update { it - hidden.map { it.pkgName }.toSet() }
+            notLoadedExtensionMapFlow.update { it + hidden.associate { it.pkgName to it.toFiltered() } }
         }
         notLoadedExtensionMapFlow.value.values
             .filter {
                 it.reason == Extension.NotLoaded.Reason.Filtered && preferences.allowsContentWarning(it.contentWarning)
             }
             .forEach { extension ->
-                notLoadedExtensionMapFlow.value -= extension.pkgName
+                notLoadedExtensionMapFlow.update { it - extension.pkgName }
                 when (val result = ExtensionLoader.loadExtensionFromPkgName(context, extension.pkgName)) {
                     is LoadResult.Success -> registerNewExtension(result.extension.withUpdateCheck())
-                    is LoadResult.NotLoaded -> notLoadedExtensionMapFlow.value += result.extension
+                    is LoadResult.NotLoaded -> notLoadedExtensionMapFlow.update { it + result.extension }
                     LoadResult.Error -> {}
                 }
             }
         updatePendingUpdatesCount()
     }
+
+    private fun List<ExtensionRepo>.nameFor(signatureHash: String): String? =
+        firstOrNull { it.signingKeyFingerprint == signatureHash }
+            ?.let { repo -> repo.shortName.takeIf { !it.isNullOrBlank() } ?: repo.name }
 
     private fun Extension.Installed.toFiltered() = Extension.NotLoaded(
         name = name,
@@ -265,52 +291,55 @@ class ExtensionManager(
      * @param availableExtensions The list of extensions given by the [api].
      */
     private fun updatedInstalledExtensionsStatuses(availableExtensions: List<Extension.Available>) {
-        val installedExtensionsMap = installedExtensionMapFlow.value.toMutableMap()
-        var changed = false
-        for ((pkgName, extension) in installedExtensionsMap) {
-            val availableExt = availableExtensions.find {
-                // KMK -->
-                it.signatureHash == extension.signatureHash &&
-                    // KMK <--
-                    it.pkgName == pkgName
+        // ANK -->
+        // Applied as one atomic update, so an extension installed meanwhile isn't lost (komi-kun e89b30364a)
+        installedExtensionMapFlow.update { map ->
+            map.mapValues { (_, extension) -> extension.withStatus(availableExtensions) }
+        }
+        notLoadedExtensionMapFlow.update { map ->
+            map.mapValues { (_, extension) ->
+                extension.copy(
+                    hasUpdate = extension.updateExists(availableExtensions.find { it.updateKey == extension.updateKey }),
+                )
             }
+        }
+        // ANK <--
+        updatePendingUpdatesCount()
+    }
 
-            if (availableExt == null &&
-                (!extension.isObsolete || /* KMK --> */ extension.hasUpdate /* KMK <-- */)
-            ) {
-                // Ext not found: Set isObsolete & clear hasUpdate
-                installedExtensionsMap[pkgName] = extension.copy(
+    // ANK -->
+    private fun Extension.Installed.withStatus(availableExtensions: List<Extension.Available>): Extension.Installed {
+        val availableExt = availableExtensions.find {
+            // KMK -->
+            it.signatureHash == signatureHash &&
+                // KMK <--
+                it.pkgName == pkgName
+        }
+        return when {
+            // Ext not found: Set isObsolete & clear hasUpdate
+            availableExt == null -> if (!isObsolete || /* KMK --> */ hasUpdate /* KMK <-- */) {
+                copy(
                     isObsolete = true,
                     // KMK -->
                     hasUpdate = false,
                     // KMK <--
                 )
-                changed = true
-            } else if (availableExt != null) {
-                // Ext found: Update installed extensions with new information from repo
-                // Also clear isObsolete and set new repo Name if needed
-                val hasUpdate = extension.updateExists(availableExt)
-                installedExtensionsMap[pkgName] = extension.copy(
-                    hasUpdate = hasUpdate,
-                    repoUrl = availableExt.repoUrl,
-                    // KMK -->
-                    isObsolete = false,
-                    repoName = extension.repoName ?: availableExt.repoName,
-                    // KMK <--
-                )
-                changed = true
+            } else {
+                this
             }
+            // Ext found: Update installed extensions with new information from repo
+            // Also clear isObsolete and set new repo Name if needed
+            else -> copy(
+                hasUpdate = updateExists(availableExt),
+                repoUrl = availableExt.repoUrl,
+                // KMK -->
+                isObsolete = false,
+                repoName = repoName ?: availableExt.repoName,
+                // KMK <--
+            )
         }
-        // ANK -->
-        notLoadedExtensionMapFlow.value = notLoadedExtensionMapFlow.value.mapValues { (_, extension) ->
-            extension.copy(hasUpdate = extension.updateExists(availableExtensions.find { it.updateKey == extension.updateKey }))
-        }
-        // ANK <--
-        if (changed) {
-            installedExtensionMapFlow.value = installedExtensionsMap
-        }
-        updatePendingUpdatesCount()
     }
+    // ANK <--
 
     /**
      * Returns a flow of the installation process for the given extension. It will complete
@@ -384,12 +413,12 @@ class ExtensionManager(
 
         trustExtension.trust(extension.pkgName, extension.versionCode, reason.signatureHash)
 
-        notLoadedExtensionMapFlow.value -= extension.pkgName
+        notLoadedExtensionMapFlow.update { it - extension.pkgName }
 
         // ANK -->
         when (val reloaded = ExtensionLoader.loadExtensionFromPkgName(context, extension.pkgName)) {
             is LoadResult.Success -> registerNewExtension(reloaded.extension)
-            is LoadResult.NotLoaded -> notLoadedExtensionMapFlow.value += reloaded.extension
+            is LoadResult.NotLoaded -> notLoadedExtensionMapFlow.update { it + reloaded.extension }
             LoadResult.Error -> {}
         }
         // ANK <--
@@ -401,7 +430,7 @@ class ExtensionManager(
      * @param extension The extension to be registered.
      */
     private fun registerNewExtension(extension: Extension.Installed) {
-        installedExtensionMapFlow.value += extension
+        installedExtensionMapFlow.update { it + extension }
     }
 
     /**
@@ -411,7 +440,7 @@ class ExtensionManager(
      * @param extension The extension to be registered.
      */
     private fun registerUpdatedExtension(extension: Extension.Installed) {
-        installedExtensionMapFlow.value += extension
+        installedExtensionMapFlow.update { it + extension }
     }
 
     /**
@@ -421,8 +450,8 @@ class ExtensionManager(
      * @param pkgName The package name of the uninstalled application.
      */
     private fun unregisterExtension(pkgName: String) {
-        installedExtensionMapFlow.value -= pkgName
-        notLoadedExtensionMapFlow.value -= pkgName
+        installedExtensionMapFlow.update { it - pkgName }
+        notLoadedExtensionMapFlow.update { it - pkgName }
     }
 
     /**
@@ -433,7 +462,7 @@ class ExtensionManager(
         override fun onExtensionInstalled(extension: Extension.Installed) {
             registerNewExtension(extension.withUpdateCheck())
             // ANK -->
-            notLoadedExtensionMapFlow.value -= extension.pkgName
+            notLoadedExtensionMapFlow.update { it - extension.pkgName }
             // ANK <--
             updatePendingUpdatesCount()
         }
@@ -441,15 +470,15 @@ class ExtensionManager(
         override fun onExtensionUpdated(extension: Extension.Installed) {
             registerUpdatedExtension(extension.withUpdateCheck())
             // ANK -->
-            notLoadedExtensionMapFlow.value -= extension.pkgName
+            notLoadedExtensionMapFlow.update { it - extension.pkgName }
             // ANK <--
             updatePendingUpdatesCount()
         }
 
         override fun onExtensionNotLoaded(extension: Extension.NotLoaded) {
-            installedExtensionMapFlow.value -= extension.pkgName
+            installedExtensionMapFlow.update { it - extension.pkgName }
             // ANK -->
-            notLoadedExtensionMapFlow.value += extension.copy(hasUpdate = extension.updateExists())
+            notLoadedExtensionMapFlow.update { it + extension.copy(hasUpdate = extension.updateExists()) }
             // ANK <--
             updatePendingUpdatesCount()
         }
