@@ -309,7 +309,10 @@ class MangaRestorer(
     private fun updateChapterBasedOnSyncState(chapter: Chapter, dbChapter: Chapter): Chapter {
         return if (isSync) {
             // ANK: a remote episode older than the local one changes nothing (version first, as the server)
-            if (chapter.version < dbChapter.version) {
+            // At equal versions the later change wins (Komi-kun #43)
+            if (chapter.version < dbChapter.version ||
+                (chapter.version == dbChapter.version && chapter.lastModifiedAt < dbChapter.lastModifiedAt)
+            ) {
                 return dbChapter.copy(
                     sourceOrder = max(chapter.sourceOrder, dbChapter.sourceOrder),
                     dateUpload = min(chapter.dateUpload, dbChapter.dateUpload),
@@ -649,7 +652,18 @@ class MangaRestorer(
                 // A synced entry that won carries its tracker state too: status, score and dates changed on
                 // another device used to be dropped. Progress never goes back.
                 if (isSync) {
-                    if (!remoteWins) return@mapNotNull null
+                    if (!remoteWins) {
+                        // The local entry is newer: keep its status and score, but progress, total and
+                        // dates only ever move one way (Komi-kun #43)
+                        val merged = dbTrack.copy(
+                            lastChapterRead = max(dbTrack.lastChapterRead, track.lastChapterRead),
+                            totalChapters = max(dbTrack.totalChapters, track.totalChapters),
+                            startDate = listOf(dbTrack.startDate, track.startDate).filter { it > 0 }.minOrNull()
+                                ?: dbTrack.startDate,
+                            finishDate = max(dbTrack.finishDate, track.finishDate),
+                        )
+                        return@mapNotNull merged.takeUnless { it == dbTrack }
+                    }
                     return@mapNotNull track.copy(
                         id = dbTrack.id,
                         mangaId = dbTrack.mangaId,

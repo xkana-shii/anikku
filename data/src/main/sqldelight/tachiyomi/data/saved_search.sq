@@ -38,5 +38,12 @@ RETURNING _id;
 deleteById:
 DELETE FROM saved_search WHERE _id = :id;
 
+-- ANK: a search restored again under its name is updated, not duplicated (Komi-kun #43)
+update:
+UPDATE saved_search
+SET query = :query,
+    filters_json = :filtersJson
+WHERE _id = :id;
+
 deleteAll:
 DELETE FROM saved_search;

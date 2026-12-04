@@ -22,24 +22,25 @@ class SavedSearchRestorer(
                 // KMK <--
             }
 
-            backupSavedSearches.filter { backupSavedSearch ->
-                currentSavedSearches.none { currentSavedSearch ->
-                    currentSavedSearch.source == backupSavedSearch.source &&
-                        currentSavedSearch.name == backupSavedSearch.name &&
-                        // KMK -->
-                        currentSavedSearch.query.orEmpty() == backupSavedSearch.query &&
-                        (currentSavedSearch.filters_json ?: "[]") == backupSavedSearch.filterList
-                    // KMK <--
+            // ANK -->
+            // Keyed by source and name: a changed query or filter updates the search (Komi-kun #43)
+            val currentByKey = currentSavedSearches.associateBy { it.source to it.name }
+            backupSavedSearches.forEach { backupSavedSearch ->
+                val query = backupSavedSearch.query.nullIfBlank()
+                val filtersJson = backupSavedSearch.filterList.nullIfBlank()?.takeUnless { it == "[]" }
+                val existing = currentByKey[backupSavedSearch.source to backupSavedSearch.name]
+                if (existing == null) {
+                    saved_searchQueries.insert(
+                        source = backupSavedSearch.source,
+                        name = backupSavedSearch.name,
+                        query = query,
+                        filtersJson = filtersJson,
+                    )
+                } else if (existing.query != query || existing.filters_json != filtersJson) {
+                    saved_searchQueries.update(query = query, filtersJson = filtersJson, id = existing._id)
                 }
-            }.forEach { backupSavedSearch ->
-                saved_searchQueries.insert(
-                    source = backupSavedSearch.source,
-                    name = backupSavedSearch.name,
-                    query = backupSavedSearch.query.nullIfBlank(),
-                    filtersJson = backupSavedSearch.filterList.nullIfBlank()
-                        ?.takeUnless { it == "[]" },
-                )
             }
+            // ANK <--
         }
     }
 }

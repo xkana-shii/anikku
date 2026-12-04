@@ -138,7 +138,8 @@ class PreferenceRestorer(
         }
 
         if (ids.isNotEmpty()) {
-            preferenceStore.getStringSet(key) += ids
+            // ANK: the restored set replaces the local one; adding to it made sets grow on every sync
+            preferenceStore.getStringSet(key).set(ids.toSet())
         }
         return true
     }
