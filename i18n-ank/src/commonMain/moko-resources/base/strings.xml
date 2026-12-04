@@ -382,4 +382,9 @@ Use it when another device keeps undoing your changes.</string>
     <string name="saved_searches_manage">Manage saved searches</string>
     <string name="saved_searches_manage_summary">Rename, reorder or delete the saved searches of every source</string>
     <string name="sync_parts_too_large">A part of the library is still larger than the server allows at 1024 parts. Raise syncMaxBodySizeMB on the server.</string>
+    <string name="ext_content_warning_mixed_short">Some 18+</string>
+    <string name="ext_content_warning_mixed">Mixed: some 18+ sources</string>
+    <string name="ext_content_warning_nsfw">NSFW: 18+ sources</string>
+    <string name="ext_content_warning_mixed_description">Some sources from this extension may contain NSFW (18+) content</string>
+    <string name="pref_content_warnings">Adult content to show</string>
 </resources>

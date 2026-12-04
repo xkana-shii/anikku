@@ -16,6 +16,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import mihon.domain.extension.model.ContentWarning
 import mihon.domain.extensionrepo.interactor.GetExtensionRepo
 import mihon.domain.extensionrepo.interactor.UpdateExtensionRepo
 import mihon.domain.extensionrepo.model.ExtensionRepo
@@ -155,7 +156,9 @@ internal class ExtensionApi {
                     versionCode = it.code,
                     libVersion = it.extractLibVersion(),
                     lang = it.lang,
-                    isNsfw = it.nsfw == 1,
+                    // ANK -->
+                    contentWarning = if (it.nsfw == 1) ContentWarning.NSFW else ContentWarning.SAFE,
+                    // ANK <--
                     isTorrent = it.torrent == 1,
                     sources = it.sources?.map(extensionSourceMapper).orEmpty(),
                     apkName = it.apk,
@@ -197,9 +200,11 @@ internal class ExtensionApi {
             versionCode = versionCode,
             libVersion = libVersion,
             lang = languages.singleOrNull() ?: "all",
-            // Mixed stores hold some adult sources, which the old flag also marked
-            isNsfw = contentWarning == NetworkExtensionStore.ContentWarning.NSFW ||
-                contentWarning == NetworkExtensionStore.ContentWarning.MIXED,
+            contentWarning = when (contentWarning) {
+                NetworkExtensionStore.ContentWarning.NSFW -> ContentWarning.NSFW
+                NetworkExtensionStore.ContentWarning.MIXED -> ContentWarning.MIXED
+                else -> ContentWarning.SAFE
+            },
             isTorrent = isTorrent,
             sources = sources.map {
                 Extension.Available.Source(id = it.id, lang = it.language, name = it.name, baseUrl = it.homeUrl)

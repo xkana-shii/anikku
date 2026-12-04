@@ -20,6 +20,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import logcat.LogPriority
+import mihon.domain.extension.model.ContentWarning
 import mihon.domain.extensionrepo.interactor.GetExtensionRepo
 import mihon.domain.extensionrepo.model.ExtensionRepo
 import tachiyomi.core.common.util.system.logcat
@@ -47,10 +48,6 @@ internal object ExtensionLoader {
     private val getExtensionRepo: GetExtensionRepo by injectLazy()
     // KMK <--
 
-    private val loadNsfwSource by lazy {
-        preferences.showNsfwSource().get()
-    }
-
     private const val EXTENSION_FEATURE = "tachiyomi.animeextension"
     private const val METADATA_SOURCE_CLASS = "tachiyomi.animeextension.class"
     private const val METADATA_SOURCE_FACTORY = "tachiyomi.animeextension.factory"
@@ -58,6 +55,9 @@ internal object ExtensionLoader {
     private const val METADATA_HAS_README = "tachiyomi.animeextension.hasReadme"
     private const val METADATA_HAS_CHANGELOG = "tachiyomi.animeextension.hasChangelog"
     private const val METADATA_TORRENT = "tachiyomi.animeextension.torrent"
+    // ANK -->
+    private const val METADATA_CONTENT_WARNING = "aniyomix.contentWarning"
+    // ANK <--
     const val LIB_VERSION_MIN = 12
     const val LIB_VERSION_MAX = 16
 
@@ -282,9 +282,15 @@ internal object ExtensionLoader {
             return LoadResult.Error
         }
 
-        val isNsfw = appInfo.metaData.getInt(METADATA_NSFW) == 1
-        if (!loadNsfwSource && isNsfw) {
-            logcat(LogPriority.WARN) { "NSFW extension $pkgName not allowed" }
+        // ANK -->
+        val contentWarning = ContentWarning.fromMetadata(
+            appInfo.metaData.takeIf { it.containsKey(METADATA_CONTENT_WARNING) }
+                ?.get(METADATA_CONTENT_WARNING)?.toString()?.toIntOrNull(),
+            appInfo.metaData.getInt(METADATA_NSFW),
+        )
+        if (!preferences.allowsContentWarning(contentWarning)) {
+            logcat(LogPriority.WARN) { "Extension $pkgName with $contentWarning content not allowed" }
+            // ANK <--
             return LoadResult.Error
         }
 
@@ -356,7 +362,9 @@ internal object ExtensionLoader {
             versionCode = versionCode,
             libVersion = libVersion,
             lang = lang,
-            isNsfw = isNsfw,
+            // ANK -->
+            contentWarning = contentWarning,
+            // ANK <--
             isTorrent = isTorrent,
             sources = sources,
             pkgFactory = appInfo.metaData.getString(METADATA_SOURCE_FACTORY),

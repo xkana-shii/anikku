@@ -58,7 +58,9 @@ import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.launchRequestPackageInstallsPermission
 import kotlinx.collections.immutable.persistentListOf
+import mihon.domain.extension.model.ContentWarning
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -402,6 +404,9 @@ private fun ExtensionItemContent(
                 val warning = when {
                     extension is Extension.Untrusted -> MR.strings.ext_untrusted
                     extension is Extension.Installed && extension.isObsolete -> MR.strings.ext_obsolete
+                    // ANK -->
+                    extension.contentWarning == ContentWarning.MIXED -> AMR.strings.ext_content_warning_mixed_short
+                    // ANK <--
                     extension.isNsfw -> MR.strings.ext_nsfw_short
                     else -> null
                 }
@@ -594,7 +599,7 @@ private fun ExtensionItemContentPreview() {
         lang = "en",
         versionCode = 1,
         libVersion = 1.0,
-        isNsfw = true,
+        contentWarning = ContentWarning.NSFW,
         isTorrent = true,
         signatureHash = "900000",
         repoName = "Repository",
@@ -610,7 +615,7 @@ private fun ExtensionItemContentPreview() {
         lang = "en",
         versionCode = 1,
         libVersion = 1.0,
-        isNsfw = true,
+        contentWarning = ContentWarning.NSFW,
         isTorrent = false,
         signatureHash = "900000",
         repoName = "Repository",
@@ -629,7 +634,7 @@ private fun ExtensionItemContentPreview() {
         lang = "en",
         versionCode = 1,
         libVersion = 1.0,
-        isNsfw = true,
+        contentWarning = ContentWarning.NSFW,
         signatureHash = "900000",
         repoName = "Repository",
     )

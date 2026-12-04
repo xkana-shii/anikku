@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.model
 
 import android.graphics.drawable.Drawable
 import eu.kanade.tachiyomi.source.Source
+import mihon.domain.extension.model.ContentWarning
 import tachiyomi.domain.source.model.StubSource
 
 sealed class Extension {
@@ -12,7 +13,10 @@ sealed class Extension {
     abstract val versionCode: Long
     abstract val libVersion: Double
     abstract val lang: String?
-    abstract val isNsfw: Boolean
+    // ANK -->
+    abstract val contentWarning: ContentWarning
+    val isNsfw: Boolean get() = contentWarning != ContentWarning.SAFE
+    // ANK <--
     abstract val isTorrent: Boolean
 
     // KMK -->
@@ -27,7 +31,9 @@ sealed class Extension {
         override val versionCode: Long,
         override val libVersion: Double,
         override val lang: String,
-        override val isNsfw: Boolean,
+        // ANK -->
+        override val contentWarning: ContentWarning,
+        // ANK <--
         override val isTorrent: Boolean,
         // KMK -->
         override val signatureHash: String,
@@ -50,7 +56,9 @@ sealed class Extension {
         override val versionCode: Long,
         override val libVersion: Double,
         override val lang: String,
-        override val isNsfw: Boolean,
+        // ANK -->
+        override val contentWarning: ContentWarning,
+        // ANK <--
         override val isTorrent: Boolean,
         // KMK -->
         override val signatureHash: String,
@@ -90,7 +98,9 @@ sealed class Extension {
         override val repoName: String? = null,
         // KMK <--
         override val lang: String? = null,
-        override val isNsfw: Boolean = false,
+        // ANK -->
+        override val contentWarning: ContentWarning = ContentWarning.SAFE,
+        // ANK <--
         override val isTorrent: Boolean = false,
     ) : Extension()
 }

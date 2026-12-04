@@ -3,6 +3,7 @@ package eu.kanade.domain.source.service
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import mihon.domain.extension.model.ContentWarning
 import mihon.domain.migration.models.MigrationFlag
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -40,6 +41,19 @@ class SourcePreferences(
     )
 
     fun showNsfwSource() = preferenceStore.getBoolean("show_nsfw_source", true)
+
+    // ANK -->
+    // Which adult levels show while show_nsfw_source is on; the old switch still hides both,
+    // so backups and syncs that only carry it keep meaning the same (Mihon 0fbaa1ece)
+    fun enabledContentWarnings() = preferenceStore.getStringSet(
+        "enabled_content_warnings",
+        setOf(ContentWarning.MIXED.name, ContentWarning.NSFW.name),
+    )
+
+    fun allowsContentWarning(contentWarning: ContentWarning): Boolean =
+        contentWarning == ContentWarning.SAFE ||
+            (showNsfwSource().get() && contentWarning.name in enabledContentWarnings().get())
+    // ANK <--
 
     fun migrationSortingMode() = preferenceStore.getEnum("pref_migration_sorting", SetMigrateSorting.Mode.ALPHABETICAL)
 

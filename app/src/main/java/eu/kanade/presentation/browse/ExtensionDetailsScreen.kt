@@ -63,6 +63,7 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import mihon.domain.extension.model.ContentWarning
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
@@ -233,6 +234,9 @@ private fun ExtensionDetails(
     }
     if (showNsfwWarning) {
         NsfwWarningDialog(
+            // ANK -->
+            contentWarning = extension.contentWarning,
+            // ANK <--
             onClickConfirm = {
                 showNsfwWarning = false
             },
@@ -267,7 +271,7 @@ private fun DetailsHeader(
                             """
                             Extension name: ${extension.name} (lang: ${extension.lang}; package: ${extension.pkgName})
                             Extension version: ${extension.versionName} (lib: ${extension.libVersion}; version code: ${extension.versionCode})
-                            NSFW: ${extension.isNsfw}
+                            Content warning: ${extension.contentWarning}
                             """.trimIndent(),
                         )
 
@@ -337,7 +341,15 @@ private fun DetailsHeader(
 
                 InfoText(
                     modifier = Modifier.weight(1f),
-                    primaryText = stringResource(MR.strings.ext_nsfw_short),
+                    // ANK -->
+                    primaryText = stringResource(
+                        if (extension.contentWarning == ContentWarning.MIXED) {
+                            AMR.strings.ext_content_warning_mixed_short
+                        } else {
+                            MR.strings.ext_nsfw_short
+                        },
+                    ),
+                    // ANK <--
                     primaryTextStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Medium,
@@ -487,11 +499,24 @@ private fun SourceSwitchPreference(
 
 @Composable
 private fun NsfwWarningDialog(
+    // ANK -->
+    contentWarning: ContentWarning,
+    // ANK <--
     onClickConfirm: () -> Unit,
 ) {
     AlertDialog(
         text = {
-            Text(text = stringResource(MR.strings.ext_nsfw_warning))
+            // ANK -->
+            Text(
+                text = stringResource(
+                    if (contentWarning == ContentWarning.MIXED) {
+                        AMR.strings.ext_content_warning_mixed_description
+                    } else {
+                        MR.strings.ext_nsfw_warning
+                    },
+                ),
+            )
+            // ANK <--
         },
         confirmButton = {
             TextButton(onClick = onClickConfirm) {

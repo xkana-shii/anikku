@@ -19,6 +19,8 @@ import eu.kanade.tachiyomi.ui.browse.source.savedsearches.SavedSearchesScreen
 import eu.kanade.tachiyomi.ui.category.sources.SourceCategoryScreen
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import mihon.domain.extension.model.ContentWarning
 import mihon.domain.extensionrepo.interactor.GetExtensionRepoCount
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
@@ -47,6 +49,9 @@ object SettingsBrowseScreen : SearchableSettings {
         val getExtensionRepoCount = rememberGraph { getExtensionRepoCount }
 
         val reposCount by getExtensionRepoCount.subscribe().collectAsState(0)
+        // ANK -->
+        val showNsfwSource by sourcePreferences.showNsfwSource().collectAsState()
+        // ANK <--
 
         // SY -->
         val scope = rememberCoroutineScope()
@@ -171,6 +176,17 @@ object SettingsBrowseScreen : SearchableSettings {
                             )
                         },
                     ),
+                    // ANK -->
+                    Preference.PreferenceItem.MultiSelectListPreference(
+                        preference = sourcePreferences.enabledContentWarnings(),
+                        entries = persistentMapOf(
+                            ContentWarning.MIXED.name to stringResource(AMR.strings.ext_content_warning_mixed),
+                            ContentWarning.NSFW.name to stringResource(AMR.strings.ext_content_warning_nsfw),
+                        ),
+                        title = stringResource(AMR.strings.pref_content_warnings),
+                        enabled = showNsfwSource,
+                    ),
+                    // ANK <--
                     Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.parental_controls_info)),
                 ),
             ),
