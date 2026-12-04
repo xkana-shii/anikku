@@ -60,6 +60,21 @@ class FileSyncTombstoneTest {
     }
 
     @Test
+    fun `the library state comes from the side that changed it last, not the higher version`() {
+        val drive = SyncManager.SyncService.GOOGLE_DRIVE
+        val sync = FakeFileSync(prefs(drive, drive, 0))
+        val removedHere = anime("a", 900).copy(favorite = false, favoriteModifiedAt = 950, version = 1)
+        val refreshedThere = anime("a", 1_000).copy(favorite = true, favoriteModifiedAt = 100, version = 5)
+
+        val merged = sync.merge(Backup(backupManga = listOf(removedHere)), Backup(backupManga = listOf(refreshedThere)))
+            .backup!!.backupManga.single()
+
+        merged.version shouldBe 5
+        merged.favorite shouldBe false
+        merged.favoriteModifiedAt shouldBe 950
+    }
+
+    @Test
     fun `a last sync through another service drops nothing`() {
         val sync = FakeFileSync(prefs(SyncManager.SyncService.GOOGLE_DRIVE, SyncManager.SyncService.SYNCYOMI, 1_000))
 

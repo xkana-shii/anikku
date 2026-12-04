@@ -108,7 +108,7 @@ tachiyomisy		9df516bac3	2026-10-21	Configure database connections like Room	Ants
 tachiyomisy		ed2c7bdec6	2026-10-22	Lint	Jobobby04	architecture	3	Needs verification		same title as 4b7d9583b1			
 komi-kun	#70	57201ec002	2026-10-24	fix(migration): drive Migrator by migration versions, not the pinned versionCode	Luca Auer	architecture	3	Pending review			komikku-fork		
 komi-kun	#70	bf38f2d48d	2026-10-24	fix(sync): bump imported overrides, clarify the restore-stamp comment	Luca Auer	architecture	3	Pending review			komikku-fork		
-mihon		27994263da	2026-10-27	Replace the chapter cache's DiskLruCache with a TTL disk cache	AntsyLich	architecture	3	Pending review			komi-kun,komikku-fork		
+mihon		27994263da	2026-10-27	Replace the chapter cache's DiskLruCache with a TTL disk cache	AntsyLich	architecture	3	Pending review			tachiyomisy,komi-kun,komikku-fork		
 komi-kun	#7	09ec3009ba	2026-10-28	fix(ocr): key the default source cache and stop completing engine-less runs	Luca Auer	architecture	3	Pending review					
 komi-kun	#7	1b3830684d	2026-10-28	feat(di): create and register OCR/dictionary binding containers	Luca Auer	architecture	3	Pending review					
 komi-kun	#80	4a2c31ac61	2026-10-28	feat(sqlite): Route encrypted database through AndroidX sqlite driver (#1919)	Cuong-Tran	architecture	3	Pending review			komikku-fork		
@@ -123,6 +123,7 @@ komi-kun	#89	26b166f416	2026-10-30	fix(updater): verify downloaded APK SHA-256 a
 komi-kun	#7	8a72217f0f	2026-10-30	fix(app): install the custom WorkerFactory so OCR work can be constructed	Luca Auer	architecture	3	Pending review					
 komi-kun	#97	ab63f08c46	2026-11-08	fix(categories): repair stale category ids in every category preference	Luca Auer	architecture	3	Pending review					
 tachiyomisy		a8ed0a7194	2026-11-09	Fix crashes with Google Drive and MangaDex login	Jobobby04	architecture	3	Pending review					
+mihon		bd85c8ff31	2026-12-02	Emit the value and its changes from in-memory preferences	AntsyLich	architecture	3	Pending review					
 animiru	#80	adbd31b2c8	2023-07-28	ONE LINE FIX, FINALLY	Quickdesh	database	4	Pending review					
 animiru	#80	fce48fcfd6	2023-12-06	merge(upstream): clear extra manga files	Quickdesh	database	4	Pending review					
 mihon		e51013d2a4	2024-01-16	Remove unnecessary migrations	AntsyLich	database	4	Pending review					
@@ -162,7 +163,7 @@ mihon		b4a3ec0b32	2026-05-12	Fix chapters and categories not being added to data
 komikku	#1762	bd490b86c5	2026-07-12	fix(database): Fix migrating default value of `memo` of existing database (#1762)	Cuong-Tran	database	4	Pending review					
 komikku	#1776	5d6ea9fbb8	2026-07-13	fix(merged-chapters): Fix sorting merged-manga's chapters by source order (#1776)	Cuong-Tran	database	4	Pending review					
 mihon	#3693	21c6357967	2026-08-05	Replace CategoryUpdate with dedicated update queries (#3693)	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#4008	532575e29e	2026-09-26	Fixed entries being incorrectly marked as duplicates when tracked with some trackers (#4008)	Secozzi	database	4	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#4008	532575e29e	2026-09-26	Fixed entries being incorrectly marked as duplicates when tracked with some trackers (#4008)	Secozzi	database	4	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon		986f46c09a	2026-09-27	Merge manga favorite related fields into favorite_at	AntsyLich	database	4	Not applicable			tachiyomisy,animiru	favorite_at belongs to Mihon's schema redesign; Anikku keeps favorite, date_added and favorite_modified_at, which SyncYomi uses	None
 mihon		a4abb6292b	2026-09-27	Split the universal update queries into case-specific ones	AntsyLich	database	4	Not applicable			tachiyomisy,animiru,komi-kun	Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
 mihon		b74e010bfe	2026-09-27	Order updates by fetch date in the queries themselves	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
@@ -277,6 +278,9 @@ komi-kun	#108	402d50f171	2026-11-22	feat(sync): keep the history tombstone queue
 komi-kun	#108	9647865946	2026-11-22	perf(history): index the pending-deletion queue	Luca Auer	database	4	Pending review					
 komi-kun	#109	bbd060a6b9	2026-11-22	Dispatch the clear-all history write off the main thread	Luca Auer	database	4	Pending review					
 komi-kun	#110	2876dfa25e	2026-11-23	Match the queue's unique index when a read clears its entry	Luca Auer	database	4	Pending review					
+tachiyomisy		2f98f7be69	2026-12-02	Improve favorites sync alternatives implementation	Jobobby04	database	4	Pending review					
+tachiyomisy		fc43b1221f	2026-12-02	Add eh_alternatives healing	Jobobby04	database	4	Pending review					
+tachiyomisy		d65554ac5b	2026-12-03	Add search_order and unique (source, name) to saved_search	Jobobby04	database	4	Pending review					
 tachiyomisy	#1005	334e9fb680	2024-03-16	feat: add cross device sync (#1005)	KaiserBh	sync	5	Pending review			komikku		
 tachiyomisy		54cb379a50	2024-03-16	Update Detekt baseline	Jobobby04	sync	5	Pending review			komikku		
 tachiyomisy	#1119	a425cae73b	2024-03-16	fix: The trigger for library update wasn't working properly. (#1119)	KaiserBh	sync	5	Pending review			komikku		
@@ -297,7 +301,7 @@ tachiyomisy	#1558	2776e41127	2026-02-27	feat: Add sync events to SyncYomi (#1558
 tachiyomisy	#1575	e96895345e	2026-04-06	"feat(sync): prevent deleted ""ghost chapters"" from reappearing during sync. (#1575)"	KaiserBh	sync	5	Pending review					
 komikku		9ccf5ca291	2026-05-23	fix(library): notify when sync fails before library update	Cursor Agent	sync	5	Pending review					
 komikku		99470e8133	2026-05-27	"Revert ""fix(library): notify when sync fails before library update"""	Cuong-Tran	sync	5	Pending review					
-tachiyomisy	#1594	e6372b3751	2026-06-05	Fix infinite sync loops caused by metadata conflicts (#1594)	Luca Auer	sync	5	Pending review					
+tachiyomisy	#1594	e6372b3751	2026-06-05	Fix infinite sync loops caused by metadata conflicts (#1594)	Luca Auer	sync	5	Pending review			komikku		
 komikku	#1747	1763d947df	2026-07-09	chore(sync): migrate sync preference keys (#1747)	Cuong-Tran	sync	5	Pending review					
 komi-kun	#1	3ceba45878	2026-10-09	feat(sync): add SyncYomi protocol v2 client with v1 fallback	Luca Auer	sync	5	Pending review					
 komi-kun	#1	e0791ad54f	2026-10-09	feat(sync): add debug-only broadcast to trigger sync	Luca Auer	sync	5	Pending review					
@@ -363,6 +367,13 @@ komi-kun	#110	6eedf254d9	2026-11-23	Describe the history tombstone queue as its 
 komi-kun	#110	8729919e04	2026-11-23	Extract the deletions page decision so it can be tested	Luca Auer	sync	5	Pending review					
 komi-kun	#110	9d02566641	2026-11-23	Queue history tombstones in a table of their own	Luca Auer	sync	5	Pending review					
 komi-kun	#109	ff8f70b4a7	2026-11-23	Apply a history tombstone only to a read it is not older than	Luca Auer	sync	5	Pending review					
+komikku		578a861506	2026-11-27	fix(sync): Keep library additions and removals made on the other device	Cuong-Tran	sync	5	Pending review					
+komikku		97e5b471c6	2026-11-27	fix(sync): Restore only what the sync settings include	Cuong-Tran	sync	5	Pending review					
+komi-kun	#118	f880a251a2	2026-11-29	fix(sync): let sync requests run as long as the server allows (#118)	Luca Auer	sync	5	Pending review			komikku-fork		
+komikku-fork		d6234803b4	2026-11-30	Fix SyncYomi run completion and checkpoint ordering	kana-shii	sync	5	Pending review					
+tachiyomisy	#1709	19f3524937	2026-12-01	fix(sync): keep a full sync requested until the answer is applied (#1709)	KaiserBh	sync	5	Pending review					
+tachiyomisy	#1707	21b52e295b	2026-12-01	feat(sync): send SyncYomi requests through one retrying client (#1707)	KaiserBh	sync	5	Pending review					
+tachiyomisy	#1708	8d827dd5be	2026-12-01	feat(sync): repeat the full sync after a week instead of a day (#1708)	KaiserBh	sync	5	Pending review					
 animiru	#2	b7683b6257	2022-03-23	Replace Tachi icon with Ani icon	Quickdesh	extensions	6	Pending review					
 animiru	#80	04f8315c45	2023-08-04	fix(extensions): Hide installed extensions in list	Quickdesh	extensions	6	Pending review					
 mihon		493da5c3f4	2024-01-05	Force users to retrust unknown extensions on cold starts	arkon	extensions	6	Pending review			tachiyomisy		
@@ -523,20 +534,23 @@ komi-kun	#1	9d52eeafa3	2026-10-11	fix(extensions): build ExtensionsViewModel thr
 mihon		b15af71b94	2026-10-11	Load installed extension and source icons through Coil	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
 tachiyomisy		dc2b882ee2	2026-10-11	Check for app and extension update on every cold start (#3658) # Conflicts: # CHANGELOG.md # app/src/main/java/eu/kanade/tachiyomi/extension/api/ExtensionApi.kt # domain/src/main/java/tachiyomi/domain/release/interactor/GetApplicationRelease.kt # domain/src/test/java/tachiyomi/domain/release/interactor/GetApplicationReleaseTest.kt	AntsyLich	extensions	6	Pending review					
 komi-kun	#1	e89b30364a	2026-10-11	fix(extensions): use CAS updates for the extension maps	Luca Auer	extensions	6	Pending review					
-mihon		07b9fb695c	2026-10-12	Fix extension installer crash when cancelling off the main thread	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		2df48e19a1	2026-10-12	Fail the install when nothing can confirm it instead of crashing	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		07b9fb695c	2026-10-12	Fix extension installer crash when cancelling off the main thread	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,animiru,komi-kun		
+mihon		2df48e19a1	2026-10-12	Fail the install when nothing can confirm it instead of crashing	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon		ae749bb4f8	2026-10-12	Only cancel the install of the extension being cancelled	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
 komi-kun	#40	8dc87533d5	2026-10-20	fix(library): don't block loading on the extension scan (#40)	Luca Auer	extensions	6	Pending review			komikku-fork		
 tachiyomisy		f4c80adc17	2026-10-22	Read extension stores on the app scope	AntsyLich	extensions	6	Pending review					
-mihon		cdc7d69c92	2026-10-26	Keep the installed extension when replacing it fails	AntsyLich	extensions	6	Pending review			tachiyomisy,komi-kun,komikku-fork		
+mihon		cdc7d69c92	2026-10-26	Keep the installed extension when replacing it fails	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,komi-kun,komikku-fork		
 komikku	#1955	9c955b5b1e	2026-11-16	fix(extensions): Stop attributing other stores' updates to installed extensions (#1955)	Cuong-Tran	extensions	6	Pending review			komi-kun		
 komi-kun	#102,#104	44bbafea17	2026-11-18	fix(extension): only record a store rename when the store still exists	Luca Auer	extensions	6	Pending review					
 komi-kun	#105	773ae3de50	2026-11-18	test(reader): pin the ported navigation, paging and matching behaviour	Luca Auer	extensions	6	Pending review					
 komi-kun	#105	be2e7585c2	2026-11-18	fix(extension): match store updates by signing key on the fork's model	Luca Auer	extensions	6	Pending review					
 komi-kun	#102	fd572f012a	2026-11-18	chore: port the 2026-10-24+ upstream window and bump dependencies (#102)	Luca Auer	extensions	6	Pending review			komikku-fork		
 komi-kun	#105	29d651b880	2026-11-19	refactor(reader): port the activity-owned reader input/state and shared page chrome (#105)	Luca Auer	extensions	6	Pending review					
-mihon		994a095397	2026-11-19	Match the private extension uninstall prompt to Android 17's	AntsyLich	extensions	6	Pending review					
+mihon		994a095397	2026-11-19	Match the private extension uninstall prompt to Android 17's	AntsyLich	extensions	6	Pending review			tachiyomisy		
 komikku	#2009	94fc13cd24	2026-11-24	Show the GitHub owner's avatar as the extension store icon (#2009)	Cuong-Tran	extensions	6	Pending review					
+komikku		d52df8c6c2	2026-11-27	fix(extension): Close the install session on every failed confirmation and ignore stale session reports	Cuong-Tran	extensions	6	Pending review					
+mihon	#4368	4bed7e663f	2026-11-29	Display extension store icon in the extension store list if provided (#4368)	hazptr	extensions	6	Pending review			tachiyomisy		
+mihon		140ffd396f	2026-12-02	Show the error when extension languages fail to load	AntsyLich	extensions	6	Pending review					
 animiru	#2	8c00d10933	2022-03-22	Fix Anime Sources (Pinned, Last Used and Disabled)	Quickdesh	browse	7	Pending review					
 animiru	#2	aa4db32d38	2022-03-27	Fix a couple of strings	Quickdesh	browse	7	Pending review					
 animiru	#2	fe7dc3542c	2022-03-30	upgrade coil to coil:2.0.0-rc02	Quickdesh	browse	7	Pending review					
@@ -861,7 +875,7 @@ mihon	#3608	b2015d1ef3	2026-08-16	Migrate to Metro DI (#3608)	AntsyLich	browse	7
 mihon	#3839	46c8f07c12	2026-08-22	Limit vertical divider height in global search toolbar (#3839)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3869	5fadea61e7	2026-08-28	Make the source manager surface suspend (#3869)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru		
 mihon	#3952	0e0bc6972a	2026-09-14	Allow user to load installed extensions regardless of content warning (#3952)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		0044cc73ec	2026-09-27	Fix stored stub sources not loading and being rewritten on every reload	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		0044cc73ec	2026-09-27	Fix stored stub sources not loading and being rewritten on every reload	AntsyLich	browse	7	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon	#4037	4c88f02646	2026-10-03	Fix race condition when updating search items in SearchViewModel (#4037)	Chopper	browse	7	Adapted	fb7d1e471f		tachiyomisy,komikku,animiru,komi-kun	Adds a generation guard against superseded searches	SearchItemsTest
 mihon	#4036	a4780e4edb	2026-10-03	Use Dispatchers.IO.limitedParallelism in SearchViewModel to prevent thread leak (#4036)	Chopper	browse	7	Adapted	fb7d1e471f		tachiyomisy,komikku,animiru	Also applied to both feed models; the global feed stays serial	Compile only
 mihon	#4057	a80027ff36	2026-10-09	Update icons and move remaining to Material Symbols (#4057)	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
@@ -875,7 +889,7 @@ komi-kun	#1	9d029efd97	2026-10-11	chore: drop unused androidx viewModel imports	
 komi-kun	#1	a32de25f75	2026-10-11	feat(source): suspend the source-manager surface (#3869)	Luca Auer	browse	7	Pending review					
 komi-kun	#1	a5e182987d	2026-10-11	fix(feed): use limitedParallelism instead of dedicated executors	Luca Auer	browse	7	Pending review					
 tachiyomisy		de4aa49036	2026-10-11	Migrate to AndroidX ViewModel from Voyager ScreenModel (#3594) # Conflicts: # app/src/main/java/eu/kanade/presentation/library/LibrarySettingsDialog.kt # app/src/main/java/eu/kanade/presentation/manga/MangaScreen.kt # app/src/main/java/eu/kanade/presentation/reader/settings/GeneralSettingsPage.kt # app/src/main/java/eu/kanade/presentation/reader/settings/ReadingModePage.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/BrowseTab.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/migration/search/MigrateSourceSearchScreen.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/migration/sources/MigrateSourceTab.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/SourcesFilterScreen.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/SourcesTab.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/SourcesViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceScreen.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/browse/BrowseSourceViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/library/LibrarySettingsViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/library/LibraryTab.kt # app/src/main/java/eu/kanade/tachiyomi/ui/library/LibraryViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaScreen.kt # app/src/main/java/eu/kanade/tachiyomi/ui/manga/MangaViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/manga/track/TrackInfoDialog.kt # app/src/main/java/eu/kanade/tachiyomi/ui/more/MoreTab.kt # app/src/main/java/eu/kanade/tachiyomi/ui/stats/StatsViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/ui/updates/UpdatesTab.kt # app/src/main/java/eu/kanade/tachiyomi/ui/updates/UpdatesViewModel.kt	AntsyLich	browse	7	Pending review					
-mihon		c9e1b6e96e	2026-10-12	Show invalid filters from extensions instead of crashing	AntsyLich	browse	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		c9e1b6e96e	2026-10-12	Show invalid filters from extensions instead of crashing	AntsyLich	browse	7	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 animiru	#245	661e3c9455	2026-10-18	Query browse entries only while they are shown	Secozzi	browse	7	Pending review					
 komi-kun	#35	aa41e5315d	2026-10-19	chore: remove KUN fences from direct Mihon ports	Luca Auer	browse	7	Pending review					
 tachiyomisy		3f098de027	2026-10-20	Move SY icons to Material Symbols in icons-sy	AntsyLich	browse	7	Pending review					
@@ -889,7 +903,7 @@ tachiyomisy		3c46875db7	2026-10-22	Open the extensions tab when the feed tab is 
 tachiyomisy	#1667	71017a54cf	2026-10-22	Redesign the E-Hentai browse list (#1667)	AntsyLich	browse	7	Pending review			komi-kun,komikku-fork		
 komikku-fork		839e651533	2026-10-22	fix: correct reader gestures and live saved-search feed updates	kana-shii	browse	7	Pending review					
 tachiyomisy		8f90b353ab	2026-10-22	Hold back feed database updates while the feeds are hidden	AntsyLich	browse	7	Pending review			komi-kun,komikku-fork		
-tachiyomisy		f5b9183c03	2026-10-22	Use upstream's labels for the WebView overflow item and rotation button	AntsyLich	browse	7	Pending review					
+tachiyomisy		f5b9183c03	2026-10-22	Use upstream's labels for the WebView overflow item and rotation button	AntsyLich	browse	7	Pending review			komikku		
 komikku-fork		f66150df89	2026-10-22	fix: correct reader gestures and refresh saved feeds	kana-shii	browse	7	Pending review					
 tachiyomisy		8b66a71337	2026-10-23	Add back button to source feed	Jobobby04	browse	7	Pending review					
 tachiyomisy		8ecbb0f311	2026-10-23	Add SY file markers	Jobobby04	browse	7	Pending review					
@@ -905,6 +919,18 @@ komikku-fork		c2870a0989	2026-11-09	feat(kns): compare the incoming manga with l
 komikku	#1974	07f6b434e8	2026-11-16	fix(global-search): Fix sources stuck loading and leaked search threads (#1974)	Cuong-Tran	browse	7	Adapted	fb7d1e471f		komikku-fork	Tie-breaker is central, which also fixes migration search	SearchItemsTest
 komi-kun	#102,#104	cac8a27724	2026-11-18	Fix global search hiding sources and recommendations stuck loading	Luca Auer	browse	7	Pending review					
 komikku	#1987	ef7db639af	2026-11-22	fix(cover): stop updates from overwriting the source cover URL with the custom one (#1987)	Cuong-Tran	browse	7	Pending review					
+komikku-fork		27cddb2ba0	2026-11-29	fix(updater): verify release APK integrity across download paths	kana-shii	browse	7	Pending review					
+komikku-fork		883f633694	2026-11-29	fix(updater): reverify APK on delayed install actions	kana-shii	browse	7	Pending review					
+mihon		2dad27243c	2026-11-30	Pass migration manga IDs as a list so the back stack can be saved	AntsyLich	browse	7	Pending review			tachiyomisy		
+mihon		1c8c1a9321	2026-12-01	List sources implementing Source directly in the filter and migration	AntsyLich	browse	7	Pending review			tachiyomisy		
+mihon		d16a3867f5	2026-12-02	Keep a stable download folder for sources implementing Source directly	AntsyLich	browse	7	Pending review			tachiyomisy		
+tachiyomisy		07abbcdf89	2026-12-03	Finalize saved search refactor	Jobobby04	browse	7	Pending review					
+tachiyomisy		2e531fd302	2026-12-03	Make saved search chips reorderable	Jobobby04	browse	7	Pending review					
+tachiyomisy		4194e550af	2026-12-03	Consolidate the saved search filter codec	Jobobby04	browse	7	Pending review					
+komikku		43ef0b09fc	2026-12-03	Don't use animateItem's fade-in/fade-out in SourceFeedList	Cuong-Tran	browse	7	Pending review					
+komikku		46e6a0e9c9	2026-12-03	Update Compose	arkon	browse	7	Pending review					
+tachiyomisy		855b12de3c	2026-12-03	Add rename, update and add-to-feed to saved searches	Jobobby04	browse	7	Pending review					
+tachiyomisy		b26e9d553d	2026-12-03	Consolidate the saved search repositories	Jobobby04	browse	7	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	c79edd41fb	2022-04-29	Add filler filter option	Quickdesh	details	7	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	4bbdc3fd5d	2022-07-12	remove custom anime information	Quickdesh	details	7	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	b9b07f1ef2	2022-07-12	delete uselss manga files	Quickdesh	details	7	Pending review					
@@ -925,11 +951,11 @@ animiru	#27	f31e2c1d90	2023-02-03	fix Download filesize lag	Khaled	details	7	Pen
 animiru	#49,#51,#52,#55,#80	454ad57925	2023-04-08	fix file size in Anime Screen	Quickdesh	details	7	Pending review					
 animiru	#51	b87e94caab	2023-06-16	Move fileSize calculation from ui thread to pre-loading	Khaled	details	7	Pending review					
 animiru	#80	cc2292d437	2023-08-04	refactor(fileSize): fix code and UI inconsistencies	Quickdesh	details	7	Pending review					
+mihon		22589a9c30	2024-01-01	Fix next expected update being weird number sometimes	arkon	details	7	Pending review			tachiyomisy		
 mihon		32bed9b041	2024-01-05	Change fetch interval action to show days until next expected update	arkon	details	7	Pending review			tachiyomisy		
 mihon		850813820c	2024-01-05	Disable customized fetch intervals for stable builds for now	arkon	details	7	Pending review			tachiyomisy		
 mihon		dba5e6fbfd	2024-01-05	"Revert ""Implement predictive back animation (#10273)"""	arkon	details	7	Pending review			tachiyomisy		
 mihon		e6c6c32d81	2024-01-07	Fix selecting custom fetch interval not persisting sometimes	arkon	details	7	Pending review			tachiyomisy		
-tachiyomisy		6398f92518	2024-01-09	Fix next expected update being weird number sometimes	arkon	details	7	Pending review					
 aniyomi	#1263	9b168cbeca	2024-01-10	fix: Extension settings (#1263)	Samfun75	details	7	Pending review					
 aniyomi		87d232c151	2024-01-12	fix: Favourite button in anime screen	jmir1	details	7	Pending review					
 aniyomi		d268a2b5cc	2024-01-16	fix: Use some anime-specific strings	jmir1	details	7	Pending review					
@@ -1091,7 +1117,7 @@ komikku		e0340be73c	2026-01-27	Minor fixes	Jobobby04	details	7	Pending review
 mihon	#2921	20c899f2cd	2026-02-20	Don't wrap an intent-chooser inside another intent-chooser (#2921)	Cuong-Tran	details	7	Pending review			tachiyomisy,animiru		
 komikku	#1505	a09e55270c	2026-02-20	(chore): Don't wrap an intent-chooser inside another intent-chooser (#1505)	Cuong-Tran	details	7	Already present		referenced by an Anikku commit			
 mihon	#2891	3c6f0f1697	2026-02-21	Add option for bookmarked chapters to download dropdown (#2891)	NarwhalHorns	details	7	Pending review			tachiyomisy,komikku,animiru		
-tachiyomisy		0a9f36402b	2026-02-27	Remove migrate button from merged manga	Jobobby04	details	7	Pending review					
+tachiyomisy		0a9f36402b	2026-02-27	Remove migrate button from merged manga	Jobobby04	details	7	Pending review			komikku		
 animiru	#138	07d24beeee	2026-03-27	Add two-way sync for enhanced trackers (#138)	Secozzi	details	7	Pending review					
 komikku	#1527	fd60bc7f13	2026-04-16	fix(MangaDex): Fix nullability issues in track creation for MangaDex (#1527)	Cuong-Tran	details	7	Pending review					
 komikku	#2976	a52609b549	2026-05-08	Remove redundant `userSelected` from selection methods (mihonapp-mihon#2976)	Cuong-Tran	details	7	Pending review					
@@ -1182,7 +1208,7 @@ komi-kun	#80	c7f047132c	2026-10-28	fix(manga): keep the cover edit button reacha
 komikku-fork		d341b59e5f	2026-10-28	fix(kns): keep tracker metadata autofill in the Compose edit info sheet	kana-shii	details	7	Pending review					
 komi-kun	#80	f9b22c7c93	2026-10-28	fix(manga): hide the migrate button for merged manga	Luca Auer	details	7	Pending review			komikku-fork		
 komikku-fork		2cbc2895dc	2026-10-30	feat(kns): long press the chapter header to reset filters	kana-shii	details	7	Pending review					
-animiru	#257	595f75e87a	2026-10-31	download: Fix downloads not being queued (#257)	Secozzi	details	7	Pending review					
+animiru	#257	595f75e87a	2026-10-31	download: Fix downloads not being queued (#257)	Secozzi	details	7	Not applicable				Anikku queues the download synchronously from the dialog, nothing is cancelled with the screen	
 animiru		5b32a595a6	2026-11-02	anime: fix default season flags not applying and add reset option	Secozzi	details	7	Pending review					
 animiru	#267	04e1e5b626	2026-11-09	entry: Add option to change display mode for relation	Secozzi	details	7	Pending review					
 komikku-fork		92e375ea0a	2026-11-09	fix(kns): keep duplicate detection off the add-to-library critical path	kana-shii	details	7	Pending review					
@@ -1190,6 +1216,7 @@ animiru	#267	b6ed28255a	2026-11-09	Add new display modes for related anime (#267
 animiru	#274	a226b8beda	2026-11-17	entry: Fix related having different heights	Secozzi	details	7	Pending review					
 animiru	#274	bcebb58cec	2026-11-17	entry: Fix related appearing over description	Secozzi	details	7	Pending review					
 komi-kun	#102,#104	bfd842b602	2026-11-18	feat(page-preview): key the page preview cache by a stable identity	Luca Auer	details	7	Pending review					
+mihon		d2adafaab5	2026-12-02	Say saving a cover failed when there was nothing to save	AntsyLich	details	7	Pending review					
 animiru	#40,#41,#42,#49,#51,#52,#55,#80	161d930505	2023-04-07	move file size checker to background process	Quickdesh	history-updates	7	Pending review					
 animiru	#52,#55,#80	3e9fdc5e01	2023-06-16	Lazy load file sizes in background thread	Khaled	history-updates	7	Pending review					
 animiru	#52,#55,#80	8082d7b1df	2023-06-25	Update AnimeUpdatesScreenModel.kt	Quickdev	history-updates	7	Pending review					
@@ -1272,7 +1299,7 @@ komi-kun	#106,#96	26b4cd47f5	2026-11-07	feat(history): optional include-over-exc
 komi-kun	#106,#96	53c8a9993d	2026-11-07	test(history): cover the category predicate; fix empty-list spinner and markers	Luca Auer	history-updates	7	Pending review					
 komi-kun	#106,#96	dcd0f14acf	2026-11-07	fix(history): follow the live category lists, keep the loading state, prune deleted ids	Luca Auer	history-updates	7	Pending review					
 komi-kun	#106,#96	e353c4f677	2026-11-07	feat(history): add category filter to the History tab	Luca Auer	history-updates	7	Pending review					
-mihon		629033c804	2026-11-09	Fix resource, locale and custom view lint errors	AntsyLich	history-updates	7	Pending review					
+mihon		629033c804	2026-11-09	Fix resource, locale and custom view lint errors	AntsyLich	history-updates	7	Pending review			tachiyomisy		
 komi-kun	#98	016d1d75d5	2026-11-14	Pin history headers below the app bar and fix the scroll label mapping	DeepSeek V4.1 Flash	history-updates	7	Pending review					
 komi-kun	#98	18d62f3c69	2026-11-14	Pin the history grouping test to UTC	DeepSeek V4.1 Flash	history-updates	7	Pending review					
 komi-kun	#98	1a26f7b7de	2026-11-14	Use a fork-owned string for the history reset label	DeepSeek V4.1 Flash	history-updates	7	Pending review					
@@ -1289,6 +1316,8 @@ komi-kun	#102,#104	c98f9b3cac	2026-11-18	fix(lint): read the locale observably a
 komi-kun	#107	70b3448968	2026-11-21	refactor(sync): clarify why the history tombstone is recorded first	Luca Auer	history-updates	7	Pending review					
 komi-kun	#108	ad954c1056	2026-11-22	refactor(history): queue removals through the row, not a preference set	Luca Auer	history-updates	7	Pending review					
 komikku	#2000	3097c66e1b	2026-11-23	fix(history): Resume the top visible entry when double-tapping the History tab (#2000)	Cuong-Tran	history-updates	7	Pending review					
+komikku		17015ec32b	2026-11-27	fix(selection): Keep long-press range selection in bounds after the list changes	Cuong-Tran	history-updates	7	Pending review					
+mihon		e373188ca9	2026-11-30	Key and group lists by unique IDs	AntsyLich	history-updates	7	Pending review			tachiyomisy		
 animiru	#40,#41,#42,#49,#51,#52,#55,#80	4609f64cc0	2023-04-03	quick update restrictions fix	Quickdesh	library	7	Pending review					
 animiru	#40,#41,#42,#49,#51,#52,#55,#80	d9e07c4c7e	2023-04-03	FUCK YOU LINT	Quickdesh	library	7	Pending review					
 animiru	#40,#41,#42,#49,#51,#52,#55,#80	4bd25ae88c	2023-04-07	Add Library Grouping option	Quickdesh	library	7	Pending review					
@@ -1400,7 +1429,7 @@ mihon	#3762	d00efa4bfc	2026-08-14	Make LibraryViewModel collect library only whi
 mihon		34a33ed4f8	2026-08-30	Use filled icon for library continue reading button	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
 animiru	#209	af6c61c21c	2026-09-14	library: Fix per-category sorting mode (#209)	Secozzi	library	7	Pending review					
 mihon		940272f75a	2026-10-07	Load tracks in the library only for tracker filters and sorting	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		a6ee4bc596	2026-10-07	Fix library range selection crash across categories	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		a6ee4bc596	2026-10-07	Fix library range selection crash across categories	AntsyLich	library	7	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon		f027de8c2e	2026-10-07	Look up library item sources and download counts once per library update	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
 komi-kun	#1	46a0f4784e	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 14: workers, library update)	Luca Auer	library	7	Pending review					
 komi-kun	#1	71a527bbe3	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 5: workers, activities, helpers)	Luca Auer	library	7	Pending review					
@@ -1437,6 +1466,8 @@ komikku	#1986	16aaa4b598	2026-11-22	fix(mangadex): keep covers when syncing Mang
 komikku	#1990	ba85053fa1	2026-11-22	fix(mangadex): stop syncing follows from logging a no-chapters error per new follow (#1990)	Cuong-Tran	library	7	Pending review					
 komikku	#1988	e2407d1363	2026-11-22	fix(mangadex): stop syncing follows from re-downloading every cover (#1988)	Cuong-Tran	library	7	Pending review					
 komikku	#2008	084750b89b	2026-11-24	feat(library): confirm before resetting info of selected entries (#2008)	Cuong-Tran	library	7	Pending review					
+komikku	#1953	0a30cf2317	2026-11-27	fix(library-update): unblock library update stuck at 0% on Android 8 (TransactionTooLargeException) (#1953)	Watson-Will	library	7	Pending review					
+tachiyomisy		b391aab6e9	2026-12-02	Added progress support for favorites sync	Jobobby04	library	7	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	a0395e44c2	2022-04-18	Fix Hiding Status Bar in dialogs	Quickdesh	player	8	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	0290bd56be	2022-04-19	make extra settings fade in and out	Quickdesh	player	8	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	596e6d6abe	2022-04-19	Add Portrait mode option	Quickdesh	player	8	Pending review					
@@ -1624,16 +1655,16 @@ animiru	#175	59afb26218	2026-07-25	Implement skip intro button	Secozzi	player	8	
 animiru	#175	6af3330989	2026-07-25	Implement speed sheet	Secozzi	player	8	Pending review					
 animiru	#175	c3b1ff14d2	2026-07-25	Implement playlist sheet	Secozzi	player	8	Pending review					
 animiru	#175	6818fbffd7	2026-07-26	Add stop casting button	Secozzi	player	8	Pending review					
-animiru	#177	001fe18189	2026-07-29	Fix hardware decoding not preferring HW+ (#177)	Secozzi	player	8	Pending review					
+animiru	#177	001fe18189	2026-07-29	Fix hardware decoding not preferring HW+ (#177)	Secozzi	player	8	Adapted	a1494f7259			hwdec prefers mediacodec then mediacodec-copy instead of auto	Compile only
 animiru	#176	a060eace82	2026-07-29	Fix entering pip not working for extreme aspect ratios (#176)	Secozzi	player	8	Pending review					
 animiru	#175	a876242148	2026-07-29	Add preferences for casting	Secozzi	player	8	Pending review					
 animiru	#176	c1c21c20ab	2026-07-29	player/pip: only set aspect ratio if in valid bounds	Secozzi	player	8	Pending review					
 animiru	#177	d9bea13629	2026-07-29	player: prefer hw+ over hw	Secozzi	player	8	Pending review					
-animiru	#185	0717810bed	2026-08-03	"player: fix aniskip running even if ""Disable AniSkip if video already contains chapters"" is on"	Secozzi	player	8	Pending review					
+animiru	#185	0717810bed	2026-08-03	"player: fix aniskip running even if ""Disable AniSkip if video already contains chapters"" is on"	Secozzi	player	8	Equivalent				getChapterCount already reads chapter-list/count	
 animiru	#185	9c4493ea07	2026-08-03	Fix two issues related to intro skipping (#185)	Secozzi	player	8	Pending review					
 animiru	#183	d60ec949bd	2026-08-03	player: Fix chapter indicator not showing if position is before first chapter (#183)	Secozzi	player	8	Pending review					
 animiru	#184	ea03bddb91	2026-08-03	player: Fix audio selection not showing for external audio tracks (#184)	Secozzi	player	8	Pending review					
-animiru	#185	eebc3efb5f	2026-08-03	player: fix dont skip for netflix style skipping	Secozzi	player	8	Pending review					
+animiru	#185	eebc3efb5f	2026-08-03	player: fix dont skip for netflix style skipping	Secozzi	player	8	Equivalent				dontSkip clears the Netflix timeout in both branches	
 aniyomi	#2368	1c2876e93e	2026-08-06	fix: Move httpserver starting to service (#2368)	Secozzi	player	8	Pending review					
 animiru	#187	1e576bbf4e	2026-08-09	Make some more options overridable by user through mpv (#187)	Secozzi	player	8	Pending review					
 animiru	#188	43211ba163	2026-08-09	player: Fix current chapter not indicator sometimes not showing (#188)	Secozzi	player	8	Pending review					
@@ -1816,7 +1847,7 @@ animiru	#242	5d1791f244	2026-10-16	downloader: add support for `file:` URIs.	Sec
 animiru	#242	a82e3d7b49	2026-10-16	downloader: scope duration file to download directory	Secozzi	downloads	10	Pending review					
 animiru	#242	ae1b7bd3ac	2026-10-16	downloader: don't try and redownload already downloaded files	Secozzi	downloads	10	Pending review					
 animiru	#245	5c81a77e67	2026-10-18	debounce progress flow	Secozzi	downloads	10	Pending review					
-mihon		deeb9b2584	2026-10-18	Fix downloads not being found for sources sharing a stored source's name	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		deeb9b2584	2026-10-18	Fix downloads not being found for sources sharing a stored source's name	AntsyLich	downloads	10	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 animiru	#245	e453afec1d	2026-10-19	spotlessApply	Secozzi	downloads	10	Pending review					
 tachiyomisy		0da93c8758	2026-10-20	Wait for extensions to load before the list is propagated (#3841) # Conflicts: # app/src/main/java/eu/kanade/tachiyomi/source/AndroidSourceManager.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/SearchViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/util/CrashLogUtil.kt	AntsyLich	downloads	10	Pending review					
 animiru	#248	3aa1f1c6b9	2026-10-27	downloader: Add video timestamps when downloading	Secozzi	downloads	10	Pending review					
@@ -1850,6 +1881,10 @@ komi-kun	#113	96ea36d8ae	2026-11-24	fix(downloads): guard the sweep against an u
 komi-kun	#113	be60e67546	2026-11-24	refactor(downloads): move fork-only code into a top-level komikun package	Luca Auer	downloads	10	Pending review					
 komi-kun	#113	d40096cd9f	2026-11-24	fix(downloads): make the filtered-download sweep safe against merges, shared dirs and rowid reuse	Luca Auer	downloads	10	Pending review					
 komi-kun	#113	ec565a5cdd	2026-11-24	feat(downloads): delete downloads hidden by persistent chapter filters (#113)	Luca Auer	downloads	10	Pending review					
+komikku		e7879d8219	2026-11-27	fix(download): Keep sources sharing a download folder linked after reading the disk cache	Cuong-Tran	downloads	10	Pending review					
+komi-kun	#117	2c0f5a259b	2026-11-29	feat(branding): use the Komikun mark for the notification icon (#117)	Luca Auer	downloads	10	Pending review					
+mihon		e1f0f8f10e	2026-11-29	Stop cancelled page downloads reading the response	AntsyLich	downloads	10	Pending review			tachiyomisy		
+komikku		eb2086acac	2026-12-03	Optimize imports	NGB-Was-Taken	downloads	10	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	802fe2e549	2022-04-28	re add custom anime information	Quickdesh	backup	11	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	df3b497375	2022-04-28	add backup for seen anime	Quickdesh	backup	11	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	c6e60ec1b8	2022-04-29	backup total seconds of an episode	Quickdesh	backup	11	Pending review					
@@ -2009,6 +2044,9 @@ komi-kun	#110	0678964367	2026-11-23	Drop a queued tombstone when a restore inser
 komi-kun	#110	0edc7d5514	2026-11-23	Refuse a restore read over a queued removal in both branches	Luca Auer	backup	11	Pending review					
 komikku-fork		6bc8e01fb4	2026-11-23	fix(kns): adapt the Komi-kun #106-#110 port to the fork	kana-shii	backup	11	Pending review					
 komi-kun	#109	dd5540d99b	2026-11-23	Drop the comment on the tombstone time	Luca Auer	backup	11	Pending review					
+komikku		3fbc05df51	2026-11-27	fix(sync): Carry the newer copy's notes and memo when restoring an existing manga	Cuong-Tran	backup	11	Pending review					
+tachiyomisy		dc7fe8dedb	2026-12-02	Move SY metadata to the memo	Jobobby04	backup	11	Pending review					
+tachiyomisy		776c4e7b00	2026-12-03	Overwrite saved searches on restore	Jobobby04	backup	11	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	34b1a125ea	2022-08-10	add pngs for different tabs	Quickdesh	network	12	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	6467823ca9	2022-09-12	change default user agent	Quickdesh	network	12	Pending review					
 mihon		8a7d6a328a	2024-01-02	Update Mullvad DoH configuration	arkon	network	12	Pending review			tachiyomisy		
@@ -2045,9 +2083,9 @@ mihon	#2584	6ab87c7931	2025-11-02	Added proper multi window support in WebView i
 mihon	#2649	bdb0ce4779	2025-11-04	Fix WebView crash introduced in v0.19.2 (#2649)	bapeey	network	12	Already present		komikku 2f41991b5d is in Anikku history	tachiyomisy,komikku,animiru		
 mihon	#2662	855eea2ada	2025-11-07	Improve WebView multi-window UX (#2662)	Trevor Paley	network	12	Already present		komikku 87d4783bdd is in Anikku history	tachiyomisy,komikku,animiru		
 tachiyomisy		3154c97aee	2026-02-27	Fix some build warnings	Jobobby04	network	12	Pending review					
-mihon	#3041	99edfbe4a8	2026-03-19	Fix WebView JavaScript dialogs popup after screen is closed (#3041)	Leodyver Semilla	network	12	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3041	99edfbe4a8	2026-03-19	Fix WebView JavaScript dialogs popup after screen is closed (#3041)	Leodyver Semilla	network	12	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon	#3115	bc32308327	2026-03-21	Address CancellableContinuation.resume deprecation (#3115)	MajorTanya	network	12	Pending review			tachiyomisy,animiru		
-mihon		b40f1d3975	2026-03-23	Fix app crash on startup on some Android TV	AntsyLich	network	12	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		b40f1d3975	2026-03-23	Fix app crash on startup on some Android TV	AntsyLich	network	12	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 komikku		1f904815fa	2026-05-12	Clean up some build warnings	Cuong-Tran	network	12	Needs verification		same title as ebd9d1be96			
 mihon	#3248	430b13bb81	2026-06-14	Adapt network implementation for TachiyomiX 1.6 (#3248)	AntsyLich	network	12	Pending review			komikku		
 mihon	#3409	aa6742bf3e	2026-06-14	Suppress more tachiyomix-related deprecations (#3409)	MajorTanya	network	12	Pending review			tachiyomisy,komikku,animiru		
@@ -2057,15 +2095,15 @@ mihon	#3167	d8c3440d37	2026-07-01	Support resumable image downloads if supported
 komikku	#1781	2155baf60c	2026-07-13	fix(MangaDex): Fix MangaDex's delegated authentication (#1781)	Cuong-Tran	network	12	Pending review					
 komikku	#1782	473e9c6d69	2026-07-13	fix(MangaDex): Fix MangaDex tracker's covers (#1782)	Cuong-Tran	network	12	Pending review					
 mihon	#3616	6981185f4b	2026-07-21	Fix incorrect progress when resuming resumable image downloads (#3616)	Mohannad	network	12	Pending review			komi-kun		
-mihon	#3678	55be95dd5d	2026-08-02	Improve WebView spoofing (#3678)	AntsyLich	network	12	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3842	ac249e3668	2026-08-23	Exit early in CloudflareInterceptor when cloudflare challenge is interactive (#3842)	tigeryu8900	network	12	Pending review			animiru,komi-kun		
+mihon	#3678	55be95dd5d	2026-08-02	Improve WebView spoofing (#3678)	AntsyLich	network	12	Pending review			tachiyomisy,komikku,animiru,komi-kun		
+mihon	#3842	ac249e3668	2026-08-23	Exit early in CloudflareInterceptor when cloudflare challenge is interactive (#3842)	tigeryu8900	network	12	Pending review			komikku,animiru,komi-kun		
 tachiyomisy		2c03122571	2026-10-11	Fix incorrect progress when resuming resumable image downloads (#3616) # Conflicts: # CHANGELOG.md	Mohannad	network	12	Pending review					
 komikku		411523a2a0	2026-10-12	"Revert ""fix(MangaDex): Fix MangaDex tracker's covers (#1782)"""	Cuong-Tran	network	12	Pending review			komi-kun,komikku-fork		
-mihon		649fc83ffa	2026-10-12	Keep the app alive when a WebView renderer dies	AntsyLich	network	12	Adapted	938ee31542		tachiyomisy,animiru,komi-kun	Covers the WebView screen and Cloudflare bypass	Device
-mihon		7ae858e602	2026-10-12	Solve Cloudflare challenges of non-GET requests on the site's root	AntsyLich	network	12	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		5a5ff22c37	2026-10-13	Fix concurrent Cloudflare challenges each opening a WebView	AntsyLich	network	12	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		5f63c983da	2026-10-18	Fix WebView renderer being killed by sources setting an Origin header	AntsyLich	network	12	Adapted	8a66b4fd9b		tachiyomisy,animiru,komi-kun	Origin is filtered with the other unsafe headers	WebViewHeadersTest
-mihon		a01867dc3e	2026-10-18	Only send source headers to the source in WebView	AntsyLich	network	12	Adapted	8a66b4fd9b		tachiyomisy,animiru,komi-kun		Device
+mihon		649fc83ffa	2026-10-12	Keep the app alive when a WebView renderer dies	AntsyLich	network	12	Adapted	938ee31542		tachiyomisy,komikku,animiru,komi-kun	Covers the WebView screen and Cloudflare bypass	Device
+mihon		7ae858e602	2026-10-12	Solve Cloudflare challenges of non-GET requests on the site's root	AntsyLich	network	12	Pending review			tachiyomisy,komikku,animiru,komi-kun		
+mihon		5a5ff22c37	2026-10-13	Fix concurrent Cloudflare challenges each opening a WebView	AntsyLich	network	12	Pending review			tachiyomisy,komikku,animiru,komi-kun		
+mihon		5f63c983da	2026-10-18	Fix WebView renderer being killed by sources setting an Origin header	AntsyLich	network	12	Adapted	8a66b4fd9b		tachiyomisy,komikku,animiru,komi-kun	Origin is filtered with the other unsafe headers	WebViewHeadersTest
+mihon		a01867dc3e	2026-10-18	Only send source headers to the source in WebView	AntsyLich	network	12	Adapted	8a66b4fd9b		tachiyomisy,komikku,animiru,komi-kun		Device
 tachiyomisy		57fb081b04	2026-10-20	Exit early in CloudflareInterceptor when cloudflare challenge is interactive (#3842) # Conflicts: # core/common/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/CloudflareInterceptor.kt	tigeryu8900	network	12	Pending review					
 mihon	#4156	0864ce0f46	2026-10-21	Redact some sensitive headers in logcat (#4156)	MajorTanya	network	12	Adapted	cd04862ccc		tachiyomisy,animiru,komi-kun,komikku-fork	Always on because logging is debug-only; also redacts cookies and proxy credentials	HttpLogRedactionTest
 tachiyomisy		4722b31892	2026-10-22	Log network headers with verbose logging rather than in debug builds	AntsyLich	network	12	Pending review					
@@ -2099,11 +2137,20 @@ komikku-fork		31e050e5c6	2026-11-17	feat(kns): interactive Cloudflare verificati
 komikku-fork		6d42bfb3c5	2026-11-17	fix(kns): isolate the Cloudflare widget on full-page managed challenges	kana-shii	network	12	Pending review					
 komikku-fork		b48576815c	2026-11-17	fix(kns): harden interactive Cloudflare verification with a state machine and FIFO queue	kana-shii	network	12	Pending review					
 komi-kun	#102,#104	3db898e5e4	2026-11-18	fix(mangadex): send the standard headers on logout	Luca Auer	network	12	Pending review					
-mihon		f64d82b942	2026-11-19	Show the shared WebView screen in the WebView activity	AntsyLich	network	12	Pending review					
+mihon		f64d82b942	2026-11-19	Show the shared WebView screen in the WebView activity	AntsyLich	network	12	Pending review			tachiyomisy		
 komikku	#1666	adf2f6fb95	2026-11-21	feat(mangadex): auto-renew authentication without browser re-login (#1666)	Cuong-Tran	network	12	Pending review					
 komikku	#1984	5d890f773f	2026-11-22	fix(mangadex): send a non-browser User-Agent to avoid MangaDex's bot challenge (#1984)	Cuong-Tran	network	12	Pending review					
 komikku	#1997	9cd0997bcf	2026-11-23	fix(mangadex): send only the refresh grant's own fields when refreshing the token (#1997)	Cuong-Tran	network	12	Pending review					
 komikku	#1991	c13ed25141	2026-11-23	fix(mangadex): keep the login PKCE verifier across process death (#1991)	Cuong-Tran	network	12	Pending review					
+komikku		7558c97dba	2026-11-27	fix(webview): Treat source header names case-insensitively in WebView	Cuong-Tran	network	12	Pending review					
+komikku		c0e91f4a99	2026-11-27	fix(cloudflare): Handle the fallback bridge's challenge events on the main thread	Cuong-Tran	network	12	Pending review					
+komikku		cbfe1756d5	2026-11-27	fix(webview): Compare the source host case-insensitively when sending headers	Cuong-Tran	network	12	Pending review					
+komikku		d86f93b9fe	2026-11-27	fix(cloudflare): Don't solve a challenge again for requests queued behind a failed solve	Cuong-Tran	network	12	Pending review					
+komikku		f0fe8d5227	2026-11-27	fix(webview): Close the WebView screen only once when its renderer dies	Cuong-Tran	network	12	Pending review					
+mihon	#4374	32c9e5bd5e	2026-11-30	Use the source's user agent in the WebView screen (#4374)	AwkwardPeak7	network	12	Pending review			tachiyomisy		
+mihon	#4224	da5817e234	2026-12-01	Use the installed WebView's Chrome version in the default user agent (#4224)	AwkwardPeak7	network	12	Pending review			tachiyomisy		
+mihon		e79a47ef59	2026-12-01	Allow third-party cookies in WebView	Claude	network	12	Pending review			tachiyomisy		
+mihon		f61a205ed7	2026-12-01	Send Chrome's brand list and exact version in WebView client hints	Claude	network	12	Pending review			tachiyomisy		
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	90ab34ea12	2022-04-21	Fix strings	Quickdesh	trackers	13	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	f6f0b820cf	2022-04-28	fix tracking again	Quickdesh	trackers	13	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	c1431e36e5	2022-07-15	convert simkl to animiru authentication redirect	Quickdesh	trackers	13	Pending review					
@@ -2260,7 +2307,7 @@ animiru	#147	55764f04e2	2026-04-13	Fix being able to add unsupported trackers to
 komikku	#1591	ca26501aef	2026-05-19	feat(Anilist): Parse GraphQL error responses for downtime and token expiry (#1591)	Itsmechinmoy	trackers	13	Pending review					
 tachiyomisy		f9ff60395c	2026-06-05	Show AniList publishing type based on country of origin (#3100) # Conflicts: # CHANGELOG.md	Ananda Umamil	trackers	13	Pending review					
 mihon		6ae79d255d	2026-06-13	Address various redundant constructs	AntsyLich	trackers	13	Pending review			tachiyomisy,komi-kun		
-mihon	#3497	3fd76e4f93	2026-07-03	Fix Shikimori URL (#3497)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3497	3fd76e4f93	2026-07-03	Fix Shikimori URL (#3497)	MajorTanya	trackers	13	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon	#3499	db095c87aa	2026-07-03	Use Shikimori's GraphQL API where possible (#3499)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#1386	aa46039e6c	2026-07-06	Add Hikka tracker support (#1386)	LorgOn	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3534	17aed02e56	2026-07-07	Hikka: Set PLAN_TO_READ for manga with no progress (#3534)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
@@ -2272,7 +2319,7 @@ tachiyomisy		b34b2b4f8e	2026-07-09	Show usernames for each tracker in settings (
 tachiyomisy		d217c87c70	2026-07-09	Build fixes	Jobobby04	trackers	13	Pending review					
 mihon	#3578	526d79a975	2026-07-12	Fix MangaBaka User-Agent using raw StringResource (#3578)	MajorTanya	trackers	13	Pending review			tachiyomisy,komi-kun		
 komikku	#1722	35db2840c8	2026-07-13	fix(Anilist): handle GraphQL error responses on HTTP error status codes (#1722)	Itsmechinmoy	trackers	13	Pending review					
-mihon	#3573	e287f08789	2026-08-04	Fix MAL error when list entries have partial dates (#3573)	MajorTanya	trackers	13	Adapted	5d29d90530		tachiyomisy,animiru,komi-kun	Malformed dates keep the existing value	MALDateTest
+mihon	#3573	e287f08789	2026-08-04	Fix MAL error when list entries have partial dates (#3573)	MajorTanya	trackers	13	Adapted	5d29d90530		tachiyomisy,komikku,animiru,komi-kun	Malformed dates keep the existing value	MALDateTest
 mihon	#3711	f9156aa17a	2026-08-07	Fix Mangabaka dates drifting in negative timezones (#3711)	MajorTanya	trackers	13	Pending review			tachiyomisy		
 mihon	#3740	cd1f426945	2026-08-12	Fix wrong MangaBaka scores for step sizes > 1 (#3740)	MajorTanya	trackers	13	Pending review			tachiyomisy		
 animiru	#192	c8a09abef1	2026-08-15	Optimize imports across all modules	Secozzi	trackers	13	Pending review					
@@ -2298,7 +2345,7 @@ animiru	#210	3e4922a4a5	2026-09-14	Add enrichEpisodesWithAniZip to TrackInfoDial
 animiru	#208	4e1a18e952	2026-09-14	Fixes (#208)	Secozzi	trackers	13	Pending review					
 animiru	#210	b1b8d5f774	2026-09-14	Update TrackPreferences.kt	Itsmechinmoy	trackers	13	Pending review					
 mihon	#3828	01e3f8c605	2026-09-20	Add refresh button to tracker for new profile info (#3828)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		553762fae8	2026-09-27	Fix reading history being double counted	AntsyLich	trackers	13	Adapted	3e5ad0784e		tachiyomisy,animiru,komi-kun	Restore groups history copies by episode; tracker start date skips removed history. The player part does not apply: Anikku saves no watch duration	BackupHistoryTest
+mihon		553762fae8	2026-09-27	Fix reading history being double counted	AntsyLich	trackers	13	Adapted	3e5ad0784e		tachiyomisy,komikku,animiru,komi-kun	Restore groups history copies by episode; tracker start date skips removed history. The player part does not apply: Anikku saves no watch duration	BackupHistoryTest
 mihon		9a77baedcc	2026-09-27	Update an existing track in place instead of replacing it	AntsyLich	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		f8fff318ba	2026-09-27	Build manga and chapter updates with a lambda and track assigned fields	AntsyLich	trackers	13	Not applicable			tachiyomisy,animiru,komi-kun	Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
 mihon	#3827	ec614bb4c3	2026-09-28	Use Apollo GraphQL for Trackers with GraphQL APIs (#3827)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
@@ -2318,7 +2365,7 @@ komi-kun	#1	cee02fb4fd	2026-10-11	fix(trackers): map Hikka/MangaBaka/Kavita/Suwa
 komi-kun	#1	e53a9ff023	2026-10-11	fix(trackers): post Shikimori GraphQL metadata to the .io host	Luca Auer	trackers	13	Pending review					
 mihon	#4090	1ca9b0efb8	2026-10-12	Don't send full Doubles to Comick for progress (#4090)	MajorTanya	trackers	13	Pending review			tachiyomisy,komi-kun		
 animiru	#239	bdf2819f35	2026-10-12	Fix build	Secozzi	trackers	13	Pending review					
-mihon	#4049	ee59394542	2026-10-12	Fix tracker start date being shifted by the UTC offset (#4049)	hazptr	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#4049	ee59394542	2026-10-12	Fix tracker start date being shifted by the UTC offset (#4049)	hazptr	trackers	13	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 komi-kun	#1	85916d2e22	2026-10-13	MangaUpdates API content-type header (#3021)	Luca Auer	trackers	13	Pending review					
 animiru	#239	3ac7eac0fb	2026-10-14	Merge from mihon (#239)	Secozzi	trackers	13	Pending review					
 komi-kun		5d0a67227d	2026-10-14	Port SyncYomi v2 + Mihon 2026-06→10 backlog (review fixes, corrected fork markers)	Luca Auer	trackers	13	Pending review			komikku-fork		
@@ -2347,10 +2394,13 @@ komi-kun	#70	b4d33aa74e	2026-10-25	fix(mangabaka): tolerate a search result with
 komikku-fork		c36c894d68	2026-10-25	fix(kns): reconcile PR #70 integration	kana-shii	trackers	13	Pending review					
 komikku-fork		b6e7178e1e	2026-11-03	fix(kns): read the MangaBaka chapter count and only complete finished series	kana-shii	trackers	13	Pending review					
 komikku-fork		04d554d859	2026-11-09	feat(kns): keep linked trackers in step with the preferred tracker	kana-shii	trackers	13	Pending review					
-mihon	#4179	524fa53043	2026-11-09	Remove Injekt usage outside the extension API (#4179)	AntsyLich	trackers	13	Pending review					
+mihon	#4179	524fa53043	2026-11-09	Remove Injekt usage outside the extension API (#4179)	AntsyLich	trackers	13	Pending review			tachiyomisy		
 komikku-fork		999c7bbb60	2026-11-09	feat(kns): automatically use priority tracker metadata	kana-shii	trackers	13	Pending review					
 komikku	#1993	5d3e2e23c9	2026-11-23	fix(myanimelist): keep the login PKCE verifier across process death (#1993)	Cuong-Tran	trackers	13	Pending review					
 komikku	#2007	a6979b714a	2026-11-24	test(mangadex): cover the real MdList.logout() (#2007)	Cuong-Tran	trackers	13	Pending review					
+mihon		77bc46ca24	2026-12-02	Keep the tracker's changes when saving a track after reading	AntsyLich	trackers	13	Pending review					
+mihon		824efae44a	2026-12-02	Name the enhanced tracker instead of casting for a smart cast	AntsyLich	trackers	13	Pending review					
+mihon		e303b2c901	2026-12-02	Enable the full return value checker	AntsyLich	trackers	13	Pending review					
 animiru	#2	403b9b9aeb	2022-03-29	update coil to 2.0.0	Quickdesh	build	14	Pending review					
 animiru	#2	2ae091e7bd	2022-03-30	Bring back the Coil version format	Quickdesh	build	14	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	5d714be81f	2022-04-21	rebrand to Animiru	Quickdesh	build	14	Pending review					
@@ -2421,13 +2471,13 @@ animiru	#80	586d0d9b5b	2023-12-06	update to v0.15.9.4	Quickdesh	build	14	Pending
 animiru	#80	777173af95	2023-12-06	fix(gradle): remove minification for debugs	Quickdesh	build	14	Pending review					
 animiru	#80	e2cb5f58d4	2023-12-06	updat to v0.15.9.3	Quickdesh	build	14	Pending review					
 animiru	#80	e95b33abb5	2023-12-06	fix(imports): Add missing MR imports	Quickdesh	build	14	Pending review					
+mihon		ec478cbb1b	2024-01-01	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review			tachiyomisy		
 mihon		8321ff6000	2024-01-05	Bump dependencies	arkon	build	14	Pending review					
 mihon		c4ceda59df	2024-01-06	Release v0.15.0	arkon	build	14	Pending review					
 mihon		8a8362203f	2024-01-07	Release v0.15.1	arkon	build	14	Pending review					
 mihon		97e04392d3	2024-01-08	[skip ci] update issue templates	arkon	build	14	Pending review			tachiyomisy		
 mihon		c6601c1f94	2024-01-08	Release v0.15.2	arkon	build	14	Pending review					
 tachiyomisy		0b3ae3c829	2024-01-09	Release 1.10.0	Jobobby04	build	14	Pending review					
-tachiyomisy		98f4b7086a	2024-01-09	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review					
 tachiyomisy		ed88c76010	2024-01-09	Bump dependencies	arkon	build	14	Pending review					
 mihon		9ae71dfe93	2024-01-11	Update Compose compiler and Kotlin	arkon	build	14	Needs verification		same title as 93d4315722			
 tachiyomisy		0af70d23dd	2024-01-13	Release 1.10.1	Jobobby04	build	14	Pending review					
@@ -2748,16 +2798,16 @@ animiru		bb1afacd74	2026-03-15	Release v0.19.4.1	Secozzi	build	14	Pending review
 tachiyomisy		5d8d2ce48a	2026-03-18	Switch to AndroidX bundled sqlite driver (#3082) # Conflicts: # app/build.gradle.kts # app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt	AntsyLich	build	14	Pending review					
 mihon	#3082	8c480c6355	2026-03-18	Switch to AndroidX bundled sqlite driver (#3082)	AntsyLich	build	14	Adapted	e2c097009b		komikku,animiru	Bundled SQLite for plain databases; encrypted ones use SQLCipher's AndroidX driver on the same file	AndroidDatabaseHandlerTest; emulator fresh install, upgrade and encrypted upgrade
 mihon		b58d2a5d4b	2026-03-20	Release v0.19.5	AntsyLich	build	14	Pending review					
-mihon	#3103	e930f38608	2026-03-20	Merge and cleanup version catalogs (#3103)	AntsyLich	build	14	Pending review			animiru		
-mihon	#3113	4af8f1eab0	2026-03-22	Cleanup and rework build logic (#3113)	AntsyLich	build	14	Pending review			animiru		
+mihon	#3103	e930f38608	2026-03-20	Merge and cleanup version catalogs (#3103)	AntsyLich	build	14	Pending review			komikku,animiru		
+mihon	#3113	4af8f1eab0	2026-03-22	Cleanup and rework build logic (#3113)	AntsyLich	build	14	Pending review			komikku,animiru		
 mihon		3bde967291	2026-03-23	Release v0.19.6	AntsyLich	build	14	Pending review					
 mihon		54d2c7b9e0	2026-03-23	Release v0.19.7	AntsyLich	build	14	Pending review					
-mihon	#3118	8b9d0a89c8	2026-03-23	Address Gradle warning about `Task.project` (#3118)	MajorTanya	build	14	Pending review			tachiyomisy,animiru		
+mihon	#3118	8b9d0a89c8	2026-03-23	Address Gradle warning about `Task.project` (#3118)	MajorTanya	build	14	Pending review			tachiyomisy,komikku,animiru		
 mihon		eb5b762515	2026-03-25	"Revert ""Update android.gradle to v9 (major) (#3105)"""	AntsyLich	build	14	Pending review			animiru		
 mihon	#3152	09ee38bb7a	2026-03-26	Don't prompt users to enable Google Play services if disabled or unavailable (#3152)	Leodyver Semilla	build	14	Pending review					
 animiru		461852b2b6	2026-03-30	Release v0.19.4.2	Secozzi	build	14	Pending review					
 animiru		b81e79e302	2026-03-30	Release v0.19.7.0	Secozzi	build	14	Pending review					
-mihon	#3159	25d4bf5e2f	2026-03-31	Add `gradle.properties` to `build-logic` synced with root `gradle.properties` (#3159)	ArthurKun	build	14	Pending review			tachiyomisy,animiru		
+mihon	#3159	25d4bf5e2f	2026-03-31	Add `gradle.properties` to `build-logic` synced with root `gradle.properties` (#3159)	ArthurKun	build	14	Pending review			tachiyomisy,komikku,animiru		
 mihon	#3170	52fc38e965	2026-03-31	Run SQLDelight database migration verification task in CI (#3170)	MajorTanya	build	14	Pending review					
 tachiyomisy		4c51d01236	2026-04-06	Merge and cleanup version catalogs (#3103) # Conflicts: # app/build.gradle.kts # core/archive/build.gradle.kts # gradle/libs.versions.toml # i18n/build.gradle.kts # settings.gradle.kts # source-api/build.gradle.kts	AntsyLich	build	14	Pending review					
 tachiyomisy		a7d93ae751	2026-04-06	Cleanup and rework build logic (#3113) # Conflicts: # app/build.gradle.kts # app/shortcuts.xml # app/src/main/res/xml/shortcuts.xml # app/src/main/shortcuts.xml # build.gradle.kts # buildSrc/src/main/kotlin/mihon/buildlogic/AndroidConfig.kt # core/archive/build.gradle.kts # core/common/build.gradle.kts # gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.kt # settings.gradle.kts # source-api/build.gradle.kts # source-local/build.gradle.kts # telemetry/build.gradle.kts	AntsyLich	build	14	Pending review					
@@ -2828,7 +2878,7 @@ animiru	#175	7c17b66854	2026-07-28	Add http server for proxying videos & serving
 animiru	#175	a8d956436a	2026-07-29	Fix CI	Secozzi	build	14	Pending review					
 animiru	#175	8873fba960	2026-07-30	Fix release builds	Secozzi	build	14	Pending review					
 mihon		0648e2eaaf	2026-08-01	Release v0.20.2	AntsyLich	build	14	Pending review					
-mihon	#3676	d7f3ceef5c	2026-08-02	Ensure R8 keeps methods called externally by Shizuku (#3676)	NGB-Was-Taken	build	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3676	d7f3ceef5c	2026-08-02	Ensure R8 keeps methods called externally by Shizuku (#3676)	NGB-Was-Taken	build	14	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 animiru		cf5cd60130	2026-08-03	Release 0.19.8.0	Secozzi	build	14	Pending review					
 mihon		81e0754c0d	2026-08-04	Release v0.20.3	AntsyLich	build	14	Pending review					
 mihon		869fa1a4b2	2026-08-05	Suppress R8 warnings for missing androidx.window extension classes	AntsyLich	build	14	Pending review			tachiyomisy,animiru,komi-kun		
@@ -2873,12 +2923,12 @@ mihon	#3956	a5cd541bdf	2026-09-14	webgpuviewer: Fix menu hiding when navigating 
 aniyomi		c39dd0c77b	2026-09-14	chore: Release Aniyomi v0.18.2.0	Joël Miramon	build	14	Pending review					
 mihon	#3967	a7179805ad	2026-09-16	Use & write Year, Month, Day info in ComicInfo (#3967)	MajorTanya	build	14	Pending review			tachiyomisy,komi-kun		
 mihon		12fbb13df5	2026-09-20	Enable Gradle configuration cache	AntsyLich	build	14	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		2b9cb4ca5a	2026-09-20	Refactor GenerateLocalesConfigTask to run when string files updates	AntsyLich	build	14	Pending review			tachiyomisy,animiru		
+mihon		2b9cb4ca5a	2026-09-20	Refactor GenerateLocalesConfigTask to run when string files updates	AntsyLich	build	14	Pending review			tachiyomisy,komikku,animiru		
 mihon		427e105840	2026-09-20	Enable Gradle isolated projects	AntsyLich	build	14	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		61680580dd	2026-09-20	Simplify build flags setup with distribution profile	AntsyLich	build	14	Pending review			animiru		
 mihon		93a163f96e	2026-09-20	Only upload Crashlytics mapping file when building for release	AntsyLich	build	14	Pending review			komi-kun		
 mihon		c69b14c975	2026-09-20	Bump compileSdk to 37.2	AntsyLich	build	14	Pending review					
-mihon		debab6c261	2026-09-20	Enable Gradle Tooling parallelism explicitly	AntsyLich	build	14	Pending review			tachiyomisy,animiru		
+mihon		debab6c261	2026-09-20	Enable Gradle Tooling parallelism explicitly	AntsyLich	build	14	Pending review			tachiyomisy,komikku,animiru		
 animiru	#226	688751f8d3	2026-09-28	Update repo urls (#226)	Secozzi	build	14	Pending review					
 mihon		972c9d43da	2026-10-01	Bump versionCode to 33	AntsyLich	build	14	Pending review					
 komikku	#1897	3402f2c777	2026-10-02	fix(deps): Switch FlexibleAdapter to upstream 5.1.0 on Maven Central (#1897)	Cuong-Tran	build	14	Pending review					
@@ -2886,7 +2936,7 @@ komikku		6a7793b071	2026-10-02	chore: Remove `delete-merged-branch` workflow and
 mihon		6dfa10ffac	2026-10-02	Ensure tachiyomix public API is not removed by R8	AntsyLich	build	14	Pending review			tachiyomisy,komikku,animiru		
 mihon	#4029	98ba693054	2026-10-02	Bump webgpuviewer (#4029)	w	build	14	Pending review					
 mihon	#3966	f2464a1ba6	2026-10-02	Add an option to disable the MD5 suffix in chapter names (#3966)	Chopper	build	14	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		06d6128116	2026-10-07	Let R8 shrink and optimize app code	AntsyLich	build	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		06d6128116	2026-10-07	Let R8 shrink and optimize app code	AntsyLich	build	14	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon	#4051	d1e71ab58f	2026-10-09	Bump webgpuviewer (#4051)	w	build	14	Pending review					
 komi-kun	#1	28f4d4e5be	2026-10-10	Revert unused Metro prerequisite wiring (Metro migration deferred)	Luca Auer	build	14	Pending review					
 komi-kun	#1	2bafd8b165	2026-10-10	Bump webgpuviewer (#3886)	w	build	14	Pending review					
@@ -2910,7 +2960,7 @@ komi-kun	#1	dedd753c30	2026-10-11	fix(migration): make the new preference migrat
 komi-kun	#1	f72386c838	2026-10-11	build: upgrade to Gradle 9.8.1 / AGP 9.4.1 / Kotlin 2.4.21; enable isolated projects	Luca Auer	build	14	Pending review					
 mihon		143a060ac9	2026-10-12	Release v0.21.0	AntsyLich	build	14	Pending review					
 komi-kun	#1	1a28f9e4c1	2026-10-12	Switch to upstream Injekt	Luca Auer	build	14	Pending review					
-mihon		43de88c718	2026-10-12	Update navigationevent to stop back gestures crashing closed screens	AntsyLich	build	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		43de88c718	2026-10-12	Update navigationevent to stop back gestures crashing closed screens	AntsyLich	build	14	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 animiru	#239	48cc9e3289	2026-10-12	Bump compileSdk to 37.2	AntsyLich	build	14	Pending review					
 mihon		66e736222d	2026-10-12	Release v0.21.1	AntsyLich	build	14	Pending review					
 mihon		3100dceddd	2026-10-13	Release v0.21.2	AntsyLich	build	14	Pending review					
@@ -3023,7 +3073,7 @@ animiru		41dc28f704	2026-11-03	Release 0.20.1.0	Secozzi	build	14	Pending review
 animiru	#262	4f3f57dd79	2026-11-03	release 0.20.1.1	Secozzi	build	14	Pending review					
 animiru	#262	5d1fa90475	2026-11-03	Fix crash during database migration (#262)	Secozzi	build	14	Pending review					
 komi-kun	#95	2270b00049	2026-11-04	feat(reader): opt-in read-time page upscaling with MangaJaNai/IllustrationJaNai ONNX models	Luca Auer	build	14	Pending review					
-mihon	#4226	32eb14c763	2026-11-04	Update webgpuviewer, add shader constants, crop instead of zoom (#4226)	w	build	14	Pending review					
+mihon	#4226	32eb14c763	2026-11-04	Update webgpuviewer, add shader constants, crop instead of zoom (#4226)	w	build	14	Pending review			tachiyomisy		
 mihon	#4243	70c73c728b	2026-11-05	Bump webgpuviewer (#4243)	w	build	14	Pending review					
 mihon	#4242	ede052af17	2026-11-05	Bump webgpuviewer (#4242)	w	build	14	Pending review					
 komikku-fork		700acedeb1	2026-11-09	no spotless	kana-shii	build	14	Pending review					
@@ -3059,6 +3109,17 @@ komikku-fork		974055df1a	2026-11-19	chore: bump version	github-actions[bot]	buil
 komikku	#1999	151f8a77e9	2026-11-23	fix(source-api): Keep ResolvableSource, UriType and LoginSource.AuthSupport for extensions (#1999)	Cuong-Tran	build	14	Pending review					
 komikku-fork		b64564fabe	2026-11-23	chore: bump version	github-actions[bot]	build	14	Pending review					
 komi-kun	#112	8b045f3da8	2026-11-24	docs: rebrand documentation from Komikku to Komikun (#112)	Luca Auer	build	14	Pending review					
+komikku		15610e67e4	2026-11-27	Bump version	Cuong-Tran	build	14	Pending review					
+komikku		502b7a9363	2026-11-27	fix(r8): Keep the delegated sources and EhBasedSource now that R8 shrinks app code	Cuong-Tran	build	14	Pending review					
+komikku		87cb53a237	2026-11-27	fix(r8): Keep the WebView JavaScript bridges	Cuong-Tran	build	14	Pending review					
+komikku-fork		fc8b07b626	2026-11-30	chore: bump version	github-actions[bot]	build	14	Pending review					
+mihon	#4380	3866a85205	2026-12-01	Bump webgpuviewer to 60 (#4380)	w	build	14	Pending review			tachiyomisy		
+tachiyomisy	#1696	445dfe8cab	2026-12-01	Keep page preview models for extensions (#1696)	AwkwardPeak7	build	14	Pending review			komikku		
+tachiyomisy		6bb1b8a360	2026-12-01	Replace SY's auto scroll with Mihon's	AntsyLich	build	14	Pending review					
+tachiyomisy	#4243	a7d9aca6f4	2026-12-01	Bump webgpuviewer (#4243)	w	build	14	Pending review					
+tachiyomisy	#4242	b6d2512f31	2026-12-01	Bump webgpuviewer (#4242)	w	build	14	Pending review					
+komikku	#2367	6c45cee4cf	2026-12-03	Tweak build and release actions (mihonapp/mihon#2367)	AntsyLich	build	14	Pending review					
+komikku		51ce20ba03	2026-12-04	fix(build): Generate the locales config only in :i18n	Cuong-Tran	build	14	Pending review					
 animiru	#2	e0238de61b	2022-03-22	Remove redundant History mapping in Anime Database	Quickdesh	other	14	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	905ff49337	2022-04-18	Remove redundant Linear Layout	Quickdesh	other	14	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	2a1164df63	2022-04-20	update video quality icon	Quickdesh	other	14	Pending review					
@@ -3150,7 +3211,7 @@ tachiyomisy	#189	90835256ff	2024-01-28	Translations (#189)	AntsyLich	other	14	Ne
 komikku		9be00dba55	2024-01-28	replace new ID for S-Pen	Cuong M. Tran	other	14	Pending review					
 mihon		f03f998b21	2024-01-29	[skip ci] Delete ic_launcher-web.png	AntsyLich	other	14	Already present		aniyomi 96b79299c9 is in Anikku history	aniyomi		
 komikku		77e40033dd	2024-01-30	spotlight for splash screen in dark mode	Cuong M. Tran	other	14	Pending review					
-mihon	#325	2ccff8cdde	2024-02-04	Fix extracting ComicInfo.xml files in local source (#325)	FooIbar	other	14	Needs verification		same title as b4f0d91481			
+mihon	#325	2ccff8cdde	2024-02-04	Fix extracting ComicInfo.xml files in local source (#325)	FooIbar	other	14	Needs verification		same title as b4f0d91481	komikku		
 komikku		65e27880bd	2024-02-08	Support both Komikku & Mihon tracking	Cuong M. Tran	other	14	Pending review					
 aniyomi		04bb9f8057	2024-02-10	fix(downloader): fix chapters fab	Quickdesh	other	14	Pending review					
 aniyomi		0e7860e191	2024-02-10	fix(case): fixed a small alphabetical case error	Quickdesh	other	14	Pending review					
@@ -3499,7 +3560,7 @@ tachiyomisy		1903437ecf	2026-02-27	Cleanup	Jobobby04	other	14	Needs verification
 tachiyomisy		3a3b719b8b	2026-02-27	Copy last page read in migrate	Jobobby04	other	14	Pending review			komikku		
 tachiyomisy	#2874	5c085a36e8	2026-02-27	Reword download index message (#2874)	MajorTanya	other	14	Needs verification		same title as c5d7b27857			
 tachiyomisy		bbc839e234	2026-02-27	Lint	Jobobby04	other	14	Needs verification		same title as 4b7d9583b1			
-mihon	#3089	d4b88b13b8	2026-03-19	Make retry in reader redownload image (#3089)	AntsyLich	other	14	Pending review					
+mihon	#3089	d4b88b13b8	2026-03-19	Make retry in reader redownload image (#3089)	AntsyLich	other	14	Pending review			komikku		
 tachiyomisy	#1581	eec1236b8b	2026-04-03	fix(delegate): migrate NH to the v2 api (#1581)	MediocreLegion	other	14	Pending review			komikku		
 tachiyomisy		5c14879c12	2026-04-06	Fix build	Jobobby04	other	14	Pending review					
 mihon		c4a606112a	2026-04-10	Slightly tweak paragraph 3 of donation popup	AntsyLich	other	14	Pending review					
@@ -3595,7 +3656,7 @@ komi-kun	#1	6296319d37	2026-10-10	Reduce Injekt usage in favour of Metro DI (par
 mihon	#3558	785f4fd1ed	2026-10-10	Keep downloads in excluded categories when marking them read (#3558)	mliem2k	other	14	Pending review			tachiyomisy,animiru,komi-kun		
 tachiyomisy	#1650	8e3a32f983	2026-10-10	fix(db): defer query notifications until RETURNING inserts commit (#1650)	KaiserBh	other	14	Pending review			komi-kun		
 komi-kun	#1	adde3622ba	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 8: Discord login)	Luca Auer	other	14	Pending review					
-mihon	#3997	be44a81fb6	2026-10-10	Keep listing local chapters when one archive can't be read (#3997)	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun		
+mihon	#3997	be44a81fb6	2026-10-10	Keep listing local chapters when one archive can't be read (#3997)	AntsyLich	other	14	Pending review			tachiyomisy,komikku,komi-kun		
 komi-kun	#1	c44e90dc30	2026-10-10	docs(fork): reflect Metro DI, DB rework, isolated projects and remaining divergences	Luca Auer	other	14	Pending review					
 mihon		e42e01049d	2026-10-10	Recognize volumes and use neighbouring chapters for chapter numbers	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun		
 mihon	#3845	f28b2d887e	2026-10-10	Cancel queued downloads of chapters the source removed (#3845)	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
@@ -3626,7 +3687,7 @@ komi-kun	#1	64ec8e24ab	2026-10-12	docs(fork): keep Mihon main's WebGPU renderer;
 animiru	#239	718fa67ac4	2026-10-12	Bump webgpuviewer	Secozzi	other	14	Pending review					
 mihon		8457fb91e0	2026-10-12	Fix chapter refresh failing in locales with non-ASCII digits	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun		
 mihon		8912ef5b5c	2026-10-12	Regenerate baseline profiles	AntsyLich	other	14	Pending review			tachiyomisy,animiru		
-mihon		abb126ad20	2026-10-12	Fix startup crash on some Samsung Android 9 to 11 devices	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		abb126ad20	2026-10-12	Fix startup crash on some Samsung Android 9 to 11 devices	AntsyLich	other	14	Pending review			tachiyomisy,komikku,animiru,komi-kun		
 mihon		b5856135c5	2026-10-12	Fix webtoon scroll stutter between pages	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun		
 mihon		c371d6331d	2026-10-12	Ignore long strip taps confirmed after the reader is gone	AntsyLich	other	14	Pending review					
 komi-kun	#1	3e11f855d4	2026-10-13	docs(cherrypick): refresh the log after the AST search port	Luca Auer	other	14	Pending review					
@@ -3673,7 +3734,7 @@ komikku-fork		e0bd54bb37	2026-10-20	docs: record the Komi-kun follow-up batch (e
 tachiyomisy		e1706f358f	2026-10-20	Remove duplicate in strings.xml	AntsyLich	other	14	Pending review					
 komikku-fork		e413217828	2026-10-20	docs: record Komi-kun 9215170d59 (backup feed/extension-store restore)	kana-shii	other	14	Pending review					
 tachiyomisy		1603425f7e	2026-10-21	Keep single instances of the page preview cache and E-Hentai update helper	AntsyLich	other	14	Pending review					
-tachiyomisy		27a276465e	2026-10-21	Fix delegated sources not saving metadata	AntsyLich	other	14	Pending review			komi-kun,komikku-fork		
+tachiyomisy		27a276465e	2026-10-21	Fix delegated sources not saving metadata	AntsyLich	other	14	Pending review			komikku,komi-kun,komikku-fork		
 mihon		2ca6961e1c	2026-10-21	Fix the More tab icon's exit animation	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun,komikku-fork		
 komikku-fork		2cfc23697a	2026-10-21	fix(connections): keep Discord tokens and connection passwords out of backups	kana-shii	other	14	Pending review					
 komikku-fork		4b7892e3b8	2026-10-21	fix(discord): stop instead of crashing when foreground start is refused	kana-shii	other	14	Pending review					
@@ -3715,12 +3776,12 @@ komikku-fork		a6dfe0873d	2026-10-25	"Revert ""chore(cherrypick-log): record Komi
 komikku-fork		e394ff2030	2026-10-25	docs: document historical database migration repairs	kana-shii	other	14	Pending review					
 komikku-fork		f76ada4052	2026-10-25	chore(kns): document PR #70 integration	kana-shii	other	14	Pending review					
 tachiyomisy		24ac64049a	2026-10-26	Update EHTags	Jobobby04	other	14	Pending review					
-mihon	#4192	9079ad8c9a	2026-10-26	Handle reader input and state in the activity (#4192)	AntsyLich	other	14	Pending review					
+mihon	#4192	9079ad8c9a	2026-10-26	Handle reader input and state in the activity (#4192)	AntsyLich	other	14	Pending review			tachiyomisy		
 mihon		bd2ada2e82	2026-10-26	Fix Sui not being detected as a Shizuku provider	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun,komikku-fork		
 tachiyomisy	#1647	c5899ab776	2026-10-26	Add gesture controls for vertical autoscroll (#1647)	neura	other	14	Pending review			komi-kun,komikku-fork		
-mihon	#4193	e588e04359	2026-10-26	Share the reader's page chrome and page logic between viewers (#4193)	AntsyLich	other	14	Pending review					
-mihon	#4191	00335b2a70	2026-10-27	Draw the reader through Compose (#4191)	AntsyLich	other	14	Pending review					
-mihon		8124d324a1	2026-10-27	Replace reader config listeners with settings view model state	AntsyLich	other	14	Pending review					
+mihon	#4193	e588e04359	2026-10-26	Share the reader's page chrome and page logic between viewers (#4193)	AntsyLich	other	14	Pending review			tachiyomisy		
+mihon	#4191	00335b2a70	2026-10-27	Draw the reader through Compose (#4191)	AntsyLich	other	14	Pending review			tachiyomisy		
+mihon		8124d324a1	2026-10-27	Replace reader config listeners with settings view model state	AntsyLich	other	14	Pending review			tachiyomisy		
 komi-kun	#7	03537e6f8c	2026-10-28	docs: point the OCR plan at the current ocr-models-v2 release	Luca Auer	other	14	Pending review					
 komi-kun	#7	03d2ccd1a2	2026-10-28	docs(gpl-boundary): state what the derived guard actually checks	Luca Auer	other	14	Pending review					
 komi-kun	#7	04dc14f2f4	2026-10-28	feat(dictionary): model Yomitan audio sources and resolve them	Luca Auer	other	14	Pending review					
@@ -3878,7 +3939,7 @@ komi-kun	#97	296b75ae2a	2026-11-08	test(categories): pin the prune-before-reorde
 komi-kun	#106,#96	35c4f5f51f	2026-11-08	fix(category): prune deleted ids from the Updates and Upcoming filters too	Luca Auer	other	14	Pending review					
 komi-kun	#97	3a84cc0f65	2026-11-08	fix(categories): include the Discord incognito set in the repair migration	Luca Auer	other	14	Pending review					
 komikku-fork		2d5cc30284	2026-11-09	perf(kns): normalize duplicate candidates without regexes and once per session	kana-shii	other	14	Pending review					
-mihon		4df41cef63	2026-11-09	Add agent instructions	AntsyLich	other	14	Pending review					
+mihon		4df41cef63	2026-11-09	Add agent instructions	AntsyLich	other	14	Pending review			tachiyomisy		
 komikku-fork		b1f39f8377	2026-11-09	feat(kns): swipe on the bottom bar to switch tabs	kana-shii	other	14	Pending review					
 tachiyomisy		f8334d644e	2026-11-13	Maybe fix a crash	Jobobby04	other	14	Pending review					
 komi-kun	#98	82574cec05	2026-11-14	Keep history resets atomic above the bind variable limit	DeepSeek V4.1 Flash	other	14	Pending review					
@@ -3909,6 +3970,57 @@ komi-kun	#114	5be4d8595d	2026-11-24	docs(skills): fix the yomitan corpus procedu
 komikku	#2004	9dc8582247	2026-11-24	fix(history): Download ahead after a re-read chapter instead of from the first unread one (#2004)	Cuong-Tran	other	14	Pending review					
 komi-kun	#114	d49cd9ceea	2026-11-24	docs: correct skill instructions that contradict the repo (#114)	Luca Auer	other	14	Pending review					
 komi-kun	#114	e8bf18b4d7	2026-11-24	docs(skills): fix the merge-vs-pick premise across the upstream skills	Luca Auer	other	14	Pending review					
+komikku	#1975	0ff5c7d099	2026-11-26	fix(source): Forward related mangas to delegated sources (#1975)	AwkwardPeak7	other	14	Pending review					
+komikku		2836e08ca7	2026-11-27	chore(cherry-pick): Keep fixes picked out of upstream order from being lost	Cuong-Tran	other	14	Pending review					
+komikku		2d8465ea63	2026-11-27	chore(cherry-pick): Mark reviewed upstream commits in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		3008d55077	2026-11-27	chore(cherry-pick): Advise on every review finding around a pick and fold only what corrects it	Cuong-Tran	other	14	Pending review					
+komikku		6063c72f62	2026-11-27	chore(cherry-pick): Note pending upstream bug fixes and refine the cherry-pick skill	Cuong-Tran	other	14	Pending review					
+komikku	#1669	624b289419	2026-11-27	fix(reader): enforce split/double-pages exclusivity at toggle time (jobobby04/TachiyomiSY#1669)	皆川すみれ	other	14	Pending review					
+komikku		8c67a3414f	2026-11-27	docs: Track known unfixed issues in ISSUES.md	Cuong-Tran	other	14	Pending review					
+komikku		8ff6703d2f	2026-11-27	chore(skills): Add a pull-request skill to open a PR and see it through review	Cuong-Tran	other	14	Pending review					
+komikku		9efa981604	2026-11-27	chore(cherry-pick): Mark the picked Weblate translation updates in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		b8e066eca2	2026-11-27	chore(cherry-pick): Split find_rewriters.py's main function into helpers	Cuong-Tran	other	14	Pending review					
+komikku		cc7ab29f20	2026-11-27	chore(cherry-pick): Verify Komikku's own code before resolving conflicts over it	Cuong-Tran	other	14	Pending review					
+komikku	#3655	ea178d79d1	2026-11-27	Fix tap navigation staying off after a cancelled button press (mihonapp/mihon#3655)	無字名3	other	14	Pending review					
+mihon		876d56740f	2026-11-29	Start loading a chapter from the page it opens on	AntsyLich	other	14	Pending review					
+mihon		a7674290f7	2026-11-29	Download the selected page first	AntsyLich	other	14	Pending review					
+mihon		d967fe5dcc	2026-11-29	Load ahead only in the chapter being read	AntsyLich	other	14	Pending review					
+mihon		692fac7c94	2026-12-01	Update agent instructions	AntsyLich	other	14	Pending review			tachiyomisy		
+mihon		9668cbaf6f	2026-12-01	Add support for zooming in and out in the reader with Ctrl + mouse wheel	AntsyLich	other	14	Pending review			tachiyomisy		
+komikku		bb9480a9c1	2026-12-01	feat(cherrypick-log): check SY copies against their mihon originals before marking them O	Cuong-Tran	other	14	Pending review					
+tachiyomisy		13f31f90d5	2026-12-02	Fix a stray println	Jobobby04	other	14	Pending review					
+tachiyomisy		31facfdeaf	2026-12-02	Add SY-specific agent instructions	Jobobby04	other	14	Pending review					
+mihon		42edc14e37	2026-12-02	Go to the entry from the reader opened on its own	AntsyLich	other	14	Pending review					
+tachiyomisy		a354d8e4a0	2026-12-02	Add SY-specific file marker to missing file	Jobobby04	other	14	Pending review					
+tachiyomisy		b32a72ab35	2026-12-02	Create a new recommendation paging source on every refresh	Jobobby04	other	14	Pending review					
+tachiyomisy		c6e6707f1f	2026-12-02	Improve exposed extension model for page previews	Jobobby04	other	14	Pending review					
+mihon		dbc9af0098	2026-12-02	Remove the unused Manga.copyFrom	AntsyLich	other	14	Pending review			tachiyomisy		
+komikku		164c92154f	2026-12-03	chore(cherry-pick): Reorder the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		174d273c4e	2026-12-03	fix(mangadex): Update details and chapters through the delegated source's flags	Cuong-Tran	other	14	Pending review					
+komikku		1cfdc05649	2026-12-03	chore(cherry-pick): Mark lint, spotless and detekt upstream commits in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		290efe1bc9	2026-12-03	feat(skills): Show the cherry-pick skills' arguments in chat suggestions and explain each option	Cuong-Tran	other	14	Pending review					
+komikku		381257f1f3	2026-12-03	fix(ehentai): Restore the getMangaUpdate override from SY	Cuong-Tran	other	14	Pending review					
+komikku		39266fe04f	2026-12-03	feat(cherry-pick): Move the pick's log rows and recount the summary in the pick commit	Cuong-Tran	other	14	Pending review					
+komikku		486007e349	2026-12-03	chore(cherrypick-log): Reorder the log with SY-only commits placed by date after settled copies	Cuong-Tran	other	14	Pending review					
+komikku		5e880dc5e6	2026-12-03	fix(local-source): skip unreadable archives when copying ComicInfo and close ComicInfo.cbm readers	Cuong-Tran	other	14	Pending review					
+komikku		6a42c989c2	2026-12-03	chore(cherry-pick): Mark upstream commits that cancel each other out as skipped in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		6b5e905755	2026-12-03	fix(reader): Redownload the image on instant retry, one load per page at a time	Cuong-Tran	other	14	Pending review					
+komikku		777e32622c	2026-12-03	chore(cherry-pick): Refresh the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		7fc1cb03a4	2026-12-03	chore(cherry-pick): Review and mark rows in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		9b29ed287f	2026-12-03	chore(cherry-pick): Review and mark the remaining rows in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		9eedc71cef	2026-12-03	feat(cherrypick-log): place SY-only commits below the nearest newer SY copy, or by date	Cuong-Tran	other	14	Pending review					
+komikku		bc7efdd184	2026-12-03	fix(cherrypick-log): Don't match a revert with the commit it reverts	Cuong-Tran	other	14	Pending review					
+komikku		c665c0e377	2026-12-03	chore(cherry-pick): Refresh & Reorder the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		d50d6142c0	2026-12-03	feat(cherrypick-log): stop keeping SY copies next to settled mihon commits	Cuong-Tran	other	14	Pending review					
+komikku		e1622b99af	2026-12-03	fix(reader): Load a retried page only through its retry, also with instant retry off	Cuong-Tran	other	14	Pending review					
+komikku		e5d124f46b	2026-12-03	fix(delegated): Ignore what the extension returns without being asked	Cuong-Tran	other	14	Pending review					
+komikku		eed6e21532	2026-12-03	chore(cherrypick-log): Regenerate the log with reverts no longer paired with their originals	Cuong-Tran	other	14	Pending review					
+komikku		f5707cdc88	2026-12-03	fix(cherrypick-log): Place SY-only commits by date after a settled copy instead of under it	Cuong-Tran	other	14	Pending review					
+komikku		f688c2278f	2026-12-03	fix(cherrypick-log): Compare squashes by their net change, count version lines as code outside build files, and recount only the main table	Cuong-Tran	other	14	Pending review					
+komikku		f7232ce71b	2026-12-03	fix(cherry-pick): Keep touched rows out of the gone section, zero emptied summary rows, and check copies only on mark --status O	Cuong-Tran	other	14	Pending review					
+komikku		f970740482	2026-12-03	chore(cherry-pick): Mark the remaining won't-pick upstream commits as skipped in the cherry-pick log	Cuong-Tran	other	14	Pending review					
+komikku		fce1c60909	2026-12-03	Remove legacy settings sheet	arkon	other	14	Pending review					
+komikku		fe290d8187	2026-12-03	fix(reader): Load pages when reader threads is set to 0	Cuong-Tran	other	14	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	14cb3d094b	2022-08-07	add discord rpc preference	Quickdesh	settings-ui	14	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	48c3736b46	2022-08-10	match connections with track's code for uniformity	Quickdesh	settings-ui	14	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	560092715a	2022-09-12	fix smol bugs	Quickdesh	settings-ui	14	Pending review					
@@ -4172,7 +4284,7 @@ mihon		81871a3469	2026-02-26	"Reapply ""Fix cache invalidation isn't done at sta
 mihon	#3052	f6b2684323	2026-03-10	Add installation id for feature flags (#3052)	AntsyLich	settings-ui	14	Pending review			komikku,animiru		
 tachiyomisy		b7d6cc8dd0	2026-03-18	Add installation id for feature flags (#3052) # Conflicts: # app/build.gradle.kts # app/src/main/java/eu/kanade/tachiyomi/util/CrashLogUtil.kt # app/src/main/java/mihon/core/migration/migrations/Migrations.kt	AntsyLich	settings-ui	14	Pending review					
 mihon		56b70ef529	2026-03-20	"Revert ""Fix cache invalidation isn't done at startup (#2970)"""	AntsyLich	settings-ui	14	Pending review					
-mihon	#3091	87665736a9	2026-03-20	Replace preference getter functions with properties (#3091)	AntsyLich	settings-ui	14	Pending review			animiru,komi-kun		
+mihon	#3091	87665736a9	2026-03-20	Replace preference getter functions with properties (#3091)	AntsyLich	settings-ui	14	Pending review			komikku,animiru,komi-kun		
 tachiyomisy		170358f88e	2026-04-08	"Revert ""Reapply ""Fix cache invalidation isn't done at startup (#2970)"""""	Jobobby04	settings-ui	14	Pending review					
 mihon	#3196	8a2a2b1f36	2026-04-08	"Make ""Support Us"" more prominent on More tab (#3196)"	AntsyLich	settings-ui	14	Pending review					
 mihon	#3200	50b0ccb928	2026-04-09	"Add dedicated ""Support Us"" screen (#3200)"	AntsyLich	settings-ui	14	Pending review					
@@ -4257,9 +4369,9 @@ tachiyomisy		cf0b0f1221	2026-10-22	Drop pre-Android 8 code paths	AntsyLich	setti
 tachiyomisy		fc015b113f	2026-10-22	Optimize imports	Jobobby04	settings-ui	14	Pending review					
 animiru	#245	39c6d696f7	2026-10-24	Add Time Format setting (#4118) Analogous to the Date Format setting.	Secozzi	settings-ui	14	Pending review					
 mihon		b19c8abeba	2026-10-26	Keep tab badges visible when the tab label is too long	AntsyLich	settings-ui	14	Pending review			tachiyomisy,komi-kun,komikku-fork		
-mihon		cfeccaf08b	2026-10-26	Remove unused code, resources and strings	AntsyLich	settings-ui	14	Pending review					
+mihon		cfeccaf08b	2026-10-26	Remove unused code, resources and strings	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
 mihon		e8977b4a66	2026-10-26	"Revert ""Keep tab badges visible when the tab label is too long (#4178)"""	AntsyLich	settings-ui	14	Pending review					
-mihon		ced89e3ae1	2026-10-27	Convert extension source preferences screen to Compose	AntsyLich	settings-ui	14	Pending review			komi-kun,komikku-fork		
+mihon		ced89e3ae1	2026-10-27	Convert extension source preferences screen to Compose	AntsyLich	settings-ui	14	Pending review			tachiyomisy,komi-kun,komikku-fork		
 komi-kun	#7	0fc58deb27	2026-10-28	fix(i18n): move the remaining hardcoded Anki/dictionary labels into i18n-kun	Luca Auer	settings-ui	14	Pending review					
 komi-kun	#7	145f77ccfa	2026-10-28	feat(i18n): introduce :i18n-kun module and localize Yomitan/OCR strings across 33 languages	Luca Auer	settings-ui	14	Pending review					
 komi-kun	#7	2227e47a13	2026-10-28	fix(immersion): own the dictionary session, harden setup/nav call sites, tighten OCR tests	Luca Auer	settings-ui	14	Pending review					
@@ -4308,9 +4420,20 @@ komi-kun	#90	942c6ae2a0	2026-10-31	feat(ui): place dictionary in More section by
 komi-kun	#90	b215f7d4fe	2026-10-31	fix(ui): address PR review comments on dictionary navigation and affordances	Luca Auer	settings-ui	14	Pending review					
 komi-kun	#82	1a0fcbbc7b	2026-11-01	docs: correct reader OCR host references after the session refactor	Luca Auer	settings-ui	14	Pending review					
 komi-kun	#82	3911df7f5e	2026-11-01	docs: finish the reader OCR host references	Luca Auer	settings-ui	14	Pending review					
-mihon		002a5fba27	2026-11-09	Rework scrollbars around Compose scroll indicator APIs	AntsyLich	settings-ui	14	Pending review			komi-kun		
+mihon		002a5fba27	2026-11-09	Rework scrollbars around Compose scroll indicator APIs	AntsyLich	settings-ui	14	Pending review			tachiyomisy,komi-kun		
 komi-kun	#98	40ad2a9ee7	2026-11-14	Pin history date headers and label the fast scroll thumb	DeepSeek V4.1 Flash	settings-ui	14	Pending review					
-mihon	#3984	c0d3aeaeb5	2026-11-19	Replace Voyager with Navigation 3 (#3984)	Secozzi	settings-ui	14	Pending review					
+mihon	#3984	c0d3aeaeb5	2026-11-19	Replace Voyager with Navigation 3 (#3984)	Secozzi	settings-ui	14	Pending review			tachiyomisy		
 komi-kun	#112	7aef4989fe	2026-11-24	feat(ui): stop surfacing Komikku's sponsor and Weblate links	Luca Auer	settings-ui	14	Pending review					
 komikku	#2010	9860aef76b	2026-11-24	feat(search): Make search fields' cursor and selection handles draggable (#2010)	Cuong-Tran	settings-ui	14	Pending review					
 komikku	#2011	a570cb8c7e	2026-11-24	fix(search): Hide the soft keyboard after an IME search in the toolbar (#2011)	Cuong-Tran	settings-ui	14	Pending review					
+komi-kun	#116	34ad08dc14	2026-11-29	chore: forward the upstream chain and port Navigation 3 (#116)	Luca Auer	settings-ui	14	Pending review			komikku-fork		
+komikku-fork		9df35349e6	2026-11-29	chore: checkpoint Navigation 3 fork adaptations	kana-shii	settings-ui	14	Pending review					
+komikku-fork		c464305cbd	2026-11-29	fix(navigation): restore fork behavior after Navigation 3 port	kana-shii	settings-ui	14	Pending review					
+komikku-fork		d75062ab2e	2026-11-29	.	kana-shii	settings-ui	14	Pending review					
+mihon		0cbc0f1713	2026-11-30	Don't crash when the wheel picker has no visible items	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
+mihon		ad4e9ed016	2026-11-30	Don't crash when no app can open a link, file or setting	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
+mihon		51084dd8bd	2026-12-01	Scroll long strip smoothly with keys, and on while one is held	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
+mihon		fb309c6c1c	2026-12-01	Add auto scroll and auto page flip to the reader	AntsyLich	settings-ui	14	Pending review			tachiyomisy		
+tachiyomisy		805b716bc7	2026-12-03	Add a saved searches manage screen	Jobobby04	settings-ui	14	Pending review					
+komikku	#2031	a882e032ec	2026-12-03	refactor(preferences): Replace Komikku preference getter functions with properties (#2031)	Cuong-Tran	settings-ui	14	Pending review					
+komikku-fork		99989a16e0	2026-12-04	fix: apply restored theme changes immediately	kana-shii	settings-ui	14	Pending review					

@@ -11,24 +11,24 @@ the title matched, which is not evidence of integration.
 
 | Repository | Head | Commits scanned |
 |---|---|--:|
-| mihon | `f8e30a8608` | 1887 |
+| mihon | `6770b880c8` | 1927 |
 | aniyomi | `97414446b8` | 691 |
-| tachiyomisy | `5c77cad303` | 1983 |
-| komikku | `3af18a1059` | 2154 |
+| tachiyomisy | `07abbcdf89` | 2062 |
+| komikku | `09dbcbb457` | 2270 |
 | animiru | `cf60ead905` | 1675 |
-| komi-kun | `74ab61d574` | 1248 |
-| komikku-fork | `b64564fabe` | 338 |
+| komi-kun | `f880a251a2` | 1251 |
+| komikku-fork | `99989a16e0` | 348 |
 
-**9976** commits scanned, **3239** excluded by rule, **4315** distinct changes tracked.
+**10224** commits scanned, **3287** excluded by rule, **4438** distinct changes tracked.
 
 ## Excluded by rule
 
 | Reason | Commits |
 |---|--:|
-| automated dependency update, handled in Phase 14 | 2349 |
-| translation update, managed by Weblate | 286 |
-| CI configuration of another repository | 239 |
-| manga reader only, Anikku has no reader | 234 |
+| automated dependency update, handled in Phase 14 | 2376 |
+| translation update, managed by Weblate | 299 |
+| manga reader only, Anikku has no reader | 241 |
+| CI configuration of another repository | 240 |
 | documentation of another repository | 116 |
 | no file changes | 15 |
 
@@ -36,20 +36,20 @@ the title matched, which is not evidence of integration.
 
 | Phase | Subsystem | Adapted | Already present | Equivalent | Needs verification | Not applicable | Pending review | Ported | Total |
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
-| 3 | architecture | 0 | 19 | 1 | 10 | 0 | 94 | 0 | 124 |
-| 4 | database | 8 | 11 | 0 | 3 | 6 | 126 | 0 | 154 |
-| 5 | sync | 0 | 4 | 0 | 0 | 0 | 82 | 0 | 86 |
-| 6 | extensions | 6 | 31 | 0 | 12 | 0 | 125 | 0 | 174 |
-| 7 | browse | 9 | 75 | 0 | 10 | 0 | 274 | 0 | 368 |
-| 7 | details | 2 | 48 | 0 | 15 | 0 | 220 | 0 | 285 |
-| 7 | history-updates | 3 | 21 | 0 | 2 | 0 | 73 | 0 | 99 |
-| 7 | library | 1 | 37 | 0 | 8 | 0 | 102 | 0 | 148 |
-| 8 | player | 0 | 54 | 0 | 0 | 0 | 207 | 0 | 261 |
-| 10 | downloads | 2 | 24 | 0 | 8 | 0 | 118 | 0 | 152 |
-| 11 | backup | 2 | 26 | 0 | 2 | 1 | 128 | 0 | 159 |
-| 12 | network | 4 | 12 | 0 | 1 | 0 | 78 | 0 | 95 |
-| 13 | trackers | 3 | 43 | 0 | 13 | 1 | 187 | 0 | 247 |
-| 14 | build | 2 | 94 | 0 | 37 | 0 | 575 | 0 | 708 |
-| 14 | other | 3 | 81 | 0 | 36 | 0 | 728 | 2 | 850 |
-| 14 | settings-ui | 1 | 87 | 0 | 7 | 0 | 310 | 0 | 405 |
-| | **Total** | 46 | 667 | 1 | 164 | 8 | 3427 | 2 | 4315 |
+| 3 | architecture | 0 | 19 | 1 | 10 | 0 | 95 | 0 | 125 |
+| 4 | database | 8 | 11 | 0 | 3 | 6 | 129 | 0 | 157 |
+| 5 | sync | 0 | 4 | 0 | 0 | 0 | 89 | 0 | 93 |
+| 6 | extensions | 6 | 31 | 0 | 12 | 0 | 128 | 0 | 177 |
+| 7 | browse | 9 | 75 | 0 | 10 | 0 | 286 | 0 | 380 |
+| 7 | details | 2 | 48 | 0 | 15 | 1 | 220 | 0 | 286 |
+| 7 | history-updates | 3 | 21 | 0 | 2 | 0 | 75 | 0 | 101 |
+| 7 | library | 1 | 37 | 0 | 8 | 0 | 104 | 0 | 150 |
+| 8 | player | 1 | 54 | 2 | 0 | 0 | 204 | 0 | 261 |
+| 10 | downloads | 2 | 24 | 0 | 8 | 0 | 122 | 0 | 156 |
+| 11 | backup | 2 | 26 | 0 | 2 | 1 | 131 | 0 | 162 |
+| 12 | network | 4 | 12 | 0 | 1 | 0 | 87 | 0 | 104 |
+| 13 | trackers | 3 | 43 | 0 | 13 | 1 | 190 | 0 | 250 |
+| 14 | build | 2 | 94 | 0 | 37 | 0 | 586 | 0 | 719 |
+| 14 | other | 3 | 81 | 0 | 36 | 0 | 779 | 2 | 901 |
+| 14 | settings-ui | 1 | 87 | 0 | 7 | 0 | 321 | 0 | 416 |
+| | **Total** | 47 | 667 | 3 | 164 | 9 | 3546 | 2 | 4438 |

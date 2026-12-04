@@ -249,27 +249,33 @@ abstract class SyncService(
                     remote.takeIf { isKept(it.lastModifiedAt, since) }?.let { updateCategories(it, remoteCategoriesMapByOrder) }
                 // ANK <--
                 local != null && remote != null -> {
-                    // Compare versions to decide which manga to keep
-                    // ANK: an equal version goes to the newer change, as the SyncYomi server decides
-                    if (local.version > remote.version ||
+                    // ANK -->
+                    // An equal version goes to the newer change, as the SyncYomi server decides
+                    val localWins = local.version > remote.version ||
                         (local.version == remote.version && local.lastModifiedAt >= remote.lastModifiedAt)
-                    ) {
-                        logcat(LogPriority.DEBUG, logTag) {
-                            "Keeping local version of ${local.title} with merged episodes."
-                        }
-                        updateCategories(
-                            local.copy(episodes = mergeChapters(local.episodes, remote.episodes, since, syncingEpisodes) { dropped += episodeDeletion(local, it, since) }),
-                            localCategoriesMapByOrder,
+                    val (winner, winnerMap) = if (localWins) local to localCategoriesMapByOrder else remote to remoteCategoriesMapByOrder
+                    val (other, otherMap) = if (localWins) remote to remoteCategoriesMapByOrder else local to localCategoriesMapByOrder
+                    logcat(LogPriority.DEBUG, logTag) {
+                        "Keeping ${if (localWins) "local" else "remote"} version of ${winner.title} with merged episodes."
+                    }
+                    val episodes = mergeChapters(local.episodes, remote.episodes, since, syncingEpisodes) {
+                        dropped += episodeDeletion(local, it, since)
+                    }
+                    val merged = updateCategories(winner.copy(episodes = episodes), winnerMap)
+                    // A library update raises an entry's version without touching its library state, so the
+                    // version alone could undo an add or a removal made later on the other device: the library
+                    // state comes from the side that changed it last (Komikku 578a861506)
+                    if ((other.favoriteModifiedAt ?: 0L) > (winner.favoriteModifiedAt ?: 0L)) {
+                        merged.copy(
+                            favorite = other.favorite,
+                            favoriteModifiedAt = other.favoriteModifiedAt,
+                            dateAdded = other.dateAdded,
+                            categories = updateCategories(other, otherMap).categories,
                         )
                     } else {
-                        logcat(LogPriority.DEBUG, logTag) {
-                            "Keeping remote version of ${remote.title} with merged episodes."
-                        }
-                        updateCategories(
-                            remote.copy(episodes = mergeChapters(local.episodes, remote.episodes, since, syncingEpisodes) { dropped += episodeDeletion(local, it, since) }),
-                            remoteCategoriesMapByOrder,
-                        )
+                        merged
                     }
+                    // ANK <--
                 }
                 else -> null // No manga found for key
             }
