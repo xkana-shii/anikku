@@ -124,3 +124,7 @@ time) land in 5.3 together with the merge code that depends on them.
   Komi-kun has none either, so deletions there stay last-writer-wins as before.
 - Komi-kun #43's restore-side items (un-favouriting only on a newer favourite time, per-field track merge,
   episode version checks) still need comparing with `MangaRestorer` and are not yet verified.
+- Run against a SyncYomi server with the parts feature (2026-12-04, a dedicated empty test account): 9 of 11
+  `SyncYomiServerIntegrationTest` cases pass, the parts case included (30 entries uploaded in 4 parts, each
+  returned once in its own part, the header echoed). The foreign-library and v1-move cases need the
+  `manga-app` and `legacy` keys and were not run.

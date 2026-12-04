@@ -191,4 +191,4 @@ without crashes.
 
 Remaining, not started: Navigation 3 (Mihon, Komi-kun #116 and the fork's adaptations), Mihon WebView client
 hints (`f61a205ed`), Animiru's player rewrite (#132, #206 and their follow-ups), Komi-kun #43's restore-side
-rules, the rest of the 3,400 changes the audit lists as pending review, and a run against a SyncYomi 1.8.1 server.
+rules, the rest of the 3,400 changes the audit lists as pending review, and the two server cases that need extra test accounts.
