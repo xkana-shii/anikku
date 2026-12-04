@@ -213,14 +213,23 @@ class MangaRestorer(
     private fun Manga.copyFrom(newer: Manga): Manga {
         return this.copy(
             favorite = this.favorite || newer.favorite,
-            // SY -->
-            ogAuthor = newer.author,
-            ogArtist = newer.artist,
-            ogDescription = newer.description,
-            ogGenre = newer.genre,
-            ogThumbnailUrl = newer.thumbnailUrl,
-            ogStatus = newer.status,
-            // SY <--
+            // ANK -->
+            // The source's own values: the plain getters include custom info, which then stuck as the
+            // original and made every sync see a change (TachiyomiSY #1594)
+            ogTitle = newer.ogTitle,
+            ogAuthor = newer.ogAuthor,
+            ogArtist = newer.ogArtist,
+            ogDescription = newer.ogDescription,
+            ogGenre = newer.ogGenre,
+            ogThumbnailUrl = newer.ogThumbnailUrl,
+            ogStatus = newer.ogStatus,
+            // Settings of the entry go with the newer copy too (Komi-kun #43)
+            viewerFlags = newer.viewerFlags,
+            chapterFlags = newer.chapterFlags,
+            notes = newer.notes,
+            updateStrategy = newer.updateStrategy,
+            favoriteModifiedAt = maxOf(this.favoriteModifiedAt ?: 0L, newer.favoriteModifiedAt ?: 0L).takeIf { it > 0L },
+            // ANK <--
             initialized = this.initialized || newer.initialized,
             version = newer.version,
             // AY -->
@@ -296,7 +305,10 @@ class MangaRestorer(
 
                 when {
                     dbChapter == null -> chapter // New chapter
-                    chapter.forComparison() == dbChapter.forComparison() -> null // Same state; skip
+                    // ANK: the same state at another version still takes the version, or the next sync sees a
+                    // change again (TachiyomiSY #1594)
+                    chapter.forComparison() == dbChapter.forComparison() ->
+                        if (isSync && chapter.version != dbChapter.version) chapter.copy(id = dbChapter.id) else null
                     else -> updateChapterBasedOnSyncState(chapter, dbChapter) // Update existed chapter
                 }
             }

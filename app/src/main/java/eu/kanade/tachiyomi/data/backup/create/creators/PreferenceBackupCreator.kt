@@ -52,11 +52,14 @@ class PreferenceBackupCreator(
                     is String -> BackupPreference(key, StringPreferenceValue(value))
                     is Boolean -> BackupPreference(key, BooleanPreferenceValue(value))
                     is Set<*> -> (value as? Set<String>)?.let {
-                        BackupPreference(key, StringSetPreferenceValue(it))
+                        // ANK: sorted, so an unchanged set is never seen as a change by sync (Komi-kun #43)
+                        BackupPreference(key, StringSetPreferenceValue(it.sorted().toSet()))
                     }
                     else -> null
                 }
             }
+            // ANK: a stable order for the same reason
+            .sortedBy { it.key }
     }
 
     private fun List<BackupPreference>.withPrivatePreferences(include: Boolean) =
