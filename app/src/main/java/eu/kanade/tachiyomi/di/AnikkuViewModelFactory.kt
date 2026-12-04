@@ -14,8 +14,8 @@ import kotlin.reflect.KClass
 
 // ANK -->
 /**
- * Creates ViewModels contributed to the graph with `@ContributesIntoMap` and `@ClassKey`. Voyager still owns
- * the `ViewModelStore` of each screen, so a ViewModel's lifetime is unchanged.
+ * Creates ViewModels contributed to the graph with `@ContributesIntoMap` and `@ClassKey`. Each Navigation 3 entry
+ * (or tab, or sheet screen) owns its `ViewModelStore`, cleared when the screen leaves the back stack.
  */
 @Inject
 @SingleIn(AppScope::class)

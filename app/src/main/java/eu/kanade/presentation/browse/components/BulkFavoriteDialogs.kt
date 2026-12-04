@@ -9,12 +9,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.manga.DuplicateMangaDialog
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.NavScreen
+import eu.kanade.presentation.util.Navigator
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel.Dialog
 import eu.kanade.tachiyomi.ui.browse.migration.season.MigrateSeasonSelectScreen
@@ -32,7 +32,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * @param dialog the dialog to show.
  */
 @Composable
-fun Screen.BulkFavoriteDialogs(
+fun NavScreen.BulkFavoriteDialogs(
     bulkFavoriteScreenModel: BulkFavoriteViewModel,
     dialog: Dialog?,
 ) {
@@ -99,7 +99,7 @@ fun Screen.BulkFavoriteDialogs(
 }
 
 @Composable
-private fun Screen.ShowMigrateDialog(
+private fun NavScreen.ShowMigrateDialog(
     dialog: Dialog.Migrate,
     navigator: Navigator?,
     state: BulkFavoriteViewModel.State,

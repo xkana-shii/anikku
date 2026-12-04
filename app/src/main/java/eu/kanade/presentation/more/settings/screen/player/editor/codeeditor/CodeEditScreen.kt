@@ -36,12 +36,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.settings.screen.player.editor.components.UnsavedChangesDialog
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.assistedViewModel
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR

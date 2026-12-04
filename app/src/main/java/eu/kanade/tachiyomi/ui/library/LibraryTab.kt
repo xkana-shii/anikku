@@ -24,11 +24,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.Navigator
-import cafe.adriel.voyager.navigator.currentOrThrow
-import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
-import cafe.adriel.voyager.navigator.tab.TabOptions
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
@@ -38,8 +33,13 @@ import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.tracker.TrackerMangaListScreen
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.LocalTabNavigator
+import eu.kanade.presentation.util.Navigator
 import eu.kanade.presentation.util.Tab
+import eu.kanade.presentation.util.TabOptions
 import eu.kanade.presentation.util.collectStateWithLifecycle
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen

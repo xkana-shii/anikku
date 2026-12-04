@@ -4,13 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.player.editor.codeeditor.CodeEditScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.components.EditorScreen
 import eu.kanade.presentation.more.settings.screen.player.editor.components.FileCreateDialog
 import eu.kanade.presentation.more.settings.screen.player.editor.components.FileDeleteDialog
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.assistedViewModel
 
 object PlayerSettingsEditorScreen : Screen() {

@@ -31,14 +31,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages.Companion.getLanguageIconID
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.rememberTvAppBarContentFocusRequesters
 import eu.kanade.presentation.components.tvAppBarContentFocusTarget
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.TvInitialFocusScreen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.presentation.util.isTvUi
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.system.LocaleHelper

@@ -9,19 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import cafe.adriel.voyager.core.annotation.InternalVoyagerApi
-import cafe.adriel.voyager.core.lifecycle.DisposableEffectIgnoringConfiguration
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.presentation.util.NavScreen
+import eu.kanade.presentation.util.Navigator
 import eu.kanade.presentation.util.ScreenTransition
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
 import tachiyomi.presentation.core.components.AdaptiveSheet as AdaptiveSheetImpl
 
-@OptIn(InternalVoyagerApi::class)
 @Composable
 fun NavigatorAdaptiveSheet(
-    screen: Screen,
+    screen: NavScreen,
     enableSwipeDismiss: (Navigator) -> Boolean = { true },
     onDismissRequest: () -> Unit,
 ) {
@@ -45,17 +42,7 @@ fun NavigatorAdaptiveSheet(
                     onBack = sheetNavigator::pop,
                 )
             }
-
-            // Make sure screens are disposed no matter what
-            if (sheetNavigator.parent?.disposeBehavior?.disposeNestedNavigators == false) {
-                DisposableEffectIgnoringConfiguration {
-                    onDispose {
-                        sheetNavigator.items
-                            .asReversed()
-                            .forEach(sheetNavigator::dispose)
-                    }
-                }
-            }
+            // ANK: the sheet's navigator clears its screens' view models when it leaves the composition
         },
     )
 }

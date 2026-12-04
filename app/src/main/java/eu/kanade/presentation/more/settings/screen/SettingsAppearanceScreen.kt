@@ -10,8 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import com.materialkolor.PaletteStyle
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.ui.UiPreferences
@@ -25,6 +23,8 @@ import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColo
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.di.rememberGraph
 import eu.kanade.tachiyomi.util.system.toast

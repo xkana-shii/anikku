@@ -21,8 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.ContributesIntoMap
@@ -32,9 +30,11 @@ import eu.kanade.presentation.browse.components.FeedOrderListItem
 import eu.kanade.presentation.browse.components.SavedSearchDeleteDialog
 import eu.kanade.presentation.browse.components.SavedSearchRenameDialog
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.collectStateWithLifecycle
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.update

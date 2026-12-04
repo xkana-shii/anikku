@@ -6,14 +6,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.manga.MangaNotesScreen
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.StateViewModel
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.assistedViewModel
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchNonCancellable

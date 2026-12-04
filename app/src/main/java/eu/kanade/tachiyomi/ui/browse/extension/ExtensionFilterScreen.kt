@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.ExtensionFilterScreen
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.collectStateWithLifecycle
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.collectLatest

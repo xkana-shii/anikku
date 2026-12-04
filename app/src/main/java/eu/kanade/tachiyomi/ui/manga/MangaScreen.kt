@@ -29,9 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.Navigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.materialkolor.ktx.blend
 import dev.chrisbanes.haze.HazeDefaults
@@ -60,8 +57,11 @@ import eu.kanade.presentation.manga.components.SetIntervalDialog
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen.SkipIntroLengthDialog
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.presentation.util.AssistContentScreen
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.Navigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.collectStateWithLifecycle
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.presentation.util.isTvUi
@@ -883,7 +883,7 @@ class MangaScreen(
             return
         }
 
-        var previousController: cafe.adriel.voyager.core.screen.Screen
+        var previousController: eu.kanade.presentation.util.NavScreen
         var idx = navigator.size - 2
         while (idx >= 0) {
             previousController = navigator.items[idx--]

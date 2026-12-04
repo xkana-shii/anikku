@@ -5,18 +5,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.storage.StorageScreenContent
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.NavScreen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
-object StorageScreen : Screen {
+object StorageScreen : NavScreen {
     private fun readResolve(): Any = StorageScreen
 
     @Composable

@@ -302,3 +302,8 @@
 -dontwarn org.ietf.jgss.GSSManager
 -dontwarn org.ietf.jgss.GSSName
 -dontwarn org.ietf.jgss.Oid
+
+# ANK -->
+# Singleton screens keep a stable navigation key found through their INSTANCE field
+-keepclassmembers class * extends eu.kanade.presentation.util.Screen { public static ** INSTANCE; }
+# ANK <--

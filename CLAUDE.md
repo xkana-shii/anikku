@@ -20,7 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Development Environment
 
-**Tech Stack**: Jetpack Compose + Material3 • Voyager navigation • SQLDelight database • Injekt DI
+**Tech Stack**: Jetpack Compose + Material3 • Navigation 3 • SQLDelight database • Injekt DI
 
 **JDK/Gradle**: JDK 21 (compiles to Kotlin JVM 17 target) • Gradle 9.3+ • Android SDK 36 (compileSdk)
 
@@ -97,7 +97,7 @@ Multi-module layered architecture (22 modules) with MVVM + MVI patterns.
 
 | Module | Purpose |
 |--------|---------|
-| `app/` | UI (Voyager Screens + Compose), DI, workers, build variants |
+| `app/` | UI (Screens + Compose), DI, workers, build variants |
 | `domain/` | Use cases, models, repository interfaces |
 | `data/` | SQLDelight database, repository implementations |
 | `core:common/` | Network (OkHttp), security, storage, shared utils |
@@ -120,7 +120,7 @@ Multi-module layered architecture (22 modules) with MVVM + MVI patterns.
 
 **Data flow:** `source-api` extensions → `data` repositories → `domain` use cases → `presentation-core` ViewModels → `app` screens
 
-**Navigation:** Voyager screens/tabs. Screen classes live in `app/src/main/java/.../ui/`.
+**Navigation:** Navigation 3 (`NavDisplay`) behind the Voyager-shaped API in `eu.kanade.presentation.util.Navigator`; screens are their own serializable keys. Screen classes live in `app/src/main/java/.../ui/`.
 
 **DI:** Injekt (lightweight custom container). Dependencies are registered at app startup and retrieved via `Injekt.get<T>()` or by implementing `Injekt.inject<T>()` delegation.
 
@@ -139,8 +139,8 @@ Multi-module layered architecture (22 modules) with MVVM + MVI patterns.
 
 ### Key Source Structure
 
-- **Activities** (non-Voyager): `MainActivity` (shell), `PlayerActivity` + `PlayerViewModel`, `WebViewActivity`, OAuth login, `DeepLinkActivity`
-- **UI Screens** (Voyager): `app/src/main/java/eu/kanade/presentation/` & `app/src/main/java/eu/kanade/tachiyomi/ui/`
+- **Activities** (not screens): `MainActivity` (shell), `PlayerActivity` + `PlayerViewModel`, `WebViewActivity`, OAuth login, `DeepLinkActivity`
+- **UI Screens**: `app/src/main/java/eu/kanade/presentation/` & `app/src/main/java/eu/kanade/tachiyomi/ui/`
 - **Domain use cases**: `domain/src/main/java/tachiyomi/domain/*/interactor/` (one class per operation; no `*Interactor` suffix)
 - **Database**: SQLDelight in `data/src/main/sqldelight/tachiyomi/`
 - **Preferences**: `eu.kanade.domain.*.service.*Preferences` classes
@@ -176,7 +176,7 @@ Uses **`uy.kohesive.injekt`** (not Hilt):
 
 ### UI & Navigation
 
-**Voyager** is the primary navigation framework:
+**Navigation 3** (through `eu.kanade.presentation.util.Navigator`, which keeps Voyager's call shape) is the navigation framework:
 - Screens defined in `app/src/main/java/eu/kanade/presentation/` and `app/src/main/java/eu/kanade/tachiyomi/ui/`
 - State via `rememberScreenModel { … }`; models extend `StateScreenModel<State>`
 - Use `screenModelScope` for lifecycle-bound coroutines
@@ -300,7 +300,7 @@ Dependencies managed via version catalogs in `gradle/`:
 ## Key Files
 
 - `App.kt` – Injekt bootstrap, logging setup, Coil initialization
-- `MainActivity.kt` – Voyager navigation host
+- `MainActivity.kt` – navigation host
 - `app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt` – Core DI setup
 - `app/src/main/java/eu/kanade/domain/DomainModule.kt` – Domain interactor registration
 

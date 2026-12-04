@@ -374,7 +374,7 @@ class MangaViewModel(
 
     // ANK -->
     /**
-     * Voyager's screen lifecycle does not stop with the app. The process lifecycle covers that, and unlike
+     * A screen's lifecycle does not stop with the app. The process lifecycle covers that, and unlike
      * the activity's it survives rotation, which this ViewModel also outlives.
      */
     private fun <T> Flow<T>.whileVisible(): Flow<T> {

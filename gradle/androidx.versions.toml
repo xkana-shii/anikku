@@ -1,6 +1,7 @@
 [versions]
 agp_version = "8.13.2"
 lifecycle_version = "2.10.0"
+navigation3_version = "1.2.2"
 paging_version = "3.4.1"
 interpolator_version = "1.0.0"
 
@@ -22,6 +23,9 @@ lifecycle-common = { module = "androidx.lifecycle:lifecycle-common", version.ref
 lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle_version" }
 lifecycle-runtimektx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle_version" }
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle_version" }
+lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle_version" }
+navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3_version" }
+navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3_version" }
 
 workmanager = "androidx.work:work-runtime:2.11.2"
 
@@ -36,4 +40,5 @@ test-espresso-core = "androidx.test.espresso:espresso-core:3.7.0"
 test-uiautomator = "androidx.test.uiautomator:uiautomator:2.4.0"
 
 [bundles]
-lifecycle = ["lifecycle-common", "lifecycle-process", "lifecycle-runtimektx", "lifecycle-viewmodel-compose"]
+lifecycle = ["lifecycle-common", "lifecycle-process", "lifecycle-runtimektx", "lifecycle-viewmodel-compose", "lifecycle-viewmodel-navigation3"]
+navigation3 = ["navigation3-runtime", "navigation3-ui"]

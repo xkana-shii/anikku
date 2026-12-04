@@ -9,7 +9,6 @@ sqldelight = "2.4.1"
 sqldelight-androidx-driver = "0.2.2"
 metro = "1.6.0"
 sqlite = "2.7.1"
-voyager = "1.1.0-beta03"
 spotless = "8.10.3"
 ktlint-core = "1.8.0"
 markdown = "0.39.2"
@@ -95,9 +94,6 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 kotest-assertions = "io.kotest:kotest-assertions-core:6.2.5"
 mockk = "io.mockk:mockk:1.14.11"
 
-voyager-navigator = { module = "cafe.adriel.voyager:voyager-navigator", version.ref = "voyager" }
-voyager-tab-navigator = { module = "cafe.adriel.voyager:voyager-tab-navigator", version.ref = "voyager" }
-voyager-transitions = { module = "cafe.adriel.voyager:voyager-transitions", version.ref = "voyager" }
 
 spotless-gradle = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
 ktlint-core = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint-core" }
@@ -121,6 +117,5 @@ js-engine = ["quickjs-android"]
 coil = ["coil-core", "coil-gif", "coil-compose", "coil-network-okhttp"]
 shizuku = ["shizuku-api", "shizuku-provider"]
 sqldelight = ["sqldelight-androidx-driver", "sqldelight-async", "sqldelight-coroutines", "sqldelight-android-paging"]
-voyager = ["voyager-navigator", "voyager-tab-navigator", "voyager-transitions"]
 test = ["junit-jupiter", "kotest-assertions", "mockk"]
 markdown = ["markdown-core", "markdown-coil"]

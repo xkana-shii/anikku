@@ -7,13 +7,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.util.fastMap
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonCreateDialog
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonDeleteDialog
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonEditDialog
 import eu.kanade.presentation.more.settings.screen.player.custombutton.components.CustomButtonScreen
+import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.graphViewModel
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.toImmutableList

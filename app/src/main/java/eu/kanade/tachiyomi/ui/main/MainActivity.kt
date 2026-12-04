@@ -55,10 +55,6 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
 import animiru.feature.mpvfiles.MpvConfig
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.Navigator
-import cafe.adriel.voyager.navigator.NavigatorDisposeBehavior
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
@@ -76,7 +72,10 @@ import eu.kanade.presentation.more.settings.screen.browse.ExtensionReposScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.Navigator
 import eu.kanade.presentation.util.TvInitialFocusScreen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.presentation.util.isTvUi
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.animesource.model.Hoster
@@ -262,7 +261,7 @@ class MainActivity : BaseActivity() {
 
             Navigator(
                 screen = HomeScreen,
-                disposeBehavior = NavigatorDisposeBehavior(disposeNestedNavigators = false, disposeSteps = true),
+                // ANK: shown through Navigation 3 by DefaultNavigatorScreenTransition
             ) { navigator ->
                 val focusManager = LocalFocusManager.current
                 val tvUi = isTvUi()

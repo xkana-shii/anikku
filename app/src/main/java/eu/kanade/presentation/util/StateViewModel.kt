@@ -26,8 +26,8 @@ import kotlin.coroutines.EmptyCoroutineContext
 
 // ANK -->
 /**
- * AndroidX replacement for Voyager's `StateViewModel`. Voyager gives every screen its own
- * `ViewModelStore` and clears it when the screen leaves the back stack, so the lifetime is unchanged.
+ * AndroidX replacement for Voyager's `StateViewModel`. Every screen has its own `ViewModelStore`,
+ * cleared when the screen leaves the back stack (see [Navigator]).
  */
 abstract class StateViewModel<S>(initialState: S) : ViewModel() {
 
@@ -75,7 +75,7 @@ abstract class StateViewModel<S>(initialState: S) : ViewModel() {
  */
 @Composable
 fun <S> StateViewModel<S>.collectStateWithLifecycle(): State<S> {
-    // Voyager's screen lifecycle does not stop with the app, so follow the activity. Leaving the
+    // Screens have no lifecycle of their own that stops with the app, so follow the activity. Leaving the
     // composition covers hidden tabs and screens further down the back stack.
     val lifecycleOwner = LocalActivity.current as? LifecycleOwner ?: LocalLifecycleOwner.current
     LifecycleStartEffect(this, lifecycleOwner = lifecycleOwner) {

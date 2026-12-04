@@ -303,7 +303,9 @@ dependencies {
     }
     implementation(libs.richeditor.compose)
     implementation(libs.aboutLibraries.compose)
-    implementation(libs.bundles.voyager)
+    // ANK -->
+    implementation(androidx.bundles.navigation3)
+    // ANK <--
     implementation(libs.compose.materialmotion)
     implementation(libs.swipe)
     implementation(libs.compose.webview)

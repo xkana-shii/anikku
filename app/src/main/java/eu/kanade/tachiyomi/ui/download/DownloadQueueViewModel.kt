@@ -2,10 +2,10 @@ package eu.kanade.tachiyomi.ui.download
 
 import android.view.MenuItem
 import androidx.lifecycle.viewModelScope
-import cafe.adriel.voyager.navigator.Navigator
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import eu.kanade.presentation.util.Navigator
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.DownloadManager

@@ -1,15 +1,15 @@
 package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.runtime.Composable
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.track.model.AutoRereadResetMode
 import eu.kanade.domain.track.model.AutoTrackState
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScreen
+import eu.kanade.presentation.util.LocalNavigator
+import eu.kanade.presentation.util.NavScreen
+import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.di.rememberGraph
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
@@ -17,7 +17,7 @@ import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
-object AutoRewatchSettingsScreen : Screen {
+object AutoRewatchSettingsScreen : NavScreen {
     private fun readResolve(): Any = AutoRewatchSettingsScreen
 
     @Composable

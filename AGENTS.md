@@ -1,6 +1,6 @@
 # Anikku – AI Agent Guide
 
-Anikku is an Android anime/movie watcher (min SDK 26, target SDK 36, JVM 17 / Kotlin). Stack: Jetpack Compose + Material3, Voyager navigation, SQLDelight, Injekt DI. `applicationId`: `app.anikku`.
+Anikku is an Android anime/movie watcher (min SDK 26, target SDK 36, JVM 17 / Kotlin). Stack: Jetpack Compose + Material3, Navigation 3, SQLDelight, Metro DI. `applicationId`: `app.anikku`.
 
 ---
 
@@ -74,9 +74,9 @@ Version catalogs: `gradle/libs.versions.toml`, `kotlinx.versions.toml`, `android
 
 **DI** – `uy.kohesive.injekt` (not Hilt). Register in `AppModule.kt`, `DomainModule.kt`, `KMKDomainModule.kt`, `SYDomainModule.kt` via `addSingleton`/`addSingletonFactory`. `injectLazy<T>()` for class-field delegates; `Injekt.get<T>()` for imperative resolution inside functions.
 
-**UI & navigation** – Voyager: `Screen` in `eu.kanade.tachiyomi.ui.*`, composables in `eu.kanade.presentation.*`. State via `rememberScreenModel { … }`; models extend `StateScreenModel<State>`. Use `screenModelScope` for lifecycle-bound coroutines. `launchIO`/`withIOContext` (from `tachiyomi.core.common.util.lang`) run on **GlobalScope** — prefer `screenModelScope` when the work should be tied to the model's lifecycle.
+**UI & navigation** – Navigation 3 behind a Voyager-shaped API in `eu.kanade.presentation.util.Navigator`: a `Screen` (or `NavScreen` object) is its own Navigation 3 key and must stay `java.io.Serializable`; `LocalNavigator.currentOrThrow.push/pop/replace`. Screens in `eu.kanade.tachiyomi.ui.*`, composables in `eu.kanade.presentation.*`. State via `rememberScreenModel { … }`; models extend `StateScreenModel<State>`. Use `screenModelScope` for lifecycle-bound coroutines. `launchIO`/`withIOContext` (from `tachiyomi.core.common.util.lang`) run on **GlobalScope** — prefer `screenModelScope` when the work should be tied to the model's lifecycle.
 
-**Activities (not Voyager)** – `MainActivity` (shell), `PlayerActivity` + `PlayerViewModel`, `WebViewActivity`, `UnlockActivity`, OAuth login activities, `DeepLinkActivity`. Player: `PlayerActivity.newIntent(context, animeId, episodeId)`. Web: `WebViewScreen` (Voyager) or `WebViewActivity.newIntent(...)`.
+**Activities (not screens)** – `MainActivity` (shell), `PlayerActivity` + `PlayerViewModel`, `WebViewActivity`, `UnlockActivity`, OAuth login activities, `DeepLinkActivity`. Player: `PlayerActivity.newIntent(context, animeId, episodeId)`. Web: `WebViewScreen` or `WebViewActivity.newIntent(...)`.
 
 **Domain / data** – One class per operation under `domain/…/interactor/` (verb names, no `*Interactor` suffix). Wire repos in `eu.kanade.domain.DomainModule.kt` (+ `KMKDomainModule`, `SYDomainModule`).
 
@@ -151,7 +151,7 @@ Use `assembleDebug` for local verification; `assemblePreview` for CI-equivalent 
 ## Key files
 
 - `App.kt` – Injekt bootstrap, logging setup
-- `MainActivity.kt` – Voyager host
+- `MainActivity.kt` – navigation host (Navigation 3 `NavDisplay`)
 - `app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt` – core DI
 - `app/src/main/java/eu/kanade/domain/DomainModule.kt` – domain interactors
 
