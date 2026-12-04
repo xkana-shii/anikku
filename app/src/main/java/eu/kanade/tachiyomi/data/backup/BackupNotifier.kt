@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notificationBuilder
+import eu.kanade.tachiyomi.util.system.notificationLargeIcon
 import eu.kanade.tachiyomi.util.system.notify
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -41,7 +42,7 @@ class BackupNotifier(private val context: Context) {
     ) {
         setSmallIcon(R.drawable.ic_anikku)
         setColor(ContextCompat.getColor(context, R.color.ic_launcher))
-        setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.anikku))
+        setLargeIcon(context.notificationLargeIcon() /* ANK */)
         setAutoCancel(false)
         setOngoing(true)
         setOnlyAlertOnce(true)
@@ -52,7 +53,7 @@ class BackupNotifier(private val context: Context) {
     ) {
         setSmallIcon(R.drawable.ic_anikku)
         setColor(ContextCompat.getColor(context, R.color.ic_launcher))
-        setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.anikku))
+        setLargeIcon(context.notificationLargeIcon() /* ANK */)
         setAutoCancel(false)
     }
 

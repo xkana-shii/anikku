@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationChannelGroupCompat
@@ -100,3 +102,14 @@ fun buildNotificationChannel(
     builder.block()
     return builder.build()
 }
+
+// ANK -->
+/**
+ * The app logo for a notification's large icon, decoded at its own 200 x 200 size. `decodeResource`
+ * scales a density-less drawable up to the screen density, and on TVs the result made the restore
+ * job's foreground notification too large to send (TransactionTooLargeException), so the job failed
+ * before restoring anything while the app still showed 0%.
+ */
+fun Context.notificationLargeIcon(): Bitmap? =
+    BitmapFactory.decodeResource(resources, R.drawable.anikku, BitmapFactory.Options().apply { inScaled = false })
+// ANK <--
