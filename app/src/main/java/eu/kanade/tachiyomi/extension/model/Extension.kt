@@ -86,21 +86,47 @@ sealed class Extension {
         }
     }
 
-    data class Untrusted(
+    // ANK -->
+    /**
+     * An installed extension that provides no sources, and why (Mihon e6d8efe6f). Before, only
+     * untrusted ones showed up here and the rest just went missing from the list.
+     */
+    data class NotLoaded(
         override val name: String,
         override val pkgName: String,
         override val versionName: String,
         override val versionCode: Long,
+        /** 0.0 when the version name doesn't say. */
         override val libVersion: Double,
-        /* KMK --> */
-        override /* KMK <-- */ val signatureHash: String,
-        // KMK -->
+        /** Empty when the package isn't signed. */
+        override val signatureHash: String,
         override val repoName: String? = null,
-        // KMK <--
         override val lang: String? = null,
-        // ANK -->
         override val contentWarning: ContentWarning = ContentWarning.SAFE,
-        // ANK <--
         override val isTorrent: Boolean = false,
-    ) : Extension()
+        val isShared: Boolean = true,
+        val reason: Reason,
+    ) : Extension() {
+
+        sealed interface Reason {
+            /** Its signature isn't trusted yet; the user can trust it. */
+            data class Untrusted(val signatureHash: String) : Reason
+
+            /** Its content warning is one the user chose to hide. */
+            data object Filtered : Reason
+
+            /** The package isn't signed. */
+            data object Unsigned : Reason
+
+            /** Built against an extension lib this version of the app can't run. */
+            data object UnsupportedLibVersion : Reason
+
+            /** Required package metadata is missing. */
+            data object Malformed : Reason
+
+            /** Threw while its classes or sources were created. */
+            data class Failed(val message: String, val stackTrace: String) : Reason
+        }
+    }
+    // ANK <--
 }

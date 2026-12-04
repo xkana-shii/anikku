@@ -263,7 +263,7 @@ class ExtensionsViewModel(
         }
     }
 
-    fun trustExtension(extension: Extension.Untrusted) {
+    fun trustExtension(extension: Extension.NotLoaded) {
         viewModelScope.launch {
             extensionManager.trust(extension)
         }

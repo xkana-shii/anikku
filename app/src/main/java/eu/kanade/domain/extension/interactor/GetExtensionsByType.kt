@@ -18,7 +18,7 @@ class GetExtensionsByType(
         return combine(
             preferences.enabledLanguages().changes(),
             extensionManager.installedExtensionsFlow,
-            extensionManager.untrustedExtensionsFlow,
+            extensionManager.notLoadedExtensionsFlow,
             extensionManager.availableExtensionsFlow,
         ) { enabledLanguages, _installed, _untrusted, _available ->
             val (updates, installed) = _installed
@@ -33,6 +33,10 @@ class GetExtensionsByType(
                 .partition { it.hasUpdate }
 
             val untrusted = _untrusted
+                // ANK -->
+                // Hidden on purpose, like the parental controls always did
+                .filter { it.reason != Extension.NotLoaded.Reason.Filtered }
+                // ANK <--
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
             val available = _available

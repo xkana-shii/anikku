@@ -261,49 +261,84 @@ internal object ExtensionLoader {
         val versionName = pkgInfo.versionName
         val versionCode = PackageInfoCompat.getLongVersionCode(pkgInfo)
 
+        // ANK -->
+        val parsedLibVersion = versionName?.substringBeforeLast('.')?.toDoubleOrNull()
+        val signatures = getSignatures(pkgInfo)
+        val repoName = signatures?.let { found ->
+            repos.firstOrNull { repo -> found.all { it == repo.signingKeyFingerprint } }
+                ?.let { repo -> repo.shortName.takeIf { !it.isNullOrBlank() } ?: repo.name }
+        }
+        val metaData = appInfo.metaData
+        val contentWarning = ContentWarning.fromMetadata(
+            metaData?.takeIf { it.containsKey(METADATA_CONTENT_WARNING) }
+                ?.get(METADATA_CONTENT_WARNING)?.toString()?.toIntOrNull(),
+            metaData?.getInt(METADATA_NSFW) ?: 0,
+        )
+        val isTorrent = metaData?.getInt(METADATA_TORRENT) == 1
+
+        // Installed extensions that can't load still show up, with the reason (Mihon e6d8efe6f)
+        fun notLoaded(reason: Extension.NotLoaded.Reason) = LoadResult.NotLoaded(
+            Extension.NotLoaded(
+                name = extName,
+                pkgName = pkgName,
+                versionName = versionName.orEmpty(),
+                versionCode = versionCode,
+                libVersion = parsedLibVersion ?: 0.0,
+                signatureHash = signatures?.lastOrNull().orEmpty(),
+                repoName = repoName,
+                contentWarning = contentWarning,
+                isTorrent = isTorrent,
+                isShared = extensionInfo.isShared,
+                reason = reason,
+            ),
+        )
+
         if (versionName.isNullOrEmpty()) {
             logcat(LogPriority.WARN) { "Missing versionName for extension $extName" }
-            return LoadResult.Error
+            return notLoaded(Extension.NotLoaded.Reason.Malformed)
         }
 
         // Validate lib version
-        val libVersion = versionName.substringBeforeLast('.').toDoubleOrNull()
+        val libVersion = parsedLibVersion
         if (libVersion == null || libVersion < LIB_VERSION_MIN || libVersion > LIB_VERSION_MAX) {
             logcat(LogPriority.WARN) {
                 "Lib version is $libVersion, while only versions " +
                     "$LIB_VERSION_MIN to $LIB_VERSION_MAX are allowed"
             }
-            return LoadResult.Error
+            return notLoaded(Extension.NotLoaded.Reason.UnsupportedLibVersion)
         }
 
-        val signatures = getSignatures(pkgInfo)
         if (signatures.isNullOrEmpty()) {
             logcat(LogPriority.WARN) { "Package $pkgName isn't signed" }
-            return LoadResult.Error
+            return notLoaded(Extension.NotLoaded.Reason.Unsigned)
         }
+
+        val sourceClasses = metaData?.getString(METADATA_SOURCE_CLASS)
+        if (sourceClasses.isNullOrBlank()) {
+            logcat(LogPriority.WARN) { "Extension $pkgName has no source class" }
+            return notLoaded(Extension.NotLoaded.Reason.Malformed)
+        }
+        // ANK <--
 
         // ANK -->
-        val contentWarning = ContentWarning.fromMetadata(
-            appInfo.metaData.takeIf { it.containsKey(METADATA_CONTENT_WARNING) }
-                ?.get(METADATA_CONTENT_WARNING)?.toString()?.toIntOrNull(),
-            appInfo.metaData.getInt(METADATA_NSFW),
-        )
         if (!preferences.allowsContentWarning(contentWarning)) {
             logcat(LogPriority.WARN) { "Extension $pkgName with $contentWarning content not allowed" }
-            // ANK <--
-            return LoadResult.Error
+            return notLoaded(Extension.NotLoaded.Reason.Filtered)
         }
-
-        val isTorrent = appInfo.metaData.getInt(METADATA_TORRENT) == 1
+        // ANK <--
 
         val classLoader = try {
             ChildFirstPathClassLoader(appInfo.sourceDir, null, context.classLoader)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($pkgName)" }
-            return LoadResult.Error
+            // ANK -->
+            return notLoaded(e.toFailedReason())
+            // ANK <--
         }
 
-        val sources = appInfo.metaData.getString(METADATA_SOURCE_CLASS)!!
+        // ANK -->
+        val sources = sourceClasses
+            // ANK <--
             .split(";")
             .map {
                 val sourceClass = it.trim()
@@ -338,11 +373,15 @@ internal object ExtensionLoader {
                         }
                     } catch (e: Throwable) {
                         logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($it)" }
-                        return LoadResult.Error
+                        // ANK -->
+                        return notLoaded(e.toFailedReason())
+                        // ANK <--
                     }
                 } catch (e: Throwable) {
                     logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($it)" }
-                    return LoadResult.Error
+                    // ANK -->
+                    return notLoaded(e.toFailedReason())
+                    // ANK <--
                 }
             }
 
@@ -367,20 +406,23 @@ internal object ExtensionLoader {
             // ANK <--
             isTorrent = isTorrent,
             sources = sources,
-            pkgFactory = appInfo.metaData.getString(METADATA_SOURCE_FACTORY),
+            pkgFactory = metaData.getString(METADATA_SOURCE_FACTORY),
             icon = appInfo.loadIcon(pkgManager),
             isShared = extensionInfo.isShared,
             // KMK -->
             signatureHash = signatures.last(),
-            repoName = repos.firstOrNull { repo ->
-                signatures.all { it == repo.signingKeyFingerprint }
-            }?.let { repo ->
-                repo.shortName.takeIf { !it.isNullOrBlank() } ?: repo.name
-            },
+            repoName = repoName,
             // KMK <--
         )
         return LoadResult.Success(extension)
     }
+
+    // ANK -->
+    private fun Throwable.toFailedReason() = Extension.NotLoaded.Reason.Failed(
+        message = toString(),
+        stackTrace = stackTraceToString(),
+    )
+    // ANK <--
 
     /**
      * Choose which extension package to use based on version code

@@ -387,4 +387,15 @@ Use it when another device keeps undoing your changes.</string>
     <string name="ext_content_warning_nsfw">NSFW: 18+ sources</string>
     <string name="ext_content_warning_mixed_description">Some sources from this extension may contain NSFW (18+) content</string>
     <string name="pref_content_warnings">Adult content to show</string>
+    <string name="ext_not_loaded">Not loaded</string>
+    <string name="ext_not_loaded_filtered">Hidden</string>
+    <string name="ext_not_loaded_unsigned">Unsigned</string>
+    <string name="ext_not_loaded_lib">Unsupported</string>
+    <string name="ext_not_loaded_malformed">Broken</string>
+    <string name="ext_not_loaded_failed">Failed to load</string>
+    <string name="ext_not_loaded_filtered_message">The content warning of this extension is one you chose to hide.</string>
+    <string name="ext_not_loaded_unsigned_message">This extension isn\'t signed, so it can\'t be loaded.</string>
+    <string name="ext_not_loaded_lib_message">This extension was built for a version of the extension library this version of the app can\'t run. Update the extension, or the app.</string>
+    <string name="ext_not_loaded_malformed_message">This extension is missing information it needs to load.</string>
+    <string name="ext_not_loaded_failed_message">This extension failed while its sources were being created.</string>
 </resources>

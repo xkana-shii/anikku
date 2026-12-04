@@ -73,8 +73,8 @@ class ExtensionManager(
 
     val availableExtensionsFlow = availableExtensionMapFlow.mapExtensions(scope)
 
-    private val untrustedExtensionMapFlow = MutableStateFlow(emptyMap<String, Extension.Untrusted>())
-    val untrustedExtensionsFlow = untrustedExtensionMapFlow.mapExtensions(scope)
+    private val notLoadedExtensionMapFlow = MutableStateFlow(emptyMap<String, Extension.NotLoaded>())
+    val notLoadedExtensionsFlow = notLoadedExtensionMapFlow.mapExtensions(scope)
 
     init {
         initExtensions()
@@ -137,8 +137,8 @@ class ExtensionManager(
             .filterIsInstance<LoadResult.Success>()
             .associate { it.extension.pkgName to it.extension }
 
-        untrustedExtensionMapFlow.value = extensions
-            .filterIsInstance<LoadResult.Untrusted>()
+        notLoadedExtensionMapFlow.value = extensions
+            .filterIsInstance<LoadResult.NotLoaded>()
             .associate { it.extension.pkgName to it.extension }
 
         _isInitialized.value = true
@@ -311,16 +311,23 @@ class ExtensionManager(
      *
      * @param extension the extension to trust
      */
-    suspend fun trust(extension: Extension.Untrusted) {
-        untrustedExtensionMapFlow.value[extension.pkgName] ?: return
+    suspend fun trust(extension: Extension.NotLoaded) {
+        // ANK -->
+        val reason = extension.reason as? Extension.NotLoaded.Reason.Untrusted ?: return
+        // ANK <--
+        notLoadedExtensionMapFlow.value[extension.pkgName] ?: return
 
-        trustExtension.trust(extension.pkgName, extension.versionCode, extension.signatureHash)
+        trustExtension.trust(extension.pkgName, extension.versionCode, reason.signatureHash)
 
-        untrustedExtensionMapFlow.value -= extension.pkgName
+        notLoadedExtensionMapFlow.value -= extension.pkgName
 
-        ExtensionLoader.loadExtensionFromPkgName(context, extension.pkgName)
-            .let { it as? LoadResult.Success }
-            ?.let { registerNewExtension(it.extension) }
+        // ANK -->
+        when (val reloaded = ExtensionLoader.loadExtensionFromPkgName(context, extension.pkgName)) {
+            is LoadResult.Success -> registerNewExtension(reloaded.extension)
+            is LoadResult.NotLoaded -> notLoadedExtensionMapFlow.value += reloaded.extension
+            LoadResult.Error -> {}
+        }
+        // ANK <--
     }
 
     /**
@@ -350,7 +357,7 @@ class ExtensionManager(
      */
     private fun unregisterExtension(pkgName: String) {
         installedExtensionMapFlow.value -= pkgName
-        untrustedExtensionMapFlow.value -= pkgName
+        notLoadedExtensionMapFlow.value -= pkgName
     }
 
     /**
@@ -360,17 +367,23 @@ class ExtensionManager(
 
         override fun onExtensionInstalled(extension: Extension.Installed) {
             registerNewExtension(extension.withUpdateCheck())
+            // ANK -->
+            notLoadedExtensionMapFlow.value -= extension.pkgName
+            // ANK <--
             updatePendingUpdatesCount()
         }
 
         override fun onExtensionUpdated(extension: Extension.Installed) {
             registerUpdatedExtension(extension.withUpdateCheck())
+            // ANK -->
+            notLoadedExtensionMapFlow.value -= extension.pkgName
+            // ANK <--
             updatePendingUpdatesCount()
         }
 
-        override fun onExtensionUntrusted(extension: Extension.Untrusted) {
+        override fun onExtensionNotLoaded(extension: Extension.NotLoaded) {
             installedExtensionMapFlow.value -= extension.pkgName
-            untrustedExtensionMapFlow.value += extension
+            notLoadedExtensionMapFlow.value += extension
             updatePendingUpdatesCount()
         }
 

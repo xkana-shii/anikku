@@ -53,7 +53,7 @@ internal class ExtensionInstallReceiver(private val listener: Listener) : Broadc
                 scope.launch {
                     when (val result = getExtensionFromIntent(context, intent)) {
                         is LoadResult.Success -> listener.onExtensionInstalled(result.extension)
-                        is LoadResult.Untrusted -> listener.onExtensionUntrusted(result.extension)
+                        is LoadResult.NotLoaded -> listener.onExtensionNotLoaded(result.extension)
                         else -> {}
                     }
                 }
@@ -62,7 +62,7 @@ internal class ExtensionInstallReceiver(private val listener: Listener) : Broadc
                 scope.launch {
                     when (val result = getExtensionFromIntent(context, intent)) {
                         is LoadResult.Success -> listener.onExtensionUpdated(result.extension)
-                        is LoadResult.Untrusted -> listener.onExtensionUntrusted(result.extension)
+                        is LoadResult.NotLoaded -> listener.onExtensionNotLoaded(result.extension)
                         else -> {}
                     }
                 }
@@ -115,7 +115,7 @@ internal class ExtensionInstallReceiver(private val listener: Listener) : Broadc
     interface Listener {
         fun onExtensionInstalled(extension: Extension.Installed)
         fun onExtensionUpdated(extension: Extension.Installed)
-        fun onExtensionUntrusted(extension: Extension.Untrusted)
+        fun onExtensionNotLoaded(extension: Extension.NotLoaded)
         fun onPackageUninstalled(pkgName: String)
     }
 

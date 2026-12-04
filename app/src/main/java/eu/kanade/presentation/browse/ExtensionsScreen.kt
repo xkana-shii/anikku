@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Refresh
@@ -37,7 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -53,6 +58,7 @@ import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.presentation.util.rememberRequestPackageInstallsPermissionState
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
+import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionUiModel
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -86,7 +92,7 @@ fun ExtensionScreen(
     onInstallExtension: (Extension.Available) -> Unit,
     onUninstallExtension: (Extension) -> Unit,
     onUpdateExtension: (Extension.Installed) -> Unit,
-    onTrustExtension: (Extension.Untrusted) -> Unit,
+    onTrustExtension: (Extension.NotLoaded) -> Unit,
     onOpenExtension: (Extension.Installed) -> Unit,
     onClickUpdateAll: () -> Unit,
     onRefresh: () -> Unit,
@@ -147,12 +153,12 @@ private fun ExtensionContent(
     onInstallExtension: (Extension.Available) -> Unit,
     onUninstallExtension: (Extension) -> Unit,
     onUpdateExtension: (Extension.Installed) -> Unit,
-    onTrustExtension: (Extension.Untrusted) -> Unit,
+    onTrustExtension: (Extension.NotLoaded) -> Unit,
     onOpenExtension: (Extension.Installed) -> Unit,
     onClickUpdateAll: () -> Unit,
 ) {
     val context = LocalContext.current
-    var trustState by remember { mutableStateOf<Extension.Untrusted?>(null) }
+    var trustState by remember { mutableStateOf<Extension.NotLoaded?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
     // KMK -->
     val navigator = LocalNavigator.current
@@ -235,7 +241,7 @@ private fun ExtensionContent(
                 contentType = { "item" },
                 key = { item ->
                     when (item.extension) {
-                        is Extension.Untrusted -> "extension-untrusted-${item.hashCode()}"
+                        is Extension.NotLoaded -> "extension-untrusted-${item.hashCode()}"
                         is Extension.Installed -> "extension-installed-${item.hashCode()}"
                         is Extension.Available -> "extension-available-${item.hashCode()}"
                     }
@@ -248,7 +254,7 @@ private fun ExtensionContent(
                         when (it) {
                             is Extension.Available -> onInstallExtension(it)
                             is Extension.Installed -> onOpenExtension(it)
-                            is Extension.Untrusted -> {
+                            is Extension.NotLoaded -> {
                                 trustState = it
                             }
                         }
@@ -272,7 +278,7 @@ private fun ExtensionContent(
                                     onOpenExtension(it)
                                 }
                             }
-                            is Extension.Untrusted -> {
+                            is Extension.NotLoaded -> {
                                 trustState = it
                             }
                         }
@@ -281,7 +287,19 @@ private fun ExtensionContent(
             }
         }
     }
-    if (trustState != null) {
+    // ANK -->
+    val notLoaded = trustState
+    if (notLoaded != null && notLoaded.reason !is Extension.NotLoaded.Reason.Untrusted) {
+        ExtensionNotLoadedDialog(
+            extension = notLoaded,
+            onClickUninstall = {
+                onUninstallExtension(notLoaded)
+                trustState = null
+            },
+            onDismissRequest = { trustState = null },
+        )
+    } else if (trustState != null) {
+        // ANK <--
         ExtensionTrustDialog(
             onClickConfirm = {
                 onTrustExtension(trustState!!)
@@ -402,7 +420,9 @@ private fun ExtensionItemContent(
                 // KMK <--
 
                 val warning = when {
-                    extension is Extension.Untrusted -> MR.strings.ext_untrusted
+                    // ANK -->
+                    extension is Extension.NotLoaded -> extension.reason.label
+                    // ANK <--
                     extension is Extension.Installed && extension.isObsolete -> MR.strings.ext_obsolete
                     // ANK -->
                     extension.contentWarning == ContentWarning.MIXED -> AMR.strings.ext_content_warning_mixed_short
@@ -494,12 +514,21 @@ private fun ExtensionItemActions(
                             }
                         }
                     }
-                    is Extension.Untrusted -> {
+                    is Extension.NotLoaded -> {
                         IconButton(onClick = { onClickItemAction(extension) }) {
-                            Icon(
-                                imageVector = Icons.Outlined.VerifiedUser,
-                                contentDescription = stringResource(MR.strings.ext_trust),
-                            )
+                            // ANK -->
+                            if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
+                                Icon(
+                                    imageVector = Icons.Outlined.VerifiedUser,
+                                    contentDescription = stringResource(MR.strings.ext_trust),
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.ErrorOutline,
+                                    contentDescription = stringResource(AMR.strings.ext_not_loaded),
+                                )
+                            }
+                            // ANK <--
                         }
                     }
                     is Extension.Available -> {
@@ -588,6 +617,71 @@ private fun ExtensionTrustDialog(
     )
 }
 
+// ANK -->
+private val Extension.NotLoaded.Reason.label: StringResource
+    get() = when (this) {
+        is Extension.NotLoaded.Reason.Untrusted -> MR.strings.ext_untrusted
+        Extension.NotLoaded.Reason.Filtered -> AMR.strings.ext_not_loaded_filtered
+        Extension.NotLoaded.Reason.Unsigned -> AMR.strings.ext_not_loaded_unsigned
+        Extension.NotLoaded.Reason.UnsupportedLibVersion -> AMR.strings.ext_not_loaded_lib
+        Extension.NotLoaded.Reason.Malformed -> AMR.strings.ext_not_loaded_malformed
+        is Extension.NotLoaded.Reason.Failed -> AMR.strings.ext_not_loaded_failed
+    }
+
+private val Extension.NotLoaded.Reason.description: StringResource
+    get() = when (this) {
+        is Extension.NotLoaded.Reason.Untrusted -> MR.strings.untrusted_extension_message
+        Extension.NotLoaded.Reason.Filtered -> AMR.strings.ext_not_loaded_filtered_message
+        Extension.NotLoaded.Reason.Unsigned -> AMR.strings.ext_not_loaded_unsigned_message
+        Extension.NotLoaded.Reason.UnsupportedLibVersion -> AMR.strings.ext_not_loaded_lib_message
+        Extension.NotLoaded.Reason.Malformed -> AMR.strings.ext_not_loaded_malformed_message
+        is Extension.NotLoaded.Reason.Failed -> AMR.strings.ext_not_loaded_failed_message
+    }
+
+@Composable
+private fun ExtensionNotLoadedDialog(
+    extension: Extension.NotLoaded,
+    onClickUninstall: () -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    val clipboard = LocalClipboardManager.current
+    val reason = extension.reason
+    AlertDialog(
+        title = { Text(text = stringResource(AMR.strings.ext_not_loaded)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(text = stringResource(reason.description))
+                if (reason is Extension.NotLoaded.Reason.UnsupportedLibVersion) {
+                    Text(
+                        text = "${extension.versionName} (lib ${ExtensionLoader.LIB_VERSION_MIN}-${ExtensionLoader.LIB_VERSION_MAX})",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                if (reason is Extension.NotLoaded.Reason.Failed) {
+                    Text(text = reason.message, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            if (reason is Extension.NotLoaded.Reason.Failed) {
+                TextButton(onClick = { clipboard.setText(AnnotatedString(reason.stackTrace)) }) {
+                    Text(text = stringResource(MR.strings.action_copy_to_clipboard))
+                }
+            }
+            TextButton(onClick = onClickUninstall) {
+                Text(text = stringResource(MR.strings.ext_uninstall))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_ok))
+            }
+        },
+        onDismissRequest = onDismissRequest,
+    )
+}
+// ANK <--
+
 // KMK -->
 @Preview
 @Composable
@@ -627,7 +721,7 @@ private fun ExtensionItemContentPreview() {
         isObsolete = false,
         isShared = false,
     )
-    val extUntrusted = Extension.Untrusted(
+    val extUntrusted = Extension.NotLoaded(
         name = "Tachiyomi",
         pkgName = "com.tachiyomi.test",
         versionName = "1.2.3",
@@ -637,6 +731,9 @@ private fun ExtensionItemContentPreview() {
         contentWarning = ContentWarning.NSFW,
         signatureHash = "900000",
         repoName = "Repository",
+        // ANK -->
+        reason = Extension.NotLoaded.Reason.Untrusted("900000"),
+        // ANK <--
     )
     Column {
         ExtensionItemContent(
