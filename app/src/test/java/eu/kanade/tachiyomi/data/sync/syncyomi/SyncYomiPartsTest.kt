@@ -80,6 +80,45 @@ class SyncYomiPartsTest {
     }
 
     @Test
+    fun `a run in parts keeps the peak heap far below a whole upload`() {
+        val total = 20_000
+        val count = SyncYomiParts.count(suggested = 1, entries = total, episodes = 20L * total)
+        // What SyncManager holds of a library: only the small references, until a part is built from them
+        val refs = (1..total).map { n -> 1L + n % 7 to "/anime/$n" }
+        fun entry(ref: Pair<Long, String>) = BackupManga(
+            source = ref.first,
+            url = ref.second,
+            title = "Anime ${ref.second}",
+            description = "x".repeat(200),
+            episodes = (1..20).map { BackupChapter(url = "${ref.second}/$it", name = "Episode $it", seen = it < 10) },
+        )
+        val runtime = Runtime.getRuntime()
+        fun live(): Long {
+            System.gc()
+            return runtime.totalMemory() - runtime.freeMemory()
+        }
+        // The live heap at the largest moment of each step: the entries and their encoding both still held
+        fun peakOf(list: List<BackupManga>): Long {
+            val bytes = ProtoBuf.encodeToByteArray(SyncYomiBackup.serializer(), SyncYomiBackup(backupManga = list))
+            val held = live()
+            check(bytes.isNotEmpty() && list.isNotEmpty())
+            return held
+        }
+
+        val baseline = live()
+        val whole = peakOf(refs.map(::entry)) - baseline
+        val parts = (0 until count).maxOf { index ->
+            peakOf(refs.filter { SyncYomiParts.partOf(it.first, it.second, count) == index }.map(::entry))
+        } - baseline
+        println("live heap above baseline: whole=${whole / KIB} KiB, largest of $count parts=${parts / KIB} KiB")
+        (parts * 10 < whole) shouldBe true
+    }
+
+    private companion object {
+        const val KIB = 1024
+    }
+
+    @Test
     fun `capabilities name parts only when the feature is listed`() {
         val json = Json { ignoreUnknownKeys = true }
         parseSuggestedParts(json, """{"version":2,"features":["parts"],"fullSync":{"parts":39}}""") shouldBe 39
