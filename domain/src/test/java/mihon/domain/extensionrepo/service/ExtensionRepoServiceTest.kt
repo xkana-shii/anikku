@@ -133,6 +133,40 @@ class ExtensionRepoServiceTest {
         service.refresh(legacy)!!.baseUrl shouldBe "$base/index.json"
     }
 
+    private fun fixture(name: String) = javaClass.getResource("/extensionstore/$name")!!.readBytes()
+
+    @Test
+    fun `the published Yuzono store reads in both formats, with quoted source ids and torrents`(): Unit = runBlocking {
+        routes["/index.json"] = fixture("yuzono-index.json")
+        routes["/index.pb"] = fixture("yuzono-index.pb")
+
+        val fromJson = service.fetchStoreExtensions(service.fetchStore("$base/index.json")!!)
+        val store = service.fetchStore("$base/index.pb")!!
+        val fromProto = service.fetchStoreExtensions(store)
+
+        store.signingKeyFingerprint shouldBe "cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905"
+        store.discord shouldBe "https://discord.gg/85MZhUX688"
+        fromProto.size shouldBe 248
+        fromJson.first().sources.first().id shouldBe 8542735178285060053L
+        fromProto.first() shouldBe fromJson.first()
+        fromJson.last().isTorrent shouldBe true
+        fromProto.count { it.isTorrent } shouldBe 7
+    }
+
+    @Test
+    fun `the mirror's legacy repo json leads to the store it moved to`(): Unit = runBlocking {
+        routes["/mirror/repo.json"] = String(fixture("yuzono-repo.json"))
+            .replace("https://github.com/yuzono/anime-repo/raw/repo/index.pb", "$base/index.pb")
+            .toByteArray()
+        routes["/mirror/index.min.json"] = fixture("yuzono-index.min.json")
+        routes["/index.pb"] = fixture("yuzono-index.pb")
+
+        val repo = service.fetchStore("$base/mirror/index.min.json")!!
+
+        repo.isLegacy shouldBe false
+        repo.baseUrl shouldBe "$base/index.pb"
+    }
+
     @Test
     fun `a legacy repo whose repo json is gone is tried as a store`(): Unit = runBlocking {
         routes["/store.pb"] = ProtoBuf.encodeToByteArray(store(NetworkExtensionStore.ExtensionList(), null))

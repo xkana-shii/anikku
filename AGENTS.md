@@ -97,6 +97,14 @@ Version catalogs: `gradle/libs.versions.toml`, `kotlinx.versions.toml`, `android
 - Prefs: `eu.kanade.domain.*.service.*Preferences`.
 - Fork markers to preserve: `// KMK`, `// AY`, `// SY`, `// EXH` (legacy — E-Hentai; prefer `// ANK` for new Anikku-only code).
 
+**Extension compatibility (required):** every change to extensions, repos, sources or the source API must keep [yuzono/anime-extensions](https://github.com/yuzono/anime-extensions) and its published store [mojuru/anime-repo](https://github.com/mojuru/anime-repo) (`repo` branch) working, old and new:
+- APKs: lib versions 12–16 (yuzono builds 14–16; the lib is the part of `versionName` before the last dot), `uses-feature tachiyomi.animeextension`, the label prefix `Aniyomi: `, and the meta-data `tachiyomi.animeextension.{class,factory,nsfw,torrent}`, plus the newer `aniyomix.{name,contentWarning,extensionLib,torrent}` keys when present (`contentWarning` 0 safe, 1 mixed, 2 NSFW).
+- Source IDs never change: they come from the extension, and store indexes publish them as quoted int64 strings.
+- Signatures: the store's signing key `cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905` (`ANIKKU_SIGNATURE`) and user-trusted fingerprints keep working; a repo's fingerprint is matched against the installed APK.
+- Indexes: the legacy `index.min.json` + `repo.json`, a `repo.json` whose `index_v2` points to a store, and the v2 store in JSON or protobuf, gzipped or not, with the list inline or at `extensionListUrl`.
+- Newer extension APIs (`Hoster`, `HttpServer`, `ThumbnailInfo`, seasons, `ResolvableAnimeSource`, `AppSpecificApi`) are additive: older extensions that lack them must still load.
+- Tests: `domain/src/test/.../ExtensionRepoServiceTest.kt` reads the published Yuzono fixtures in `domain/src/test/resources/extensionstore/`; keep it passing.
+
 **New Anikku feature workflow:**
 1. Domain interactor in `domain/…/interactor/MyFeature.kt`
 2. Register: `addFactory { MyFeature(get()) }` in `DomainModule.kt`

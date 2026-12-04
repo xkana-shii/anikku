@@ -1,0 +1,142 @@
+{
+ "name": "Yūzōnō",
+ "badgeLabel": "Yū",
+ "signingKey": "cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905",
+ "contact": {
+  "website": "https://yuzono.github.io",
+  "discord": "https://discord.gg/85MZhUX688"
+ },
+ "extensionList": {
+  "extensions": [
+   {
+    "name": "AnimeOnsen",
+    "packageName": "eu.kanade.tachiyomi.animeextension.all.animeonsen",
+    "resources": {
+     "apkUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/apk/aniyomi-all.animeonsen-v16.12.apk",
+     "iconUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/icon/eu.kanade.tachiyomi.animeextension.all.animeonsen.png"
+    },
+    "extensionLib": "16",
+    "versionCode": "12",
+    "versionName": "16.12",
+    "contentWarning": "CONTENT_WARNING_SAFE",
+    "sources": [
+     {
+      "id": "8542735178285060053",
+      "name": "AnimeOnsen",
+      "language": "all",
+      "homeUrl": "https://www.animeonsen.xyz"
+     }
+    ]
+   },
+   {
+    "name": "AnimeWorld India",
+    "packageName": "eu.kanade.tachiyomi.animeextension.all.animeworldindia",
+    "resources": {
+     "apkUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/apk/aniyomi-all.animeworldindia-v14.25.apk",
+     "iconUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/icon/eu.kanade.tachiyomi.animeextension.all.animeworldindia.png"
+    },
+    "extensionLib": "14",
+    "versionCode": "25",
+    "versionName": "14.25",
+    "contentWarning": "CONTENT_WARNING_SAFE",
+    "sources": [
+     {
+      "id": "2012957501886720048",
+      "name": "AnimeWorld India",
+      "language": "all",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "1553651966725515829",
+      "name": "AnimeWorld India",
+      "language": "bn",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "8052146309028882026",
+      "name": "AnimeWorld India",
+      "language": "en",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "7823261278652377392",
+      "name": "AnimeWorld India",
+      "language": "hi",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "2355355781711866618",
+      "name": "AnimeWorld India",
+      "language": "ja",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "2763344039098801472",
+      "name": "AnimeWorld India",
+      "language": "ml",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "7406666490782122257",
+      "name": "AnimeWorld India",
+      "language": "mr",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "9003594241787941843",
+      "name": "AnimeWorld India",
+      "language": "ta",
+      "homeUrl": "https://anime-world.co"
+     },
+     {
+      "id": "8757775099454174589",
+      "name": "AnimeWorld India",
+      "language": "te",
+      "homeUrl": "https://anime-world.co"
+     }
+    ]
+   },
+   {
+    "name": "AnimeXin",
+    "packageName": "eu.kanade.tachiyomi.animeextension.all.animexin",
+    "resources": {
+     "apkUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/apk/aniyomi-all.animexin-v14.33.apk",
+     "iconUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/icon/eu.kanade.tachiyomi.animeextension.all.animexin.png"
+    },
+    "extensionLib": "14",
+    "versionCode": "33",
+    "versionName": "14.33",
+    "contentWarning": "CONTENT_WARNING_SAFE",
+    "sources": [
+     {
+      "id": "4620219025406449669",
+      "name": "AnimeXin",
+      "language": "all",
+      "homeUrl": "https://animexin.dev"
+     }
+    ]
+   },
+   {
+    "name": "Hentai Torrent (Torrent)",
+    "packageName": "eu.kanade.tachiyomi.animeextension.all.hentaitorrent",
+    "resources": {
+     "apkUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/apk/aniyomi-all.hentaitorrent-v14.6.apk",
+     "iconUrl": "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/icon/eu.kanade.tachiyomi.animeextension.all.hentaitorrent.png"
+    },
+    "extensionLib": "14",
+    "versionCode": "6",
+    "versionName": "14.6",
+    "contentWarning": "CONTENT_WARNING_NSFW",
+    "isTorrent": true,
+    "sources": [
+     {
+      "id": "5093529078954574163",
+      "name": "Hentai Torrent (Torrent)",
+      "language": "all",
+      "homeUrl": "https://www.hentaitorrents.com"
+     }
+    ]
+   }
+  ]
+ }
+}
