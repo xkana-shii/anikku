@@ -66,6 +66,9 @@ class SyncPreferences(
     fun lastPushedAt() = preferenceStore.getLong(Preference.appStateKey("sync_v2_last_pushed_at"), 0L)
 
     /** Epoch milliseconds of the last full v2 sync whose restore succeeded. */
+    // A full sync in parts that has not finished, as JSON; see FullSyncRun
+    fun fullSyncRun() = preferenceStore.getString(Preference.appStateKey("sync_v2_full_run"), "")
+
     fun lastFullSync() = preferenceStore.getLong(Preference.appStateKey("sync_v2_last_full_sync"), 0L)
 
     /** Set by the server or by a failed restore: the next sync uploads and receives everything. */
@@ -109,6 +112,7 @@ class SyncPreferences(
         syncCursor().delete()
         lastPushedAt().delete()
         lastFullSync().delete()
+        fullSyncRun().delete()
         fullSyncRequested().delete()
         forcePushPending().delete()
         v2ProbedIdentity().delete()

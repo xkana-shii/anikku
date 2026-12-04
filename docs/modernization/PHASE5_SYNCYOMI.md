@@ -113,8 +113,18 @@ time) land in 5.3 together with the merge code that depends on them.
 - Each merge request (a part or a whole delta) is retried up to three times on I/O errors and 5xx; 4xx is not retried.
 - Komi-kun #118: merge, snapshot and deletions use the server's ten-minute budget; the capabilities probe and
   status events keep 30 s.
-- Not done: restoring each part as it arrives. Answers are combined and restored once, as before, because season
-  links can point across parts; the upload is still encoded once per run.
+- Bounded runs (2026-12-04, after TachiyomiSY #1706): `SyncManager.syncInParts` reads only the entry list
+  (`getAnimeSyncRefs`: id, source, URL, episode count), then builds, sends, decodes and restores one part at a time.
+  A season whose parent is answered in a later part is linked through `sync_pending_links`. A `FullSyncRun`
+  checkpoint (account, cursor before the run, count, next part, smallest cursor) is saved after every applied part;
+  a run resumes for the same account and cursor within a day. HTTP 413 doubles the count and starts over (parts are
+  idempotent); a delta answered with 413 switches to a run in parts. A missing `X-Sync-Part` echo fails the part
+  (TachiyomiSY #1706). Cursor, full-sync state and the delta start (the run's start) are committed only at the end.
+  Measured: 20,000 entries with 400,000 episodes encode to 16.5 MB whole and at most 367 KiB per part (50 parts).
+- Shared request rules from TachiyomiSY #1706: no redirects (the API token would follow them), error bodies cut
+  to 200 characters, the API key trimmed when sent.
+- Server checks: an interrupted run resumed with the same baseline receives another device's change made in
+  between, keeps every entry and keeps a cursor no newer than that change.
 - TachiyomiSY #1708 taken: the safety-net full sync runs weekly instead of daily. #1709 was already equivalent
   (nothing is committed after a failed restore and a full sync is requested). #1707 (one retrying client) is
   covered for merges by the per-request retry; deletions stay queued on failure, so they need no retry.

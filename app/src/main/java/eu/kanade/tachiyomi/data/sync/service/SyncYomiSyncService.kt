@@ -68,7 +68,7 @@ class SyncYomiSyncService(
     }
     // ANK <--
 
-    private class SyncYomiException(
+    class SyncYomiException(
         message: String?,
         // ANK: the HTTP status, so a permanent rejection is told from a transient failure (Komi-kun)
         val statusCode: Int? = null,
@@ -92,6 +92,9 @@ class SyncYomiSyncService(
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(SYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(SYNC_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            // TachiyomiSY #1706: a redirect would carry the API token to wherever it points
+            .followRedirects(false)
+            .followSslRedirects(false)
             .build()
     }
 
@@ -105,10 +108,16 @@ class SyncYomiSyncService(
     /** The part count the server suggested in this run's probe; 0 when it cannot answer in parts. */
     private var suggestedParts = 0
 
+    /** The server's suggested part count, probing it now; 0 when the server cannot answer in parts. */
+    suspend fun partsSuggested(): Int {
+        if (suggestedParts == 0 && !supportsV2(forceProbe = true)) return 0
+        return suggestedParts
+    }
+
     private fun host() = syncPreferences.clientHost().get().trimEnd('/')
 
     private fun baseHeaders(): Headers.Builder = Headers.Builder()
-        .add("X-API-Token", syncPreferences.clientAPIKey().get())
+        .add("X-API-Token", syncPreferences.clientAPIKey().get().trim())
         .add("X-Device-ID", syncPreferences.uniqueDeviceID())
         .add("X-Device-Name", Build.MODEL ?: "Android")
 
@@ -226,77 +235,66 @@ class SyncYomiSyncService(
      */
     private suspend fun doSyncV2(syncData: SyncData, full: Boolean): SyncResult {
         val backup = syncData.backup ?: return SyncResult(null, protocolV2 = true)
-        val identity = syncPreferences.accountIdentity()
-        if (syncPreferences.v2BlockedIdentity().get() == identity) {
-            return SyncResult(null, protocolV2 = true, blockedReason = context.stringResource(AMR.strings.sync_v2_foreign_library))
-        }
+        prepareV2()?.let { return it }
+        submitPendingDeletions()
+        val answer = postMergeWithRetry(mapping.encode(backup), syncPreferences.syncCursor().get(), full, part = null)
+        return toResult(answer) ?: blocked()
+    }
 
-        // Before the first upload to an account, look at what it holds: never merge into another app's
-        // library, and bring in what Anikku's protocol v1 left there.
+    /**
+     * What must happen before the first upload to an account: never merge into another app's library, and
+     * bring in what Anikku's protocol v1 left there. Returns the result that ends the sync, or null to go on.
+     */
+    suspend fun prepareV2(): SyncResult? {
+        val identity = syncPreferences.accountIdentity()
+        if (syncPreferences.v2BlockedIdentity().get() == identity) return blocked()
         if (syncPreferences.syncCursor().get() == 0L || syncPreferences.v2MigratedIdentity().get() != identity) {
             when (val check = checkRemoteLibrary()) {
-                RemoteCheck.Foreign -> return SyncResult(
-                    null,
-                    protocolV2 = true,
-                    blockedReason = context.stringResource(AMR.strings.sync_v2_foreign_library),
-                )
+                RemoteCheck.Foreign -> return blocked()
                 is RemoteCheck.Legacy -> return SyncResult(check.library, protocolV2 = false, changed = true, legacyMigration = true)
                 is RemoteCheck.Compatible -> syncPreferences.v2MigratedIdentity().set(identity)
             }
         }
+        return null
+    }
 
+    private fun blocked() = SyncResult(
+        null,
+        protocolV2 = true,
+        blockedReason = context.stringResource(AMR.strings.sync_v2_foreign_library),
+    )
+
+    /**
+     * One part of a full sync in parts: the queued deletions first, then the part's content, sent with the run's
+     * [baseline] cursor. The answer is decoded on its own, so only one part is held at a time. A server that
+     * does not echo the part did not answer in parts and is refused (TachiyomiSY #1706: fail closed).
+     */
+    suspend fun mergePart(backup: Backup, baseline: Long, index: Int, count: Int): SyncResult {
         submitPendingDeletions()
+        val part = "$index/$count"
+        val answer = postMergeWithRetry(mapping.encode(backup), baseline, full = true, part = part)
+        if (answer.part != part) throw SyncYomiException("The server did not answer part $part as a part")
+        return toResult(answer) ?: blocked()
+    }
 
-        val baseline = syncPreferences.syncCursor().get()
-        val upload = mapping.encode(backup)
-        if (full && suggestedParts == 0) supportsV2(forceProbe = true)
-        val count = if (full && suggestedParts > 0) {
-            SyncYomiParts.count(suggestedParts, upload.backupManga.size)
-        } else {
-            1
+    /** The answer as a result for SyncManager, or null when it holds another app's entries. */
+    private suspend fun toResult(answer: MergeAnswer): SyncResult? {
+        if (SyncYomiTransport.hasForeignEntries(answer.remote)) {
+            syncPreferences.v2BlockedIdentity().set(syncPreferences.accountIdentity())
+            return null
         }
-
-        val answers = ArrayList<MergeAnswer>(count)
-        if (count == 1) {
-            answers += postMergeWithRetry(upload, baseline, full, part = null)
-        } else {
-            for (index in 0 until count) {
-                val answer = postMergeWithRetry(SyncYomiParts.split(upload, index, count), baseline, true, "$index/$count")
-                answers += answer
-                // A server that does not echo the header answered with the whole library: nothing is left
-                if (answer.part == null) {
-                    logcat(LogPriority.WARN) { "SyncYomi v2 merge: the server ignored X-Sync-Part, sending no more parts" }
-                    if (index != 0) throw SyncYomiException("The server stopped answering in parts")
-                    break
-                }
-            }
-        }
-
-        val remote = SyncYomiParts.combine(answers.map { it.remote })
-        if (SyncYomiTransport.hasForeignEntries(remote)) {
-            syncPreferences.v2BlockedIdentity().set(identity)
-            return SyncResult(
-                null,
-                protocolV2 = true,
-                blockedReason = context.stringResource(AMR.strings.sync_v2_foreign_library),
-            )
-        }
-        // The smallest cursor of a run: a larger one may be newer than changes other devices made to parts
-        // already answered (SyncYomi #368)
-        val cursor = answers.minOf { it.cursor }
-        val changed = answers.any { it.changed }
-        val fullRequested = answers.any { it.fullRequested }
-        val decoded = mapping.decode(remote)
+        val decoded = mapping.decode(answer.remote)
         logcat(LogPriority.DEBUG) {
-            "SyncYomi v2 merge: parts=$count cursor=$cursor changed=$changed fullRequested=$fullRequested " +
-                "entries=${decoded.backup.backupManga.size} deletions=${decoded.deletions.size}"
+            "SyncYomi v2 merge ${answer.part ?: ""}: cursor=${answer.cursor} changed=${answer.changed} " +
+                "fullRequested=${answer.fullRequested} entries=${decoded.backup.backupManga.size} " +
+                "deletions=${decoded.deletions.size}"
         }
         return SyncResult(
             backup = decoded.backup,
-            changed = changed,
+            changed = answer.changed,
             protocolV2 = true,
-            cursor = cursor,
-            fullSyncRequested = fullRequested,
+            cursor = answer.cursor,
+            fullSyncRequested = answer.fullRequested,
             deletions = decoded.deletions,
             pendingSeasonLinks = decoded.pendingSeasonLinks,
         )
@@ -342,7 +340,8 @@ class SyncYomiSyncService(
         val response = client.newCall(POST("${host()}/api/sync/v2/merge", headers, body)).await()
         response.use { resp ->
             if (!resp.isSuccessful) {
-                val message = resp.body.string()
+                // Only the start of an error page: it may be large, and messages reach notifications
+                val message = resp.peekBody(ERROR_PREVIEW_BYTES).string().take(ERROR_PREVIEW_CHARS)
                 logcat(LogPriority.ERROR) { "SyncYomi v2 merge failed (${resp.code}): $message" }
                 throw SyncYomiException("Failed to sync: ${resp.code} $message", resp.code)
             }
@@ -535,7 +534,7 @@ class SyncYomiSyncService(
         }
     }
 
-    private suspend fun reportSyncEvent(event: String, message: String? = null) {
+    suspend fun reportSyncEvent(event: String, message: String? = null) {
         withContext(NonCancellable) {
             try {
                 val body = json.encodeToString(
@@ -555,6 +554,8 @@ class SyncYomiSyncService(
         /** The server bounds one sync request at ten minutes. */
         private const val SYNC_TIMEOUT_SECONDS = 10 * 60L
         private const val MERGE_ATTEMPTS = 3
+        private const val ERROR_PREVIEW_BYTES = 64 * 1024L
+        private const val ERROR_PREVIEW_CHARS = 200
         private const val RETRY_BASE_MS = 2_000L
         // TachiyomiSY #1708: a week, since a full sync of a large library is costly and deltas carry the rest
         private val FULL_SYNC_INTERVAL_MS = 7.days.inWholeMilliseconds

@@ -1,14 +1,11 @@
 package eu.kanade.tachiyomi.data.sync.syncyomi
 
-import eu.kanade.tachiyomi.data.backup.models.BackupCategory
+import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
-import eu.kanade.tachiyomi.data.backup.models.BackupPreference
-import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.sync.service.parseSuggestedParts
-import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.protobuf.ProtoBuf
 import org.junit.jupiter.api.Test
 
 // ANK -->
@@ -16,35 +13,70 @@ class SyncYomiPartsTest {
 
     @Test
     fun `buckets match the server's test vectors`() {
-        SyncYomiParts.partOf("2499283573021220255|/manga/one-piece", 4) shouldBe 3
-        SyncYomiParts.partOf("1|/m", 7) shouldBe 6
+        SyncYomiParts.partOf(2499283573021220255, "/manga/one-piece", 4) shouldBe 3
+        SyncYomiParts.partOf(1, "/m", 7) shouldBe 6
     }
 
     @Test
-    fun `parts hold every entry once, categories in each, settings only in part zero`() {
-        val entries = (1..50).map { BackupManga(source = 1, url = "/a/$it", title = "") }
-        val full = SyncYomiBackup(
-            backupManga = entries,
-            backupCategories = listOf(BackupCategory(name = "C", order = 0)),
-            backupPreferences = listOf(BackupPreference("k", StringPreferenceValue("v"))),
-        )
-        val parts = (0 until 4).map { SyncYomiParts.split(full, it, 4) }
+    fun `the count follows episodes and entries and stays in the server's bounds`() {
+        SyncYomiParts.count(suggested = 1, entries = 10, episodes = 100) shouldBe 1
+        SyncYomiParts.count(suggested = 1, entries = 1_000, episodes = 100) shouldBe 3
+        SyncYomiParts.count(suggested = 1, entries = 10, episodes = 25_000) shouldBe 3
+        SyncYomiParts.count(suggested = 5, entries = 10, episodes = 0) shouldBe 5
+        SyncYomiParts.count(suggested = 1, entries = 10_000_000, episodes = 0) shouldBe SyncYomiParts.MAX_PARTS
+    }
 
-        parts.flatMap { it.backupManga }.map { it.url } shouldContainExactlyInAnyOrder entries.map { it.url }
-        parts.forEach { it.backupCategories.size shouldBe 1 }
-        parts[0].backupPreferences.size shouldBe 1
-        parts.drop(1).forEach { it.backupPreferences.shouldBeEmpty() }
-        parts.forEachIndexed { index, part ->
-            part.backupManga.forEach { SyncYomiParts.partOf(SyncYomiParts.key(it.source, it.url), 4) shouldBe index }
+    @Test
+    fun `a run keeps the smallest cursor and any full sync request`() {
+        val run = FullSyncRun(identity = "a", cursor = 5, count = 3, startedAt = 100)
+            .after(answerCursor = 40, answerFullRequested = false)
+            .after(answerCursor = 42, answerFullRequested = true)
+            .after(answerCursor = 41, answerFullRequested = false)
+        run.isFinished shouldBe true
+        run.smallestCursor shouldBe 40
+        run.fullRequested shouldBe true
+    }
+
+    @Test
+    fun `a run resumes only for the same account, cursor and day`() {
+        val run = FullSyncRun(identity = "a", cursor = 5, count = 3, startedAt = 100).after(40, false)
+        run.canResume("a", 5, 200) shouldBe true
+        run.canResume("b", 5, 200) shouldBe false
+        run.canResume("a", 6, 200) shouldBe false
+        run.canResume("a", 5, 100 + SyncYomiParts.MAX_RUN_AGE_SECONDS + 1) shouldBe false
+        run.copy(smallestCursor = null).canResume("a", 5, 200) shouldBe false
+    }
+
+    @Test
+    fun `a part too large doubles the count and starts over, up to the server's limit`() {
+        val run = FullSyncRun(identity = "a", cursor = 5, count = 3, startedAt = 100).after(40, true)
+        val finer = run.splitFiner()!!
+        finer.count shouldBe 6
+        finer.nextPart shouldBe 0
+        finer.smallestCursor shouldBe null
+        finer.fullRequested shouldBe false
+        run.copy(count = SyncYomiParts.MAX_PARTS).splitFiner() shouldBe null
+    }
+
+    @Test
+    fun `a large library is sent in parts of bounded size`() {
+        val entries = (1..20_000).map { n ->
+            BackupManga(
+                source = 1L + n % 7,
+                url = "/anime/$n",
+                title = "Anime $n",
+                description = "x".repeat(200),
+                episodes = (1..20).map { BackupChapter(url = "/anime/$n/$it", name = "Episode $it", seen = it < 10) },
+            )
         }
-    }
-
-    @Test
-    fun `the count grows with the library and stays in the server's bounds`() {
-        SyncYomiParts.count(suggested = 1, entries = 10) shouldBe 1
-        SyncYomiParts.count(suggested = 1, entries = 1_000) shouldBe 3
-        SyncYomiParts.count(suggested = 5, entries = 10) shouldBe 5
-        SyncYomiParts.count(suggested = 1, entries = 10_000_000) shouldBe SyncYomiParts.MAX_PARTS
+        val count = SyncYomiParts.count(suggested = 1, entries = entries.size, episodes = 20L * entries.size)
+        fun size(list: List<BackupManga>) =
+            ProtoBuf.encodeToByteArray(SyncYomiBackup.serializer(), SyncYomiBackup(backupManga = list)).size.toLong()
+        val whole = size(entries)
+        val largest = entries.groupBy { SyncYomiParts.partOf(it.source, it.url, count) }.values.maxOf { size(it) }
+        println("parts=$count whole=${whole / 1024} KiB largest part=${largest / 1024} KiB")
+        count shouldBe 50
+        (largest * count < whole * 3 / 2) shouldBe true
     }
 
     @Test

@@ -23,7 +23,15 @@ object SyncKind {
     const val SAVED_SEARCH = "saved_search"
 }
 
+/** An entry a full sync uploads, without its data. */
+data class AnimeSyncRef(val id: Long, val source: Long, val url: String, val episodes: Long)
+
 interface SyncRepository {
+    /** The entries of [getAnimesToSync], without loading them. */
+    suspend fun getAnimeSyncRefs(): List<AnimeSyncRef>
+
+    suspend fun getAnimesByIds(ids: Collection<Long>): List<Manga>
+
     /** Entries that are or were in the library, plus the seasons of library entries. */
     suspend fun getAnimesToSync(): List<Manga>
 

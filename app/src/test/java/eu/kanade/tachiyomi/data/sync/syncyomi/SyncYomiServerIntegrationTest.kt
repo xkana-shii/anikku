@@ -383,7 +383,7 @@ class SyncYomiServerIntegrationTest {
             customInfoIncluded = true,
         )
         val cursors = (0 until count).map { index ->
-            val (_, cursor, echo) = a.mergePart(SyncYomiParts.split(upload, index, count), 0, "$index/$count")
+            val (_, cursor, echo) = a.mergePart(upload.copy(backupManga = upload.backupManga.filter { SyncYomiParts.partOf(it.source, it.url, count) == index }), 0, "$index/$count")
             echo shouldBe "$index/$count"
             cursor
         }
@@ -395,10 +395,46 @@ class SyncYomiServerIntegrationTest {
             val (answer, _, echo) = b.mergePart(SyncYomiBackup(backupCategories = upload.backupCategories), 0, "$index/$count")
             echo shouldBe "$index/$count"
             answer.backupManga.filter { it.url.startsWith("/$run/parts/") }.onEach {
-                SyncYomiParts.partOf(SyncYomiParts.key(it.source, it.url), count) shouldBe index
+                SyncYomiParts.partOf(it.source, it.url, count) shouldBe index
             }
         }
         received.map { it.url } shouldContainExactlyInAnyOrder entries.map { it.url }
+    }
+
+    @Test
+    @Order(12)
+    fun `an interrupted run resumes and still receives a concurrent change`() {
+        val a = Device(key("anikku-a"))
+        assumeTrue(parseSuggestedParts(json, a.capabilities()) > 0, "the server does not answer in parts")
+        val count = 4
+        val entries = (1..24).map {
+            BackupManga(source = 7, url = "/$run/resume/$it", title = "Resume $it", version = 1, lastModifiedAt = now - 100)
+        }
+        val upload = SyncYomiTransport.encode(
+            Backup(backupManga = entries, backupCategories = library().backupCategories),
+            emptyMap(),
+            customInfoIncluded = true,
+        )
+        fun part(index: Int) = upload.copy(backupManga = upload.backupManga.filter { SyncYomiParts.partOf(it.source, it.url, count) == index })
+        val baseline = a.cursor
+        val cursors = mutableListOf<Long>()
+        // The run stops after two parts
+        (0..1).forEach { cursors += a.mergePart(part(it), baseline, "$it/$count").second }
+
+        // Another device changes an entry of a part not sent yet
+        val late = entries.first { SyncYomiParts.partOf(it.source, it.url, count) == 3 }
+        val b = Device(key("anikku-a"))
+        b.merge(Backup(backupManga = listOf(late.copy(notes = "from b", version = 5, lastModifiedAt = now))), full = false)
+        val bCursor = b.cursor
+
+        // The resumed run sends the same baseline and gets the newer copy back with its part
+        val answers = (2..3).map { a.mergePart(part(it), baseline, "$it/$count").also { answer -> cursors += answer.second } }
+        answers.flatMap { it.first.backupManga }.single { it.url == late.url }.notes shouldBe "from b"
+        cursors.min() shouldBe cursors.first()
+        (cursors.min() <= bCursor) shouldBe true
+
+        val stored = a.snapshot()!!.backupManga.filter { it.url.startsWith("/$run/resume/") }
+        stored.map { it.url } shouldContainExactlyInAnyOrder entries.map { it.url }
     }
 }
 // ANK <--

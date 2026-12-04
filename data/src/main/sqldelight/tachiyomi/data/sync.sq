@@ -165,6 +165,17 @@ OR parent_id IN (SELECT P._id FROM animes P WHERE P.favorite = 1)
 -- the members of merged library entries, which a merged entry cannot work without
 OR _id IN (SELECT M.anime_id FROM merged M JOIN animes P ON P._id = M.merge_id WHERE P.favorite = 1);
 
+-- What a full sync in parts uploads, without loading the entries: each part reads only its own
+getAnimeSyncRefs:
+SELECT A._id, A.source, A.url, (SELECT count(*) FROM episodes EP WHERE EP.anime_id = A._id) AS episodes
+FROM animes A
+WHERE A.favorite = 1 OR A.favorite_modified_at IS NOT NULL
+OR A.parent_id IN (SELECT P._id FROM animes P WHERE P.favorite = 1)
+OR A._id IN (SELECT M.anime_id FROM merged M JOIN animes P ON P._id = M.merge_id WHERE P.favorite = 1);
+
+getAnimesByIds:
+SELECT * FROM animes WHERE _id IN :ids;
+
 -- A delta: the same entries, changed at or after `since` (epoch seconds). History has no own stamp in
 -- seconds, so its watch time (milliseconds) is compared directly.
 getAnimesModifiedSince:

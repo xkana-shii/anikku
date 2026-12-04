@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.manga.MangaMapper
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.sync.AnimeSyncRef
 import tachiyomi.domain.sync.PendingDeletion
 import tachiyomi.domain.sync.SyncRepository
 
@@ -15,6 +16,14 @@ class SyncRepositoryImpl(
 
     override suspend fun getAnimesToSync(): List<Manga> =
         handler.awaitList { syncQueries.getAnimesToSync(MangaMapper::mapManga) }
+
+    override suspend fun getAnimeSyncRefs(): List<AnimeSyncRef> =
+        handler.awaitList { syncQueries.getAnimeSyncRefs { id, source, url, episodes -> AnimeSyncRef(id, source, url, episodes) } }
+
+    // SQLite binds at most 999 values per statement on older devices
+    override suspend fun getAnimesByIds(ids: Collection<Long>): List<Manga> = ids.chunked(900).flatMap { chunk ->
+        handler.awaitList { syncQueries.getAnimesByIds(chunk, MangaMapper::mapManga) }
+    }
 
     override suspend fun getAnimesModifiedSince(since: Long): List<Manga> =
         handler.awaitList { syncQueries.getAnimesModifiedSince(since, MangaMapper::mapManga) }

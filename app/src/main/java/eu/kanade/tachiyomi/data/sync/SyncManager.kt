@@ -19,8 +19,10 @@ import eu.kanade.tachiyomi.data.sync.service.SyncService
 import eu.kanade.tachiyomi.data.sync.service.SyncYomiSyncService
 import eu.kanade.tachiyomi.data.sync.service.WebDavSyncService
 import eu.kanade.tachiyomi.data.sync.syncyomi.DecodedRemote
+import eu.kanade.tachiyomi.data.sync.syncyomi.FullSyncRun
 import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
 import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiBackup
+import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiParts
 import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiTransport
 import eu.kanade.tachiyomi.di.appGraph
 import kotlinx.coroutines.CancellationException
@@ -39,6 +41,8 @@ import kotlin.system.measureTimeMillis
 // ANK -->
 /** How a sync run ended, so the job retries an incomplete transfer instead of reporting success (KNS). */
 enum class SyncRunOutcome { SUCCESS, RETRY, PERMANENT_FAILURE }
+
+private const val HTTP_PAYLOAD_TOO_LARGE = 413
 // ANK <--
 
 /**
@@ -171,6 +175,20 @@ class SyncManager(
             return SyncRunOutcome.PERMANENT_FAILURE
         }
 
+        // A full SyncYomi sync goes part by part when the server can answer in parts (SyncYomi #368)
+        if (full && !forcePushV2 && syncService is SyncYomiSyncService && syncPreferences.isV2Confirmed()) {
+            val parts = try {
+                syncService.partsSuggested()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Failed to probe the sync server" }
+                notifier.showSyncError(e.message)
+                return SyncRunOutcome.RETRY
+            }
+            if (parts > 0) return syncInParts(syncService, parts, syncStart, syncOptions, backupOptions)
+        }
+
         val lastPushedAt = syncPreferences.lastPushedAt().get()
         val databaseManga = if (full) syncRepository.getAnimesToSync() else syncRepository.getAnimesModifiedSince(lastPushedAt)
         // ANK <--
@@ -180,26 +198,7 @@ class SyncManager(
         val backupManga = backupCreator.backupMangas(databaseManga, backupOptions)
             .let { if (full) it else changedSince(it, lastPushedAt) }
         // ANK <--
-        val backup = Backup(
-            backupManga = backupManga,
-            backupCategories = backupCreator.backupCategories(backupOptions),
-            backupSources = backupCreator.backupSources(backupManga),
-            // ANK: device-specific and credential settings never travel
-            backupPreferences = filterSyncableAppPreferences(
-                backupCreator.backupAppPreferences(backupOptions),
-                syncOptions.syncPinnedSources,
-            ),
-            backupExtensionRepo = backupCreator.backupExtensionRepos(backupOptions),
-            backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
-
-            // SY -->
-            backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
-            // SY <--
-
-            // KMK -->
-            backupFeeds = backupCreator.backupFeeds(backupOptions),
-            // KMK <--
-        )
+        val backup = librarySettings(backupOptions, syncOptions, backupManga).copy(backupManga = backupManga)
         logcat(LogPriority.DEBUG) { "End create backup" }
 
         // ANK -->
@@ -251,6 +250,11 @@ class SyncManager(
         }
         val remoteBackup = result.backup
         if (remoteBackup == null) {
+            // A request too large for the server goes again as a full sync in parts, when the server has them
+            if (result.failureStatus == HTTP_PAYLOAD_TOO_LARGE && !forcePushV2 && syncService is SyncYomiSyncService) {
+                val parts = syncService.partsSuggested()
+                if (parts > 0) return syncInParts(syncService, parts, syncStart, syncOptions, backupOptions)
+            }
             logcat(LogPriority.DEBUG) { "Skip restore due to network issues" }
             // A null result can mean the server accepted the merge and only the answer was lost, so a force
             // push keeps its resume marker unless the server rejected it for good
@@ -273,10 +277,29 @@ class SyncManager(
             syncRepository.markForForcePush(forceVersion, forceModifiedAt, syncOptions.categories)
         }
 
-        if (result.ownBackup || (result.protocolV2 && !result.changed && result.deletions.isEmpty())) {
-            logcat(LogPriority.DEBUG) { "Skip restore, nothing new on the remote" }
+        return applyResult(result, backup, full, syncOptions) {
             commit(result, full, syncStart, forcePushV2)
             notifier.showSyncSuccess("Sync completed successfully")
+        }
+        // ANK <--
+    }
+
+    // ANK -->
+    /**
+     * Applies a server response over [backup], what this device uploaded: deletions, entries, categories and
+     * settings, in one restore. [onApplied] runs once everything is applied; nothing is committed otherwise.
+     */
+    private suspend fun applyResult(
+        result: SyncResult,
+        backup: Backup,
+        full: Boolean,
+        syncOptions: SyncSettings,
+        onApplied: () -> Unit,
+    ): SyncRunOutcome {
+        val remoteBackup = result.backup!!
+        if (result.ownBackup || (result.protocolV2 && !result.changed && result.deletions.isEmpty())) {
+            logcat(LogPriority.DEBUG) { "Skip restore, nothing new on the remote" }
+            onApplied()
             return SyncRunOutcome.SUCCESS
         }
 
@@ -325,8 +348,7 @@ class SyncManager(
 
         if (newSyncData.hasNothingToRestore()) {
             storePendingLinks(result.pendingSeasonLinks)
-            commit(result, full, syncStart, forcePushV2)
-            notifier.showSyncSuccess("Sync completed successfully")
+            onApplied()
             return SyncRunOutcome.SUCCESS
         }
 
@@ -350,11 +372,156 @@ class SyncManager(
 
         storePendingLinks(result.pendingSeasonLinks)
         resolvePendingLinks()
-        commit(result, full, syncStart, forcePushV2)
+        onApplied()
+        return SyncRunOutcome.SUCCESS
+    }
+
+    /**
+     * A full SyncYomi sync part by part (SyncYomi #368, TachiyomiSY #1706). Each part is built from its own
+     * entries, sent, decoded and restored before the next, so memory follows the part, not the library. The run
+     * is saved after every applied part: an interrupted sync resumes at the next part, and a part answered with
+     * 413 doubles the part count. The cursor, the delta start and the full-sync state are committed only once
+     * every part is applied.
+     */
+    private suspend fun syncInParts(
+        service: SyncYomiSyncService,
+        suggested: Int,
+        syncStart: Long,
+        syncOptions: SyncSettings,
+        backupOptions: BackupOptions,
+    ): SyncRunOutcome {
+        service.reportSyncEvent("SYNC_STARTED")
+        val outcome = try {
+            runParts(service, suggested, syncStart, syncOptions, backupOptions)
+        } catch (e: CancellationException) {
+            service.reportSyncEvent("SYNC_CANCELLED", e.message)
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e) { "Error syncing in parts" }
+            notifier.showSyncError(e.message)
+            service.reportSyncEvent("SYNC_ERROR", e.message)
+            val status = (e as? SyncYomiSyncService.SyncYomiException)?.statusCode
+            if (e is java.io.IOException || (status != null && status >= 500)) {
+                SyncRunOutcome.RETRY
+            } else {
+                SyncRunOutcome.PERMANENT_FAILURE
+            }
+        } catch (e: OutOfMemoryError) {
+            logcat(LogPriority.ERROR) { "Out of memory while syncing in parts" }
+            notifier.showSyncError(e.message)
+            service.reportSyncEvent("SYNC_ERROR", "OutOfMemoryError")
+            SyncRunOutcome.PERMANENT_FAILURE
+        }
+        if (outcome == SyncRunOutcome.SUCCESS) service.reportSyncEvent("SYNC_SUCCESS")
+        return outcome
+    }
+
+    private suspend fun runParts(
+        service: SyncYomiSyncService,
+        suggested: Int,
+        syncStart: Long,
+        syncOptions: SyncSettings,
+        backupOptions: BackupOptions,
+    ): SyncRunOutcome {
+        val settings = librarySettings(backupOptions, syncOptions, emptyList())
+        service.prepareV2()?.let { result ->
+            result.blockedReason?.let {
+                notifier.showSyncError(it)
+                return SyncRunOutcome.PERMANENT_FAILURE
+            }
+            if (result.legacyMigration) return migrateLegacyLibrary(result.backup!!, settings, syncOptions)
+        }
+
+        val refs = syncRepository.getAnimeSyncRefs()
+        val identity = syncPreferences.accountIdentity()
+        val baseline = syncPreferences.syncCursor().get()
+        var run = loadFullSyncRun()?.takeIf { it.canResume(identity, baseline, syncStart) }
+            ?.also { logcat(LogPriority.INFO) { "Resuming a full sync at part ${it.nextPart} of ${it.count}" } }
+            ?: FullSyncRun(
+                identity = identity,
+                cursor = baseline,
+                count = SyncYomiParts.count(suggested, refs.size, refs.sumOf { it.episodes }),
+                startedAt = syncStart,
+            )
+        saveFullSyncRun(run)
+
+        while (!run.isFinished) {
+            val ids = refs.filter { SyncYomiParts.partOf(it.source, it.url, run.count) == run.nextPart }.map { it.id }
+            val entries = backupCreator.backupMangas(syncRepository.getAnimesByIds(ids), backupOptions)
+            val upload = if (run.nextPart == 0) {
+                settings.copy(backupManga = entries, backupSources = backupCreator.backupSources(entries))
+            } else {
+                Backup(
+                    backupManga = entries,
+                    backupCategories = settings.backupCategories,
+                    backupSources = backupCreator.backupSources(entries),
+                )
+            }
+            val result = try {
+                service.mergePart(upload, run.cursor, run.nextPart, run.count)
+            } catch (e: SyncYomiSyncService.SyncYomiException) {
+                if (e.statusCode != HTTP_PAYLOAD_TOO_LARGE) throw e
+                run = run.splitFiner() ?: throw SyncYomiSyncService.SyncYomiException(
+                    context.stringResource(AMR.strings.sync_parts_too_large),
+                )
+                logcat(LogPriority.WARN) { "A part was too large for the server, retrying in ${run.count} parts" }
+                saveFullSyncRun(run)
+                continue
+            }
+            result.blockedReason?.let {
+                notifier.showSyncError(it)
+                return SyncRunOutcome.PERMANENT_FAILURE
+            }
+            val applied = applyResult(result, upload, full = true, syncOptions) {}
+            if (applied != SyncRunOutcome.SUCCESS) return applied
+            run = run.after(result.cursor!!, result.fullSyncRequested)
+            saveFullSyncRun(run)
+        }
+
+        syncPreferences.syncCursor().set(run.smallestCursor!!)
+        syncPreferences.fullSyncRequested().set(run.fullRequested)
+        syncPreferences.lastFullSync().set(System.currentTimeMillis())
+        syncPreferences.lastSyncTimestamp().set(Date().time)
+        // Changes made while the run went on are newer than its start and go with the next delta
+        syncPreferences.lastPushedAt().set(run.startedAt)
+        syncPreferences.fullSyncRun().delete()
         notifier.showSyncSuccess("Sync completed successfully")
         return SyncRunOutcome.SUCCESS
-        // ANK <--
     }
+
+    private fun loadFullSyncRun(): FullSyncRun? {
+        val stored = syncPreferences.fullSyncRun().get().ifEmpty { return null }
+        return try {
+            json.decodeFromString(FullSyncRun.serializer(), stored)
+        } catch (e: IllegalArgumentException) {
+            logcat(LogPriority.WARN) { "Dropping an unreadable full sync run: ${e.message}" }
+            null
+        }
+    }
+
+    private fun saveFullSyncRun(run: FullSyncRun) {
+        syncPreferences.fullSyncRun().set(json.encodeToString(FullSyncRun.serializer(), run))
+    }
+
+    /** Everything a sync uploads besides the entries; device-specific and credential settings never travel. */
+    private suspend fun librarySettings(
+        backupOptions: BackupOptions,
+        syncOptions: SyncSettings,
+        backupManga: List<BackupManga>,
+    ) = Backup(
+        backupManga = emptyList(),
+        backupCategories = backupCreator.backupCategories(backupOptions),
+        backupSources = backupCreator.backupSources(backupManga),
+        backupPreferences = filterSyncableAppPreferences(
+            backupCreator.backupAppPreferences(backupOptions),
+            syncOptions.syncPinnedSources,
+        ),
+        backupExtensionRepo = backupCreator.backupExtensionRepos(backupOptions),
+        backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
+        backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
+        backupFeeds = backupCreator.backupFeeds(backupOptions),
+    )
+    // ANK <--
 
     // ANK -->
     private fun backupOptions(syncOptions: SyncSettings) = BackupOptions(
