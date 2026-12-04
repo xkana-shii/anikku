@@ -8,16 +8,24 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.size.Size
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages.Companion.getLanguageIconID
-import eu.kanade.domain.source.model.icon
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.coil.InstalledSourceIcon
 import tachiyomi.domain.source.model.Source
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
@@ -77,24 +85,33 @@ fun SourceIconBadge(
     source: Source?,
 ) {
     if (source == null) return
-    val icon = source.icon
+    // ANK -->
+    // The badge only draws the painter once it loaded, so the size can't come from drawing it
+    val context = LocalContext.current
+    val painter = rememberAsyncImagePainter(
+        remember(source.id) {
+            ImageRequest.Builder(context).data(InstalledSourceIcon(source.id)).size(Size.ORIGINAL).build()
+        },
+    )
+    val painterState by painter.state.collectAsState()
 
     when {
-        source.isStub && icon == null -> {
+        source.isStub -> {
             Badge(
                 imageVector = Icons.Filled.Warning,
                 iconColor = MaterialTheme.colorScheme.error,
                 color = MaterialTheme.colorScheme.errorContainer,
             )
         }
-        icon != null -> {
+        !source.isLocal() && painterState is AsyncImagePainter.State.Success -> {
             Badge(
-                imageBitmap = icon,
+                painter = painter,
                 modifier = Modifier
                     .scale(1.3f)
                     .height(18.dp),
             )
         }
+        // ANK <--
         source.isLocal() -> {
             Badge(
                 imageVector = Icons.Outlined.Folder,

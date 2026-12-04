@@ -723,7 +723,6 @@ private fun ExtensionItemContentPreview() {
         sources = emptyList(),
         repoUrl = "",
         pkgFactory = null,
-        icon = null,
         hasUpdate = false,
         isObsolete = false,
         isShared = false,

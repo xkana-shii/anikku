@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.extension.model
 
-import android.graphics.drawable.Drawable
 import eu.kanade.tachiyomi.source.Source
 import mihon.domain.extension.model.ContentWarning
 import tachiyomi.domain.source.model.StubSource
@@ -42,7 +41,6 @@ sealed class Extension {
         // KMK <--
         val pkgFactory: String?,
         val sources: List<Source>,
-        val icon: Drawable?,
         val hasUpdate: Boolean = false,
         val isObsolete: Boolean = false,
         val isShared: Boolean,

@@ -26,9 +26,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import coil3.compose.AsyncImage
-import eu.kanade.domain.source.model.icon
 import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.coil.InstalledExtensionIcon
+import eu.kanade.tachiyomi.data.coil.InstalledSourceIcon
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import tachiyomi.core.common.util.lang.withIOContext
@@ -44,21 +45,14 @@ fun SourceIcon(
     source: Source,
     modifier: Modifier = Modifier,
 ) {
-    val icon = source.icon
-
     when {
-        source.isStub && icon == null -> {
+        // ANK -->
+        source.isStub -> {
+            // ANK <--
             Image(
                 imageVector = Icons.Filled.Warning,
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
-                modifier = modifier.then(defaultModifier),
-            )
-        }
-        icon != null -> {
-            Image(
-                bitmap = icon,
-                contentDescription = null,
                 modifier = modifier.then(defaultModifier),
             )
         }
@@ -70,11 +64,16 @@ fun SourceIcon(
             )
         }
         else -> {
-            Image(
-                painter = painterResource(R.mipmap.ic_default_source),
+            // ANK -->
+            val defaultIcon = painterResource(R.mipmap.ic_default_source)
+            AsyncImage(
+                model = InstalledSourceIcon(source.id),
                 contentDescription = null,
+                placeholder = defaultIcon,
+                error = defaultIcon,
                 modifier = modifier.then(defaultModifier),
             )
+            // ANK <--
         }
     }
 }
@@ -97,20 +96,16 @@ fun ExtensionIcon(
             )
         }
         is Extension.Installed -> {
-            val icon by extension.getIcon(density)
-            when (icon) {
-                is Result.Loading -> Box(modifier = modifier)
-                is Result.Success -> Image(
-                    bitmap = (icon as Result.Success<ImageBitmap>).value,
-                    contentDescription = null,
-                    modifier = modifier,
-                )
-                is Result.Error -> Image(
-                    bitmap = ImageBitmap.imageResource(id = R.mipmap.ic_default_source),
-                    contentDescription = null,
-                    modifier = modifier,
-                )
-            }
+            // ANK -->
+            val defaultIcon = painterResource(R.mipmap.ic_default_source)
+            AsyncImage(
+                model = InstalledExtensionIcon(extension.pkgName, extension.versionCode, density),
+                contentDescription = null,
+                placeholder = defaultIcon,
+                error = defaultIcon,
+                modifier = modifier,
+            )
+            // ANK <--
         }
         is Extension.NotLoaded -> Image(
             imageVector = Icons.Filled.Dangerous,
@@ -119,30 +114,4 @@ fun ExtensionIcon(
             modifier = modifier.then(defaultModifier),
         )
     }
-}
-
-@Composable
-private fun Extension.getIcon(density: Int = DisplayMetrics.DENSITY_DEFAULT): State<Result<ImageBitmap>> {
-    val context = LocalContext.current
-    return produceState<Result<ImageBitmap>>(initialValue = Result.Loading, this) {
-        withIOContext {
-            value = try {
-                val appInfo = ExtensionLoader.getExtensionPackageInfoFromPkgName(context, pkgName)!!.applicationInfo!!
-                val appResources = context.packageManager.getResourcesForApplication(appInfo)
-                Result.Success(
-                    appResources.getDrawableForDensity(appInfo.icon, density, null)!!
-                        .toBitmap()
-                        .asImageBitmap(),
-                )
-            } catch (e: Exception) {
-                Result.Error
-            }
-        }
-    }
-}
-
-sealed class Result<out T> {
-    data object Loading : Result<Nothing>()
-    data object Error : Result<Nothing>()
-    data class Success<out T>(val value: T) : Result<T>()
 }

@@ -428,7 +428,6 @@ internal object ExtensionLoader {
             isTorrent = isTorrent,
             sources = sources,
             pkgFactory = metaData.getString(METADATA_SOURCE_FACTORY),
-            icon = appInfo.loadIcon(pkgManager),
             isShared = extensionInfo.isShared,
             // KMK -->
             signatureHash = signatures.last(),
