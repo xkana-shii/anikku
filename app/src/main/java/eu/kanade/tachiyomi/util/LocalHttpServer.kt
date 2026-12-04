@@ -3,9 +3,12 @@ package eu.kanade.tachiyomi.util
 import android.annotation.SuppressLint
 import android.content.ContentResolver
 import androidx.core.net.toUri
+import eu.kanade.tachiyomi.network.NetworkHelper
 import fi.iki.elonen.NanoHTTPD
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.net.URLConnection
 
 class LocalHttpServer(
@@ -13,8 +16,15 @@ class LocalHttpServer(
     private val contentResolver: ContentResolver,
 ) : NanoHTTPD(port.toInt()) {
 
+    // ANK -->
+    private val proxyClient by lazy { Injekt.get<NetworkHelper>().client }
+    // ANK <--
+
     @SuppressLint("Recycle")
     override fun serve(session: IHTTPSession): Response {
+        // ANK -->
+        if (session.uri.startsWith(CastProxy.PATH)) return CastProxy.serve(session, proxyClient)
+        // ANK <--
         val params = session.parameters
         val uriParam = params["uri"]?.get(0) ?: return newFixedLengthResponse(
             Response.Status.BAD_REQUEST,

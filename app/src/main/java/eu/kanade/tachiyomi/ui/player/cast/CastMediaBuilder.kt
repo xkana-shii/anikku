@@ -7,15 +7,18 @@ import com.google.android.gms.cast.MediaMetadata
 import com.google.android.gms.cast.MediaTrack
 import com.google.android.gms.common.images.WebImage
 import eu.kanade.tachiyomi.animesource.model.Video
+import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.torrentServer.TorrentServerApi
 import eu.kanade.tachiyomi.torrentServer.TorrentServerUtils
 import eu.kanade.tachiyomi.ui.player.PlayerActivity
 import eu.kanade.tachiyomi.ui.player.PlayerViewModel
+import eu.kanade.tachiyomi.util.CastProxy
 import eu.kanade.tachiyomi.util.LocalHttpServerHolder
 import eu.kanade.tachiyomi.util.LocalHttpServerService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import okhttp3.Headers
 import tachiyomi.core.common.util.system.logcat
 import uy.kohesive.injekt.injectLazy
 import java.net.Inet4Address
@@ -32,6 +35,23 @@ class CastMediaBuilder(
 
     suspend fun buildMediaInfo(video: Video): MediaInfo = withContext(Dispatchers.IO) {
         var videoUrl = video.videoUrl
+        // ANK -->
+        // The Cast device can't send the source's headers or reach this device's localhost, so such
+        // streams go through the local server's proxy
+        val contentTypeUrl = videoUrl
+        val playable = if (video.usesHttpServer()) {
+            val sourceId = viewModel.currentSource.value?.id
+            val (started, serverPort) = sourceId?.let { HttpServerService.start(activity.applicationContext, it) }
+                ?: (false to 0)
+            if (started) video.copyHttpServer(serverPort) else video
+        } else {
+            video
+        }
+        val needsProxy = playable !== video || playable.headers?.size?.let { it > 0 } == true
+        if (needsProxy && playable.videoUrl.startsWith("http")) {
+            videoUrl = getProxyUrl(playable.videoUrl, playable.headers ?: Headers.headersOf())
+        }
+        // ANK <--
         logcat(LogPriority.DEBUG) { "Video URL: $videoUrl" }
 
         videoUrl = when {
@@ -45,8 +65,9 @@ class CastMediaBuilder(
         }
 
         val contentType = when {
-            videoUrl.contains(".m3u8") -> "application/x-mpegURL"
-            videoUrl.contains(".mpd") -> "application/dash+xml"
+            // ANK: the proxied URL has no extension, so look at the original
+            contentTypeUrl.contains(".m3u8") -> "application/x-mpegURL"
+            contentTypeUrl.contains(".mpd") -> "application/dash+xml"
             else -> "video/mp4"
         }
 
@@ -115,6 +136,14 @@ class CastMediaBuilder(
 
         return setMediaTracks(subtitleTracks + audioTracks)
     }
+
+    // ANK -->
+    private fun getProxyUrl(url: String, headers: Headers): String {
+        val context = activity.applicationContext
+        context.startService(Intent(context, LocalHttpServerService::class.java))
+        return "http://${getLocalIpAddress()}:$port${CastProxy.register(url, headers)}"
+    }
+    // ANK <--
 
     private fun getLocalServerUrl(contentUri: String): String {
         val context = activity.applicationContext
