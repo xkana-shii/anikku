@@ -16,7 +16,14 @@ class GetExtensionsByType(
 
     fun subscribe(): Flow<Extensions> {
         return combine(
-            preferences.enabledLanguages().changes(),
+            // ANK -->
+            // Also re-filter when the content settings change (komi-kun 5a3c266458)
+            combine(
+                preferences.enabledLanguages().changes(),
+                preferences.showNsfwSource().changes(),
+                preferences.enabledContentWarnings().changes(),
+            ) { languages, _, _ -> languages },
+            // ANK <--
             extensionManager.installedExtensionsFlow,
             extensionManager.notLoadedExtensionsFlow,
             extensionManager.availableExtensionsFlow,

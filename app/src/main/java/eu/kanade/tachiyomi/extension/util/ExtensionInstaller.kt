@@ -61,8 +61,16 @@ internal class ExtensionInstaller(private val context: Context) {
      *
      * @param url The url of the apk.
      * @param extension The extension to install.
+     * @param isUpdateForPrivatelyInstalled Whether it updates a privately installed extension, which
+     * stays private whatever installer is chosen (Mihon e454cf8e9d).
      */
-    fun downloadAndInstall(url: String, extension: Extension): Flow<InstallStep> {
+    fun downloadAndInstall(
+        url: String,
+        extension: Extension,
+        // ANK -->
+        isUpdateForPrivatelyInstalled: Boolean = false,
+        // ANK <--
+    ): Flow<InstallStep> {
         val pkgName = extension.pkgName +
             // KMK -->
             ":${extension.signatureHash}"
@@ -81,7 +89,7 @@ internal class ExtensionInstaller(private val context: Context) {
                 step.value = InstallStep.Downloading
                 downloadApk(url, tempFile)
                 step.value = InstallStep.Installing
-                installApk(downloadId, tempFile)
+                installApk(downloadId, tempFile, /* ANK --> */ isUpdateForPrivatelyInstalled /* ANK <-- */)
             } catch (e: CancellationException) {
                 tempFile.delete()
                 step.value = InstallStep.Idle
@@ -132,8 +140,21 @@ internal class ExtensionInstaller(private val context: Context) {
      *
      * @param tempFile The downloaded apk, removed once the installer no longer needs it.
      */
-    private fun installApk(downloadId: Long, tempFile: File) {
-        when (val installer = extensionInstaller.get()) {
+    private fun installApk(
+        downloadId: Long,
+        tempFile: File,
+        // ANK -->
+        isUpdateForPrivatelyInstalled: Boolean = false,
+        // ANK <--
+    ) {
+        // ANK -->
+        val installer = if (isUpdateForPrivatelyInstalled) {
+            BasePreferences.ExtensionInstaller.PRIVATE
+        } else {
+            extensionInstaller.get()
+        }
+        // ANK <--
+        when (installer) {
             BasePreferences.ExtensionInstaller.LEGACY -> {
                 val intent = Intent(context, ExtensionInstallActivity::class.java)
                     .setDataAndType(tempFile.getUriCompat(context), APK_MIME)

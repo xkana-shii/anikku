@@ -365,7 +365,14 @@ class ExtensionManager(
             extension.updateKey,
             // ANK <--
         ] ?: return emptyFlow()
-        return installExtension(availableExt)
+        // ANK -->
+        val isUpdateForPrivatelyInstalled = when (extension) {
+            is Extension.Installed -> !extension.isShared
+            is Extension.NotLoaded -> !extension.isShared
+            is Extension.Available -> false
+        }
+        return installer.downloadAndInstall(api.getApkUrl(availableExt), availableExt, isUpdateForPrivatelyInstalled)
+        // ANK <--
     }
 
     fun cancelInstallUpdateExtension(extension: Extension) {
