@@ -33,6 +33,7 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.extension.interactor.TrustExtension
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
+import eu.kanade.presentation.more.settings.screen.advanced.OrphanedDownloadsScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
@@ -518,6 +519,9 @@ object SettingsAdvancedScreen : SearchableSettings {
 
     @Composable
     private fun getDownloaderGroup(): Preference.PreferenceGroup {
+        // ANK -->
+        val navigator = LocalNavigator.currentOrThrow
+        // ANK <--
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
         var dialogOpen by remember { mutableStateOf(false) }
@@ -589,6 +593,13 @@ object SettingsAdvancedScreen : SearchableSettings {
                     subtitle = stringResource(AMR.strings.delete_unused_episodes),
                     onClick = { dialogOpen = true },
                 ),
+                // ANK -->
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(AMR.strings.orphaned_downloads),
+                    subtitle = stringResource(AMR.strings.orphaned_downloads_summary),
+                    onClick = { navigator.push(OrphanedDownloadsScreen()) },
+                ),
+                // ANK <--
             ),
         )
     }

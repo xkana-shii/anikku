@@ -185,6 +185,13 @@ object SettingsDownloadScreen : SearchableSettings {
                     preference = downloadPreferences.removeBookmarkedChapters(),
                     title = stringResource(AMR.strings.pref_remove_bookmarked_episodes),
                 ),
+                // ANK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = downloadPreferences.removeOrphanedDownloads(),
+                    title = stringResource(AMR.strings.pref_remove_orphaned_downloads),
+                    subtitle = stringResource(AMR.strings.pref_remove_orphaned_downloads_summary),
+                ),
+                // ANK <--
                 // AY -->
                 Preference.PreferenceItem.SwitchPreference(
                     preference = downloadPreferences.downloadFillermarkedEpisodes(),

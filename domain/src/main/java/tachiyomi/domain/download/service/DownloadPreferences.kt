@@ -45,6 +45,11 @@ class DownloadPreferences(
 
     fun removeBookmarkedChapters() = preferenceStore.getBoolean("pref_remove_bookmarked", false)
 
+    // ANK -->
+    /** Delete the files of episodes a source stopped listing (Komi-kun #91). */
+    fun removeOrphanedDownloads() = preferenceStore.getBoolean("pref_remove_orphaned_downloads", true)
+    // ANK <--
+
     // AY -->
     fun downloadFillermarkedEpisodes() = preferenceStore.getBoolean("pref_allow_download_fillermarked", false)
     // <-- AY

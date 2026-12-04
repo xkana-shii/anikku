@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.onStart
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.anime.model.Anime
 import tachiyomi.domain.category.interactor.GetCategories
@@ -356,6 +357,40 @@ class DownloadManager(
             }
         }
     }
+
+    // ANK -->
+    /**
+     * Deletes the files of [removedChapters] that no episode of [remainingChapters] reaches any more
+     * (Komi-kun #91). The removed rows are gone, so their categories are not consulted.
+     */
+    suspend fun deleteOrphanedChapters(
+        removedChapters: List<Chapter>,
+        remainingChapters: List<Chapter>,
+        manga: Manga,
+        source: Source,
+    ) {
+        withIOContext {
+            // The local source's folder is the user's own storage
+            if (source.isLocal()) return@withIOContext
+
+            val reachable = OrphanedDownloads.reachableFileNames(remainingChapters, provider::getValidChapterDirNames)
+            val (mangaDir, dirs) = provider.findChapterDirs(removedChapters, manga, source)
+            val orphanedDirs = OrphanedDownloads.orphaned(dirs, { it.name }, reachable)
+            if (orphanedDirs.isEmpty()) return@withIOContext
+
+            removeFromDownloadQueue(removedChapters)
+            orphanedDirs.forEach { it.delete() }
+
+            // Only folders this emptied; deleteManga would take the whole entry
+            if (mangaDir?.listFiles()?.isEmpty() == true) {
+                mangaDir.delete()
+                provider.findSourceDir(source)?.takeIf { it.listFiles()?.isEmpty() == true }?.delete()
+            }
+            // Another survivor may share a removed episode's index entry, so the index is rebuilt
+            cache.invalidateCache()
+        }
+    }
+    // ANK <--
 
     private fun removeFromDownloadQueue(chapters: List<Chapter>) {
         val wasRunning = downloader.isRunning

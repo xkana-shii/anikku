@@ -8,6 +8,7 @@ import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
+import eu.kanade.tachiyomi.data.download.OrphanedDownloadCleaner
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -40,6 +41,7 @@ class SyncChaptersWithSource(
     private val libraryPreferences: LibraryPreferences,
     // ANK -->
     private val syncDeletionTracker: SyncDeletionTracker,
+    private val orphanedDownloadCleaner: OrphanedDownloadCleaner,
     // ANK <--
 ) {
 
@@ -236,6 +238,11 @@ class SyncChaptersWithSource(
             queueRemovalsForSync = syncDeletionTracker.isTracking(),
             // ANK <--
         )
+        // ANK <--
+        // ANK --> The rows are gone, so their files go unless a survivor still uses them (Komi-kun #91)
+        if (removedChapters.isNotEmpty()) {
+            orphanedDownloadCleaner.cleanupAfterChapterRemoval(removedChapters, manga)
+        }
         // ANK <--
         updateManga.awaitUpdateFetchInterval(manga, now, fetchWindow)
 

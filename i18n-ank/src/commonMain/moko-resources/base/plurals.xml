@@ -4,4 +4,8 @@
         <item quantity="one">%1$d download kept to resume</item>
         <item quantity="other">%1$d downloads kept to resume</item>
     </plurals>
+    <plurals name="orphaned_downloads_deleted">
+        <item quantity="one">Deleted %d item</item>
+        <item quantity="other">Deleted %d items</item>
+    </plurals>
 </resources>
