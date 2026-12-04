@@ -102,3 +102,29 @@ Before 5.2, compare TachiyomiSY #1648 (the original v2 client) with Komi-kun's v
 each has. Trigger changes deferred from Phase 4 (no stamps or versions for `is_syncing` writes, flags and
 notes in the version, episode reads bumping only the episode version, restore writing the backup's favorite
 time) land in 5.3 together with the merge code that depends on them.
+
+## SyncYomi 1.8.1 follow-up (2026-12-04)
+
+- Full sync in parts (SyncYomi #368): `SyncYomiParts` buckets entries by `crc32("<source>|<url>") % count`, the
+  server's test vectors pinned in `SyncYomiPartsTest`. The count is the capabilities' `fullSync.parts`, raised so a
+  part holds at most 400 entries. Every part carries the categories, part 0 the settings; every part sends the
+  cursor held before the run and the smallest returned cursor is kept. A server that does not echo `X-Sync-Part`
+  answered with the whole library and the run stops there. Servers without the feature get one request as before.
+- Each merge request (a part or a whole delta) is retried up to three times on I/O errors and 5xx; 4xx is not retried.
+- Komi-kun #118: merge, snapshot and deletions use the server's ten-minute budget; the capabilities probe and
+  status events keep 30 s.
+- Not done: restoring each part as it arrives. Answers are combined and restored once, as before, because season
+  links can point across parts; the upload is still encoded once per run.
+- TachiyomiSY #1708 taken: the safety-net full sync runs weekly instead of daily. #1709 was already equivalent
+  (nothing is committed after a failed restore and a full sync is requested). #1707 (one retrying client) is
+  covered for merges by the per-request retry; deletions stay queued on failure, so they need no retry.
+- Google Drive and WebDAV (Komi-kun #43): the merge keeps the remote copy of every section this device does
+  not sync (entries, categories, app and source settings, repositories, saved searches and feeds), and Drive
+  always merges instead of overwriting when this device wrote last. Neither backend has a tombstone list;
+  Komi-kun has none either, so deletions there stay last-writer-wins as before.
+- Komi-kun #43's restore-side items (un-favouriting only on a newer favourite time, per-field track merge,
+  episode version checks) still need comparing with `MangaRestorer` and are not yet verified.
+- Run against a SyncYomi server with the parts feature (2026-12-04, a dedicated empty test account): 9 of 11
+  `SyncYomiServerIntegrationTest` cases pass, the parts case included (30 entries uploaded in 4 parts, each
+  returned once in its own part, the header echoed). The foreign-library and v1-move cases need the
+  `manga-app` and `legacy` keys and were not run.

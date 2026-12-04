@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.util.lang
 
+import java.io.File
 import java.security.MessageDigest
 
 object Hash {
@@ -20,6 +21,27 @@ object Hash {
     fun sha256(string: String): String {
         return sha256(string.toByteArray())
     }
+
+    // ANK -->
+    fun sha256(file: File): String {
+        val digest = SHA256
+        file.inputStream().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return encodeHex(digest.digest())
+    }
+
+    /** The hex of GitHub's `sha256:<hex>` form or a bare SHA-256 hex string; null when it is neither. */
+    fun extractSha256(digest: String?): String? {
+        val normalized = digest?.trim()?.lowercase()?.removePrefix("sha256:")?.trim() ?: return null
+        return normalized.takeIf { it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
+    }
+    // ANK <--
 
     fun md5(bytes: ByteArray): String {
         return encodeHex(MD5.digest(bytes))

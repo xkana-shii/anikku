@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupMergedMangaReference
 import eu.kanade.tachiyomi.data.backup.models.BackupTracking
 import eu.kanade.tachiyomi.data.sync.service.DeletionItem
 import eu.kanade.tachiyomi.data.sync.service.DeletionRequest
+import eu.kanade.tachiyomi.data.sync.service.parseSuggestedParts
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotContain
@@ -23,6 +24,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
@@ -70,6 +72,30 @@ class SyncYomiServerIntegrationTest {
                 cursor = response.header("X-Sync-Cursor")!!.toLong()
                 val changed = response.header("X-Sync-Changed")?.toBoolean() ?: true
                 return protoBuf.decodeFromByteArray(SyncYomiBackup.serializer(), response.body.bytes()) to changed
+            }
+        }
+
+        /** One part of a full sync (SyncYomi #368); returns the answer, its cursor and the echoed part. */
+        fun mergePart(upload: SyncYomiBackup, baseline: Long, part: String): Triple<SyncYomiBackup, Long, String?> {
+            val request = Request.Builder().url("$host/api/sync/v2/merge")
+                .headers(
+                    headers().add("X-Sync-Cursor", baseline.toString()).add("X-Sync-Full", "true")
+                        .add("X-Sync-Part", part).add("Content-Encoding", "gzip").build(),
+                )
+                .post(SyncYomiRequestBody(upload, protoBuf))
+                .build()
+            client.newCall(request).execute().use { response ->
+                response.code shouldBe 200
+                val remote = protoBuf.decodeFromByteArray(SyncYomiBackup.serializer(), response.body.bytes())
+                return Triple(remote, response.header("X-Sync-Cursor")!!.toLong(), response.header("X-Sync-Part"))
+            }
+        }
+
+        fun capabilities(): String {
+            val request = Request.Builder().url("$host/api/sync/v2/capabilities").headers(headers().build()).get().build()
+            client.newCall(request).execute().use { response ->
+                response.code shouldBe 200
+                return response.body.string()
             }
         }
 
@@ -340,6 +366,39 @@ class SyncYomiServerIntegrationTest {
         val snapshot = a.snapshot()!!
         SyncYomiTransport.classify(snapshot) shouldBe RemoteLibraryKind.ANIKKU
         snapshot.backupManga.single { it.url == "/$run/show" }.notes shouldBe ""
+    }
+
+    @Test
+    @Order(11)
+    fun `a full sync in parts uploads and returns every entry once`() {
+        val a = Device(key("anikku-a"))
+        assumeTrue(parseSuggestedParts(json, a.capabilities()) > 0, "the server does not answer in parts")
+        val count = 4
+        val entries = (1..30).map {
+            BackupManga(source = 7, url = "/$run/parts/$it", title = "Part $it", version = 1, lastModifiedAt = now - 100)
+        }
+        val upload = SyncYomiTransport.encode(
+            Backup(backupManga = entries, backupCategories = library().backupCategories),
+            emptyMap(),
+            customInfoIncluded = true,
+        )
+        val cursors = (0 until count).map { index ->
+            val (_, cursor, echo) = a.mergePart(SyncYomiParts.split(upload, index, count), 0, "$index/$count")
+            echo shouldBe "$index/$count"
+            cursor
+        }
+        cursors.min() shouldBe cursors.first()
+
+        // A second device with nothing receives the run's entries, each in its own part
+        val b = Device(key("anikku-a"))
+        val received = (0 until count).flatMap { index ->
+            val (answer, _, echo) = b.mergePart(SyncYomiBackup(backupCategories = upload.backupCategories), 0, "$index/$count")
+            echo shouldBe "$index/$count"
+            answer.backupManga.filter { it.url.startsWith("/$run/parts/") }.onEach {
+                SyncYomiParts.partOf(SyncYomiParts.key(it.source, it.url), count) shouldBe index
+            }
+        }
+        received.map { it.url } shouldContainExactlyInAnyOrder entries.map { it.url }
     }
 }
 // ANK <--

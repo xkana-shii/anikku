@@ -60,3 +60,8 @@ f8fff318ba	Not applicable		Part of Mihon's update and schema redesign; Anikku ke
 27ba6ca197	Adapted	ff626b9114	PR #241 merge; the compose dialog and backup toggle removal are not taken: Anikku keeps its dialog and the custom info backup option	CustomInfoRepositoryTest
 992d7972f7	Adapted	ff626b9114	Same move; the file is kept as edits.json.migrated instead of deleted, and only after every entry reads back unchanged	CustomInfoJsonImportTest
 f0293ff4e4	Adapted	6896b0188c	Only the edits.json import part: it runs at startup because preview builds keep the version code. The other fixes in this commit are reviewed with their phases	Emulator same-version update
+001fe18189	Adapted	a1494f7259	hwdec prefers mediacodec then mediacodec-copy instead of auto	Compile only
+595f75e87a	Not applicable		Anikku queues the download synchronously from the dialog, nothing is cancelled with the screen	
+0717810bed	Equivalent		getChapterCount already reads chapter-list/count	
+eebc3efb5f	Equivalent		dontSkip clears the Netflix timeout in both branches	
+21e435f2f0	Adapted	a1494f7259	Animiru #281 (unmerged PR head); combined with #177	Compile only

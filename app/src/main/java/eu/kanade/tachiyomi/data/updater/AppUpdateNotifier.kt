@@ -51,6 +51,7 @@ internal class AppUpdateNotifier(private val context: Context) {
             context,
             release.downloadLink,
             release.version,
+            release.digest, // ANK
         )
 
         val releaseIntent = Intent(Intent.ACTION_VIEW, release.releaseLink.toUri()).run {
@@ -171,6 +172,9 @@ internal class AppUpdateNotifier(private val context: Context) {
         // KMK -->
         error: String? = null,
         // KMK <--
+        // ANK -->
+        digest: String? = null,
+        // ANK <--
     ) {
         with(notificationBuilder) {
             setContentText(
@@ -187,7 +191,7 @@ internal class AppUpdateNotifier(private val context: Context) {
             addAction(
                 R.drawable.ic_refresh_24dp,
                 context.stringResource(MR.strings.action_retry),
-                NotificationReceiver.downloadAppUpdatePendingBroadcast(context, url),
+                NotificationReceiver.downloadAppUpdatePendingBroadcast(context, url, digest = digest),
             )
             addAction(
                 R.drawable.ic_close_24dp,

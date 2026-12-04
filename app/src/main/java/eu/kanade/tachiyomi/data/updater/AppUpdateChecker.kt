@@ -63,6 +63,7 @@ class AppUpdateChecker(
                             context = context,
                             url = result.release.downloadLink,
                             title = result.release.version,
+                            digest = result.release.digest, // ANK
                             scheduled = true,
                         )
                     }

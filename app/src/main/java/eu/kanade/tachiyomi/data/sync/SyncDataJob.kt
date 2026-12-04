@@ -63,12 +63,18 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
 
         return try {
             // ANK -->
-            SyncManager(context).syncData(
+            val outcome = SyncManager(context).syncData(
                 forceFull = inputData.getBoolean(KEY_FORCE_FULL, false),
                 forcePush = inputData.getBoolean(KEY_FORCE_PUSH, false),
             )
+            // An incomplete transfer is retried with backoff; only a scheduled run, since a manual one
+            // reports its error and the user decides (KNS)
+            if (outcome == SyncRunOutcome.RETRY && tags.contains(TAG_AUTO) && runAttemptCount < MAX_RETRIES) {
+                Result.retry()
+            } else {
+                Result.success()
+            }
             // ANK <--
-            Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             notifier.showSyncError(e.message)
@@ -94,6 +100,9 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
 
     companion object {
         private const val TAG_JOB = "SyncDataJob"
+
+        // ANK: a scheduled run retries a failed transfer a few times before waiting for its next period
+        private const val MAX_RETRIES = 3
         private const val TAG_AUTO = "$TAG_JOB:auto"
         const val TAG_MANUAL = "$TAG_JOB:manual"
 

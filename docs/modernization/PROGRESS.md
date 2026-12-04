@@ -172,3 +172,23 @@ Animiru references for batch 2, from its Mihon merges: `bdfe9265f` (case-specifi
 
 - JUnit 5 silently skips test methods that return a value. Use `runBlocking<Unit>` for expression-bodied tests.
 - Avoid MockK in highly concurrent tests: its reflection lock stalled a 64-coroutine test.
+
+## Batches of 2026-12-04 (branch `feat/modernization-sync-parts`)
+
+| Commit | Scope | Upstream |
+|---|---|---|
+| `72bbed433a` | SyncYomi full sync in parts, per-request retries, ten-minute request budget | SyncYomi #368, Komi-kun #118 |
+| `ca04a09205` | Drive/WebDAV keep sections this device does not sync; weekly safety-net full sync | Komi-kun #43 (merge part), TachiyomiSY #1708 |
+| `a1494f7259` | HW+ decoding preferred, gpu-next uses HW only | Animiru #177, #281 (unmerged) |
+| `4a47672338` | Scheduled sync retries an incomplete run | own Komikku fork `d6234803b4` |
+| `f78d7c3434` | Update APK verified against the release SHA-256 on every route | own Komikku fork `27cddb2ba0`, `883f633694` |
+| `a03ae7b3ec`, `8dab6396f6`, `bd496123a5` | Tracker changes kept, wheel picker guard, extension language error, default user agent from WebView, WebView user agent and cookies | Mihon `77bc46ca2`, `0cbc0f171`, `140ffd396`, `da5817e23`, `32c9e5bd5`, `e79a47ef5` |
+
+Checked and already equivalent: TachiyomiSY #1709, Animiru `0717810bed`, `eebc3efb5f`; not applicable: Animiru #257.
+Validation: `spotlessCheck`, `testReleaseUnitTest` (219 tests, 11 skipped server tests), `assemblePreview`; the
+armeabi-v7a preview installed over the previous build on the TV emulator, kept the 764-entry library and ran
+without crashes.
+
+Remaining, not started: Navigation 3 (Mihon, Komi-kun #116 and the fork's adaptations), Mihon WebView client
+hints (`f61a205ed`), Animiru's player rewrite (#132, #206 and their follow-ups), Komi-kun #43's restore-side
+rules, the rest of the 3,400 changes the audit lists as pending review, and the two server cases that need extra test accounts.

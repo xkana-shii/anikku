@@ -50,8 +50,10 @@ class TrackChapter(
                             val updatedTrack = service.refresh(track.toDbTrack())
                                 .toDomainTrack(idRequired = true)!!
                                 .copy(lastChapterRead = chapterNumber)
-                            service.update(updatedTrack.toDbTrack(), true)
-                            insertTrack.await(updatedTrack)
+                            // Trackers apply changes such as the status to this track (Mihon 77bc46ca2)
+                            val dbTrack = updatedTrack.toDbTrack()
+                            service.update(dbTrack, true)
+                            insertTrack.await(dbTrack.toDomainTrack(idRequired = true)!!)
                             delayedTrackingStore.remove(track.id)
                         } else {
                             delayedTrackingStore.add(track.id, chapterNumber)

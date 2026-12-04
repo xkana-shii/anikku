@@ -557,6 +557,7 @@ class MainActivity : BaseActivity() {
                             changelogInfo = result.release.info,
                             releaseLink = result.release.releaseLink,
                             downloadLink = result.release.downloadLink,
+                            digest = result.release.digest, // ANK
                         )
                         navigator.push(updateScreen)
                     }

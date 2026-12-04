@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.di.appGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.ProgressListener
+import eu.kanade.tachiyomi.util.lang.Hash
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.connectivityManager
 import eu.kanade.tachiyomi.util.system.isConnectedToEthernet
@@ -47,6 +48,7 @@ import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.release.service.AppUpdatePolicy
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.ank.AMR
 import uy.kohesive.injekt.api.get
 import java.io.File
 import java.lang.ref.WeakReference
@@ -103,6 +105,7 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
 
         val url = inputData.getString(EXTRA_DOWNLOAD_URL)
         val title = inputData.getString(EXTRA_DOWNLOAD_TITLE) ?: context.stringResource(MR.strings.app_name)
+        val digest = inputData.getString(EXTRA_DIGEST) // ANK
 
         if (url.isNullOrEmpty()) {
             return Result.failure()
@@ -114,7 +117,7 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
         // KMK <--
 
         withIOContext {
-            downloadApk(title, url)
+            downloadApk(title, url, digest)
         }
 
         // KMK -->
@@ -141,7 +144,7 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
      *
      * @param url url location of file
      */
-    private suspend fun downloadApk(title: String, url: String) = coroutineScope {
+    private suspend fun downloadApk(title: String, url: String, digest: String?) = coroutineScope {
         // Show notification download starting.
         with(notifier) {
             onDownloadStarted(title)
@@ -181,6 +184,16 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
             }
             // KMK <--
 
+            // ANK -->
+            // KNS: a release publishing a SHA-256 is installed only when the APK matches it. A resumed or
+            // cached download that does not match is deleted, so the next attempt starts clean.
+            val expected = Hash.extractSha256(digest)
+            if (expected != null && Hash.sha256(apkFile) != expected) {
+                apkFile.delete()
+                throw IllegalStateException(context.stringResource(AMR.strings.update_check_integrity_failed))
+            }
+            // ANK <--
+
             notifier.cancel()
             // KMK -->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -202,6 +215,7 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
                     // KMK -->
                     e.message,
                     // KMK <--
+                    digest = digest, // ANK
                 )
             }
         }
@@ -274,6 +288,7 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
 
         const val EXTRA_DOWNLOAD_URL = "DOWNLOAD_URL"
         const val EXTRA_DOWNLOAD_TITLE = "DOWNLOAD_TITLE"
+        const val EXTRA_DIGEST = "DOWNLOAD_DIGEST" // ANK
 
         // KMK -->
         private var instance: WeakReference<AppUpdateDownloadJob>? = null
@@ -286,8 +301,12 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
             // KMK -->
             scheduled: Boolean = false,
             // KMK <--
+            // ANK -->
+            digest: String? = null,
+            // ANK <--
         ) {
             val data = Data.Builder()
+            data.putString(EXTRA_DIGEST, digest) // ANK
             data.putString(EXTRA_DOWNLOAD_URL, url)
             data.putString(EXTRA_DOWNLOAD_TITLE, title)
             val request = OneTimeWorkRequestBuilder<AppUpdateDownloadJob>()
