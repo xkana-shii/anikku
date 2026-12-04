@@ -38,7 +38,7 @@ the title matched, which is not evidence of integration.
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
 | 3 | architecture | 0 | 19 | 1 | 10 | 0 | 95 | 0 | 125 |
 | 4 | database | 8 | 11 | 0 | 3 | 6 | 129 | 0 | 157 |
-| 5 | sync | 0 | 4 | 0 | 0 | 0 | 89 | 0 | 93 |
+| 5 | sync | 53 | 13 | 4 | 0 | 23 | 0 | 0 | 93 |
 | 6 | extensions | 6 | 31 | 0 | 12 | 0 | 128 | 0 | 177 |
 | 7 | browse | 9 | 75 | 0 | 10 | 0 | 286 | 0 | 380 |
 | 7 | details | 2 | 48 | 0 | 15 | 1 | 220 | 0 | 286 |
@@ -52,4 +52,4 @@ the title matched, which is not evidence of integration.
 | 14 | build | 2 | 94 | 0 | 37 | 0 | 586 | 0 | 719 |
 | 14 | other | 3 | 81 | 0 | 36 | 0 | 779 | 2 | 901 |
 | 14 | settings-ui | 1 | 87 | 0 | 7 | 0 | 321 | 0 | 416 |
-| | **Total** | 47 | 667 | 3 | 164 | 9 | 3546 | 2 | 4438 |
+| | **Total** | 100 | 676 | 7 | 164 | 32 | 3457 | 2 | 4438 |

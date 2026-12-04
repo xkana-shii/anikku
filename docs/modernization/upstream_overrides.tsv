@@ -65,3 +65,92 @@ f0293ff4e4	Adapted	6896b0188c	Only the edits.json import part: it runs at startu
 0717810bed	Equivalent		getChapterCount already reads chapter-list/count	
 eebc3efb5f	Equivalent		dontSkip clears the Netflix timeout in both branches	
 21e435f2f0	Adapted	a1494f7259	Animiru #281 (unmerged PR head); combined with #177	Compile only
+334e9fb680	Already present		Sync stack inherited from the SY base	
+54cb379a50	Not applicable		Detekt baseline of another repository	
+a425cae73b	Already present		Library update trigger inherited from the SY base	
+d70258b956	Already present		Inherited from the SY base	
+ed20d25452	Already present		ETag sync inherited from the SY base; etag key is app state	
+302fdfe979	Not applicable		Build warnings of another repository	
+7899474a36	Not applicable		Build fix of another repository	
+c2eece0fff	Already present		Google Drive sync inherited from the SY base	
+159d5e31d7	Already present		Inherited Drive error handling	
+45e9d19a75	Already present		Inherited Drive error handling	
+050c661c9e	Already present		showSyncingProgressBanner and SyncStatus	
+be9dbc50ea	Equivalent		savedSearchesFeeds and extensionRepoSettings options	
+2776e41127	Equivalent	76c94c7945	reportSyncEvent in SyncYomiSyncService	
+e96895345e	Adapted	ee9a0e2205	Timestamp tombstones, only within the same service	FileSyncTombstoneTest
+9ccf5ca291	Not applicable		Reverted upstream by 99470e8133	
+99470e8133	Not applicable		Revert of 9ccf5ca291	
+e6372b3751	Adapted	a72a7aa36e	Keys are source and URL; og fields and version-only episode updates	
+1763d947df	Not applicable		Anikku keeps its own sync preference keys; renaming them would reset existing installs	
+3ceba45878	Adapted	76c94c7945	Protocol v2 for anime on the stock server	SyncYomiServerIntegrationTest
+e0791ad54f	Not applicable		Debug broadcast for upstream test tooling; Anikku tests against a server instead	
+4d4ce2590e	Adapted	ee9a0e2205	See e96895345e	FileSyncTombstoneTest
+878cde83b1	Adapted	2734ba1d3e	Sync stack on the Metro graph	
+027943a751	Not applicable		Marker housekeeping of another fork	
+148496e754	Already present		sync_etag stored as app state	
+1b15731b12	Adapted	36ed68a0c9	Streamed backup bodies	
+8792691131	Adapted	76c94c7945	uid/version category merge	
+f92d17c6a2	Adapted	ee9a0e2205	Tombstones gated on the active service	FileSyncTombstoneTest
+f36ae96881	Not applicable		Marker housekeeping of another fork	
+54bcc094cb	Adapted	76c94c7945	Force push keeps disabled sections from a server snapshot	
+7cb5828d2d	Adapted	76c94c7945	forcePushPending resume marker	
+872a28b29c	Adapted	76c94c7945	isPermanentForcePushFailure	SyncPlansTest
+978fba4679	Adapted	76c94c7945	Resume state kept until success	
+a52730100f	Adapted	76c94c7945	Force push action	
+b0718fef5f	Adapted	76c94c7945	Force full sync action	
+c58381c964	Adapted	76c94c7945	Cursor committed only after apply	
+c896a70120	Not applicable		WebGPU reader shader preferences; Anikku has no manga reader	
+0bd21c20a5	Adapted	76c94c7945	filterSyncableAppPreferences pins gate	SyncPlansTest
+c0e40eca06	Adapted	76c94c7945	Custom info merge	
+e60a9bc5da	Adapted	76c94c7945	Pins replaced on v2 only	
+6d4502d2b7	Adapted	76c94c7945	Episode tombstones	
+78e6a65248	Adapted	76c94c7945	Library removals and unseen episodes	
+5df75031d4	Not applicable		Unused imports of another fork	
+0d3e547823	Not applicable		History category filter does not exist in Anikku	
+ca0409d624	Not applicable		History category filter does not exist in Anikku	
+e74d727e4e	Not applicable		History category filter does not exist in Anikku	
+1c6f95fad1	Not applicable		History category filter does not exist in Anikku	
+2cf015f9d2	Not applicable		History category filter does not exist in Anikku	
+3b18b5ad26	Adapted	76c94c7945	Unified anime tombstones	SyncPlansTest
+9bba705a37	Adapted	76c94c7945	Deleted category ids pruned	
+9ec77fbfb7	Not applicable		Docs of a feature Anikku lacks	
+ad0c5545c7	Not applicable		Discord incognito category set; Anikku's Discord RPC has no per-category incognito set	
+bd1f460133	Not applicable		History category filter does not exist in Anikku	
+d946ecfaaa	Not applicable		History category filter is a separate feature, not a sync change	
+f3c91f2b7a	Not applicable		See ad0c5545c7	
+1da320fe4d	Adapted	76c94c7945	History pruned from a full snapshot	
+2849b06efe	Adapted	76c94c7945	Tombstone sections gated, downloads cleaned up	
+4e274db8b1	Adapted	76c94c7945	History removals as tombstones	
+545da01a4e	Not applicable		Marker housekeeping of another fork	
+63bc10b1bb	Adapted	76c94c7945	Explicit tombstone list (protobuf 11000)	
+a088f038b1	Adapted	76c94c7945	Tombstones kept until applied	
+b5fac16e0a	Adapted	76c94c7945	Categories pruned from a full snapshot	
+b9fc25ba6e	Adapted	76c94c7945	Saved-search tombstones	
+bdaeaa63cc	Adapted	76c94c7945	History prune projection	
+df68f41e44	Adapted	76c94c7945	Prune gated on the upload	
+f7487689a9	Adapted	76c94c7945	History removals sent as tombstones	
+67050fbcb6	Adapted	76c94c7945	Only deliverable tombstones queued (tracksDeletions)	
+797ca47a01	Adapted	76c94c7945	Unapplied deletions page stops paging	
+8447939981	Adapted	76c94c7945	sync_pending_deletions table	SyncSchemaTest
+abbd120f01	Adapted	76c94c7945	removed_at recorded	
+aef6abd5e4	Adapted	76c94c7945	Stranded tombstones swept on a verdict	
+af9b5cf6fd	Adapted	76c94c7945	Tombstones sent from the database queue	
+cf7a6f9f62	Adapted	76c94c7945	Removed history not read as live	
+dfe96916b4	Adapted	76c94c7945	Page cleared only when covered	
+fc97cdd4e9	Adapted	76c94c7945	Milliseconds removal time	
+003afd96af	Adapted	76c94c7945	Whole-second comparison	SyncPlansTest
+11e42e3d12	Adapted	76c94c7945	One queue table for every kind	SyncSchemaTest
+2cce17e482	Adapted	76c94c7945	Queue key match	
+6eedf254d9	Not applicable		Documentation of the upstream table	
+8729919e04	Adapted	76c94c7945	Deletions page decision extracted	
+9d02566641	Adapted	76c94c7945	See 11e42e3d12	
+4732831236	Adapted	76c94c7945	Removal time sent	
+ff8f70b4a7	Adapted	76c94c7945	historyTombstoneApplies	SyncPlansTest
+578a861506	Adapted	bbc5c02586	Library state from the newer favorite time on Drive and WebDAV	FileSyncTombstoneTest
+97e5b471c6	Equivalent	76c94c7945	withoutDisabledSections and libraryEntries gate	
+f880a251a2	Adapted	72bbed433a	Long call timeouts for SyncYomi	
+d6234803b4	Adapted	421540cbb6	Run completion and checkpoint ordering	SyncYomiPartsTest
+19f3524937	Equivalent	421540cbb6	fullSyncRequested committed only after apply	
+21b52e295b	Adapted	22110c8434	Merge retries with backoff, connectivity-only job retries, no redirects; probes and deletions are retried by the next run	SyncYomiHeadersTest
+8d827dd5be	Adapted	ca04a09205	Weekly full sync	

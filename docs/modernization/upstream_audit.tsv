@@ -281,99 +281,99 @@ komi-kun	#110	2876dfa25e	2026-11-23	Match the queue's unique index when a read c
 tachiyomisy		2f98f7be69	2026-12-02	Improve favorites sync alternatives implementation	Jobobby04	database	4	Pending review					
 tachiyomisy		fc43b1221f	2026-12-02	Add eh_alternatives healing	Jobobby04	database	4	Pending review					
 tachiyomisy		d65554ac5b	2026-12-03	Add search_order and unique (source, name) to saved_search	Jobobby04	database	4	Pending review					
-tachiyomisy	#1005	334e9fb680	2024-03-16	feat: add cross device sync (#1005)	KaiserBh	sync	5	Pending review			komikku		
-tachiyomisy		54cb379a50	2024-03-16	Update Detekt baseline	Jobobby04	sync	5	Pending review			komikku		
-tachiyomisy	#1119	a425cae73b	2024-03-16	fix: The trigger for library update wasn't working properly. (#1119)	KaiserBh	sync	5	Pending review			komikku		
-tachiyomisy		d70258b956	2024-03-16	Cleanup sync code	Jobobby04	sync	5	Pending review			komikku		
-tachiyomisy	#1155	ed20d25452	2024-04-14	feat: syncing etag and overall improvement. (#1155)	KaiserBh	sync	5	Pending review			komikku		
-komikku		302fdfe979	2024-06-04	Clean up some build warning	Cuong M. Tran	sync	5	Pending review					
-tachiyomisy		7899474a36	2024-06-26	Fix build errors	Jobobby04	sync	5	Pending review			komikku		
-tachiyomisy	#1200	c2eece0fff	2024-06-26	chore: improve google drive sync. (#1200)	KaiserBh	sync	5	Pending review			komikku		
-komikku		159d5e31d7	2024-07-02	refactor: Improve error message handling in GoogleDriveSyncService	Cuong-Tran	sync	5	Pending review					
-komikku		45e9d19a75	2024-07-02	fix GDrive error message	Cuong-Tran	sync	5	Pending review					
-komikku	#163	050c661c9e	2024-07-09	progress-banner (#163)	Tran M. Cuong	sync	5	Pending review					
-komikku		be9dbc50ea	2024-08-26	Allow sync Feeds & extensionRepoSettings	Cuong-Tran	sync	5	Pending review					
+tachiyomisy	#1005	334e9fb680	2024-03-16	feat: add cross device sync (#1005)	KaiserBh	sync	5	Already present			komikku	Sync stack inherited from the SY base	
+tachiyomisy		54cb379a50	2024-03-16	Update Detekt baseline	Jobobby04	sync	5	Not applicable			komikku	Detekt baseline of another repository	
+tachiyomisy	#1119	a425cae73b	2024-03-16	fix: The trigger for library update wasn't working properly. (#1119)	KaiserBh	sync	5	Already present			komikku	Library update trigger inherited from the SY base	
+tachiyomisy		d70258b956	2024-03-16	Cleanup sync code	Jobobby04	sync	5	Already present			komikku	Inherited from the SY base	
+tachiyomisy	#1155	ed20d25452	2024-04-14	feat: syncing etag and overall improvement. (#1155)	KaiserBh	sync	5	Already present			komikku	ETag sync inherited from the SY base; etag key is app state	
+komikku		302fdfe979	2024-06-04	Clean up some build warning	Cuong M. Tran	sync	5	Not applicable				Build warnings of another repository	
+tachiyomisy		7899474a36	2024-06-26	Fix build errors	Jobobby04	sync	5	Not applicable			komikku	Build fix of another repository	
+tachiyomisy	#1200	c2eece0fff	2024-06-26	chore: improve google drive sync. (#1200)	KaiserBh	sync	5	Already present			komikku	Google Drive sync inherited from the SY base	
+komikku		159d5e31d7	2024-07-02	refactor: Improve error message handling in GoogleDriveSyncService	Cuong-Tran	sync	5	Already present				Inherited Drive error handling	
+komikku		45e9d19a75	2024-07-02	fix GDrive error message	Cuong-Tran	sync	5	Already present				Inherited Drive error handling	
+komikku	#163	050c661c9e	2024-07-09	progress-banner (#163)	Tran M. Cuong	sync	5	Already present				showSyncingProgressBanner and SyncStatus	
+komikku		be9dbc50ea	2024-08-26	Allow sync Feeds & extensionRepoSettings	Cuong-Tran	sync	5	Equivalent				savedSearchesFeeds and extensionRepoSettings options	
 tachiyomisy	#1385	8d062cecfd	2025-03-02	Use COMPLETE category when sync finishes (#1385)	lord-ne	sync	5	Already present		referenced by an Anikku commit	komikku		
 komikku	#928	46c3f1ef2f	2025-05-27	feat(notification): Add separate channel for sync notifications (#928)	Cuong-Tran	sync	5	Already present		referenced by an Anikku commit			
 komikku	#1251	6dcd548061	2025-10-27	fix(sync-job): Fix disabling sync-job (#1251)	Cuong-Tran	sync	5	Already present		referenced by an Anikku commit			
 komikku	#1104	696908f94b	2026-02-03	feat(sync): Add WebDAV synchronization service (#1104)	Kudomaga	sync	5	Already present		referenced by an Anikku commit			
-tachiyomisy	#1558	2776e41127	2026-02-27	feat: Add sync events to SyncYomi (#1558)	KaiserBh	sync	5	Pending review			komikku		
-tachiyomisy	#1575	e96895345e	2026-04-06	"feat(sync): prevent deleted ""ghost chapters"" from reappearing during sync. (#1575)"	KaiserBh	sync	5	Pending review					
-komikku		9ccf5ca291	2026-05-23	fix(library): notify when sync fails before library update	Cursor Agent	sync	5	Pending review					
-komikku		99470e8133	2026-05-27	"Revert ""fix(library): notify when sync fails before library update"""	Cuong-Tran	sync	5	Pending review					
-tachiyomisy	#1594	e6372b3751	2026-06-05	Fix infinite sync loops caused by metadata conflicts (#1594)	Luca Auer	sync	5	Pending review			komikku		
-komikku	#1747	1763d947df	2026-07-09	chore(sync): migrate sync preference keys (#1747)	Cuong-Tran	sync	5	Pending review					
-komi-kun	#1	3ceba45878	2026-10-09	feat(sync): add SyncYomi protocol v2 client with v1 fallback	Luca Auer	sync	5	Pending review					
-komi-kun	#1	e0791ad54f	2026-10-09	feat(sync): add debug-only broadcast to trigger sync	Luca Auer	sync	5	Pending review					
-komi-kun	#1	4d4ce2590e	2026-10-10	Restore timestamp-based ghost-chapter tombstoning from TachiyomiSY #1575	Luca Auer	sync	5	Pending review					
-komi-kun	#1	878cde83b1	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 15: sync stack)	Luca Auer	sync	5	Pending review					
-komi-kun	#1	027943a751	2026-10-11	chore: mark fork deltas nested inside SY blocks	Luca Auer	sync	5	Pending review					
-tachiyomisy	#1641	148496e754	2026-10-11	fix: wraps sync_etag as appStateKey (#1641)	Cologler	sync	5	Pending review			komi-kun		
-komi-kun	#1	1b15731b12	2026-10-11	fix(sync): stream the WebDAV upload	Luca Auer	sync	5	Pending review					
-komi-kun	#1	8792691131	2026-10-11	fix(sync): port TachiyomiSY's uid/version category merge	Luca Auer	sync	5	Pending review					
-komi-kun	#1	f92d17c6a2	2026-10-11	fix(sync): gate tombstones on the active service and make them atomic	Luca Auer	sync	5	Pending review					
-komi-kun	#1	f36ae96881	2026-10-14	chore(markers): pass 2 — SY-origin // KMK to // SY, unmark Mihon-origin	Luca Auer	sync	5	Pending review					
-komi-kun	#53	54bcc094cb	2026-10-20	feat(sync): preserve disabled sections during force push	Luca Auer	sync	5	Pending review					
-komi-kun	#53	7cb5828d2d	2026-10-20	fix(sync): make force push safe to interrupt and resume	Luca Auer	sync	5	Pending review					
-komi-kun	#53	872a28b29c	2026-10-20	fix(sync): drop resume state on permanent force-push rejection	Luca Auer	sync	5	Pending review					
-komi-kun	#53	978fba4679	2026-10-20	fix(sync): keep force-push resume state until success	Luca Auer	sync	5	Pending review					
-komi-kun	#53	a52730100f	2026-10-20	feat(sync): add a force-push repair for stale devices (#53)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#49	b0718fef5f	2026-10-20	feat(sync): add a manual force-full sync action (#49)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#44	c58381c964	2026-10-20	fix(sync): resolve cursor commit timing, tracking triggers, and reconciliation edge cases (#44)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#52	c896a70120	2026-10-20	fix(sync): keep file-backed WebGPU shader preferences device-local	Luca Auer	sync	5	Pending review					
-komi-kun	#63	0bd21c20a5	2026-10-21	fix(sync): make pinned sources device-local when disabled	Luca Auer	sync	5	Pending review					
-komi-kun	#62	c0e40eca06	2026-10-21	fix(sync): merge legacy custom info and harden bump writes	Luca Auer	sync	5	Pending review					
-komi-kun	#63	e60a9bc5da	2026-10-21	fix(sync): only replace pins on protocol v2	Luca Auer	sync	5	Pending review					
-tachiyomisy	#1658	6d4502d2b7	2026-10-24	feat(sync): send chapter tombstones for SyncYomi v2 (#1658)	KaiserBh	sync	5	Pending review			komi-kun,komikku-fork		
-tachiyomisy	#1679	78e6a65248	2026-10-27	fix(sync): sync library removals and unread chapters with SyncYomi (#1679)	KaiserBh	sync	5	Pending review			komi-kun,komikku-fork		
-komi-kun	#80	5df75031d4	2026-10-28	chore(sync): drop imports the SyncYomi port left unused	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#106,#96	0d3e547823	2026-11-07	feat(sync): keep the history category filter per-device unless opted in	Luca Auer	sync	5	Pending review					
-komi-kun	#106,#96	ca0409d624	2026-11-07	docs(history): describe the filter as it behaves; pin the reset's empty writes	Luca Auer	sync	5	Pending review					
-komi-kun	#106,#96	e74d727e4e	2026-11-07	fix(history): drop the category-id remap, sync the whole filter, keep a reset	Luca Auer	sync	5	Pending review					
-komi-kun	#106,#96	1c6f95fad1	2026-11-08	fix(sync): strip the device-local history filter from the remote payload	Luca Auer	sync	5	Pending review					
-komi-kun	#96	2cf015f9d2	2026-11-08	chore(history-filter): mark the test-visible merge helper and fix a dangling KDoc link	Luca Auer	sync	5	Pending review					
-komi-kun	#106	3b18b5ad26	2026-11-08	feat(sync): consume and produce unified manga tombstones	Luca Auer	sync	5	Pending review					
-komi-kun	#106,#96	9bba705a37	2026-11-08	fix(sync): prune deleted category ids on the non-v2 sync merge	Luca Auer	sync	5	Pending review					
-komi-kun	#106,#96	9ec77fbfb7	2026-11-08	docs(history): drop the stale sync rationale; restore generic merge tests	Luca Auer	sync	5	Pending review					
-komi-kun	#97	ad0c5545c7	2026-11-08	fix(categories): prune the Discord incognito set on deletion and share the id inventory	Luca Auer	sync	5	Pending review					
-komi-kun	#106,#96	bd1f460133	2026-11-08	refactor(sync): let the history category filter ride app settings like any preference	Luca Auer	sync	5	Pending review					
-komi-kun	#96	d946ecfaaa	2026-11-08	Add category filter to History (#96)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#97	f3c91f2b7a	2026-11-08	fix(categories): prune the Discord set from the shared domain inventory	Luca Auer	sync	5	Pending review					
-komi-kun	#107	1da320fe4d	2026-11-21	feat(sync): prune local history a full v2 snapshot no longer lists	Luca Auer	sync	5	Pending review					
-komi-kun	#106	2849b06efe	2026-11-21	fix(sync): gate tombstone sections, clean up downloads, finish the v2 deletions contract	Luca Auer	sync	5	Pending review					
-komi-kun	#107	4e274db8b1	2026-11-21	Propagate history removals through the SyncYomi v2 tombstone protocol (#107)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#107	545da01a4e	2026-11-21	refactor(sync): mark the deletions response read as komi-kun code	Luca Auer	sync	5	Pending review					
-komi-kun	#106	63bc10b1bb	2026-11-21	feat(sync): apply the SyncYomi delta's explicit tombstone list (protobuf 11000) (#106)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#107	a088f038b1	2026-11-21	fix(sync): keep manga and history tombstones until the server applies them	Luca Auer	sync	5	Pending review					
-komi-kun	#107	b5fac16e0a	2026-11-21	feat(sync): prune local categories a full v2 snapshot omits	Luca Auer	sync	5	Pending review					
-komi-kun	#107	b9fc25ba6e	2026-11-21	feat(sync): apply saved-search tombstones	Luca Auer	sync	5	Pending review					
-komi-kun	#107	bdaeaa63cc	2026-11-21	perf(sync): prune history from one projection and gate it on the merge winner	Luca Auer	sync	5	Pending review					
-komi-kun	#107	df68f41e44	2026-11-21	fix(sync): gate the history prune on what the upload actually carried	Luca Auer	sync	5	Pending review					
-komi-kun	#107	f7487689a9	2026-11-21	feat(sync): send history removals as explicit tombstones	Luca Auer	sync	5	Pending review					
-komi-kun	#108	67050fbcb6	2026-11-22	fix(history): only queue tombstones a sync can actually deliver	Luca Auer	sync	5	Pending review					
-komi-kun	#108	797ca47a01	2026-11-22	fix(sync): stop paging an unapplied deletions queue and drop the dead key	Luca Auer	sync	5	Pending review					
-komi-kun	#108	8447939981	2026-11-22	Move the history deletion queue into the database (#108)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#109	abbd120f01	2026-11-22	Record when a history removal happened for its tombstone	Luca Auer	sync	5	Pending review					
-komi-kun	#108	aef6abd5e4	2026-11-22	fix(sync): sweep stranded history tombstones only on a verdict	Luca Auer	sync	5	Pending review					
-komi-kun	#108	af9b5cf6fd	2026-11-22	refactor(sync): send history tombstones from the database queue	Luca Auer	sync	5	Pending review					
-komi-kun	#108	cf7a6f9f62	2026-11-22	fix(sync): do not read a removed history row as a live entry	Luca Auer	sync	5	Pending review					
-komi-kun	#108	dfe96916b4	2026-11-22	fix(sync): clear a history page only when the whole request is covered	Luca Auer	sync	5	Pending review					
-komi-kun	#109	fc97cdd4e9	2026-11-22	Name the removal time in milliseconds and tighten its tests	Luca Auer	sync	5	Pending review					
-komi-kun	#109	003afd96af	2026-11-23	Compare a history tombstone at the server's whole-second granularity	Luca Auer	sync	5	Pending review					
-komi-kun	#110	11e42e3d12	2026-11-23	Keep queued history tombstones in their own table (#110)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#110	2cce17e482	2026-11-23	Tighten the queue's key match and the deletions page rule	Luca Auer	sync	5	Pending review					
-komi-kun	#109	4732831236	2026-11-23	Send the history removal time so a delayed delete cannot beat a later read (#109)	Luca Auer	sync	5	Pending review			komikku-fork		
-komi-kun	#110	6eedf254d9	2026-11-23	Describe the history tombstone queue as its own table	Luca Auer	sync	5	Pending review					
-komi-kun	#110	8729919e04	2026-11-23	Extract the deletions page decision so it can be tested	Luca Auer	sync	5	Pending review					
-komi-kun	#110	9d02566641	2026-11-23	Queue history tombstones in a table of their own	Luca Auer	sync	5	Pending review					
-komi-kun	#109	ff8f70b4a7	2026-11-23	Apply a history tombstone only to a read it is not older than	Luca Auer	sync	5	Pending review					
-komikku		578a861506	2026-11-27	fix(sync): Keep library additions and removals made on the other device	Cuong-Tran	sync	5	Pending review					
-komikku		97e5b471c6	2026-11-27	fix(sync): Restore only what the sync settings include	Cuong-Tran	sync	5	Pending review					
-komi-kun	#118	f880a251a2	2026-11-29	fix(sync): let sync requests run as long as the server allows (#118)	Luca Auer	sync	5	Pending review			komikku-fork		
-komikku-fork		d6234803b4	2026-11-30	Fix SyncYomi run completion and checkpoint ordering	kana-shii	sync	5	Pending review					
-tachiyomisy	#1709	19f3524937	2026-12-01	fix(sync): keep a full sync requested until the answer is applied (#1709)	KaiserBh	sync	5	Pending review					
-tachiyomisy	#1707	21b52e295b	2026-12-01	feat(sync): send SyncYomi requests through one retrying client (#1707)	KaiserBh	sync	5	Pending review					
-tachiyomisy	#1708	8d827dd5be	2026-12-01	feat(sync): repeat the full sync after a week instead of a day (#1708)	KaiserBh	sync	5	Pending review					
+tachiyomisy	#1558	2776e41127	2026-02-27	feat: Add sync events to SyncYomi (#1558)	KaiserBh	sync	5	Equivalent	76c94c7945		komikku	reportSyncEvent in SyncYomiSyncService	
+tachiyomisy	#1575	e96895345e	2026-04-06	"feat(sync): prevent deleted ""ghost chapters"" from reappearing during sync. (#1575)"	KaiserBh	sync	5	Adapted	ee9a0e2205			Timestamp tombstones, only within the same service	FileSyncTombstoneTest
+komikku		9ccf5ca291	2026-05-23	fix(library): notify when sync fails before library update	Cursor Agent	sync	5	Not applicable				Reverted upstream by 99470e8133	
+komikku		99470e8133	2026-05-27	"Revert ""fix(library): notify when sync fails before library update"""	Cuong-Tran	sync	5	Not applicable				Revert of 9ccf5ca291	
+tachiyomisy	#1594	e6372b3751	2026-06-05	Fix infinite sync loops caused by metadata conflicts (#1594)	Luca Auer	sync	5	Adapted	a72a7aa36e		komikku	Keys are source and URL; og fields and version-only episode updates	
+komikku	#1747	1763d947df	2026-07-09	chore(sync): migrate sync preference keys (#1747)	Cuong-Tran	sync	5	Not applicable				Anikku keeps its own sync preference keys; renaming them would reset existing installs	
+komi-kun	#1	3ceba45878	2026-10-09	feat(sync): add SyncYomi protocol v2 client with v1 fallback	Luca Auer	sync	5	Adapted	76c94c7945			Protocol v2 for anime on the stock server	SyncYomiServerIntegrationTest
+komi-kun	#1	e0791ad54f	2026-10-09	feat(sync): add debug-only broadcast to trigger sync	Luca Auer	sync	5	Not applicable				Debug broadcast for upstream test tooling; Anikku tests against a server instead	
+komi-kun	#1	4d4ce2590e	2026-10-10	Restore timestamp-based ghost-chapter tombstoning from TachiyomiSY #1575	Luca Auer	sync	5	Adapted	ee9a0e2205			See e96895345e	FileSyncTombstoneTest
+komi-kun	#1	878cde83b1	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 15: sync stack)	Luca Auer	sync	5	Adapted	2734ba1d3e			Sync stack on the Metro graph	
+komi-kun	#1	027943a751	2026-10-11	chore: mark fork deltas nested inside SY blocks	Luca Auer	sync	5	Not applicable				Marker housekeeping of another fork	
+tachiyomisy	#1641	148496e754	2026-10-11	fix: wraps sync_etag as appStateKey (#1641)	Cologler	sync	5	Already present			komi-kun	sync_etag stored as app state	
+komi-kun	#1	1b15731b12	2026-10-11	fix(sync): stream the WebDAV upload	Luca Auer	sync	5	Adapted	36ed68a0c9			Streamed backup bodies	
+komi-kun	#1	8792691131	2026-10-11	fix(sync): port TachiyomiSY's uid/version category merge	Luca Auer	sync	5	Adapted	76c94c7945			uid/version category merge	
+komi-kun	#1	f92d17c6a2	2026-10-11	fix(sync): gate tombstones on the active service and make them atomic	Luca Auer	sync	5	Adapted	ee9a0e2205			Tombstones gated on the active service	FileSyncTombstoneTest
+komi-kun	#1	f36ae96881	2026-10-14	chore(markers): pass 2 — SY-origin // KMK to // SY, unmark Mihon-origin	Luca Auer	sync	5	Not applicable				Marker housekeeping of another fork	
+komi-kun	#53	54bcc094cb	2026-10-20	feat(sync): preserve disabled sections during force push	Luca Auer	sync	5	Adapted	76c94c7945			Force push keeps disabled sections from a server snapshot	
+komi-kun	#53	7cb5828d2d	2026-10-20	fix(sync): make force push safe to interrupt and resume	Luca Auer	sync	5	Adapted	76c94c7945			forcePushPending resume marker	
+komi-kun	#53	872a28b29c	2026-10-20	fix(sync): drop resume state on permanent force-push rejection	Luca Auer	sync	5	Adapted	76c94c7945			isPermanentForcePushFailure	SyncPlansTest
+komi-kun	#53	978fba4679	2026-10-20	fix(sync): keep force-push resume state until success	Luca Auer	sync	5	Adapted	76c94c7945			Resume state kept until success	
+komi-kun	#53	a52730100f	2026-10-20	feat(sync): add a force-push repair for stale devices (#53)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	Force push action	
+komi-kun	#49	b0718fef5f	2026-10-20	feat(sync): add a manual force-full sync action (#49)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	Force full sync action	
+komi-kun	#44	c58381c964	2026-10-20	fix(sync): resolve cursor commit timing, tracking triggers, and reconciliation edge cases (#44)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	Cursor committed only after apply	
+komi-kun	#52	c896a70120	2026-10-20	fix(sync): keep file-backed WebGPU shader preferences device-local	Luca Auer	sync	5	Not applicable				WebGPU reader shader preferences; Anikku has no manga reader	
+komi-kun	#63	0bd21c20a5	2026-10-21	fix(sync): make pinned sources device-local when disabled	Luca Auer	sync	5	Adapted	76c94c7945			filterSyncableAppPreferences pins gate	SyncPlansTest
+komi-kun	#62	c0e40eca06	2026-10-21	fix(sync): merge legacy custom info and harden bump writes	Luca Auer	sync	5	Adapted	76c94c7945			Custom info merge	
+komi-kun	#63	e60a9bc5da	2026-10-21	fix(sync): only replace pins on protocol v2	Luca Auer	sync	5	Adapted	76c94c7945			Pins replaced on v2 only	
+tachiyomisy	#1658	6d4502d2b7	2026-10-24	feat(sync): send chapter tombstones for SyncYomi v2 (#1658)	KaiserBh	sync	5	Adapted	76c94c7945		komi-kun,komikku-fork	Episode tombstones	
+tachiyomisy	#1679	78e6a65248	2026-10-27	fix(sync): sync library removals and unread chapters with SyncYomi (#1679)	KaiserBh	sync	5	Adapted	76c94c7945		komi-kun,komikku-fork	Library removals and unseen episodes	
+komi-kun	#80	5df75031d4	2026-10-28	chore(sync): drop imports the SyncYomi port left unused	Luca Auer	sync	5	Not applicable			komikku-fork	Unused imports of another fork	
+komi-kun	#106,#96	0d3e547823	2026-11-07	feat(sync): keep the history category filter per-device unless opted in	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
+komi-kun	#106,#96	ca0409d624	2026-11-07	docs(history): describe the filter as it behaves; pin the reset's empty writes	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
+komi-kun	#106,#96	e74d727e4e	2026-11-07	fix(history): drop the category-id remap, sync the whole filter, keep a reset	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
+komi-kun	#106,#96	1c6f95fad1	2026-11-08	fix(sync): strip the device-local history filter from the remote payload	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
+komi-kun	#96	2cf015f9d2	2026-11-08	chore(history-filter): mark the test-visible merge helper and fix a dangling KDoc link	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
+komi-kun	#106	3b18b5ad26	2026-11-08	feat(sync): consume and produce unified manga tombstones	Luca Auer	sync	5	Adapted	76c94c7945			Unified anime tombstones	SyncPlansTest
+komi-kun	#106,#96	9bba705a37	2026-11-08	fix(sync): prune deleted category ids on the non-v2 sync merge	Luca Auer	sync	5	Adapted	76c94c7945			Deleted category ids pruned	
+komi-kun	#106,#96	9ec77fbfb7	2026-11-08	docs(history): drop the stale sync rationale; restore generic merge tests	Luca Auer	sync	5	Not applicable				Docs of a feature Anikku lacks	
+komi-kun	#97	ad0c5545c7	2026-11-08	fix(categories): prune the Discord incognito set on deletion and share the id inventory	Luca Auer	sync	5	Not applicable				Discord incognito category set; Anikku's Discord RPC has no per-category incognito set	
+komi-kun	#106,#96	bd1f460133	2026-11-08	refactor(sync): let the history category filter ride app settings like any preference	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
+komi-kun	#96	d946ecfaaa	2026-11-08	Add category filter to History (#96)	Luca Auer	sync	5	Not applicable			komikku-fork	History category filter is a separate feature, not a sync change	
+komi-kun	#97	f3c91f2b7a	2026-11-08	fix(categories): prune the Discord set from the shared domain inventory	Luca Auer	sync	5	Not applicable				See ad0c5545c7	
+komi-kun	#107	1da320fe4d	2026-11-21	feat(sync): prune local history a full v2 snapshot no longer lists	Luca Auer	sync	5	Adapted	76c94c7945			History pruned from a full snapshot	
+komi-kun	#106	2849b06efe	2026-11-21	fix(sync): gate tombstone sections, clean up downloads, finish the v2 deletions contract	Luca Auer	sync	5	Adapted	76c94c7945			Tombstone sections gated, downloads cleaned up	
+komi-kun	#107	4e274db8b1	2026-11-21	Propagate history removals through the SyncYomi v2 tombstone protocol (#107)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	History removals as tombstones	
+komi-kun	#107	545da01a4e	2026-11-21	refactor(sync): mark the deletions response read as komi-kun code	Luca Auer	sync	5	Not applicable				Marker housekeeping of another fork	
+komi-kun	#106	63bc10b1bb	2026-11-21	feat(sync): apply the SyncYomi delta's explicit tombstone list (protobuf 11000) (#106)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	Explicit tombstone list (protobuf 11000)	
+komi-kun	#107	a088f038b1	2026-11-21	fix(sync): keep manga and history tombstones until the server applies them	Luca Auer	sync	5	Adapted	76c94c7945			Tombstones kept until applied	
+komi-kun	#107	b5fac16e0a	2026-11-21	feat(sync): prune local categories a full v2 snapshot omits	Luca Auer	sync	5	Adapted	76c94c7945			Categories pruned from a full snapshot	
+komi-kun	#107	b9fc25ba6e	2026-11-21	feat(sync): apply saved-search tombstones	Luca Auer	sync	5	Adapted	76c94c7945			Saved-search tombstones	
+komi-kun	#107	bdaeaa63cc	2026-11-21	perf(sync): prune history from one projection and gate it on the merge winner	Luca Auer	sync	5	Adapted	76c94c7945			History prune projection	
+komi-kun	#107	df68f41e44	2026-11-21	fix(sync): gate the history prune on what the upload actually carried	Luca Auer	sync	5	Adapted	76c94c7945			Prune gated on the upload	
+komi-kun	#107	f7487689a9	2026-11-21	feat(sync): send history removals as explicit tombstones	Luca Auer	sync	5	Adapted	76c94c7945			History removals sent as tombstones	
+komi-kun	#108	67050fbcb6	2026-11-22	fix(history): only queue tombstones a sync can actually deliver	Luca Auer	sync	5	Adapted	76c94c7945			Only deliverable tombstones queued (tracksDeletions)	
+komi-kun	#108	797ca47a01	2026-11-22	fix(sync): stop paging an unapplied deletions queue and drop the dead key	Luca Auer	sync	5	Adapted	76c94c7945			Unapplied deletions page stops paging	
+komi-kun	#108	8447939981	2026-11-22	Move the history deletion queue into the database (#108)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	sync_pending_deletions table	SyncSchemaTest
+komi-kun	#109	abbd120f01	2026-11-22	Record when a history removal happened for its tombstone	Luca Auer	sync	5	Adapted	76c94c7945			removed_at recorded	
+komi-kun	#108	aef6abd5e4	2026-11-22	fix(sync): sweep stranded history tombstones only on a verdict	Luca Auer	sync	5	Adapted	76c94c7945			Stranded tombstones swept on a verdict	
+komi-kun	#108	af9b5cf6fd	2026-11-22	refactor(sync): send history tombstones from the database queue	Luca Auer	sync	5	Adapted	76c94c7945			Tombstones sent from the database queue	
+komi-kun	#108	cf7a6f9f62	2026-11-22	fix(sync): do not read a removed history row as a live entry	Luca Auer	sync	5	Adapted	76c94c7945			Removed history not read as live	
+komi-kun	#108	dfe96916b4	2026-11-22	fix(sync): clear a history page only when the whole request is covered	Luca Auer	sync	5	Adapted	76c94c7945			Page cleared only when covered	
+komi-kun	#109	fc97cdd4e9	2026-11-22	Name the removal time in milliseconds and tighten its tests	Luca Auer	sync	5	Adapted	76c94c7945			Milliseconds removal time	
+komi-kun	#109	003afd96af	2026-11-23	Compare a history tombstone at the server's whole-second granularity	Luca Auer	sync	5	Adapted	76c94c7945			Whole-second comparison	SyncPlansTest
+komi-kun	#110	11e42e3d12	2026-11-23	Keep queued history tombstones in their own table (#110)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	One queue table for every kind	SyncSchemaTest
+komi-kun	#110	2cce17e482	2026-11-23	Tighten the queue's key match and the deletions page rule	Luca Auer	sync	5	Adapted	76c94c7945			Queue key match	
+komi-kun	#109	4732831236	2026-11-23	Send the history removal time so a delayed delete cannot beat a later read (#109)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	Removal time sent	
+komi-kun	#110	6eedf254d9	2026-11-23	Describe the history tombstone queue as its own table	Luca Auer	sync	5	Not applicable				Documentation of the upstream table	
+komi-kun	#110	8729919e04	2026-11-23	Extract the deletions page decision so it can be tested	Luca Auer	sync	5	Adapted	76c94c7945			Deletions page decision extracted	
+komi-kun	#110	9d02566641	2026-11-23	Queue history tombstones in a table of their own	Luca Auer	sync	5	Adapted	76c94c7945			See 11e42e3d12	
+komi-kun	#109	ff8f70b4a7	2026-11-23	Apply a history tombstone only to a read it is not older than	Luca Auer	sync	5	Adapted	76c94c7945			historyTombstoneApplies	SyncPlansTest
+komikku		578a861506	2026-11-27	fix(sync): Keep library additions and removals made on the other device	Cuong-Tran	sync	5	Adapted	bbc5c02586			Library state from the newer favorite time on Drive and WebDAV	FileSyncTombstoneTest
+komikku		97e5b471c6	2026-11-27	fix(sync): Restore only what the sync settings include	Cuong-Tran	sync	5	Equivalent	76c94c7945			withoutDisabledSections and libraryEntries gate	
+komi-kun	#118	f880a251a2	2026-11-29	fix(sync): let sync requests run as long as the server allows (#118)	Luca Auer	sync	5	Adapted	72bbed433a		komikku-fork	Long call timeouts for SyncYomi	
+komikku-fork		d6234803b4	2026-11-30	Fix SyncYomi run completion and checkpoint ordering	kana-shii	sync	5	Adapted	421540cbb6			Run completion and checkpoint ordering	SyncYomiPartsTest
+tachiyomisy	#1709	19f3524937	2026-12-01	fix(sync): keep a full sync requested until the answer is applied (#1709)	KaiserBh	sync	5	Equivalent	421540cbb6			fullSyncRequested committed only after apply	
+tachiyomisy	#1707	21b52e295b	2026-12-01	feat(sync): send SyncYomi requests through one retrying client (#1707)	KaiserBh	sync	5	Adapted	22110c8434			Merge retries with backoff, connectivity-only job retries, no redirects; probes and deletions are retried by the next run	SyncYomiHeadersTest
+tachiyomisy	#1708	8d827dd5be	2026-12-01	feat(sync): repeat the full sync after a week instead of a day (#1708)	KaiserBh	sync	5	Adapted	ca04a09205			Weekly full sync	
 animiru	#2	b7683b6257	2022-03-23	Replace Tachi icon with Ani icon	Quickdesh	extensions	6	Pending review					
 animiru	#80	04f8315c45	2023-08-04	fix(extensions): Hide installed extensions in list	Quickdesh	extensions	6	Pending review					
 mihon		493da5c3f4	2024-01-05	Force users to retrust unknown extensions on cold starts	arkon	extensions	6	Pending review			tachiyomisy		
