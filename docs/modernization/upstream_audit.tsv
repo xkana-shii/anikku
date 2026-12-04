@@ -335,10 +335,10 @@ komi-kun	#96	2cf015f9d2	2026-11-08	chore(history-filter): mark the test-visible 
 komi-kun	#106	3b18b5ad26	2026-11-08	feat(sync): consume and produce unified manga tombstones	Luca Auer	sync	5	Adapted	76c94c7945			Unified anime tombstones	SyncPlansTest
 komi-kun	#106,#96	9bba705a37	2026-11-08	fix(sync): prune deleted category ids on the non-v2 sync merge	Luca Auer	sync	5	Adapted	76c94c7945			Deleted category ids pruned	
 komi-kun	#106,#96	9ec77fbfb7	2026-11-08	docs(history): drop the stale sync rationale; restore generic merge tests	Luca Auer	sync	5	Not applicable				Docs of a feature Anikku lacks	
-komi-kun	#97	ad0c5545c7	2026-11-08	fix(categories): prune the Discord incognito set on deletion and share the id inventory	Luca Auer	sync	5	Not applicable				Discord incognito category set; Anikku's Discord RPC has no per-category incognito set	
+komi-kun	#97	ad0c5545c7	2026-11-08	fix(categories): prune the Discord incognito set on deletion and share the id inventory	Luca Auer	sync	5	Adapted	f55aa1d6a3			Pruned in CategoryViewModel on a successful delete; already kept off sync	
 komi-kun	#106,#96	bd1f460133	2026-11-08	refactor(sync): let the history category filter ride app settings like any preference	Luca Auer	sync	5	Not applicable				History category filter does not exist in Anikku	
 komi-kun	#96	d946ecfaaa	2026-11-08	Add category filter to History (#96)	Luca Auer	sync	5	Not applicable			komikku-fork	History category filter is a separate feature, not a sync change	
-komi-kun	#97	f3c91f2b7a	2026-11-08	fix(categories): prune the Discord set from the shared domain inventory	Luca Auer	sync	5	Not applicable				See ad0c5545c7	
+komi-kun	#97	f3c91f2b7a	2026-11-08	fix(categories): prune the Discord set from the shared domain inventory	Luca Auer	sync	5	Adapted	f55aa1d6a3			Pruned in CategoryViewModel on a successful delete; already kept off sync	
 komi-kun	#107	1da320fe4d	2026-11-21	feat(sync): prune local history a full v2 snapshot no longer lists	Luca Auer	sync	5	Adapted	76c94c7945			History pruned from a full snapshot	
 komi-kun	#106	2849b06efe	2026-11-21	fix(sync): gate tombstone sections, clean up downloads, finish the v2 deletions contract	Luca Auer	sync	5	Adapted	76c94c7945			Tombstone sections gated, downloads cleaned up	
 komi-kun	#107	4e274db8b1	2026-11-21	Propagate history removals through the SyncYomi v2 tombstone protocol (#107)	Luca Auer	sync	5	Adapted	76c94c7945		komikku-fork	History removals as tombstones	
@@ -1587,25 +1587,25 @@ aniyomi		12a4bb6661	2025-10-26	fix: Make volume gesture the same sensitivity as 
 aniyomi	#2216	1d690d8855	2025-10-28	fix: Hosters feature detection (#2216)	hollow	player	8	Already present		referenced by an Anikku commit	animiru		
 aniyomi	#2224	97a7deb0a2	2025-10-31	feat: Enable horizontal seek gesture summary (#2224)	kenkoro	player	8	Already present		referenced by an Anikku commit	animiru		
 aniyomi	#2219	d5dda0d277	2025-11-05	fix: Swap left and right double tap key event handlers (#2219)	alphastark	player	8	Already present		referenced by an Anikku commit	animiru		
-animiru	#132	ae514da6a5	2025-12-12	Move to another implementation of mpv-lib	Secozzi	player	8	Pending review					
-animiru	#132	c11ebb349c	2025-12-12	refactor: make use of mpv_node and new flows in mpv-lib	Secozzi	player	8	Pending review					
-animiru	#132	c1f2dd6225	2025-12-12	feat(tracks): Only load external tracks when pressed	secozzi	player	8	Pending review					
-animiru	#132	754d5e3476	2026-02-05	Fix paused state	Secozzi	player	8	Pending review					
-animiru	#132	16363cbb74	2026-02-08	Fix chapters	Secozzi	player	8	Pending review					
-animiru	#132	6e24593d7f	2026-02-08	Fix chapter seeking, track selection + small cleanup	Secozzi	player	8	Pending review					
-animiru	#132	56d8b1cd89	2026-02-09	Fix loading indicator when switching episode	Secozzi	player	8	Pending review					
-animiru	#132	7538320d2d	2026-02-09	Default to first track if no track is matched	Secozzi	player	8	Pending review					
-animiru	#132	ac5b98470f	2026-02-09	Fix custom buttons	Secozzi	player	8	Pending review					
-animiru	#132	e66ae54e5e	2026-02-09	Remove activity reference from viewmodel	Secozzi	player	8	Pending review					
-animiru	#132	ed05cee91f	2026-02-09	Fix cache	Secozzi	player	8	Pending review					
-animiru	#132	d2aeb723eb	2026-02-10	Cleanup some props	Secozzi	player	8	Pending review					
-animiru	#132	2d9ff7630a	2026-02-14	feat(panels): Add deband panel	Secozzi	player	8	Pending review					
-animiru	#132	714f8836c9	2026-02-20	Move away from singleton instance of mpv	Secozzi	player	8	Pending review					
-animiru	#132	2ae7a2b8e3	2026-02-21	Show toast on error	Secozzi	player	8	Pending review					
-animiru	#132	62118ee8bc	2026-02-21	Address some recompositions and subtitle issues	Secozzi	player	8	Pending review					
-animiru	#132	67300f8dcd	2026-02-21	Fix display of cache & loading, and proguard	Secozzi	player	8	Pending review					
-animiru	#132	b41aaab20d	2026-02-21	Automatically switch video on loading failure	Secozzi	player	8	Pending review					
-animiru	#132	25f6667ccd	2026-02-22	Add `show_seek_text` to lua bridge	Secozzi	player	8	Pending review					
+animiru	#132	ae514da6a5	2025-12-12	Move to another implementation of mpv-lib	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	c11ebb349c	2025-12-12	refactor: make use of mpv_node and new flows in mpv-lib	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	c1f2dd6225	2025-12-12	feat(tracks): Only load external tracks when pressed	secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	754d5e3476	2026-02-05	Fix paused state	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	16363cbb74	2026-02-08	Fix chapters	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	6e24593d7f	2026-02-08	Fix chapter seeking, track selection + small cleanup	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	56d8b1cd89	2026-02-09	Fix loading indicator when switching episode	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	7538320d2d	2026-02-09	Default to first track if no track is matched	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	ac5b98470f	2026-02-09	Fix custom buttons	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	e66ae54e5e	2026-02-09	Remove activity reference from viewmodel	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	ed05cee91f	2026-02-09	Fix cache	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	d2aeb723eb	2026-02-10	Cleanup some props	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	2d9ff7630a	2026-02-14	feat(panels): Add deband panel	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	714f8836c9	2026-02-20	Move away from singleton instance of mpv	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	2ae7a2b8e3	2026-02-21	Show toast on error	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	62118ee8bc	2026-02-21	Address some recompositions and subtitle issues	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	67300f8dcd	2026-02-21	Fix display of cache & loading, and proguard	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	b41aaab20d	2026-02-21	Automatically switch video on loading failure	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+animiru	#132	25f6667ccd	2026-02-22	Add `show_seek_text` to lua bridge	Secozzi	player	8	Already present	8d8636c409			Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
 animiru	#132	99b510c85d	2026-02-23	Change mpv lib (#132)	Secozzi	player	8	Already present		referenced by an Anikku commit			
 animiru	#134	90460cab0a	2026-03-15	Add option to render subtitles on black borders (#134)	Secozzi	player	8	Already present		referenced by an Anikku commit			
 animiru	#135	bade730f12	2026-03-15	Remove line limit for videos in quality sheet (#135)	Secozzi	player	8	Already present		referenced by an Anikku commit			
@@ -1681,7 +1681,7 @@ animiru	#206	8a9c6f0aac	2026-08-12	Add vertical swipe gesture to switch episodes
 animiru	#175	b7133ba257	2026-08-12	player: slide skip intro button down with seekbar	Secozzi	player	8	Pending review					
 animiru	#206	e2d5624028	2026-08-12	Fix media control gestures not affecting in-player buttons	SoAboveSoBelow	player	8	Pending review					
 animiru	#206	3e11130d60	2026-08-13	Add PlayerMediaHolder-aware needsInit() check to prevent duplicate-instance reload	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	91f3eec150	2026-08-13	Fix new video inheriting previous episode's pause state on load	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	91f3eec150	2026-08-13	Fix new video inheriting previous episode's pause state on load	SoAboveSoBelow	player	8	Not applicable				Fixes a pause-state carry-over of #206's own holder; Anikku has no previousPauseState	
 animiru	#206	956c49743d	2026-08-13	Fix: move BottomPlayerButton to domain module	Scratch Clone	player	8	Pending review					
 animiru	#206	cd6b3ba4e1	2026-08-13	Fix back button dropping to launcher when PlayerActivity is task root	SoAboveSoBelow	player	8	Pending review					
 animiru	#206	dee74533c0	2026-08-13	Fix settings row and seekbar overlapping system bars when shown with controls	SoAboveSoBelow	player	8	Pending review					
@@ -2095,7 +2095,7 @@ mihon	#3167	d8c3440d37	2026-07-01	Support resumable image downloads if supported
 komikku	#1781	2155baf60c	2026-07-13	fix(MangaDex): Fix MangaDex's delegated authentication (#1781)	Cuong-Tran	network	12	Pending review					
 komikku	#1782	473e9c6d69	2026-07-13	fix(MangaDex): Fix MangaDex tracker's covers (#1782)	Cuong-Tran	network	12	Pending review					
 mihon	#3616	6981185f4b	2026-07-21	Fix incorrect progress when resuming resumable image downloads (#3616)	Mohannad	network	12	Pending review			komi-kun		
-mihon	#3678	55be95dd5d	2026-08-02	Improve WebView spoofing (#3678)	AntsyLich	network	12	Pending review			tachiyomisy,komikku,animiru,komi-kun		
+mihon	#3678	55be95dd5d	2026-08-02	Improve WebView spoofing (#3678)	AntsyLich	network	12	Adapted	9efd41d455		tachiyomisy,komikku,animiru,komi-kun	setUserAgent with metadata; UA version from the installed WebView (bd496123a5)	WebViewUtilTest
 mihon	#3842	ac249e3668	2026-08-23	Exit early in CloudflareInterceptor when cloudflare challenge is interactive (#3842)	tigeryu8900	network	12	Pending review			komikku,animiru,komi-kun		
 tachiyomisy		2c03122571	2026-10-11	Fix incorrect progress when resuming resumable image downloads (#3616) # Conflicts: # CHANGELOG.md	Mohannad	network	12	Pending review					
 komikku		411523a2a0	2026-10-12	"Revert ""fix(MangaDex): Fix MangaDex tracker's covers (#1782)"""	Cuong-Tran	network	12	Pending review			komi-kun,komikku-fork		
@@ -2150,7 +2150,7 @@ komikku		f0fe8d5227	2026-11-27	fix(webview): Close the WebView screen only once 
 mihon	#4374	32c9e5bd5e	2026-11-30	Use the source's user agent in the WebView screen (#4374)	AwkwardPeak7	network	12	Pending review			tachiyomisy		
 mihon	#4224	da5817e234	2026-12-01	Use the installed WebView's Chrome version in the default user agent (#4224)	AwkwardPeak7	network	12	Pending review			tachiyomisy		
 mihon		e79a47ef59	2026-12-01	Allow third-party cookies in WebView	Claude	network	12	Pending review			tachiyomisy		
-mihon		f61a205ed7	2026-12-01	Send Chrome's brand list and exact version in WebView client hints	Claude	network	12	Pending review			tachiyomisy		
+mihon		f61a205ed7	2026-12-01	Send Chrome's brand list and exact version in WebView client hints	Claude	network	12	Ported	9efd41d455		tachiyomisy	Chrome brand list and exact version	WebViewUtilTest
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	90ab34ea12	2022-04-21	Fix strings	Quickdesh	trackers	13	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	f6f0b820cf	2022-04-28	fix tracking again	Quickdesh	trackers	13	Pending review					
 animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	c1431e36e5	2022-07-15	convert simkl to animiru authentication redirect	Quickdesh	trackers	13	Pending review					
@@ -2788,7 +2788,7 @@ animiru		11588e4c1d	2025-12-25	Release v0.19.3.0	Secozzi	build	14	Pending review
 animiru		a991898510	2025-12-25	Release v0.19.3.1	Secozzi	build	14	Pending review					
 komikku		b927dd2fed	2025-12-31	Migrated to the Android specific about libraries gradle plugin	AntsyLich	build	14	Already present		referenced by an Anikku commit			
 mihon		93b355a9ef	2026-01-12	Update donation link [skip ci]	AntsyLich	build	14	Pending review					
-animiru	#132	e12b620b88	2026-02-22	Switch mpv lib & fix mpv shutting down on failure	Secozzi	build	14	Pending review					
+animiru	#132	e12b620b88	2026-02-22	Switch mpv lib & fix mpv shutting down on failure	Secozzi	build	14	Equivalent	8d8636c409			Superseded: Anikku is on secozzi mpv-android-lib 0.1.14 with idle set on the player	
 animiru		d46a6a09d2	2026-02-23	Release v0.19.3.2	Secozzi	build	14	Pending review					
 komikku		3fa1cf9e07	2026-02-24	chore(deps): Automate app shortcuts with shortcut-helper plugin	Cuong-Tran	build	14	Pending review					
 animiru		d4440b82ef	2026-02-26	Release v0.19.4.0	Secozzi	build	14	Pending review					
@@ -2884,12 +2884,12 @@ mihon		81e0754c0d	2026-08-04	Release v0.20.3	AntsyLich	build	14	Pending review
 mihon		869fa1a4b2	2026-08-05	Suppress R8 warnings for missing androidx.window extension classes	AntsyLich	build	14	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		df6507256a	2026-08-05	Release v0.20.4	AntsyLich	build	14	Pending review					
 animiru		78077fbde4	2026-08-09	Release v0.19.8.1	Secozzi	build	14	Pending review					
-animiru	#206	1922f99129	2026-08-11	Add release signing config	SoAboveSoBelow	build	14	Pending review					
-animiru	#206	1b24470846	2026-08-11	Rebrand app name and icon to Vidi	SoAboveSoBelow	build	14	Pending review					
-animiru	#206	2d5c74672d	2026-08-11	Fix Vidi rebrand: resValue unsupported, use app-module string override instead	SoAboveSoBelow	build	14	Pending review					
-animiru	#206	8006954f8b	2026-08-11	Bump version to 0.19.9.0	SoAboveSoBelow	build	14	Pending review					
-animiru	#206	afb0b43d12	2026-08-11	Bump version to 0.19.9.1	SoAboveSoBelow	build	14	Pending review					
-animiru	#206	b8e65b9a51	2026-08-11	Change applicationId to avoid conflicting with existing Animiru installs	SoAboveSoBelow	build	14	Pending review					
+animiru	#206	1922f99129	2026-08-11	Add release signing config	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+animiru	#206	1b24470846	2026-08-11	Rebrand app name and icon to Vidi	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+animiru	#206	2d5c74672d	2026-08-11	Fix Vidi rebrand: resValue unsupported, use app-module string override instead	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+animiru	#206	8006954f8b	2026-08-11	Bump version to 0.19.9.0	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+animiru	#206	afb0b43d12	2026-08-11	Bump version to 0.19.9.1	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+animiru	#206	b8e65b9a51	2026-08-11	Change applicationId to avoid conflicting with existing Animiru installs	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 animiru	#192	051b3446de	2026-08-13	Suppress UnstableApiUsage in settings.gradle.kts	Secozzi	build	14	Pending review					
 animiru	#192	8cfc115a02	2026-08-13	Update voyager to 2.2.21-1.10.3 (#3466)	AntsyLich	build	14	Pending review					
 animiru	#192	ae82e5a426	2026-08-13	Ensure all tachiyomix required dependencies are present (#3465)	AntsyLich	build	14	Pending review					
@@ -2902,8 +2902,8 @@ mihon	#3760	b393088cfa	2026-08-15	Rename preview build type to nightly and label
 mihon	#3801	f75f2598a3	2026-08-17	Fix fit height to in new renderer and bump webgpuviewer (#3801)	w	build	14	Pending review			tachiyomisy,komi-kun		
 mihon	#3823	497e266256	2026-08-20	Fix page loading for webgpuviewer and bump version (#3823)	w	build	14	Pending review			komi-kun		
 mihon	#3843	e3813028bd	2026-08-23	Bump webgpuviewer, fix animated images background color (#3843)	w	build	14	Pending review			tachiyomisy,komi-kun		
-animiru	#206	6fd1e99dec	2026-08-24	Fix versionCode collision with v0.19.9.2 (149 -> 150)	SoAboveSoBelow	build	14	Pending review					
-animiru	#206	db8d9d0d91	2026-08-24	Bump version to 0.19.10 (149)	SoAboveSoBelow	build	14	Pending review					
+animiru	#206	6fd1e99dec	2026-08-24	Fix versionCode collision with v0.19.9.2 (149 -> 150)	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+animiru	#206	db8d9d0d91	2026-08-24	Bump version to 0.19.10 (149)	SoAboveSoBelow	build	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 aniyomi	#2383	3d0faf54ad	2026-08-26	Bump torrserver (#2383)	Secozzi	build	14	Pending review					
 animiru	#200	5dc09ee4e8	2026-08-26	bump torrserver	Secozzi	build	14	Pending review					
 mihon	#3870	bb24e904a9	2026-08-28	Bump webgpuviewer, fix navigation directions and long strip bounds (#3870)	w	build	14	Pending review			tachiyomisy,komi-kun		
@@ -3610,14 +3610,14 @@ mihon	#3708	68aa4b003f	2026-08-06	Don't recheck for updates on configuration cha
 mihon	#3707	aa25b3a14c	2026-08-06	Download app update without WorkManager (#3707)	AntsyLich	other	14	Pending review			tachiyomisy,animiru		
 mihon	#3720	2aec7d19c0	2026-08-08	Make CategoryViewModel collect categories only while subscribed (#3720)	AntsyLich	other	14	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 mihon	#3727	c68efd0e86	2026-08-08	Make DownloadQueueViewModel collect downloads only while subscribed (#3727)	AntsyLich	other	14	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
-animiru	#206	b56ee040f8	2026-08-11	Replace launcher icon with original design	SoAboveSoBelow	other	14	Pending review					
+animiru	#206	b56ee040f8	2026-08-11	Replace launcher icon with original design	SoAboveSoBelow	other	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 animiru	#192	177c55acd6	2026-08-13	Add vertical chapter navigator for long strip mode	Secozzi	other	14	Pending review					
 animiru	#192	a98b9bfd33	2026-08-13	Update `num_repos` string to use store	AntsyLich	other	14	Pending review					
 mihon	#3765	ed30766a9f	2026-08-14	Match WebGPU reader background and transition colors to the old reader (#3765)	AntsyLich	other	14	Pending review			tachiyomisy,komi-kun		
 mihon		3e98c15b74	2026-08-17	Remove duplicate in strings.xml	AntsyLich	other	14	Pending review					
-animiru	#206	ea6b70a190	2026-08-17	Add branch notes	SoAboveSoBelow	other	14	Pending review					
+animiru	#206	ea6b70a190	2026-08-17	Add branch notes	SoAboveSoBelow	other	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 animiru	#197	2d0225a5f4	2026-08-24	Fix search intent using manga instead of anime (#197)	Secozzi	other	14	Pending review					
-animiru	#206	41399662c4	2026-08-24	Add release notes for 0.19.10	SoAboveSoBelow	other	14	Pending review					
+animiru	#206	41399662c4	2026-08-24	Add release notes for 0.19.10	SoAboveSoBelow	other	14	Not applicable				Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 animiru		f797a52ce4	2026-08-26	Fix migration dialog	Secozzi	other	14	Pending review					
 animiru	#205	c02ac306ad	2026-08-29	Add FOSS build support (#205)	Secozzi	other	14	Pending review					
 animiru	#207	22a1e910f6	2026-09-03	Remove duplicate in strings.xml	AntsyLich	other	14	Pending review					

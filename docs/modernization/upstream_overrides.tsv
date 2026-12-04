@@ -115,10 +115,10 @@ e74d727e4e	Not applicable		History category filter does not exist in Anikku
 3b18b5ad26	Adapted	76c94c7945	Unified anime tombstones	SyncPlansTest
 9bba705a37	Adapted	76c94c7945	Deleted category ids pruned	
 9ec77fbfb7	Not applicable		Docs of a feature Anikku lacks	
-ad0c5545c7	Not applicable		Discord incognito category set; Anikku's Discord RPC has no per-category incognito set	
+ad0c5545c7	Adapted	f55aa1d6a3	Pruned in CategoryViewModel on a successful delete; already kept off sync	
 bd1f460133	Not applicable		History category filter does not exist in Anikku	
 d946ecfaaa	Not applicable		History category filter is a separate feature, not a sync change	
-f3c91f2b7a	Not applicable		See ad0c5545c7	
+f3c91f2b7a	Adapted	f55aa1d6a3	Pruned in CategoryViewModel on a successful delete; already kept off sync	
 1da320fe4d	Adapted	76c94c7945	History pruned from a full snapshot	
 2849b06efe	Adapted	76c94c7945	Tombstone sections gated, downloads cleaned up	
 4e274db8b1	Adapted	76c94c7945	History removals as tombstones	
@@ -154,3 +154,37 @@ d6234803b4	Adapted	421540cbb6	Run completion and checkpoint ordering	SyncYomiPar
 19f3524937	Equivalent	421540cbb6	fullSyncRequested committed only after apply	
 21b52e295b	Adapted	22110c8434	Merge retries with backoff, connectivity-only job retries, no redirects; probes and deletions are retried by the next run	SyncYomiHeadersTest
 8d827dd5be	Adapted	ca04a09205	Weekly full sync	
+ae514da6a5	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+c11ebb349c	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+c1f2dd6225	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+754d5e3476	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+16363cbb74	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+6e24593d7f	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+56d8b1cd89	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+7538320d2d	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+ac5b98470f	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+e66ae54e5e	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+ed05cee91f	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+d2aeb723eb	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+2d9ff7630a	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+714f8836c9	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+2ae7a2b8e3	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+62118ee8bc	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+67300f8dcd	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+b41aaab20d	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+25f6667ccd	Already present	8d8636c409	Part of the squashed Animiru #132 (99b510c85d), ported as 8d8636c409	
+e12b620b88	Equivalent	8d8636c409	Superseded: Anikku is on secozzi mpv-android-lib 0.1.14 with idle set on the player	
+1922f99129	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+1b24470846	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+2d5c74672d	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+8006954f8b	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+afb0b43d12	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+b8e65b9a51	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+6fd1e99dec	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+db8d9d0d91	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+b56ee040f8	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+ea6b70a190	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+41399662c4	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
+91f3eec150	Not applicable		Fixes a pause-state carry-over of #206's own holder; Anikku has no previousPauseState	
+55be95dd5d	Adapted	9efd41d455	setUserAgent with metadata; UA version from the installed WebView (bd496123a5)	WebViewUtilTest
+f61a205ed7	Ported	9efd41d455	Chrome brand list and exact version	WebViewUtilTest
