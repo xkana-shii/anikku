@@ -91,7 +91,7 @@ fun ExtensionScreen(
     onOpenWebView: (Extension.Available) -> Unit,
     onInstallExtension: (Extension.Available) -> Unit,
     onUninstallExtension: (Extension) -> Unit,
-    onUpdateExtension: (Extension.Installed) -> Unit,
+    onUpdateExtension: (/* ANK --> */ Extension /* ANK <-- */) -> Unit,
     onTrustExtension: (Extension.NotLoaded) -> Unit,
     onOpenExtension: (Extension.Installed) -> Unit,
     onClickUpdateAll: () -> Unit,
@@ -152,7 +152,7 @@ private fun ExtensionContent(
     onOpenWebView: (Extension.Available) -> Unit,
     onInstallExtension: (Extension.Available) -> Unit,
     onUninstallExtension: (Extension) -> Unit,
-    onUpdateExtension: (Extension.Installed) -> Unit,
+    onUpdateExtension: (/* ANK --> */ Extension /* ANK <-- */) -> Unit,
     onTrustExtension: (Extension.NotLoaded) -> Unit,
     onOpenExtension: (Extension.Installed) -> Unit,
     onClickUpdateAll: () -> Unit,
@@ -279,7 +279,9 @@ private fun ExtensionContent(
                                 }
                             }
                             is Extension.NotLoaded -> {
-                                trustState = it
+                                // ANK -->
+                                if (it.hasUpdate) onUpdateExtension(it) else trustState = it
+                                // ANK <--
                             }
                         }
                     },
@@ -517,7 +519,12 @@ private fun ExtensionItemActions(
                     is Extension.NotLoaded -> {
                         IconButton(onClick = { onClickItemAction(extension) }) {
                             // ANK -->
-                            if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
+                            if (extension.hasUpdate) {
+                                Icon(
+                                    imageVector = Icons.Outlined.GetApp,
+                                    contentDescription = stringResource(MR.strings.ext_update),
+                                )
+                            } else if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
                                 Icon(
                                     imageVector = Icons.Outlined.VerifiedUser,
                                     contentDescription = stringResource(MR.strings.ext_trust),

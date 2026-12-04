@@ -194,8 +194,9 @@ class ExtensionsViewModel(
         viewModelScope.launchIO {
             state.value.items.values.flatten()
                 .map { it.extension }
-                .filterIsInstance<Extension.Installed>()
-                .filter { it.hasUpdate }
+                // ANK -->
+                .filter { (it as? Extension.Installed)?.hasUpdate == true || (it as? Extension.NotLoaded)?.hasUpdate == true }
+                // ANK <--
                 .forEach(::updateExtension)
         }
     }
@@ -206,7 +207,7 @@ class ExtensionsViewModel(
         }
     }
 
-    fun updateExtension(extension: Extension.Installed) {
+    fun updateExtension(/* ANK --> */ extension: Extension /* ANK <-- */) {
         viewModelScope.launchIO {
             extensionManager.updateExtension(extension).collectToInstallUpdate(extension)
         }

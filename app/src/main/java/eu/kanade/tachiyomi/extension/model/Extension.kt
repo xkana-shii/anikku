@@ -105,6 +105,8 @@ sealed class Extension {
         override val contentWarning: ContentWarning = ContentWarning.SAFE,
         override val isTorrent: Boolean = false,
         val isShared: Boolean = true,
+        /** A store signed with the same key lists a newer one, which may load (Mihon 2d86a70ce). */
+        val hasUpdate: Boolean = false,
         val reason: Reason,
     ) : Extension() {
 

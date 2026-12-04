@@ -158,12 +158,15 @@ class ExtensionManager(
 
         enableAdditionalSubLanguages(extensions)
 
-        availableExtensionMapFlow.value = extensions.associateBy {
-            it.pkgName +
-                // KMK -->
-                ":${it.signatureHash}"
-            // KMK <--
-        }
+        // ANK -->
+        // More than one store can list the same extension signed with the same key (a legacy index
+        // and the store it moved to, or a mirror); the newest listing is the one to update to
+        availableExtensionMapFlow.value = extensions
+            .groupBy { it.updateKey }
+            .mapValues { (_, listings) ->
+                listings.maxWith(compareBy<Extension.Available> { it.versionCode }.thenBy { it.libVersion })
+            }
+        // ANK <--
         updatedInstalledExtensionsStatuses(extensions)
         setupAvailableExtensionsSourcesDataMap(extensions)
     }
@@ -240,6 +243,11 @@ class ExtensionManager(
                 changed = true
             }
         }
+        // ANK -->
+        notLoadedExtensionMapFlow.value = notLoadedExtensionMapFlow.value.mapValues { (_, extension) ->
+            extension.copy(hasUpdate = extension.updateExists(availableExtensions.find { it.updateKey == extension.updateKey }))
+        }
+        // ANK <--
         if (changed) {
             installedExtensionMapFlow.value = installedExtensionsMap
         }
@@ -264,12 +272,11 @@ class ExtensionManager(
      *
      * @param extension The extension to be updated.
      */
-    fun updateExtension(extension: Extension.Installed): Flow<InstallStep> {
+    fun updateExtension(/* ANK --> */ extension: Extension /* ANK <-- */): Flow<InstallStep> {
         val availableExt = availableExtensionMapFlow.value[
-            extension.pkgName +
-                // KMK -->
-                ":${extension.signatureHash}",
-            // KMK <--
+            // ANK -->
+            extension.updateKey,
+            // ANK <--
         ] ?: return emptyFlow()
         return installExtension(availableExt)
     }
@@ -383,7 +390,9 @@ class ExtensionManager(
 
         override fun onExtensionNotLoaded(extension: Extension.NotLoaded) {
             installedExtensionMapFlow.value -= extension.pkgName
-            notLoadedExtensionMapFlow.value += extension
+            // ANK -->
+            notLoadedExtensionMapFlow.value += extension.copy(hasUpdate = extension.updateExists())
+            // ANK <--
             updatePendingUpdatesCount()
         }
 
@@ -405,16 +414,26 @@ class ExtensionManager(
         }
     }
 
-    private fun Extension.Installed.updateExists(availableExtension: Extension.Available? = null): Boolean {
+    // ANK -->
+    // Listings are keyed by package and signing key, so only the same signer's apk is an update
+    private val Extension.updateKey get() = "$pkgName:$signatureHash"
+    // ANK <--
+
+    private fun Extension.updateExists(availableExtension: Extension.Available? = null): Boolean {
         val availableExt = availableExtension
-            ?: availableExtensionMapFlow.value[pkgName]
+            // ANK -->
+            ?: availableExtensionMapFlow.value[updateKey]
+            // ANK <--
             ?: return false
 
         return (availableExt.versionCode > versionCode || availableExt.libVersion > libVersion)
     }
 
     private fun updatePendingUpdatesCount() {
-        val pendingUpdateCount = installedExtensionMapFlow.value.values.count { it.hasUpdate }
+        val pendingUpdateCount = installedExtensionMapFlow.value.values.count { it.hasUpdate } +
+            // ANK -->
+            notLoadedExtensionMapFlow.value.values.count { it.hasUpdate }
+        // ANK <--
         preferences.extensionUpdatesCount().set(pendingUpdateCount)
         if (pendingUpdateCount == 0) {
             ExtensionUpdateNotifier(context).dismiss()
