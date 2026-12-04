@@ -2,6 +2,7 @@ package eu.kanade.domain.track.interactor
 
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.toDbTrack
+import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import logcat.LogPriority
@@ -69,9 +70,11 @@ class SyncChapterProgressWithTrack(
         try {
             // Update Tracker to localLastRead if needed
             if (lastRead > remoteTrack.lastChapterRead) {
-                tracker.update(updatedTrack.toDbTrack())
+                // Trackers apply changes such as the status to the track they are given (Mihon 77bc46ca2)
+                val dbTrack = updatedTrack.toDbTrack()
+                tracker.update(dbTrack)
                 // update Track in database
-                insertTrack.await(updatedTrack)
+                insertTrack.await(dbTrack.toDomainTrack(idRequired = false)!!)
             }
             // KMK -->
             // Always update local chapters following Tracker even past chapters
