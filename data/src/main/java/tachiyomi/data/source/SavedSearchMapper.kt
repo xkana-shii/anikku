@@ -9,6 +9,8 @@ object SavedSearchMapper {
         name: String,
         query: String?,
         filtersJson: String?,
+        // ANK
+        order: Long,
     ): SavedSearch {
         return SavedSearch(
             id = id,
@@ -16,6 +18,7 @@ object SavedSearchMapper {
             name = name,
             query = query,
             filtersJson = filtersJson,
+            order = order, // ANK
         )
     }
 }

@@ -15,4 +15,6 @@ data class SavedSearch(
 
     // The filter list
     val filtersJson: String?,
+    // ANK: the user's order within the source
+    val order: Long = 0,
 )

@@ -108,6 +108,37 @@ class DatabaseMigrationTest {
         }
     }
 
+    // ANK -->
+    @Test
+    fun `duplicate saved searches merge into one and keep their feeds`() {
+        val database = copySnapshot(51)
+        connect(database).use { connection ->
+            connection.createStatement().use {
+                it.executeUpdate(
+                    "INSERT INTO saved_search(_id, source, name, query) VALUES " +
+                        "(1, 7, 'b', 'x'), (2, 7, 'b', 'y'), (3, 7, 'A', NULL), (4, 8, 'b', NULL)",
+                )
+                it.executeUpdate("INSERT INTO feed_saved_search(_id, source, saved_search, global) VALUES (1, 7, 2, 0)")
+            }
+        }
+
+        migrated(database, 51)
+
+        connect(database).use { connection ->
+            connection.createStatement().use { statement ->
+                val searches = statement.executeQuery("SELECT _id, search_order FROM saved_search ORDER BY _id").use { r ->
+                    buildList { while (r.next()) add(r.getLong(1) to r.getLong(2)) }
+                }
+                searches shouldBe listOf(1L to 2L, 3L to 1L, 4L to 1L)
+                statement.executeQuery("SELECT saved_search FROM feed_saved_search").use { r ->
+                    r.next() shouldBe true
+                    r.getLong(1) shouldBe 1L
+                }
+            }
+        }
+    }
+    // ANK <--
+
     private fun seedLibrary(connection: Connection) {
         // A standalone anime, then a parent with two seasons
         listOf(Triple(1L, 1L, -1L), Triple(2L, 0L, -1L), Triple(3L, 1L, 2L), Triple(4L, 1L, 2L)).forEach {

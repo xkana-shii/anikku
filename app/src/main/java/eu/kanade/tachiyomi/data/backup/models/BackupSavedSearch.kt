@@ -20,7 +20,7 @@ data class BackupSavedSearch(
 )
 
 val backupSavedSearchMapper =
-    { _: Long, source: Long, name: String, query: String?, filtersJson: String? ->
+    { _: Long, source: Long, name: String, query: String?, filtersJson: String?, _: Long ->
         BackupSavedSearch(
             source = source,
             name = name,

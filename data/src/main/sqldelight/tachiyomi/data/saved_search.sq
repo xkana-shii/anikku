@@ -3,17 +3,21 @@ CREATE TABLE saved_search(
     source INTEGER NOT NULL,
     name TEXT NOT NULL,
     query TEXT,
-    filters_json TEXT
+    filters_json TEXT,
+    -- ANK: the user's order within a source; one search per source and name (TachiyomiSY d65554ac5)
+    search_order INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE UNIQUE INDEX saved_search_source_name_idx ON saved_search(source, name);
+
 selectBySource:
-SELECT * FROM saved_search WHERE source = :sourceId;
+SELECT * FROM saved_search WHERE source = :sourceId ORDER BY search_order;
 
 deleteBySource:
 DELETE FROM saved_search WHERE source = :sourceId;
 
 selectAll:
-SELECT * FROM saved_search;
+SELECT * FROM saved_search ORDER BY source, search_order;
 
 selectById:
 SELECT * FROM saved_search WHERE _id = :id;
@@ -25,14 +29,17 @@ selectNamesAndSources:
 SELECT source, name
 FROM saved_search;
 
+-- ANK: a search saved again under its name replaces the old one
 insert:
-INSERT INTO saved_search (source, name, query, filters_json)
-VALUES (:source, :name, :query, :filtersJson);
+INSERT INTO saved_search (source, name, query, filters_json, search_order)
+VALUES (:source, :name, :query, :filtersJson, (SELECT COALESCE(MAX(search_order), 0) + 1 FROM saved_search WHERE source = :source))
+ON CONFLICT(source, name) DO UPDATE SET query = excluded.query, filters_json = excluded.filters_json;
 
 -- ANK: returns the id from the same connection; the pooled driver may read last_insert_rowid() elsewhere
 insertReturningId:
-INSERT INTO saved_search (source, name, query, filters_json)
-VALUES (:source, :name, :query, :filtersJson)
+INSERT INTO saved_search (source, name, query, filters_json, search_order)
+VALUES (:source, :name, :query, :filtersJson, (SELECT COALESCE(MAX(search_order), 0) + 1 FROM saved_search WHERE source = :source))
+ON CONFLICT(source, name) DO UPDATE SET query = excluded.query, filters_json = excluded.filters_json
 RETURNING _id;
 
 deleteById:
@@ -44,6 +51,14 @@ UPDATE saved_search
 SET query = :query,
     filters_json = :filtersJson
 WHERE _id = :id;
+
+-- ANK -->
+rename:
+UPDATE saved_search SET name = :name WHERE _id = :id;
+
+updateOrder:
+UPDATE saved_search SET search_order = :order WHERE _id = :id;
+-- ANK <--
 
 deleteAll:
 DELETE FROM saved_search;
