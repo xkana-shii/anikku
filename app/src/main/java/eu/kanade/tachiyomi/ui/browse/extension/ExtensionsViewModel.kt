@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.launchIO
@@ -243,6 +244,10 @@ class ExtensionsViewModel(
 
     private suspend fun Flow<InstallStep>.collectToInstallUpdate(extension: Extension) =
         this
+            // ANK -->
+            // The extension shows as installed from here on (Mihon 2f9edb551f)
+            .takeWhile { installStep -> installStep != InstallStep.Installed }
+            // ANK <--
             .onEach { installStep -> addDownloadState(extension, installStep) }
             .onCompletion { removeDownloadState(extension) }
             .collect()

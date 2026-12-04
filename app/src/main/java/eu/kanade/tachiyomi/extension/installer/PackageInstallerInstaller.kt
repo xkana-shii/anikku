@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.installer
 
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -23,6 +24,11 @@ class PackageInstallerInstaller(private val service: Service) : Installer(servic
 
     private val packageActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // ANK -->
+            // Abandoning a committed session still reports it after the queue moved on (Komikku d52df8c6c2)
+            val reportedSessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+            if (reportedSessionId != -1 && reportedSessionId != activeSession?.second) return
+            // ANK <--
             when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     val userAction = intent.getParcelableExtraCompat<Intent>(Intent.EXTRA_INTENT)
@@ -42,11 +48,23 @@ class PackageInstallerInstaller(private val service: Service) : Installer(servic
                         }
                     if (userAction == null) {
                         logcat(LogPriority.ERROR) { "Fatal error for $intent" }
+                        // ANK -->
+                        abandonActiveSession()
+                        // ANK <--
                         continueQueue(InstallStep.Error)
                         return
                     }
                     userAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    service.startActivity(userAction)
+                    // ANK -->
+                    try {
+                        service.startActivity(userAction)
+                    } catch (e: ActivityNotFoundException) {
+                        // Some devices have the system installer's confirmation screen disabled or removed (Mihon 2df48e19a1)
+                        logcat(LogPriority.WARN, e) { "Nothing can confirm the install" }
+                        abandonActiveSession()
+                        continueQueue(InstallStep.Error)
+                    }
+                    // ANK <--
                 }
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     continueQueue(InstallStep.Idle)
@@ -57,7 +75,17 @@ class PackageInstallerInstaller(private val service: Service) : Installer(servic
         }
     }
 
+    // ANK -->
+    // Written wherever the queue runs and read by the receiver on the main thread
+    @Volatile
+    // ANK <--
     private var activeSession: Pair<Entry, Int>? = null
+
+    // ANK -->
+    private fun abandonActiveSession() {
+        activeSession?.let { (_, sessionId) -> runCatching { packageInstaller.abandonSession(sessionId) } }
+    }
+    // ANK <--
 
     // Always ready
     override var ready = true
@@ -96,9 +124,9 @@ class PackageInstallerInstaller(private val service: Service) : Installer(servic
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to install extension ${entry.downloadId} ${entry.uri}" }
-            activeSession?.let { (_, sessionId) ->
-                packageInstaller.abandonSession(sessionId)
-            }
+            // ANK -->
+            abandonActiveSession()
+            // ANK <--
             continueQueue(InstallStep.Error)
         }
     }
@@ -106,8 +134,15 @@ class PackageInstallerInstaller(private val service: Service) : Installer(servic
     override fun cancelEntry(entry: Entry): Boolean {
         activeSession?.let { (activeEntry, sessionId) ->
             if (activeEntry == entry) {
-                packageInstaller.abandonSession(sessionId)
-                return false
+                // ANK -->
+                return try {
+                    packageInstaller.abandonSession(sessionId)
+                    false
+                } catch (_: SecurityException) {
+                    // Highly likely the session has already succeeded (Mihon 42daa3f432)
+                    true
+                }
+                // ANK <--
             }
         }
         return true
