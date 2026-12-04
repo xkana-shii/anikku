@@ -124,6 +124,15 @@ class DownloadCache(
                         val diskCache = diskCacheFile.openRead().use {
                             ProtoBuf.decodeFromByteArray<RootDirectory>(it.readBytes())
                         }
+                        // ANK --> The disk index stores a folder shared by several source ids once per id,
+                        // so link those ids to one copy again, as renewCache does (Komikku e7879d8219)
+                        val sourceDirsByUri = diskCache.sourceDirs.values
+                            .mapNotNull { sourceDir -> sourceDir.dir?.uri?.let { it to sourceDir } }
+                            .toMap()
+                        diskCache.sourceDirs = diskCache.sourceDirs.mapValues { (_, sourceDir) ->
+                            sourceDir.dir?.uri?.let { sourceDirsByUri[it] } ?: sourceDir
+                        }
+                        // ANK <--
                         rootDownloadsDir = diskCache
                         lastRenew = System.currentTimeMillis()
                     }

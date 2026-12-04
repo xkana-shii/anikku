@@ -209,3 +209,76 @@ a7d9aca6f4	Not applicable		Manga WebGPU viewer
 b6d2512f31	Not applicable		Manga WebGPU viewer	
 13f31f90d5	Not applicable		E-Hentai source	
 31facfdeaf	Not applicable		SY agent instructions	
+7449a3f392	Adapted	16ce233707	Native downloader package from Animiru main; local HTTP server part left out	ResumableProgressCallTest
+6659ef6c8c	Adapted	16ce233707	Part of the native downloader port	ResumableProgressCallTest
+0af989504a	Adapted	16ce233707	Part of the native downloader port	
+7c200fc7bd	Adapted	16ce233707	Part of the native downloader port	
+10897eaccb	Adapted	16ce233707	Part of the native downloader port	
+0b6485ba68	Adapted	16ce233707	Settings > Downloads: switch, threads, speed limit	
+f46cbbdad5	Adapted	16ce233707	Part of the native downloader port	
+b203d601ab	Adapted	16ce233707	Torrents go through the existing TorrServer setup before the native downloader	
+b1fb249e19	Adapted	16ce233707	Part of the native downloader port	
+97ea3a0da0	Adapted	16ce233707	Part of the native downloader port	
+d63c610283	Adapted	16ce233707	Part of the native downloader port	
+7062ac2b41	Adapted	16ce233707	Notification part ported; local HTTP server part not present in Anikku	
+9be99df189	Adapted	16ce233707	Part of the native downloader port	
+0e6c78f19b	Adapted	16ce233707	Part of the native downloader port	
+f59b8fbd06	Adapted	16ce233707	Part of the native downloader port	
+0b9bb0a347	Adapted	16ce233707	Part of the native downloader port	
+56a395f42e	Adapted	16ce233707	Part of the native downloader port	
+5d1791f244	Adapted	16ce233707	Part of the native downloader port	
+ae1b7bd3ac	Adapted	16ce233707	Part of the native downloader port	
+a82e3d7b49	Adapted	16ce233707	Part of the native downloader port	
+5c81a77e67	Adapted	16ce233707	Part of the native downloader port	
+3aa1f1c6b9	Adapted	16ce233707	Part of the native downloader port	
+d4aec7c9aa	Adapted	16ce233707	Part of the native downloader port	
+7ee257ef7a	Adapted	16ce233707	Part of the native downloader port	
+94b75c921d	Adapted	16ce233707	Part of the native downloader port	
+41df987b26	Adapted	16ce233707	Part of the native downloader port	
+497da0855a	Adapted	16ce233707	Journal keeps its own scope instead of an injected app scope	
+b09e8fc3e5	Adapted	16ce233707	Part of the native downloader port	
+1411f2eca7	Adapted	16ce233707	Part of the native downloader port	
+3e2132bfe1	Adapted	16ce233707	Downloader parts only; extension library changes are separate	
+7c12bb8d8d	Not applicable		Local HTTP server for extensions is not in Anikku's downloader	
+e3f0902f91	Adapted	16ce233707	Part of the native downloader port	
+59e82d5149	Adapted	16ce233707	Downloader fixes ported; ffmpeg-kit and mpv bumps stay on Anikku's builds	
+e43a4d25a3	Not applicable		Anikku keeps its own ffmpeg-kit and mpv builds	
+03ab542b57	Already present		Temporary files are filtered by the extension without a dot	
+86ed79cfa7	Not applicable		Anikku looks up downloads by the original title already	
+408f9a72e3	Not applicable		Import cleanup	
+e453afec1d	Not applicable		Formatting	
+484fa06d7e	Not applicable		Formatting	
+c66863bf0a	Already present		Skip broken tracks is in Settings > Downloads	
+3348b595f9	Already present		Concurrent source downloads slider	
+67c31b3f78	Already present		Notification strings come from Aniyomi resources	
+6c925b8c3e	Already present		Progress loop no longer depends on ffmpeg logs	
+88d4071cce	Ported	ba6ed62155	Initial read joins before a rescan; atomic writes	Compile only
+deeb9b2584	Ported	ba6ed62155	Also applied to the total size	Compile only
+611578313e	Adapted	ba6ed62155	An episode folder in place is indexed instead of downloaded again	Compile only
+f82a7a68f4	Adapted	ba6ed62155	A builder per notification	Compile only
+730e43fd14	Adapted	ba6ed62155	Only the synchronized progress update; videos have no page slots	Compile only
+7aacaa3490	Already present		The paused notification already has its own id (Komikku)	
+a5d584eeb0	Equivalent		The whole episode folder name goes through buildValidFilename	
+6a329386c2	Not applicable		Mihon chapter folder name variants; episodes use Aniyomi names	
+f0f1e4de5a	Not applicable		Mihon chapter folder name variants	
+58b25d697f	Not applicable		Chapter name hashes are not used for episodes	
+9a6dea804d	Not applicable		Page lists	
+e1f0f8f10e	Not applicable		Page downloads	
+f6632940fa	Not applicable		Image downloads	
+f3c6789dfb	Not applicable		Image downloads	
+b2ca6bc5f3	Not applicable		Image downloads	
+3d3bd49d1c	Not applicable		Image downloads	
+4a66b8b5df	Equivalent		The native downloader handles HTTP 416 for a finished part	
+f1e2efcb37	Not applicable		Manga page state	
+fefa8f8498	Not applicable		Manga reader	
+509eee5dfb	Not applicable		Reverted upstream in 80541831bb	
+80541831bb	Not applicable		Revert of 509eee5dfb	
+79cd35b29a	Already present		The external downloader copies the location on the main thread	
+40ef0f29a3	Already present		The external downloader copies the location on the main thread	
+7a73c8b3bb	Not applicable		Anikku has one download cache	
+dabfdf968e	Equivalent		Mihon download cache invalidates only on a storage change	
+952a98c180	Already present		Show anime action on download notifications	
+d694c7e4d4	Already present		Show anime action on download notifications	
+43bcdc9bd0	Equivalent		Superseded by the native downloader	
+55fedef4ad	Equivalent		Superseded by the native downloader	
+e21beff4d3	Equivalent		Superseded by the native downloader	

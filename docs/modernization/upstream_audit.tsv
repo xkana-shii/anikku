@@ -1737,9 +1737,9 @@ animiru	#40,#41,#42,#49,#51,#52,#55,#80	66a7323a12	2023-04-05	minor Fixes	Quickd
 animiru	#49,#51,#52,#55,#80	18fde8232e	2023-04-07	invalidate cache when enabling fileSize	Quickdesh	downloads	10	Pending review					
 animiru	#80	356c146a00	2023-12-06	fix(downloads): UI Issues with downloaded episodes	Quickdesh	downloads	10	Pending review					
 mihon	#10362	7292dadd5f	2024-01-11	[download-cache] Fixed init logic to skip when cache file is missing (#10362)	Caleb Morris	downloads	10	Needs verification		same title as 6ea76e0dbc	tachiyomisy		
-aniyomi	#1282	43bcdc9bd0	2024-01-14	fix: Fix downloading large files (#1282)	giorgionegro	downloads	10	Pending review					
-aniyomi	#1248	55fedef4ad	2024-01-15	feat: Multi-threaded anime downloading (#1248)	giorgionegro	downloads	10	Pending review					
-aniyomi	#1297	e21beff4d3	2024-01-15	fix(downloader): MT chunk merging (#1297)	giorgionegro	downloads	10	Pending review					
+aniyomi	#1282	43bcdc9bd0	2024-01-14	fix: Fix downloading large files (#1282)	giorgionegro	downloads	10	Equivalent				Superseded by the native downloader	
+aniyomi	#1248	55fedef4ad	2024-01-15	feat: Multi-threaded anime downloading (#1248)	giorgionegro	downloads	10	Equivalent				Superseded by the native downloader	
+aniyomi	#1297	e21beff4d3	2024-01-15	fix(downloader): MT chunk merging (#1297)	giorgionegro	downloads	10	Equivalent				Superseded by the native downloader	
 aniyomi	#1303	89fa0e15c7	2024-01-16	feat: Add a setting to throttle downloads (#1303)	giorgionegro	downloads	10	Already present		commit is in Anikku history			
 mihon		b2d22f86c6	2024-01-29	Lint	AntsyLich	downloads	10	Needs verification		same title as 4b7d9583b1			
 tachiyomisy		38fc1fe805	2024-02-17	Lint	AntsyLich	downloads	10	Needs verification		same title as 4b7d9583b1			
@@ -1758,13 +1758,13 @@ aniyomi		4b7d9583b1	2024-06-05	Lint	Secozzi	downloads	10	Already present		commit
 mihon	#993	daa47e0493	2024-07-08	Fix some issues when reading/saving images (#993)	FooIbar	downloads	10	Already present		aniyomi 20d8b06104 is in Anikku history	aniyomi,tachiyomisy,komikku		
 aniyomi		5419d987f8	2024-07-11	Remove some legacy folder/file name lookup for download	Secozzi	downloads	10	Already present		commit is in Anikku history			
 aniyomi		f9d340819a	2024-07-11	Massively improve findFile performance	Secozzi	downloads	10	Already present		commit is in Anikku history			
-mihon	#1159	952a98c180	2024-08-26	"Add ""show entry"" action to download notifications  (#1159)"	Catting	downloads	10	Pending review			tachiyomisy,komikku		
-aniyomi	#1758	79cd35b29a	2024-08-29	feat(downloader): Copy the file location when using ext downloader (#1758)	Quickdev	downloads	10	Pending review					
-aniyomi	#1753	dabfdf968e	2024-08-29	fix(downloader): Don't invalidate anime downloads on startup (#1753)	Secozzi	downloads	10	Pending review					
+mihon	#1159	952a98c180	2024-08-26	"Add ""show entry"" action to download notifications  (#1159)"	Catting	downloads	10	Already present			tachiyomisy,komikku	Show anime action on download notifications	
+aniyomi	#1758	79cd35b29a	2024-08-29	feat(downloader): Copy the file location when using ext downloader (#1758)	Quickdev	downloads	10	Already present				The external downloader copies the location on the main thread	
+aniyomi	#1753	dabfdf968e	2024-08-29	fix(downloader): Don't invalidate anime downloads on startup (#1753)	Secozzi	downloads	10	Equivalent				Mihon download cache invalidates only on a storage change	
 mihon	#1185	9c1905ede7	2024-09-03	Enable 'Split Tall Images' by default (#1185)	Smol Ame	downloads	10	Already present		aniyomi e0e69b3085 is in Anikku history	aniyomi,tachiyomisy,komikku		
 mihon		3bf70b230f	2024-10-19	Address deprecation, suggestion and spotless	AntsyLich	downloads	10	Already present		aniyomi 3c2ba19c76 is in Anikku history	aniyomi,tachiyomisy,komikku		
 mihon		d2afbfe4ed	2024-10-19	"Change ""Invalidate downloads index"" to ""Reindex downloads"""	AntsyLich	downloads	10	Needs verification		same title as e496c73e9c	tachiyomisy,komikku		
-aniyomi		d694c7e4d4	2024-10-28	"Add ""show entry"" action to download notifications  (#1159) * Add 'show entry' to download notifications"	Secozzi	downloads	10	Pending review					
+aniyomi		d694c7e4d4	2024-10-28	"Add ""show entry"" action to download notifications  (#1159) * Add 'show entry' to download notifications"	Secozzi	downloads	10	Already present				Show anime action on download notifications	
 aniyomi		e496c73e9c	2024-10-31	"Change ""Invalidate downloads index"" to ""Reindex downloads"""	Secozzi	downloads	10	Already present		commit is in Anikku history			
 komikku	#611	468529cd47	2024-12-31	Fix: Exclude categories when delete read chapter, except manually deleting (#611)	Cuong-Tran	downloads	10	Pending review					
 komikku	#510	ec97db588a	2024-12-31	fix: download job stops all together even if 1 entry is failed to create directory (#510)	Cuong-Tran	downloads	10	Pending review					
@@ -1772,26 +1772,26 @@ komikku		eddabbc04e	2025-01-06	fix(download): Making sure archive tmp file is cr
 komikku	#620	4c7563294d	2025-01-26	Notification color & icon (#620)	Cuong-Tran	downloads	10	Already present		referenced by an Anikku commit			
 komikku		fd83111c5e	2025-03-08	(GetUpdates): matching a bit code with Mihon	Cuong-Tran	downloads	10	Already present		referenced by an Anikku commit			
 aniyomi	#1964	5179dc7b3f	2025-03-22	fix(anime-downloader): Fix a lot of issues (#1964)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
-mihon	#1988	f1e2efcb37	2025-04-13	Change `Page.State` to sealed interface (#1988)	AwkwardPeak7	downloads	10	Pending review			tachiyomisy,komikku		
-mihon	#1981	fefa8f8498	2025-04-13	Surface image loading error in Reader (#1981)	AwkwardPeak7	downloads	10	Pending review			tachiyomisy,komikku		
+mihon	#1988	f1e2efcb37	2025-04-13	Change `Page.State` to sealed interface (#1988)	AwkwardPeak7	downloads	10	Not applicable			tachiyomisy,komikku	Manga page state	
+mihon	#1981	fefa8f8498	2025-04-13	Surface image loading error in Reader (#1981)	AwkwardPeak7	downloads	10	Not applicable			tachiyomisy,komikku	Manga reader	
 mihon	#2068	536393a6d9	2025-05-04	Fix downloader stopping after failing to create download directory of a manga (#2068)	AntsyLich	downloads	10	Already present		referenced by an Anikku commit	tachiyomisy,komikku		
 mihon	#1182	8b45ef0e5d	2025-05-09	Add advanced option to always update manga title from source (#1182)	FlaminSarge	downloads	10	Already present		komikku 6e3670ef75 is in Anikku history	tachiyomisy,komikku		
 tachiyomisy		9f110f9db8	2025-05-24	Bump version so migation actually runs	Jobobby04	downloads	10	Pending review					
 aniyomi	#2032	129837770c	2025-05-30	feat(1dm): Add headers to intent (#2032)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
-aniyomi	#1994	40ef0f29a3	2025-05-30	fix(externalDownloader): Force clipboard to use UI thread (#1994)	Quickdev	downloads	10	Pending review					
+aniyomi	#1994	40ef0f29a3	2025-05-30	fix(externalDownloader): Force clipboard to use UI thread (#1994)	Quickdev	downloads	10	Already present				The external downloader copies the location on the main thread	
 aniyomi	#2001	f6ae89dbaa	2025-05-30	fix: Small fix for downloader + code cleanup (#2001)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
 aniyomi	#2011	6ab320f256	2025-07-05	feat: Add option to allow extensions to specify mpv & ffmpeg args (#2011)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
 aniyomi	#2099	c66590cf6a	2025-07-12	feat(downloader): Use async execution of ffmpeg (#2099)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
 animiru	#102	ee8f953643	2025-08-08	Address some TODOs	secozzi	downloads	10	Pending review					
 komikku	#1110	5280caa60d	2025-09-03	feat(reader): Download from reader chapter list (#1110)	kana-shii	downloads	10	Pending review					
-animiru		6c925b8c3e	2025-09-13	Fix downloader not showing progress if ffmpeg-kit decides not to show logs	secozzi	downloads	10	Pending review					
+animiru		6c925b8c3e	2025-09-13	Fix downloader not showing progress if ffmpeg-kit decides not to show logs	secozzi	downloads	10	Already present				Progress loop no longer depends on ffmpeg logs	
 aniyomi	#2165	261b7b731a	2025-10-01	fix: Fix downloaded videos not being able to play (#2165)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
-mihon	#2305	58b25d697f	2025-10-08	Improve handling of downloads for chapters with same metadata and optionally for OSes that don't support Unicode in filename (#2305)	Radon Rosborough	downloads	10	Pending review			tachiyomisy,komikku,animiru		
-animiru	#110	484fa06d7e	2025-10-12	run spotlessApply	Secozzi	downloads	10	Pending review					
+mihon	#2305	58b25d697f	2025-10-08	Improve handling of downloads for chapters with same metadata and optionally for OSes that don't support Unicode in filename (#2305)	Radon Rosborough	downloads	10	Not applicable			tachiyomisy,komikku,animiru	Chapter name hashes are not used for episodes	
+animiru	#110	484fa06d7e	2025-10-12	run spotlessApply	Secozzi	downloads	10	Not applicable				Formatting	
 animiru	#110	9faeb7036e	2025-10-12	fix: Fix downloaded videos not being able to play (#2165)	Secozzi	downloads	10	Needs verification		same title as 92cfafdd52			
-aniyomi	#2184	7a73c8b3bb	2025-10-26	fix: Shared download cache (#2184)	Chopper	downloads	10	Pending review					
+aniyomi	#2184	7a73c8b3bb	2025-10-26	fix: Shared download cache (#2184)	Chopper	downloads	10	Not applicable				Anikku has one download cache	
 mihon	#2637	643762f913	2025-11-01	Add option to customize concurrent downloads, increase page concurrency (#2637)	AntsyLich	downloads	10	Already present		komikku 8ec37f3807 is in Anikku history	tachiyomisy,komikku		
-animiru	#115	3348b595f9	2025-12-24	Add option to customize concurrent downloads	Secozzi	downloads	10	Pending review					
+animiru	#115	3348b595f9	2025-12-24	Add option to customize concurrent downloads	Secozzi	downloads	10	Already present				Concurrent source downloads slider	
 tachiyomisy	#1533	0ffc798e9a	2025-12-25	Add preference to toggle chapter URL hash for downloads (#1533)	NGB-Was-Taken	downloads	10	Pending review			komikku		
 komikku	#1468	dd3b19fa89	2026-02-10	fix(notifications): paused notifications not showing (#1468)	Syabit	downloads	10	Already present		referenced by an Anikku commit			
 mihon	#2955	22d5c9d9f4	2026-02-15	Fix thread starvation caused by not yielding or using an inappropriate thread pool (#2955)	Luca Auer	downloads	10	Pending review					
@@ -1799,82 +1799,82 @@ mihon		0024278f4b	2026-02-26	"Reapply ""Fix thread starvation caused by not yiel
 mihon		d3dcb7fe4b	2026-03-20	"Revert ""Fix thread starvation caused by not yielding or using an inappropriate thread pool (#2955)"""	AntsyLich	downloads	10	Pending review					
 tachiyomisy		509ace1a38	2026-04-08	"Revert ""Reapply ""Fix thread starvation caused by not yielding or using an inappropriate thread pool (#2955)"""""	Jobobby04	downloads	10	Pending review					
 komikku	#1677	3b06366fd9	2026-06-11	chore(download): disable download URL hash inclusion by default (#1677)	Cuong-Tran	downloads	10	Pending review					
-mihon	#3403	509eee5dfb	2026-06-12	Use app scoped CoroutineScope (#3403)	AntsyLich	downloads	10	Pending review					
-mihon		80541831bb	2026-06-18	"Revert ""Use app scoped CoroutineScope (#3403)"""	AntsyLich	downloads	10	Pending review					
+mihon	#3403	509eee5dfb	2026-06-12	Use app scoped CoroutineScope (#3403)	AntsyLich	downloads	10	Not applicable				Reverted upstream in 80541831bb	
+mihon		80541831bb	2026-06-18	"Revert ""Use app scoped CoroutineScope (#3403)"""	AntsyLich	downloads	10	Not applicable				Revert of 509eee5dfb	
 tachiyomisy		e22daff47d	2026-06-22	Import fixes	Jobobby04	downloads	10	Pending review					
-mihon	#3504	f6632940fa	2026-07-02	Fix duplicate images after resuming paused downloads (#3504)	Mohannad	downloads	10	Pending review			tachiyomisy,komi-kun		
-mihon	#3514	f3c6789dfb	2026-07-03	Fix downloads not working due to wrong file check (#3514)	MajorTanya	downloads	10	Pending review			tachiyomisy,komi-kun		
+mihon	#3504	f6632940fa	2026-07-02	Fix duplicate images after resuming paused downloads (#3504)	Mohannad	downloads	10	Not applicable			tachiyomisy,komi-kun	Image downloads	
+mihon	#3514	f3c6789dfb	2026-07-03	Fix downloads not working due to wrong file check (#3514)	MajorTanya	downloads	10	Not applicable			tachiyomisy,komi-kun	Image downloads	
 animiru	#169	2e0cc7249d	2026-07-07	Add option to skip invalid tracks (#169)	Secozzi	downloads	10	Already present		referenced by an Anikku commit			
-animiru	#169	c66863bf0a	2026-07-07	Add option to skip broken tracks	Secozzi	downloads	10	Pending review					
-mihon		3d3bd49d1c	2026-07-10	Disable resumable image downloads	AntsyLich	downloads	10	Pending review			tachiyomisy		
-mihon		4a66b8b5df	2026-07-10	Fix HTTP Error 416 not being handled properly for resumable downloads	AntsyLich	downloads	10	Pending review			tachiyomisy,komi-kun		
-mihon		b2ca6bc5f3	2026-07-10	"Revert ""Disable resumable image downloads"""	AntsyLich	downloads	10	Pending review			tachiyomisy		
+animiru	#169	c66863bf0a	2026-07-07	Add option to skip broken tracks	Secozzi	downloads	10	Already present				Skip broken tracks is in Settings > Downloads	
+mihon		3d3bd49d1c	2026-07-10	Disable resumable image downloads	AntsyLich	downloads	10	Not applicable			tachiyomisy	Image downloads	
+mihon		4a66b8b5df	2026-07-10	Fix HTTP Error 416 not being handled properly for resumable downloads	AntsyLich	downloads	10	Equivalent			tachiyomisy,komi-kun	The native downloader handles HTTP 416 for a finished part	
+mihon		b2ca6bc5f3	2026-07-10	"Revert ""Disable resumable image downloads"""	AntsyLich	downloads	10	Not applicable			tachiyomisy	Image downloads	
 mihon	#3841	270b78ba95	2026-08-22	Wait for extensions to load before the list is propagated (#3841)	AntsyLich	downloads	10	Pending review			animiru,komi-kun		
-animiru	#207	67c31b3f78	2026-08-29	Fix download notification string	Secozzi	downloads	10	Pending review					
+animiru	#207	67c31b3f78	2026-08-29	Fix download notification string	Secozzi	downloads	10	Already present				Notification strings come from Aniyomi resources	
 mihon		01d302febd	2026-10-02	Let DownloadJob own the downloader lifecycle	AntsyLich	downloads	10	Adapted	9161c765ac		tachiyomisy,animiru,komi-kun	Adds a run ID so a replaced worker cannot stop a newer run; Ethernet still counts as Wi-Fi	DownloadNetworkBlockTest; Device
-mihon		7aacaa3490	2026-10-04	Keep the paused download notification after the worker stops	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru		
-mihon		f82a7a68f4	2026-10-04	Build download error notifications fresh each time	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#236	6659ef6c8c	2026-10-05	downloader: Add hls and http downloader	Secozzi	downloads	10	Pending review					
-animiru	#236	0af989504a	2026-10-06	downloader: Add progress reporting	Secozzi	downloads	10	Pending review					
-animiru	#236	7c200fc7bd	2026-10-06	downloader: Add support for m3u8 master playlists	Secozzi	downloads	10	Pending review					
+mihon		7aacaa3490	2026-10-04	Keep the paused download notification after the worker stops	AntsyLich	downloads	10	Already present			tachiyomisy,animiru	The paused notification already has its own id (Komikku)	
+mihon		f82a7a68f4	2026-10-04	Build download error notifications fresh each time	AntsyLich	downloads	10	Adapted	ba6ed62155		tachiyomisy,animiru,komi-kun	A builder per notification	Compile only
+animiru	#236	6659ef6c8c	2026-10-05	downloader: Add hls and http downloader	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	ResumableProgressCallTest
+animiru	#236	0af989504a	2026-10-06	downloader: Add progress reporting	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#236	7c200fc7bd	2026-10-06	downloader: Add support for m3u8 master playlists	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 mihon		6490c41e63	2026-10-07	Wait for a canceled downloader job to finish before starting another	AntsyLich	downloads	10	Adapted	9161c765ac		tachiyomisy,animiru,komi-kun	Per-source parallel page slots not taken	Compile only
-mihon		6a329386c2	2026-10-07	Build a chapter's folder name variants from parts computed once	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		730e43fd14	2026-10-07	Download a source's next chapter while the current one finishes	AntsyLich	downloads	10	Pending review			tachiyomisy,komi-kun		
-mihon		9a6dea804d	2026-10-07	Stop polling queued downloads for their page list	AntsyLich	downloads	10	Pending review			tachiyomisy,komi-kun		
-mihon		a5d584eeb0	2026-10-07	Sanitize the scanlator in chapter download folder names	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		6a329386c2	2026-10-07	Build a chapter's folder name variants from parts computed once	AntsyLich	downloads	10	Not applicable			tachiyomisy,animiru,komi-kun	Mihon chapter folder name variants; episodes use Aniyomi names	
+mihon		730e43fd14	2026-10-07	Download a source's next chapter while the current one finishes	AntsyLich	downloads	10	Adapted	ba6ed62155		tachiyomisy,komi-kun	Only the synchronized progress update; videos have no page slots	Compile only
+mihon		9a6dea804d	2026-10-07	Stop polling queued downloads for their page list	AntsyLich	downloads	10	Not applicable			tachiyomisy,komi-kun	Page lists	
+mihon		a5d584eeb0	2026-10-07	Sanitize the scanlator in chapter download folder names	AntsyLich	downloads	10	Equivalent			tachiyomisy,animiru,komi-kun	The whole episode folder name goes through buildValidFilename	
 mihon		fb8e640d69	2026-10-07	Look up queued and downloaded chapters once per chapter list	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#236	0b6485ba68	2026-10-09	downloader: Add settings for new downloader, thread count, and speed limit	Secozzi	downloads	10	Pending review					
-animiru	#236	10897eaccb	2026-10-09	downloader: Add journal to keep track of different download and persist thread count	Secozzi	downloads	10	Pending review					
-animiru	#236	7449a3f392	2026-10-09	Downloader (#236)	Secozzi	downloads	10	Pending review					
-animiru	#236	97ea3a0da0	2026-10-09	downloader: show progress for processing	Secozzi	downloads	10	Pending review					
-animiru	#236	b1fb249e19	2026-10-09	downloader: Fix hls downloads with keys	Secozzi	downloads	10	Pending review					
-animiru	#236	b203d601ab	2026-10-09	downloader: Add torrserver support and clamp speed limit values	Secozzi	downloads	10	Pending review					
-animiru	#236	f46cbbdad5	2026-10-09	downloader: Add support for dash playlists	Secozzi	downloads	10	Pending review					
-animiru	#237	0e6c78f19b	2026-10-10	downloader: mark downloaded fragment as complete in case size isn't known	Secozzi	downloads	10	Pending review					
-mihon		611578313e	2026-10-10	Index a finished download found on disk instead of downloading it again	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#237	7062ac2b41	2026-10-10	downloader: fix notifications and downloads from local http servers	Secozzi	downloads	10	Pending review					
-mihon	#3968	88d4071cce	2026-10-10	Don't let the stored download index overwrite a startup rescan (#3968)	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#237	9be99df189	2026-10-10	downloader: log errors from downloads	Secozzi	downloads	10	Pending review					
+animiru	#236	0b6485ba68	2026-10-09	downloader: Add settings for new downloader, thread count, and speed limit	Secozzi	downloads	10	Adapted	16ce233707			Settings > Downloads: switch, threads, speed limit	
+animiru	#236	10897eaccb	2026-10-09	downloader: Add journal to keep track of different download and persist thread count	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#236	7449a3f392	2026-10-09	Downloader (#236)	Secozzi	downloads	10	Adapted	16ce233707			Native downloader package from Animiru main; local HTTP server part left out	ResumableProgressCallTest
+animiru	#236	97ea3a0da0	2026-10-09	downloader: show progress for processing	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#236	b1fb249e19	2026-10-09	downloader: Fix hls downloads with keys	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#236	b203d601ab	2026-10-09	downloader: Add torrserver support and clamp speed limit values	Secozzi	downloads	10	Adapted	16ce233707			Torrents go through the existing TorrServer setup before the native downloader	
+animiru	#236	f46cbbdad5	2026-10-09	downloader: Add support for dash playlists	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#237	0e6c78f19b	2026-10-10	downloader: mark downloaded fragment as complete in case size isn't known	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+mihon		611578313e	2026-10-10	Index a finished download found on disk instead of downloading it again	AntsyLich	downloads	10	Adapted	ba6ed62155		tachiyomisy,animiru,komi-kun	An episode folder in place is indexed instead of downloaded again	Compile only
+animiru	#237	7062ac2b41	2026-10-10	downloader: fix notifications and downloads from local http servers	Secozzi	downloads	10	Adapted	16ce233707			Notification part ported; local HTTP server part not present in Anikku	
+mihon	#3968	88d4071cce	2026-10-10	Don't let the stored download index overwrite a startup rescan (#3968)	AntsyLich	downloads	10	Ported	ba6ed62155		tachiyomisy,animiru,komi-kun	Initial read joins before a rescan; atomic writes	Compile only
+animiru	#237	9be99df189	2026-10-10	downloader: log errors from downloads	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 komi-kun	#1	d34c312825	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 4: shrink KMK interop module)	Luca Auer	downloads	10	Pending review					
-animiru	#237	d63c610283	2026-10-10	Downloader fixes (#237)	Secozzi	downloads	10	Pending review					
-animiru	#237	f59b8fbd06	2026-10-10	downloader: use extension client for downloading	Secozzi	downloads	10	Pending review					
+animiru	#237	d63c610283	2026-10-10	Downloader fixes (#237)	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#237	f59b8fbd06	2026-10-10	downloader: use extension client for downloading	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 mihon		f02bf5ba7e	2026-10-11	Queue many chapters without probing each one on disk	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#239	408f9a72e3	2026-10-12	Clean up some missed unused imports	Secozzi	downloads	10	Pending review					
-mihon		f0f1e4de5a	2026-10-12	Fix some downloads not being recognized	AntsyLich	downloads	10	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#242	0b9bb0a347	2026-10-16	More downloader fixes (#242)	Secozzi	downloads	10	Pending review					
-animiru	#242	56a395f42e	2026-10-16	downloader: add more logging on failure	Secozzi	downloads	10	Pending review					
-animiru	#242	5d1791f244	2026-10-16	downloader: add support for `file:` URIs.	Secozzi	downloads	10	Pending review					
-animiru	#242	a82e3d7b49	2026-10-16	downloader: scope duration file to download directory	Secozzi	downloads	10	Pending review					
-animiru	#242	ae1b7bd3ac	2026-10-16	downloader: don't try and redownload already downloaded files	Secozzi	downloads	10	Pending review					
-animiru	#245	5c81a77e67	2026-10-18	debounce progress flow	Secozzi	downloads	10	Pending review					
-mihon		deeb9b2584	2026-10-18	Fix downloads not being found for sources sharing a stored source's name	AntsyLich	downloads	10	Pending review			tachiyomisy,komikku,animiru,komi-kun		
-animiru	#245	e453afec1d	2026-10-19	spotlessApply	Secozzi	downloads	10	Pending review					
+animiru	#239	408f9a72e3	2026-10-12	Clean up some missed unused imports	Secozzi	downloads	10	Not applicable				Import cleanup	
+mihon		f0f1e4de5a	2026-10-12	Fix some downloads not being recognized	AntsyLich	downloads	10	Not applicable			tachiyomisy,animiru,komi-kun	Mihon chapter folder name variants	
+animiru	#242	0b9bb0a347	2026-10-16	More downloader fixes (#242)	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#242	56a395f42e	2026-10-16	downloader: add more logging on failure	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#242	5d1791f244	2026-10-16	downloader: add support for `file:` URIs.	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#242	a82e3d7b49	2026-10-16	downloader: scope duration file to download directory	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#242	ae1b7bd3ac	2026-10-16	downloader: don't try and redownload already downloaded files	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#245	5c81a77e67	2026-10-18	debounce progress flow	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+mihon		deeb9b2584	2026-10-18	Fix downloads not being found for sources sharing a stored source's name	AntsyLich	downloads	10	Ported	ba6ed62155		tachiyomisy,komikku,animiru,komi-kun	Also applied to the total size	Compile only
+animiru	#245	e453afec1d	2026-10-19	spotlessApply	Secozzi	downloads	10	Not applicable				Formatting	
 tachiyomisy		0da93c8758	2026-10-20	Wait for extensions to load before the list is propagated (#3841) # Conflicts: # app/src/main/java/eu/kanade/tachiyomi/source/AndroidSourceManager.kt # app/src/main/java/eu/kanade/tachiyomi/ui/browse/source/globalsearch/SearchViewModel.kt # app/src/main/java/eu/kanade/tachiyomi/util/CrashLogUtil.kt	AntsyLich	downloads	10	Pending review					
-animiru	#248	3aa1f1c6b9	2026-10-27	downloader: Add video timestamps when downloading	Secozzi	downloads	10	Pending review					
-animiru	#248	59e82d5149	2026-10-27	Bump mpv and ffmpeg, and some more fixes for the new downloader (#248)	Secozzi	downloads	10	Pending review					
-animiru	#248	d4aec7c9aa	2026-10-27	Fix downloads not working for m3u8 subtitles	Secozzi	downloads	10	Pending review					
-animiru	#248	e43a4d25a3	2026-10-27	Bump ffmpeg-kit and mpv	Secozzi	downloads	10	Pending review					
-animiru	#250	03ab542b57	2026-10-28	download: fix failed downloads incorrectly being reported as successful	Secozzi	downloads	10	Pending review					
+animiru	#248	3aa1f1c6b9	2026-10-27	downloader: Add video timestamps when downloading	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#248	59e82d5149	2026-10-27	Bump mpv and ffmpeg, and some more fixes for the new downloader (#248)	Secozzi	downloads	10	Adapted	16ce233707			Downloader fixes ported; ffmpeg-kit and mpv bumps stay on Anikku's builds	
+animiru	#248	d4aec7c9aa	2026-10-27	Fix downloads not working for m3u8 subtitles	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#248	e43a4d25a3	2026-10-27	Bump ffmpeg-kit and mpv	Secozzi	downloads	10	Not applicable				Anikku keeps its own ffmpeg-kit and mpv builds	
+animiru	#250	03ab542b57	2026-10-28	download: fix failed downloads incorrectly being reported as successful	Secozzi	downloads	10	Already present				Temporary files are filtered by the extension without a dot	
 komi-kun	#7	28a95d9923	2026-10-28	fix(ocr): revive a queued task when a retried download succeeds	Luca Auer	downloads	10	Pending review					
 komi-kun	#7	608b03ab00	2026-10-28	fix(ocr): close PR #71 review gaps in the opt-out, resume, detach and display paths	Luca Auer	downloads	10	Pending review					
-animiru	#250	7ee257ef7a	2026-10-28	Add downloaded entries to journal (#250)	Secozzi	downloads	10	Pending review					
-animiru	#250	94b75c921d	2026-10-28	download: Add journal for downloaded items & fix issue with chapters timestamps	Secozzi	downloads	10	Pending review					
+animiru	#250	7ee257ef7a	2026-10-28	Add downloaded entries to journal (#250)	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#250	94b75c921d	2026-10-28	download: Add journal for downloaded items & fix issue with chapters timestamps	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 komi-kun	#7	9b7be72fc3	2026-10-28	fix(ocr): defer queue runs until the models are installed and record failed downloads	Luca Auer	downloads	10	Pending review					
 komi-kun	#7	176d5ac1bd	2026-10-29	perf(ocr): make the deletion path free while off and batched while on	Luca Auer	downloads	10	Pending review					
-animiru	#253	41df987b26	2026-10-29	More tweaks to downloader (#253)	Secozzi	downloads	10	Pending review					
-animiru	#253	497da0855a	2026-10-29	downloader: Dont collect in appscope	Secozzi	downloads	10	Pending review					
-animiru	#252	86ed79cfa7	2026-10-29	downloads: Fix downloads not being recognized for anime with custom titles (#252)	Secozzi	downloads	10	Pending review					
+animiru	#253	41df987b26	2026-10-29	More tweaks to downloader (#253)	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#253	497da0855a	2026-10-29	downloader: Dont collect in appscope	Secozzi	downloads	10	Adapted	16ce233707			Journal keeps its own scope instead of an injected app scope	
+animiru	#252	86ed79cfa7	2026-10-29	downloads: Fix downloads not being recognized for anime with custom titles (#252)	Secozzi	downloads	10	Not applicable				Anikku looks up downloads by the original title already	
 komi-kun	#7	8ac07dd286	2026-10-29	fix(ocr): prune the OCR cache when a chapter or manga is deleted	Luca Auer	downloads	10	Pending review					
-animiru	#253	b09e8fc3e5	2026-10-29	downloader: Set ffmpegStreamArgs for retrieving duration and chapters	Secozzi	downloads	10	Pending review					
+animiru	#253	b09e8fc3e5	2026-10-29	downloader: Set ffmpegStreamArgs for retrieving duration and chapters	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 komi-kun	#91	15867bc759	2026-11-02	fix(downloads): harden orphan cleanup and scan after review	Luca Auer	downloads	10	Pending review					
 komi-kun	#93	431c849a7d	2026-11-02	fix(downloads): thread-safe scan supersede guard, delete re-entry guard	Luca Auer	downloads	10	Pending review					
 komi-kun	#93	a39a2fb076	2026-11-02	feat(downloads): localise, background and sort orphaned-download cleanup (#93)	Luca Auer	downloads	10	Pending review					
 komi-kun	#91	a8336aaff7	2026-11-02	feat(downloads): remove downloads no chapter can reach (#91)	Luca Auer	downloads	10	Pending review					
 komi-kun	#91	ec919ec0eb	2026-11-02	test(downloads): pin the orphan cleanup wiring; fix scan edge cases	Luca Auer	downloads	10	Pending review					
-animiru	#270	1411f2eca7	2026-11-11	downloader: Add retry logic for probe and hide banners from log	Secozzi	downloads	10	Pending review					
-animiru	#274	3e2132bfe1	2026-11-17	Various ext lib related fixes (#274)	Secozzi	downloads	10	Pending review					
-animiru	#274	7c12bb8d8d	2026-11-17	downloader: Fix pause/resume for videos using local http server	Secozzi	downloads	10	Pending review					
-animiru	#274	e3f0902f91	2026-11-17	downloader: Use source client for getHttpType	Secozzi	downloads	10	Pending review					
+animiru	#270	1411f2eca7	2026-11-11	downloader: Add retry logic for probe and hide banners from log	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
+animiru	#274	3e2132bfe1	2026-11-17	Various ext lib related fixes (#274)	Secozzi	downloads	10	Adapted	16ce233707			Downloader parts only; extension library changes are separate	
+animiru	#274	7c12bb8d8d	2026-11-17	downloader: Fix pause/resume for videos using local http server	Secozzi	downloads	10	Not applicable				Local HTTP server for extensions is not in Anikku's downloader	
+animiru	#274	e3f0902f91	2026-11-17	downloader: Use source client for getHttpType	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 komi-kun	#113	4d5712271d	2026-11-24	fix(downloads): keep the filtered-download sweep off the filesystem and honest in the UI	Luca Auer	downloads	10	Pending review					
 komi-kun	#113	605d91a324	2026-11-24	fix(downloads): compare download dirs case-insensitively and correct the licensing header	Luca Auer	downloads	10	Pending review					
 komi-kun	#113	96ea36d8ae	2026-11-24	fix(downloads): guard the sweep against an unbuilt index and stop masking fatal errors	Luca Auer	downloads	10	Pending review					
@@ -1883,7 +1883,7 @@ komi-kun	#113	d40096cd9f	2026-11-24	fix(downloads): make the filtered-download s
 komi-kun	#113	ec565a5cdd	2026-11-24	feat(downloads): delete downloads hidden by persistent chapter filters (#113)	Luca Auer	downloads	10	Pending review					
 komikku		e7879d8219	2026-11-27	fix(download): Keep sources sharing a download folder linked after reading the disk cache	Cuong-Tran	downloads	10	Pending review					
 komi-kun	#117	2c0f5a259b	2026-11-29	feat(branding): use the Komikun mark for the notification icon (#117)	Luca Auer	downloads	10	Pending review					
-mihon		e1f0f8f10e	2026-11-29	Stop cancelled page downloads reading the response	AntsyLich	downloads	10	Pending review			tachiyomisy		
+mihon		e1f0f8f10e	2026-11-29	Stop cancelled page downloads reading the response	AntsyLich	downloads	10	Not applicable			tachiyomisy	Page downloads	
 komikku		eb2086acac	2026-12-03	Optimize imports	NGB-Was-Taken	downloads	10	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	802fe2e549	2022-04-28	re add custom anime information	Quickdesh	backup	11	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	df3b497375	2022-04-28	add backup for seen anime	Quickdesh	backup	11	Pending review					
