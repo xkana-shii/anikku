@@ -76,7 +76,12 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet?) : BaseMPVView(
         setVo(if (decoderPreferences.gpuNext().get()) "gpu-next" else "gpu")
         mpv?.setPropertyBoolean("pause", true)
         setSafeOptionString("profile", "fast")
-        mpv?.setOptionString("hwdec", if (decoderPreferences.tryHWDecoding().get()) "auto" else "no")
+        // ANK -->
+        // Animiru #177: prefer HW+ (direct MediaCodec) and fall back to HW (copy) instead of mpv's "auto".
+        // Animiru #281: direct rendering under gpu-next can freeze the player on pause, so gpu-next uses HW only
+        val hwdec = if (decoderPreferences.gpuNext().get()) "mediacodec-copy" else "mediacodec,mediacodec-copy"
+        mpv?.setOptionString("hwdec", if (decoderPreferences.tryHWDecoding().get()) hwdec else "no")
+        // ANK <--
 
         if (decoderPreferences.useYUV420P().get()) {
             mpv?.setOptionString("vf", "format=yuv420p")
