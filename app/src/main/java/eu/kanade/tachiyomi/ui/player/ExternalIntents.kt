@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.PlayerData
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.isNsfw
@@ -86,9 +87,20 @@ class ExternalIntents {
         if (!initAnime(animeId, episodeId)) return null
         val hosters = EpisodeLoader.getHosters(episode, anime, source)
 
-        val video = chosenVideo
+        var video = chosenVideo
             ?: HosterLoader.getBestVideo(source, hosters)
             ?: throw Exception("Video list is empty")
+
+        // ANK --> The source's http server has to run for the other app (Aniyomi #2368)
+        if (video.usesHttpServer()) {
+            val (started, port) = HttpServerService.start(context, source.id)
+            if (!started) {
+                withUIContext { context.toast(AMR.strings.http_server_start_failure) }
+                return null
+            }
+            video = video.copyHttpServer(port)
+        }
+        // ANK <--
 
         val videoUrl = getVideoUrl(source, context, video) ?: return null
 

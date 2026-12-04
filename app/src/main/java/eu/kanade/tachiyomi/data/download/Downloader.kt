@@ -14,11 +14,13 @@ import com.arthenica.ffmpegkit.StatisticsCallback
 import com.hippo.unifile.UniFile
 import eu.kanade.domain.connections.service.WebhookEvent
 import eu.kanade.tachiyomi.animesource.UnmeteredSource
+import eu.kanade.tachiyomi.animesource.model.HttpServer
 import eu.kanade.tachiyomi.animesource.model.Track
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.library.LibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
+import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
 import eu.kanade.tachiyomi.di.appGraph
@@ -78,6 +80,7 @@ import tachiyomi.domain.episode.model.Episode
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
+import tachiyomi.i18n.ank.AMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
@@ -491,6 +494,9 @@ class Downloader(
         video.status = Video.State.LoadVideo
 
         var progressJob: Job? = null
+        // ANK -->
+        var httpServer: HttpServer? = null
+        // ANK <--
 
         // Get filename from download info
         val filename = DiskUtil.buildValidFilename(download.episode.name)
@@ -511,8 +517,29 @@ class Downloader(
                     download.status = Download.State.DOWNLOADING
                     download.progress = 0
 
+                    // ANK --> Videos on the source's own http server need it running (Aniyomi #2348)
+                    val external = preferences.useExternalDownloader().get() != download.changeDownloader
+                    if (video.usesHttpServer()) {
+                        if (external) {
+                            // The other app reads it after this returns, so the service keeps it running
+                            val (started, port) = HttpServerService.start(context, download.source.id)
+                            if (!started) throw Exception(context.stringResource(AMR.strings.http_server_start_failure))
+                            download.video = video.copyHttpServer(port)
+                        } else {
+                            val server = download.source.createHttpServer()
+                                ?: throw Exception(context.stringResource(AMR.strings.http_server_start_failure))
+                            server.start()
+                            if (!server.isRunning()) {
+                                throw Exception(context.stringResource(AMR.strings.http_server_start_failure))
+                            }
+                            httpServer = server
+                            download.video = video.copyHttpServer(server.listeningPort)
+                        }
+                    }
+                    // ANK <--
+
                     // If videoFile is not existing then download it
-                    if (preferences.useExternalDownloader().get() == download.changeDownloader) {
+                    if (!external) {
                         progressJob = scope.launch {
                             while (download.status == Download.State.DOWNLOADING) {
                                 delay(50)
@@ -538,6 +565,9 @@ class Downloader(
                 }
             }
 
+            // ANK -->
+            download.video = video
+            // ANK <--
             video.videoUrl = file.uri.path ?: ""
             download.progress = 100
             video.status = Video.State.Ready
@@ -547,6 +577,11 @@ class Downloader(
             video.status = Video.State.Error(e)
             notifier.onError(e.message, download.episode.name, /* SY --> */ download.anime.ogTitle /* SY <-- */, download.anime.id)
             progressJob?.cancel()
+        } finally {
+            // ANK -->
+            download.video = video
+            httpServer?.stop()
+            // ANK <--
         }
     }
 

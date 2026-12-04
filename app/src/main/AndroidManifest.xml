@@ -271,6 +271,13 @@
             android:foregroundServiceType="dataSync"
             />
 
+        <!-- ANK -->
+        <service
+            android:name=".data.player.service.HttpServerService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- ANK -->
+
         <service
             android:name=".util.LocalHttpServerService"
             android:exported="false" />

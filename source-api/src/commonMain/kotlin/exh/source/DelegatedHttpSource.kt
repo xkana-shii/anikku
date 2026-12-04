@@ -1,5 +1,8 @@
 package exh.source
 
+import android.graphics.Bitmap
+import eu.kanade.tachiyomi.animesource.model.HttpServer
+import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -281,6 +284,23 @@ abstract class DelegatedHttpSource(val delegate: HttpSource) : HttpSource() {
         ensureDelegateCompatible()
         return delegate.fetchVideoUrl(video)
     }
+
+    // ANK -->
+    override fun createHttpServer(): HttpServer? {
+        ensureDelegateCompatible()
+        return delegate.createHttpServer()
+    }
+
+    override suspend fun getVideoThumbnails(video: Video): ThumbnailInfo? {
+        ensureDelegateCompatible()
+        return delegate.getVideoThumbnails(video)
+    }
+
+    override suspend fun getImageTile(url: String): Bitmap? {
+        ensureDelegateCompatible()
+        return delegate.getImageTile(url)
+    }
+    // ANK <--
 
     override suspend fun getVideoUrl(video: Video): String {
         ensureDelegateCompatible()

@@ -7,6 +7,9 @@
     <string name="pref_category_torrentserver">TorrentServer Preferences</string>
     <string name="pref_torrentserver_port">TorrentServer Port</string>
     <string name="torrentserver_is_running">Torrent Server is running</string>
+    <string name="http_server_name">HTTP server</string>
+    <string name="http_server_is_running">HTTP server is running</string>
+    <string name="http_server_start_failure">Couldn\'t start the extension\'s HTTP server</string>
     <string name="pref_torrent_trackers">Torrent Trackers</string>
     <string name="pref_reset_torrent_trackers_string">Reset default torrent trackers string</string>
 

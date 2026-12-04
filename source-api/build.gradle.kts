@@ -25,6 +25,9 @@ kotlin {
         val androidMain by getting {
             dependencies {
                 implementation(projects.core.common)
+                // ANK -->
+                api(aniyomilibs.nanohttpd)
+                // ANK <--
                 api(libs.preferencektx)
 
                 // Workaround for https://youtrack.jetbrains.com/issue/KT-57605

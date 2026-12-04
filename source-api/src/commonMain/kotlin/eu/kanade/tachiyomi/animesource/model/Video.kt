@@ -104,8 +104,31 @@ data class Video(
         data class Error(val error: Throwable) : State
     }
 
+    // ANK -->
+    /** Whether any url points at [HttpServer.PLACEHOLDER_URL], so the source's server has to run (Aniyomi #2368). */
+    fun usesHttpServer(): Boolean {
+        return localUrl.containsMatchIn(videoUrl) ||
+            audioTracks.any { localUrl.containsMatchIn(it.url) } ||
+            subtitleTracks.any { localUrl.containsMatchIn(it.url) }
+    }
+
+    /** This video with the placeholder host replaced by the server listening on [port]. */
+    fun copyHttpServer(port: Int): Video {
+        val newHost = "http://localhost:$port"
+        return copy(
+            videoUrl = localUrl.replace(videoUrl, newHost),
+            subtitleTracks = subtitleTracks.map { it.copy(url = localUrl.replace(it.url, newHost)) },
+            audioTracks = audioTracks.map { it.copy(url = localUrl.replace(it.url, newHost)) },
+        )
+    }
+    // ANK <--
+
     companion object {
         const val MPV_ARGS_TAG = "ANIYOMI_MPV_ARGS"
+
+        // ANK -->
+        private val localUrl = Regex("""http://localhost:1(?!\d)""")
+        // ANK <--
     }
 }
 

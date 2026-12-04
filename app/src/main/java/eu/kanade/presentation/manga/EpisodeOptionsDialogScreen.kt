@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.di.rememberGraph
@@ -557,10 +558,19 @@ private fun VideoList(
                     onExtDownloadClicked = { downloadEpisode(!useExternalDownloader) },
                     onCopyClicked = {
                         scope.launch {
-                            val clipEntry = ClipData.newPlainText(
-                                currentVideo.videoUrl,
-                                currentVideo.videoUrl,
-                            ).toClipEntry()
+                            // ANK --> The link only works while the source's http server runs (Aniyomi #2368)
+                            val videoUrl = if (currentVideo.usesHttpServer()) {
+                                val (started, port) = HttpServerService.start(context, anime.source)
+                                if (!started) {
+                                    context.toast(AMR.strings.http_server_start_failure)
+                                    return@launch
+                                }
+                                currentVideo.copyHttpServer(port).videoUrl
+                            } else {
+                                currentVideo.videoUrl
+                            }
+                            val clipEntry = ClipData.newPlainText(videoUrl, videoUrl).toClipEntry()
+                            // ANK <--
                             clipboard.setClipEntry(clipEntry)
                             context.toast(copiedString)
                         }

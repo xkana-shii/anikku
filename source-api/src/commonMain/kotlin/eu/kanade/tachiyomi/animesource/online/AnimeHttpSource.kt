@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.AnimesPage
 import eu.kanade.tachiyomi.animesource.model.Hoster
+import eu.kanade.tachiyomi.animesource.model.HttpServer
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
@@ -432,6 +433,14 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
     protected abstract fun hosterListParse(response: Response): List<Hoster>
 
     // ANK -->
+    /**
+     * Return a server to run while this source's videos play or download, for videos whose urls use
+     * [HttpServer.PLACEHOLDER_URL] (Aniyomi #2348). The app starts and stops it.
+     *
+     * @since extensions-lib 17
+     */
+    open fun createHttpServer(): HttpServer? = null
+
     /**
      * Return info for thumbnails to be used as a preview when seeking (Aniyomi #2343).
      *

@@ -79,6 +79,14 @@ object Notifications {
     const val CHANNEL_TORRENT_SERVER = "torrent_server_channel"
     const val ID_TORRENT_SERVER = -801
 
+    // ANK -->
+    /**
+     * Notification channel and ids used for an extension's http server
+     */
+    const val CHANNEL_HTTP_SERVER = "http_server_channel"
+    const val ID_HTTP_SERVER = -901
+    // ANK <--
+
     // AM (DISCORD) -->
     /**
      * Notification channel used for Discord RPC
@@ -197,6 +205,12 @@ object Notifications {
                     setName("Torrent server")
                     setShowBadge(false)
                 },
+                // ANK -->
+                buildNotificationChannel(CHANNEL_HTTP_SERVER, IMPORTANCE_LOW) {
+                    setName(context.stringResource(AMR.strings.http_server_name))
+                    setShowBadge(false)
+                },
+                // ANK <--
                 buildNotificationChannel(CHANNEL_APP_UPDATE, IMPORTANCE_DEFAULT) {
                     setGroup(GROUP_APK_UPDATES)
                     setName(context.stringResource(MR.strings.channel_app_updates))

@@ -268,6 +268,14 @@ class EnhancedHttpSource(
     override suspend fun getVideoUrl(video: Video) = source().getVideoUrl(video)
 
     // ANK -->
+    override fun createHttpServer() = source().createHttpServer()
+
+    override suspend fun getVideoThumbnails(video: Video) = source().getVideoThumbnails(video)
+
+    override suspend fun getImageTile(url: String) = source().getImageTile(url)
+    // ANK <--
+
+    // ANK -->
     /**
      * Get all the available seasons for an anime.
      * Normally it's not needed to override this method.

@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.data.database.models.Episode
 import eu.kanade.tachiyomi.data.database.models.toDomainEpisode
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
@@ -1444,6 +1445,7 @@ class PlayerViewModel @JvmOverloads constructor(
         // closed when the ViewModel itself is cleared, not on every activity destruction
         // (e.g. config changes), otherwise a recreated activity gets a dead MPV instance.
         mpv.close()
+        HttpServerService.stop(context)
         // ANK <--
     }
 
@@ -2060,7 +2062,18 @@ class PlayerViewModel @JvmOverloads constructor(
             selectedHosterState.getChangedAt(videoIndex, resolvedVideo, Video.State.Ready),
         )
 
-        _currentVideo.update { _ -> resolvedVideo }
+        // ANK --> Videos on the source's own http server need it running (Aniyomi #2368)
+        val playableVideo = if (source != null && resolvedVideo.usesHttpServer()) {
+            val (started, port) = HttpServerService.start(context, source.id)
+            if (!started) eventChannel.send(Event.ShowToast(AMR.strings.http_server_start_failure))
+            resolvedVideo.copyHttpServer(port)
+        } else {
+            HttpServerService.stop(context)
+            resolvedVideo
+        }
+        // ANK <--
+
+        _currentVideo.update { _ -> playableVideo }
         if (hasLoadedTracks.value) {
             clearTracks()
         }
@@ -2074,7 +2087,7 @@ class PlayerViewModel @JvmOverloads constructor(
         loadThumbnails(resolvedVideo, source)
         // ANK <--
 
-        eventChannel.send(Event.SetVideo(resolvedVideo))
+        eventChannel.send(Event.SetVideo(playableVideo))
         return true
     }
 

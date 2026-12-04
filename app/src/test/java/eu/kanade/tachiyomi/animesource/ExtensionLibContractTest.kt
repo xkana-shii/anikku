@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.animesource
 
 import eu.kanade.tachiyomi.animesource.model.Hoster
+import eu.kanade.tachiyomi.animesource.model.HttpServer
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
@@ -67,6 +68,38 @@ class ExtensionLibContractTest {
         http.hasMethod("getImageTile", String::class.java, Continuation::class.java) shouldBe true
         ThumbnailInfo::class.java.constructors.any { it.parameterCount == 2 } shouldBe true
         TileInfo::class.java.constructors.any { it.parameterCount == 6 } shouldBe true
+        // HTTP server (lib 17): yuzono only uses it when this exists, and then subclasses HttpServer
+        http.hasMethod("createHttpServer") shouldBe true
+        HttpServer::class.java.superclass?.name shouldBe "fi.iki.elonen.NanoHTTPD"
+        HttpServer.PLACEHOLDER_URL shouldBe "http://localhost:1"
+    }
+
+    // The checks yuzono's keiyoushi.source.AppFeatures runs before it hands the app an HttpServer
+    @Test
+    fun `the app's NanoHTTPD has every member yuzono's proxy server needs`() {
+        val loader = AnimeHttpSource::class.java.classLoader
+        fun type(name: String) = Class.forName(name, false, loader)
+        AnimeHttpSource::class.java.getMethod("createHttpServer")
+        val nanoHttpd = type("fi.iki.elonen.NanoHTTPD")
+        val session = type("fi.iki.elonen.NanoHTTPD\$IHTTPSession")
+        val status = type("fi.iki.elonen.NanoHTTPD\$Response\$IStatus")
+        listOf("getUri", "getMethod", "getHeaders", "getQueryParameterString", "getParameters").forEach {
+            session.getMethod(it)
+        }
+        listOf("getDescription", "getRequestStatus").forEach { status.getMethod(it) }
+        val response = type("fi.iki.elonen.NanoHTTPD\$Response")
+        response.getMethod("addHeader", String::class.java, String::class.java)
+        response.getMethod("setGzipEncoding", Boolean::class.javaPrimitiveType)
+        nanoHttpd.getMethod("newFixedLengthResponse", status, String::class.java, String::class.java)
+        type("fi.iki.elonen.NanoHTTPD\$Response\$Status").getField("FORBIDDEN")
+        nanoHttpd.getMethod("newChunkedResponse", status, String::class.java, java.io.InputStream::class.java)
+        nanoHttpd.getMethod(
+            "newFixedLengthResponse",
+            status,
+            String::class.java,
+            java.io.InputStream::class.java,
+            Long::class.javaPrimitiveType,
+        )
     }
 
     @Test
