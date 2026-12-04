@@ -36,6 +36,11 @@ import tachiyomi.i18n.ank.AMR
 import java.util.Date
 import kotlin.system.measureTimeMillis
 
+// ANK -->
+/** How a sync run ended, so the job retries an incomplete transfer instead of reporting success (KNS). */
+enum class SyncRunOutcome { SUCCESS, RETRY, PERMANENT_FAILURE }
+// ANK <--
+
 /**
  * A manager to handle synchronization tasks in the app, such as updating
  * sync preferences and performing synchronization with a remote server.
@@ -89,7 +94,7 @@ class SyncManager(
         forceFull: Boolean = false,
         forcePush: Boolean = false,
         // ANK <--
-    ) {
+    ): SyncRunOutcome {
         // ANK -->
         // Epoch seconds. Everything modified before this instant is in this upload; the next delta starts here.
         val syncStart = System.currentTimeMillis() / 1000
@@ -134,7 +139,7 @@ class SyncManager(
                 logcat(LogPriority.ERROR) { "Invalid sync service type: $syncService" }
                 null
             }
-        } ?: return
+        } ?: return SyncRunOutcome.PERMANENT_FAILURE
 
         // ANK -->
         // Deletions only reach a SyncYomi v2 server; another service would never send them
@@ -155,15 +160,15 @@ class SyncManager(
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to probe the sync server" }
             notifier.showSyncError(e.message)
-            return
+            return SyncRunOutcome.RETRY
         }
         if (effectiveForcePush && !forcePushV2) {
             notifier.showSyncError(context.stringResource(AMR.strings.sync_force_push_requires_v2))
-            return
+            return SyncRunOutcome.PERMANENT_FAILURE
         }
         if (forcePushV2 && !syncOptions.supportsForcePush) {
             notifier.showSyncError(context.stringResource(AMR.strings.sync_force_push_requires_sections))
-            return
+            return SyncRunOutcome.PERMANENT_FAILURE
         }
 
         val lastPushedAt = syncPreferences.lastPushedAt().get()
@@ -215,7 +220,7 @@ class SyncManager(
                 val hadRemoteSync = syncPreferences.syncCursor().get() != 0L || syncPreferences.lastFullSync().get() != 0L
                 if (snapshot == null && hadRemoteSync) {
                     notifier.showSyncError(context.stringResource(AMR.strings.sync_force_push_snapshot_unavailable))
-                    return
+                    return SyncRunOutcome.RETRY
                 }
                 if (snapshot != null) {
                     val remote = TransportMapping(syncOptions).prepare().decode(snapshot).backup
@@ -242,7 +247,7 @@ class SyncManager(
         result.blockedReason?.let {
             logcat(LogPriority.WARN) { "Sync stopped before uploading: $it" }
             notifier.showSyncError(it)
-            return
+            return SyncRunOutcome.PERMANENT_FAILURE
         }
         val remoteBackup = result.backup
         if (remoteBackup == null) {
@@ -252,12 +257,15 @@ class SyncManager(
             if (forcePushV2 && isPermanentForcePushFailure(result.failureStatus, result.permanentFailure)) {
                 syncPreferences.forcePushPending().set(false)
             }
-            return
+            return if (isPermanentForcePushFailure(result.failureStatus, result.permanentFailure)) {
+                SyncRunOutcome.PERMANENT_FAILURE
+            } else {
+                SyncRunOutcome.RETRY
+            }
         }
 
         if (result.legacyMigration) {
-            migrateLegacyLibrary(remoteBackup, backup, syncOptions)
-            return
+            return migrateLegacyLibrary(remoteBackup, backup, syncOptions)
         }
 
         if (forcePushV2) {
@@ -269,7 +277,7 @@ class SyncManager(
             logcat(LogPriority.DEBUG) { "Skip restore, nothing new on the remote" }
             commit(result, full, syncStart, forcePushV2)
             notifier.showSyncSuccess("Sync completed successfully")
-            return
+            return SyncRunOutcome.SUCCESS
         }
 
         // Explicit deletions first, so nothing the server deleted elsewhere is restored from this payload
@@ -319,7 +327,7 @@ class SyncManager(
             storePendingLinks(result.pendingSeasonLinks)
             commit(result, full, syncStart, forcePushV2)
             notifier.showSyncSuccess("Sync completed successfully")
-            return
+            return SyncRunOutcome.SUCCESS
         }
 
         // Awaited, so a failed restore fails the sync instead of reporting success with nothing written
@@ -337,13 +345,14 @@ class SyncManager(
             // Nothing is committed: the next run asks the server for everything and tries again
             syncPreferences.fullSyncRequested().set(true)
             notifier.showSyncError("Failed to apply synced data; will retry with a full sync")
-            return
+            return SyncRunOutcome.RETRY
         }
 
         storePendingLinks(result.pendingSeasonLinks)
         resolvePendingLinks()
         commit(result, full, syncStart, forcePushV2)
         notifier.showSyncSuccess("Sync completed successfully")
+        return SyncRunOutcome.SUCCESS
         // ANK <--
     }
 
@@ -434,7 +443,7 @@ class SyncManager(
      * runs the first v2 sync, which uploads the merged library as individual entries. The v1 data stays on
      * the server untouched.
      */
-    private suspend fun migrateLegacyLibrary(legacy: Backup, local: Backup, syncOptions: SyncSettings) {
+    private suspend fun migrateLegacyLibrary(legacy: Backup, local: Backup, syncOptions: SyncSettings): SyncRunOutcome {
         logcat(LogPriority.INFO) { "Merging the account's protocol v1 library before the first v2 sync" }
         val (favorites, nonFavorites) = filterFavoritesAndNonFavorites(legacy, completeEpisodeList = false)
         if (syncOptions.libraryEntries) updateNonFavorites(nonFavorites)
@@ -462,11 +471,11 @@ class SyncManager(
         if (failures != 0) {
             logcat(LogPriority.ERROR) { "Merging the protocol v1 library failed for $failures items; nothing was uploaded" }
             notifier.showSyncError("Failed to merge the previous sync library; nothing was uploaded")
-            return
+            return SyncRunOutcome.RETRY
         }
         syncPreferences.v2MigratedIdentity().set(syncPreferences.accountIdentity())
         syncPreferences.fullSyncRequested().set(true)
-        syncData(forceFull = true)
+        return syncData(forceFull = true)
     }
 
     /** Applies a response's explicit deletions to the sections the user syncs. */
