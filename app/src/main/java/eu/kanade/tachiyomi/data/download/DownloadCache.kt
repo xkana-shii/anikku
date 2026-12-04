@@ -6,6 +6,7 @@ import android.util.AtomicFile
 import androidx.core.net.toUri
 import androidx.core.util.writeBytes
 import com.hippo.unifile.UniFile
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.util.size
@@ -53,7 +54,6 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.File
 import kotlin.time.Duration.Companion.hours
@@ -644,7 +644,7 @@ private object UniFileAsStringSerializer : KSerializer<UniFile?> {
 
     override fun deserialize(decoder: Decoder): UniFile? {
         return if (decoder.decodeNotNullMark()) {
-            UniFile.fromUri(Injekt.get<Application>(), decoder.decodeString().toUri())
+            UniFile.fromUri(applicationGraph.application, decoder.decodeString().toUri())
         } else {
             decoder.decodeNull()
         }

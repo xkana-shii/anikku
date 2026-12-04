@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.api
 
 import android.content.Context
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.LoadResult
@@ -26,26 +27,24 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import java.time.Instant
 import kotlin.time.Duration.Companion.days
 
 internal class ExtensionApi {
 
-    private val networkService: NetworkHelper by injectLazy()
-    private val preferenceStore: PreferenceStore by injectLazy()
-    private val getExtensionRepo: GetExtensionRepo by injectLazy()
-    private val updateExtensionRepo: UpdateExtensionRepo by injectLazy()
-    private val extensionManager: ExtensionManager by injectLazy()
+    private val networkService: NetworkHelper by lazy { applicationGraph.networkHelper }
+    private val preferenceStore: PreferenceStore by lazy { applicationGraph.preferenceStore }
+    private val getExtensionRepo: GetExtensionRepo by lazy { applicationGraph.getExtensionRepo }
+    private val updateExtensionRepo: UpdateExtensionRepo by lazy { applicationGraph.updateExtensionRepo }
+    private val extensionManager: ExtensionManager by lazy { applicationGraph.extensionManager }
 
     // SY -->
-    private val sourcePreferences: SourcePreferences by injectLazy()
+    private val sourcePreferences: SourcePreferences by lazy { applicationGraph.sourcePreferences }
 
     // SY <--
 
-    private val json: Json by injectLazy()
+    private val json: Json by lazy { applicationGraph.json }
 
     private val lastExtCheck: Preference<Long> by lazy {
         preferenceStore.getLong(Preference.appStateKey("last_ext_check"), 0)
@@ -181,7 +180,7 @@ internal class ExtensionApi {
     // ANK --> Extension stores (Mihon #3349, #3472; Aniyomi #2375)
     private suspend fun getStoreExtensions(store: ExtensionRepo): List<Extension.Available> {
         return try {
-            Injekt.get<ExtensionRepoService>().fetchStoreExtensions(store).mapNotNull { it.toAvailable(store) }
+            applicationGraph.extensionRepoService.fetchStoreExtensions(store).mapNotNull { it.toAvailable(store) }
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Failed to get extensions from ${store.baseUrl}" }

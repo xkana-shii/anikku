@@ -58,8 +58,11 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.media.AudioAttributesCompat
 import androidx.media.AudioFocusRequestCompat
 import androidx.media.AudioManagerCompat
@@ -123,7 +126,13 @@ import kotlin.math.floor
 import kotlin.time.Duration.Companion.milliseconds
 
 class PlayerActivity : BaseActivity() {
-    private val viewModel by viewModels<PlayerViewModel>()
+    // ANK -->
+    internal val viewModel by viewModels<PlayerViewModel> {
+        viewModelFactory {
+            initializer { appGraph.playerViewModelFactory.create(createSavedStateHandle()) }
+        }
+    }
+    // ANK <--
     private val mpv by lazy { viewModel.mpv }
     private val player by lazy { AniyomiMPVView(this, null) }
     private val playerObserver by lazy { PlayerObserver(this) }

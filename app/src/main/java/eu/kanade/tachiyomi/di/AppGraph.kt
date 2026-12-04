@@ -149,6 +149,10 @@ interface AppGraph : DomainGraph, ViewModelFactories {
     val backupCreatorFactory: eu.kanade.tachiyomi.data.backup.create.BackupCreator.Factory
     val backupRestorerFactory: eu.kanade.tachiyomi.data.backup.restore.BackupRestorer.Factory
     val mangaRestorerFactory: eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer.Factory
+    val playerViewModelFactory: eu.kanade.tachiyomi.ui.player.PlayerViewModel.Factory
+    val getAnime: tachiyomi.domain.anime.interactor.GetAnime
+    val getEpisodesByAnimeId: tachiyomi.domain.episode.interactor.GetEpisodesByAnimeId
+    val updateEpisode: tachiyomi.domain.episode.interactor.UpdateEpisode
     // ANK <--
     val delayedTrackingStore: DelayedTrackingStore
     val imageSaver: ImageSaver

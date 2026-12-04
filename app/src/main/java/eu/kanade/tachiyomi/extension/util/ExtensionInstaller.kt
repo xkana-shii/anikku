@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.installer.Installer
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
@@ -30,7 +31,6 @@ import okhttp3.CacheControl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -50,10 +50,10 @@ internal class ExtensionInstaller(private val context: Context) {
     private val nextDownloadId = AtomicLong()
     private val activeInstalls = ConcurrentHashMap<String, ActiveInstall>()
     private val activeSteps = ConcurrentHashMap<Long, MutableStateFlow<InstallStep>>()
-    private val httpClient: OkHttpClient by lazy { Injekt.get<NetworkHelper>().client }
+    private val httpClient: OkHttpClient by lazy { applicationGraph.networkHelper.client }
     // ANK <--
 
-    private val extensionInstaller = Injekt.get<BasePreferences>().extensionInstaller()
+    private val extensionInstaller = applicationGraph.basePreferences.extensionInstaller()
 
     /**
      * Downloads the given extension and returns a flow of its step in the installation process.

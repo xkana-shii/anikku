@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.download.model
 
 import eu.kanade.tachiyomi.animesource.model.Video
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,7 +11,6 @@ import tachiyomi.domain.chapter.interactor.GetChapter
 import tachiyomi.domain.episode.model.Episode
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.source.service.SourceManager
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 data class Download(
@@ -72,9 +72,9 @@ data class Download(
     companion object {
         suspend fun fromChapterId(
             chapterId: Long,
-            getChapter: GetChapter = Injekt.get(),
-            getManga: GetManga = Injekt.get(),
-            sourceManager: SourceManager = Injekt.get(),
+            getChapter: GetChapter = applicationGraph.getChapter,
+            getManga: GetManga = applicationGraph.getManga,
+            sourceManager: SourceManager = applicationGraph.sourceManager,
         ): Download? {
             val chapter = getChapter.await(chapterId) ?: return null
             val manga = getManga.await(chapter.mangaId) ?: return null

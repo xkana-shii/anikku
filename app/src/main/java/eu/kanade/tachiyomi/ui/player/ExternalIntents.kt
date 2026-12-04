@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.data.connections.discord.PlayerData
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.isNsfw
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -52,9 +53,7 @@ import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.source.local.LocalSource
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import java.io.File
 import java.util.Date
 
@@ -470,19 +469,19 @@ class ExternalIntents {
     }
 
     // List of all the required Injectable classes
-    private val upsertHistory: UpsertHistory = Injekt.get()
-    private val updateEpisode: UpdateEpisode = Injekt.get()
-    private val getAnime: GetAnime = Injekt.get()
-    private val sourceManager: SourceManager = Injekt.get()
-    private val getEpisodesByAnimeId: GetEpisodesByAnimeId = Injekt.get()
-    private val getTracks: GetTracks = Injekt.get()
-    private val insertTrack: InsertTrack = Injekt.get()
-    private val downloadManager: DownloadManager by injectLazy()
-    private val delayedTrackingStore: DelayedTrackingStore = Injekt.get()
-    private val playerPreferences: PlayerPreferences = Injekt.get()
-    private val downloadPreferences: DownloadPreferences = Injekt.get()
-    private val trackPreferences: TrackPreferences = Injekt.get()
-    private val basePreferences: BasePreferences by injectLazy()
+    private val upsertHistory: UpsertHistory = applicationGraph.upsertHistory
+    private val updateEpisode: UpdateEpisode = applicationGraph.updateEpisode
+    private val getAnime: GetAnime = applicationGraph.getAnime
+    private val sourceManager: SourceManager = applicationGraph.sourceManager
+    private val getEpisodesByAnimeId: GetEpisodesByAnimeId = applicationGraph.getEpisodesByAnimeId
+    private val getTracks: GetTracks = applicationGraph.getTracks
+    private val insertTrack: InsertTrack = applicationGraph.insertTrack
+    private val downloadManager: DownloadManager by lazy { applicationGraph.downloadManager }
+    private val delayedTrackingStore: DelayedTrackingStore = applicationGraph.delayedTrackingStore
+    private val playerPreferences: PlayerPreferences = applicationGraph.playerPreferences
+    private val downloadPreferences: DownloadPreferences = applicationGraph.downloadPreferences
+    private val trackPreferences: TrackPreferences = applicationGraph.trackPreferences
+    private val basePreferences: BasePreferences by lazy { applicationGraph.basePreferences }
 
     /**
      * Saves this episode's last seen history if incognito mode isn't on.
@@ -577,8 +576,8 @@ class ExternalIntents {
     private suspend fun updateTrackEpisodeSeen(episodeNumber: Double, anime: Anime) {
         if (!trackPreferences.autoUpdateTrack().get()) return
 
-        val trackerManager = Injekt.get<TrackerManager>()
-        val context = Injekt.get<Application>()
+        val trackerManager = applicationGraph.trackerManager
+        val context = applicationGraph.application
 
         withIOContext {
             getTracks.await(anime.id)
@@ -632,7 +631,7 @@ class ExternalIntents {
 
     companion object {
 
-        val externalIntents: ExternalIntents by injectLazy()
+        val externalIntents: ExternalIntents by lazy { applicationGraph.externalIntents }
 
         /**
          * Used to direct the [Intent] of a chosen episode to an external player.

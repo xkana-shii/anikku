@@ -33,6 +33,9 @@ import androidx.lifecycle.viewModelScope
 import animiru.feature.mpvfiles.MpvConfig.Companion.MPV_DIR
 import com.yubyf.truetypeparser.TTFFile
 import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import eu.kanade.domain.anime.interactor.SetAnimeViewerFlags
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.connections.service.WebhookEvent
@@ -154,8 +157,10 @@ import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.ank.AMR
+import tachiyomi.source.local.image.LocalBackgroundManager
+import tachiyomi.source.local.image.LocalCoverManager
+import tachiyomi.source.local.image.LocalEpisodeThumbnailManager
 import tachiyomi.source.local.isLocal
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.File
 import java.io.InputStream
@@ -167,46 +172,62 @@ import kotlin.math.roundToInt
 import eu.kanade.domain.track.interactor.TrackChapter as TrackEpisode
 import tachiyomi.domain.episode.model.Episode as DomainEpisode
 
-class PlayerViewModel @JvmOverloads constructor(
+// ANK: Metro
+@AssistedInject
+class PlayerViewModel(
     private val context: Application,
-    private val savedState: SavedStateHandle,
-    private val json: Json = Injekt.get(),
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val downloadManager: DownloadManager = Injekt.get(),
-    private val storageManager: StorageManager = Injekt.get(),
-    private val imageSaver: ImageSaver = Injekt.get(),
-    private val downloadPreferences: DownloadPreferences = Injekt.get(),
-    private val trackPreferences: TrackPreferences = Injekt.get(),
-    private val trackEpisode: TrackEpisode = Injekt.get(),
-    private val getAnime: GetAnime = Injekt.get(),
-    private val getNextChapters: GetNextChapters = Injekt.get(),
-    private val getEpisodesByAnimeId: GetEpisodesByAnimeId = Injekt.get(),
-    private val getCategories: GetCategories = Injekt.get(),
-    private val getTracks: GetTracks = Injekt.get(),
-    private val upsertHistory: UpsertHistory = Injekt.get(),
-    private val updateEpisode: UpdateEpisode = Injekt.get(),
-    private val setAnimeViewerFlags: SetAnimeViewerFlags = Injekt.get(),
-    internal val playerPreferences: PlayerPreferences = Injekt.get(),
-    private val audioPreferences: AudioPreferences = Injekt.get(),
-    private val subtitlePreferences: SubtitlePreferences = Injekt.get(),
-    private val gesturePreferences: GesturePreferences = Injekt.get(),
-    private val basePreferences: BasePreferences = Injekt.get(),
-    private val getCustomButtons: GetCustomButtons = Injekt.get(),
-    private val trackSelect: TrackSelect = Injekt.get(),
-    private val audioManager: AudioManager = Injekt.get(),
-    brightnessManager: BrightnessManager = Injekt.get(),
+    @Assisted private val savedState: SavedStateHandle,
+    private val json: Json,
+    private val sourceManager: SourceManager,
+    private val downloadManager: DownloadManager,
+    private val storageManager: StorageManager,
+    private val imageSaver: ImageSaver,
+    private val downloadPreferences: DownloadPreferences,
+    private val trackPreferences: TrackPreferences,
+    private val trackEpisode: TrackEpisode,
+    private val getAnime: GetAnime,
+    private val getNextChapters: GetNextChapters,
+    private val getEpisodesByAnimeId: GetEpisodesByAnimeId,
+    private val getCategories: GetCategories,
+    private val getTracks: GetTracks,
+    private val upsertHistory: UpsertHistory,
+    private val updateEpisode: UpdateEpisode,
+    private val setAnimeViewerFlags: SetAnimeViewerFlags,
+    internal val playerPreferences: PlayerPreferences,
+    private val audioPreferences: AudioPreferences,
+    private val subtitlePreferences: SubtitlePreferences,
+    private val gesturePreferences: GesturePreferences,
+    private val basePreferences: BasePreferences,
+    private val getCustomButtons: GetCustomButtons,
+    private val trackSelect: TrackSelect,
+    private val audioManager: AudioManager,
+    brightnessManager: BrightnessManager,
     // SY -->
-    uiPreferences: UiPreferences = Injekt.get(),
-    private val getMergedMangaById: GetMergedMangaById = Injekt.get(),
-    private val getMergedReferencesById: GetMergedReferencesById = Injekt.get(),
-    private val getMergedChaptersByMangaId: GetMergedChaptersByMangaId = Injekt.get(),
+    uiPreferences: UiPreferences,
+    private val getMergedMangaById: GetMergedMangaById,
+    private val getMergedReferencesById: GetMergedReferencesById,
+    private val getMergedChaptersByMangaId: GetMergedChaptersByMangaId,
     // SY <--
     // ANK -->
-    private val getIncognitoState: GetIncognitoState = Injekt.get(),
-    private val libraryPreferences: LibraryPreferences = Injekt.get(),
-    private val syncPreferences: SyncPreferences = Injekt.get(),
+    private val getIncognitoState: GetIncognitoState,
+    private val libraryPreferences: LibraryPreferences,
+    private val syncPreferences: SyncPreferences,
+    // ANK <--
+    // ANK -->
+    private val trackerManager: TrackerManager,
+    private val insertTrack: tachiyomi.domain.track.interactor.InsertTrack,
+    private val webhookNotifier: WebhookNotifier,
+    private val localCoverManager: LocalCoverManager,
+    private val localBackgroundManager: LocalBackgroundManager,
+    private val localEpisodeThumbnailManager: LocalEpisodeThumbnailManager,
     // ANK <--
 ) : AndroidViewModel(context) {
+    // ANK -->
+    @AssistedFactory
+    fun interface Factory {
+        fun create(savedState: SavedStateHandle): PlayerViewModel
+    }
+    // ANK <--
 
     val cachePath: String = context.applicationContext.cacheDir.path
     val mpv = MPV(context.applicationContext) {
@@ -2192,7 +2213,7 @@ class PlayerViewModel @JvmOverloads constructor(
 
         _currentEpisode.update { _ -> chosenEpisode }
         updateEpisode(chosenEpisode)
-        Injekt.get<WebhookNotifier>().notify(
+        webhookNotifier.notify(
             WebhookEvent.EPISODE_STARTED,
             anime,
             mapOf("episode" to chosenEpisode.name),
@@ -2233,7 +2254,7 @@ class PlayerViewModel @JvmOverloads constructor(
             if (incognitoMode || rewatchDecisionHandled) return@withLock false
             try {
                 val tracks = getTracks.await(currentAnime.id)
-                val manager = Injekt.get<TrackerManager>()
+                val manager = trackerManager
                 val completed = tracks.any { track ->
                     val service = manager.get(track.trackerId)
                     service != null && service.isLoggedIn &&
@@ -2293,7 +2314,7 @@ class PlayerViewModel @JvmOverloads constructor(
                 currentEpisode.value?.episode_number?.toDouble(),
             )
             val tracks = getTracks.await(currentAnime.id)
-            val manager = Injekt.get<TrackerManager>()
+            val manager = trackerManager
             supervisorScope {
                 tracks.filter { track ->
                     manager.get(track.trackerId)?.getRereadingStatus()?.let { it != -1L } == true
@@ -2310,7 +2331,7 @@ class PlayerViewModel @JvmOverloads constructor(
                                     progress = progress,
                                     startedAt = System.currentTimeMillis(),
                                 ) { returned ->
-                                    Injekt.get<tachiyomi.domain.track.interactor.InsertTrack>().awaitOrThrow(returned)
+                                    insertTrack.awaitOrThrow(returned)
                                 }
                                 true
                             } catch (e: CancellationException) {
@@ -2380,7 +2401,7 @@ class PlayerViewModel @JvmOverloads constructor(
                 // SY -->
                 // Check if syncing is enabled for episode seen:
                 if (isSyncEnabled && syncTriggerOpt.syncOnEpisodeSeen) {
-                    SyncDataJob.startNow(Injekt.get<Application>())
+                    SyncDataJob.startNow(context)
                 }
                 // SY <--
             }
@@ -2391,7 +2412,7 @@ class PlayerViewModel @JvmOverloads constructor(
             // SY -->
             // Check if syncing is enabled for episode open:
             if (isSyncEnabled && syncTriggerOpt.syncOnEpisodeOpen && currentEp.last_second_seen == 0L) {
-                SyncDataJob.startNow(Injekt.get<Application>())
+                SyncDataJob.startNow(context)
             }
             // SY <--
         }
@@ -2407,18 +2428,18 @@ class PlayerViewModel @JvmOverloads constructor(
         val wasUnstarted = unfilteredEpisodeList.none { it.seen }
         currentEp.seen = true
         anime?.let { anime ->
-            Injekt.get<WebhookNotifier>().notify(
+            webhookNotifier.notify(
                 WebhookEvent.EPISODE_SEEN,
                 anime,
                 mapOf("episode" to currentEp.name),
             )
             if (wasUnstarted) {
-                Injekt.get<WebhookNotifier>().notify(WebhookEvent.NEW_ANIME_STARTED, anime)
+                webhookNotifier.notify(WebhookEvent.NEW_ANIME_STARTED, anime)
             }
             if (unfilteredEpisodeList.all { it.seen || it.id == currentEp.id }) {
-                Injekt.get<WebhookNotifier>().notify(WebhookEvent.CAUGHT_UP, anime)
+                webhookNotifier.notify(WebhookEvent.CAUGHT_UP, anime)
                 if (anime.status == SManga.COMPLETED.toLong()) {
-                    Injekt.get<WebhookNotifier>().notify(WebhookEvent.ANIME_FINISHED, anime)
+                    webhookNotifier.notify(WebhookEvent.ANIME_FINISHED, anime)
                 }
             }
         }
@@ -2618,7 +2639,6 @@ class PlayerViewModel @JvmOverloads constructor(
     fun saveImage(imageStream: () -> InputStream, timePos: Int?) {
         val anime = anime ?: return
 
-        val context = Injekt.get<Application>()
         val notifier = SaveImageNotifier(context)
         notifier.onClear()
 
@@ -2661,7 +2681,6 @@ class PlayerViewModel @JvmOverloads constructor(
     fun shareImage(imageStream: () -> InputStream, timePos: Int?) {
         val anime = anime ?: return
 
-        val context = Injekt.get<Application>()
         val destDir = context.cacheImageDir
 
         val seconds = timePos?.let { Utils.prettyTime(it) } ?: return
@@ -2694,9 +2713,9 @@ class PlayerViewModel @JvmOverloads constructor(
         viewModelScope.launchNonCancellable {
             val result = try {
                 when (artType) {
-                    ArtType.Cover -> anime.editCover(Injekt.get(), imageStream())
-                    ArtType.Background -> anime.editBackground(Injekt.get(), imageStream())
-                    ArtType.Thumbnail -> episode.editThumbnail(anime, Injekt.get(), imageStream())
+                    ArtType.Cover -> anime.editCover(localCoverManager, imageStream())
+                    ArtType.Background -> anime.editBackground(localBackgroundManager, imageStream())
+                    ArtType.Thumbnail -> episode.editThumbnail(anime, localEpisodeThumbnailManager, imageStream())
                 }
 
                 if (anime.isLocal() || anime.favorite) {
@@ -2723,7 +2742,6 @@ class PlayerViewModel @JvmOverloads constructor(
         if (incognitoMode) return
 
         val anime = anime ?: return
-        val context = Injekt.get<Application>()
 
         rewatchDecisionScheduledEpisodeId = episode.id
         viewModelScope.launchNonCancellable {
@@ -2807,7 +2825,6 @@ class PlayerViewModel @JvmOverloads constructor(
      */
     suspend fun aniSkipResponse(playerDuration: Int?): List<TimeStamp>? {
         val animeId = anime?.id ?: return null
-        val trackerManager = Injekt.get<TrackerManager>()
         var malId: Long?
         val episodeNumber = currentEpisode.value?.episode_number?.toInt() ?: return null
         if (getTracks.await(animeId).isEmpty()) {

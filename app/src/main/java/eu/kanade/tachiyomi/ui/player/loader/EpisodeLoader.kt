@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
 import eu.kanade.tachiyomi.animesource.online.ParsedAnimeHttpSource
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.ui.player.controls.components.sheets.HosterState
@@ -19,7 +20,6 @@ import tachiyomi.domain.manga.model.MergedMangaReference
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 /**
@@ -80,7 +80,7 @@ class EpisodeLoader {
          * @param anime the anime of the episode.
          */
         fun isDownload(episode: Episode, anime: Anime): Boolean {
-            val downloadManager: DownloadManager = Injekt.get()
+            val downloadManager: DownloadManager = applicationGraph.downloadManager
             return downloadManager.isEpisodeDownloaded(
                 episodeName = episode.name,
                 episodeScanlator = episode.scanlator,
@@ -147,7 +147,7 @@ class EpisodeLoader {
             anime: Anime,
             source: AnimeSource,
         ): List<Hoster> {
-            val downloadManager: DownloadManager = Injekt.get()
+            val downloadManager: DownloadManager = applicationGraph.downloadManager
             return try {
                 val video = downloadManager.buildVideo(source, anime, episode)
                 listOf(video).toHosterList()
@@ -166,7 +166,7 @@ class EpisodeLoader {
         ): List<Hoster> {
             return try {
                 val (animeDirName, episodeName) = episode.url.split('/', limit = 2)
-                val fileSystem: LocalSourceFileSystem = Injekt.get()
+                val fileSystem: LocalSourceFileSystem = applicationGraph.localSourceFileSystem
                 val videoFile = fileSystem.getBaseDirectory()
                     ?.findFile(animeDirName)
                     ?.findFile(episodeName)

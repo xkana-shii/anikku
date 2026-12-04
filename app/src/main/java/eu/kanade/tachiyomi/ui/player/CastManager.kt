@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.player
 import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.viewModels
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontFamily
@@ -72,7 +71,8 @@ class CastManager(
     private val viewModel by lazy {
         when (activity) {
             // ANK -->
-            is PlayerActivity -> activity.viewModels<PlayerViewModel>().value
+            // The activity creates it through its graph factory
+            is PlayerActivity -> activity.viewModel
             // ANK <--
             else -> null
         }

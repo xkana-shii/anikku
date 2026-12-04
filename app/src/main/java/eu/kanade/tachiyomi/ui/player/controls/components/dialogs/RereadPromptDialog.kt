@@ -6,10 +6,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import eu.kanade.domain.track.model.AutoRereadResetMode
 import eu.kanade.domain.track.service.TrackPreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 @Composable
@@ -18,7 +18,7 @@ fun RereadPromptDialog(
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    val resetMode = Injekt.get<TrackPreferences>().autoRereadResetMode().get()
+    val resetMode = applicationGraph.trackPreferences.autoRereadResetMode().get()
     val label = if (resetMode == AutoRereadResetMode.RESET_TO_ZERO) {
         "0"
     } else {

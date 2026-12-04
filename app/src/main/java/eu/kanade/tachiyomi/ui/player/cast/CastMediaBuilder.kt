@@ -8,6 +8,7 @@ import com.google.android.gms.cast.MediaTrack
 import com.google.android.gms.common.images.WebImage
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.player.service.HttpServerService
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.torrentServer.TorrentServerApi
 import eu.kanade.tachiyomi.torrentServer.TorrentServerUtils
 import eu.kanade.tachiyomi.ui.player.PlayerActivity
@@ -20,7 +21,6 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okhttp3.Headers
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.injectLazy
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.net.URLEncoder
@@ -30,7 +30,7 @@ class CastMediaBuilder(
     private val activity: PlayerActivity,
 ) {
 
-    private val prefserver: LocalHttpServerHolder by injectLazy()
+    private val prefserver: LocalHttpServerHolder by lazy { applicationGraph.localHttpServerHolder }
     private val port = prefserver.port().get()
 
     suspend fun buildMediaInfo(video: Video): MediaInfo = withContext(Dispatchers.IO) {

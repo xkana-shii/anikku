@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import dalvik.system.PathClassLoader
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.LoadResult
 import eu.kanade.tachiyomi.source.CatalogueSource
@@ -24,7 +25,6 @@ import mihon.domain.extension.model.ContentWarning
 import mihon.domain.extensionrepo.interactor.GetExtensionRepo
 import mihon.domain.extensionrepo.model.ExtensionRepo
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.injectLazy
 import java.io.File
 import java.io.IOException
 
@@ -44,9 +44,9 @@ import java.io.IOException
  */
 internal object ExtensionLoader {
 
-    private val preferences: SourcePreferences by injectLazy()
+    private val preferences: SourcePreferences by lazy { applicationGraph.sourcePreferences }
     // KMK -->
-    private val getExtensionRepo: GetExtensionRepo by injectLazy()
+    private val getExtensionRepo: GetExtensionRepo by lazy { applicationGraph.getExtensionRepo }
     // KMK <--
 
     private const val EXTENSION_FEATURE = "tachiyomi.animeextension"

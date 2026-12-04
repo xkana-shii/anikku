@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.di.assistedViewModel
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.util.lang.convertEpochMillisZone
@@ -104,9 +105,7 @@ import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.material.AlertDialogContent
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -134,7 +133,7 @@ data class TrackInfoDialogHomeScreen(
             )
         }
 
-        val dateFormat = remember { UiPreferences.dateFormat(Injekt.get<UiPreferences>().dateFormat().get()) }
+        val dateFormat = remember { UiPreferences.dateFormat(applicationGraph.uiPreferences.dateFormat().get()) }
         val state by screenModel.state.collectAsState()
         val bound = state.trackItems.filter { it.track != null }
         var editor by remember { mutableStateOf<Pair<TrackItem, UnifiedTrackField>?>(null) }
@@ -543,7 +542,7 @@ private data class TrackStatusSelectorScreen(
         val screenModel = viewModel {
             Model(
                 track = track,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
             )
         }
         val state by screenModel.state.collectAsState()
@@ -596,7 +595,7 @@ private data class TrackChapterSelectorScreen(
         val screenModel = viewModel {
             Model(
                 track = track,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
             )
         }
         val state by screenModel.state.collectAsState()
@@ -655,7 +654,7 @@ private data class TrackScoreSelectorScreen(
         val screenModel = viewModel {
             Model(
                 track = track,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
             )
         }
         val state by screenModel.state.collectAsState()
@@ -757,7 +756,7 @@ private data class TrackDateSelectorScreen(
         val screenModel = viewModel {
             Model(
                 track = track,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
                 start = start,
             )
         }
@@ -830,7 +829,7 @@ private data class TrackDateRemoverScreen(
         val screenModel = viewModel {
             Model(
                 track = track,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
                 start = start,
             )
         }
@@ -918,7 +917,7 @@ data class TrackerSearchScreen(
                 mangaId = mangaId,
                 currentUrl = currentUrl,
                 initialQuery = initialQuery,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
             )
         }
 
@@ -1029,7 +1028,7 @@ data class TrackerBatchRemoveScreen(
         var removeRemote by remember { mutableStateOf(false) }
         var selectedIds by remember { mutableStateOf(trackerIds) }
         val trackers = remember(trackerIds) {
-            val manager = Injekt.get<TrackerManager>()
+            val manager = applicationGraph.trackerManager
             trackerIds.mapNotNull(manager::get)
         }
         AlertDialogContent(
@@ -1140,7 +1139,7 @@ data class TrackerRemoveScreen(
             trackerRemoveModelFactory.create(
                 mangaId = mangaId,
                 track = track,
-                tracker = Injekt.get<TrackerManager>().get(serviceId)!!,
+                tracker = applicationGraph.trackerManager.get(serviceId)!!,
             )
         }
         val serviceName = screenModel.getName()

@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.data.player.service.HttpServerService
 import eu.kanade.tachiyomi.data.torrentServer.service.TorrentServerService
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
 import eu.kanade.tachiyomi.di.appGraph
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -81,9 +82,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import tachiyomi.i18n.ank.AMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import uy.kohesive.injekt.injectLazy
 import java.io.BufferedReader
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -101,8 +100,8 @@ class Downloader(
     private val context: Context,
     private val provider: DownloadProvider,
     private val cache: DownloadCache,
-    private val sourceManager: SourceManager = Injekt.get(),
-    private val downloadPreferences: DownloadPreferences = Injekt.get(),
+    private val sourceManager: SourceManager = applicationGraph.sourceManager,
+    private val downloadPreferences: DownloadPreferences = applicationGraph.downloadPreferences,
 ) {
     /**
      * Store for persisting downloads across restarts.
@@ -140,7 +139,7 @@ class Downloader(
     /**
      * Preference for user's choice of external downloader
      */
-    private val preferences: DownloadPreferences by injectLazy()
+    private val preferences: DownloadPreferences by lazy { applicationGraph.downloadPreferences }
 
     /**
      * Whether the downloader is running.
@@ -149,7 +148,7 @@ class Downloader(
         get() = downloaderJob?.isActive ?: false
 
     // AM -->
-    val networkService: NetworkHelper by injectLazy()
+    val networkService: NetworkHelper by lazy { applicationGraph.networkHelper }
     val client: OkHttpClient
         get() = networkService.client
     // <-- AM
@@ -302,7 +301,7 @@ class Downloader(
             // ANK <--
             if (areAllDownloadsFinished()) {
                 if (queueState.value.isEmpty()) {
-                    Injekt.get<WebhookNotifier>().notify(WebhookEvent.DOWNLOADS_FINISHED, download.manga)
+                    applicationGraph.webhookNotifier.notify(WebhookEvent.DOWNLOADS_FINISHED, download.manga)
                 }
                 stop()
             }

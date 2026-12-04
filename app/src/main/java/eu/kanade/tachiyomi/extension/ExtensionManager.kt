@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import eu.kanade.domain.extension.interactor.TrustExtension
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.api.ExtensionApi
 import eu.kanade.tachiyomi.extension.api.ExtensionUpdateNotifier
 import eu.kanade.tachiyomi.extension.model.Extension
@@ -41,7 +42,6 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
-import uy.kohesive.injekt.injectLazy
 import java.util.Locale
 
 /**
@@ -71,7 +71,7 @@ class ExtensionManager(
     private val api = ExtensionApi()
 
     // ANK -->
-    private val getExtensionRepo: GetExtensionRepo by injectLazy()
+    private val getExtensionRepo: GetExtensionRepo by lazy { applicationGraph.getExtensionRepo }
     // ANK <--
 
     /**

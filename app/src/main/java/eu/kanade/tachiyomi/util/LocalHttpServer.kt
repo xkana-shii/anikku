@@ -3,11 +3,11 @@ package eu.kanade.tachiyomi.util
 import android.annotation.SuppressLint
 import android.content.ContentResolver
 import androidx.core.net.toUri
+import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
 import fi.iki.elonen.NanoHTTPD
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.net.URLConnection
 
@@ -17,7 +17,7 @@ class LocalHttpServer(
 ) : NanoHTTPD(port.toInt()) {
 
     // ANK -->
-    private val proxyClient by lazy { Injekt.get<NetworkHelper>().client }
+    private val proxyClient by lazy { applicationGraph.networkHelper.client }
     // ANK <--
 
     @SuppressLint("Recycle")

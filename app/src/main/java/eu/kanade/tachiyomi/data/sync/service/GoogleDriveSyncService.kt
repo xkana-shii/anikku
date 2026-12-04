@@ -20,6 +20,7 @@ import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.backup.BackupDetector
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.LegacyBackup
+import eu.kanade.tachiyomi.di.applicationGraph
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -31,7 +32,6 @@ import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.io.IOException
 import java.io.PipedInputStream
@@ -50,7 +50,7 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
             encodeDefaults = true
             ignoreUnknownKeys = true
         },
-        Injekt.get<SyncPreferences>(),
+        applicationGraph.syncPreferences,
     )
 
     enum class DeleteSyncDataStatus {
@@ -66,7 +66,7 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
 
     private val googleDriveService = GoogleDriveService(context, /* ANK --> */ syncPreferences /* ANK <-- */)
 
-    private val protoBuf: ProtoBuf = Injekt.get()
+    private val protoBuf: ProtoBuf = applicationGraph.protoBuf
 
     // ANK -->
     override suspend fun doSync(syncData: SyncData, full: Boolean): SyncResult {
