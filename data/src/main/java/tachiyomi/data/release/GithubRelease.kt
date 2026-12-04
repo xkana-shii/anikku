@@ -32,4 +32,7 @@ data class GitHubAsset(
     val name: String,
     @SerialName("browser_download_url")
     val downloadLink: String,
+    // ANK -->
+    val digest: String? = null,
+    // ANK <--
 )

@@ -25,7 +25,7 @@ class ReleaseServiceImpl(
                 .parseAs<GithubRelease>()
         }
 
-        val downloadLink = getDownloadLink(release = release, isFoss = arguments.isFoss) ?: return null
+        val asset = getMatchingAsset(release = release, isFoss = arguments.isFoss) ?: return null /* ANK */
 
         return Release(
             version = release.version,
@@ -33,7 +33,8 @@ class ReleaseServiceImpl(
                 "[${mention.value}](https://github.com/${mention.value.substring(1)})"
             },
             releaseLink = release.releaseLink,
-            downloadLink = downloadLink,
+            downloadLink = asset.downloadLink,
+            digest = asset.digest, // ANK
         )
     }
 
@@ -45,7 +46,7 @@ class ReleaseServiceImpl(
                 .awaitSuccess()
                 .parseAs<List<GithubRelease>>()
                 .mapNotNull { release ->
-                    val downloadLink = getDownloadLink(release = release, isFoss = arguments.isFoss) ?: return@mapNotNull null
+                    val asset = getMatchingAsset(release = release, isFoss = arguments.isFoss) ?: return@mapNotNull null /* ANK */
 
                     Release(
                         version = release.version,
@@ -64,7 +65,8 @@ class ReleaseServiceImpl(
                             },
                         // KMK <--
                         releaseLink = release.releaseLink,
-                        downloadLink = downloadLink,
+                        downloadLink = asset.downloadLink,
+                        digest = asset.digest, // ANK
                         // KMK -->
                         preRelease = release.preRelease,
                         draft = release.draft,
@@ -75,9 +77,9 @@ class ReleaseServiceImpl(
     }
     // KMK <--
 
-    private fun getDownloadLink(release: GithubRelease, isFoss: Boolean): String? {
+    private fun getMatchingAsset(release: GithubRelease, isFoss: Boolean): GitHubAsset? { // ANK
         val map = release.assets.associate { asset ->
-            BUILD_TYPES.find { "-$it" in asset.name } to asset.downloadLink
+            BUILD_TYPES.find { "-$it" in asset.name } to asset
         }
 
         return if (!isFoss) {

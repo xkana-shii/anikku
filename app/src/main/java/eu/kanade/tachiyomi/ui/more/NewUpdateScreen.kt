@@ -15,6 +15,7 @@ class NewUpdateScreen(
     private val changelogInfo: String,
     private val releaseLink: String,
     private val downloadLink: String,
+    private val digest: String? = null, // ANK
 ) : Screen() {
 
     @Composable
@@ -35,6 +36,7 @@ class NewUpdateScreen(
                     context = context,
                     url = downloadLink,
                     title = versionName,
+                    digest = digest, // ANK
                 )
                 navigator.pop()
             },

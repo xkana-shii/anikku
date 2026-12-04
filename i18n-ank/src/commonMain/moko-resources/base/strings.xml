@@ -359,4 +359,5 @@ Use it when another device keeps undoing your changes.</string>
     <string name="sync_force_push_snapshot_unavailable">Could not read the server's library, so nothing was changed. Try again later.</string>
     <string name="sync_pinned_sources">Pinned sources</string>
     <string name="sync_dedicated_account_hint">Use a SyncYomi account that only Anikku syncs with. Sharing it with a manga app mixes both libraries.</string>
+    <string name="update_check_integrity_failed">The downloaded update does not match the published checksum and was deleted</string>
 </resources>
