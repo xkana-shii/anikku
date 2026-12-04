@@ -53,6 +53,8 @@ import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.browse.components.SavedSearchCreateDialog
 import eu.kanade.presentation.browse.components.SavedSearchDeleteDialog
+import eu.kanade.presentation.browse.components.SavedSearchRenameDialog
+import eu.kanade.presentation.browse.components.SourceFeedAddDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.components.rememberTvAppBarContentFocusRequesters
@@ -463,6 +465,15 @@ data class BrowseSourceScreen(
                     // KMK -->
                     onSavedSearchPressDesc = stringResource(KMR.strings.saved_searches_delete),
                     // KMK <--
+                    // ANK -->
+                    savedSearchActions = SavedSearchActions(
+                        onRename = screenModel::onSavedSearchRename,
+                        onUpdate = { screenModel.onSavedSearchUpdate(it) { message -> context.toast(message) } },
+                        onAddToFeed = { screenModel.onSavedSearchAddToFeed(it) { message -> context.toast(message) } },
+                        onDelete = screenModel::onSavedSearchPress,
+                        onReorder = screenModel::reorderSavedSearches,
+                    ),
+                    // ANK <--
                 )
             }
             is BrowseSourceViewModel.Dialog.AddDuplicateManga -> {
@@ -522,6 +533,21 @@ data class BrowseSourceScreen(
                     screenModel.deleteSearch(dialog.idToDelete)
                 },
             )
+            // ANK -->
+            is BrowseSourceViewModel.Dialog.RenameSavedSearch -> SavedSearchRenameDialog(
+                onDismissRequest = onDismissRequest,
+                name = dialog.name,
+                renameSavedSearch = { name -> screenModel.renameSearch(dialog.id, name) { context.toast(it) } },
+            )
+            is BrowseSourceViewModel.Dialog.AddSavedSearchToFeed -> SourceFeedAddDialog(
+                onDismissRequest = onDismissRequest,
+                name = dialog.name,
+                addFeed = {
+                    screenModel.addSavedSearchToFeed(dialog.id)
+                    onDismissRequest()
+                },
+            )
+            // ANK <--
             else -> {}
         }
 

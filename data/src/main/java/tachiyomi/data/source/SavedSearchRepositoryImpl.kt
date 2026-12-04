@@ -53,6 +53,28 @@ class SavedSearchRepositoryImpl(
         }
     }
 
+    // ANK -->
+    override suspend fun rename(savedSearchId: Long, name: String): Boolean {
+        return handler.await(true) {
+            val search = saved_searchQueries.selectById(savedSearchId).executeAsOneOrNull() ?: return@await false
+            val taken = saved_searchQueries.selectBySource(search.source).executeAsList()
+                .any { it._id != savedSearchId && it.name == name }
+            if (!taken) saved_searchQueries.rename(name = name, id = savedSearchId)
+            !taken
+        }
+    }
+
+    override suspend fun updateSearch(savedSearchId: Long, query: String?, filtersJson: String?) {
+        handler.await { saved_searchQueries.update(query = query, filtersJson = filtersJson, id = savedSearchId) }
+    }
+
+    override suspend fun reorder(savedSearchIds: List<Long>) {
+        handler.await(true) {
+            savedSearchIds.forEachIndexed { index, id -> saved_searchQueries.updateOrder(order = index + 1L, id = id) }
+        }
+    }
+    // ANK <--
+
     override suspend fun insertAll(savedSearch: List<SavedSearch>) {
         handler.await(true) {
             savedSearch.forEach {

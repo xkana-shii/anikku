@@ -60,6 +60,8 @@ fun SourceFilterDialog(
     // SY <--
     // KMK -->
     onSavedSearchPressDesc: String,
+    // ANK
+    savedSearchActions: SavedSearchActions? = null,
     shouldShowSavingButton: Boolean = true,
     // KMK <--
 ) {
@@ -137,6 +139,7 @@ fun SourceFilterDialog(
                         // KMK -->
                         onSavedSearchPressDesc = onSavedSearchPressDesc,
                         // KMK <--
+                        actions = savedSearchActions, // ANK
                     )
                 }
 

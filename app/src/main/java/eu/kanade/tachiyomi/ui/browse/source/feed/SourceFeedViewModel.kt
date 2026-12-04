@@ -322,8 +322,8 @@ open class SourceFeedViewModel(
     // KMK <--
 
     private suspend fun loadSearches() =
+        // ANK: in the user's stored order
         getExhSavedSearch.await(source.id, (source as CatalogueSource)::getFilterList)
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, EXHSavedSearch::name))
             .toImmutableList()
 
     fun onFilter(onBrowseClick: (query: String?, filters: String?) -> Unit) {

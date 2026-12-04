@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.ui.browse.feed.MaxFeedItems
 import eu.kanade.tachiyomi.util.removeBackgrounds
 import eu.kanade.tachiyomi.util.removeCovers
 import exh.metadata.metadata.RaisedSearchMetadata
@@ -79,14 +80,19 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.manga.model.toMangaUpdate
+import tachiyomi.domain.source.interactor.CountFeedSavedSearchBySourceId
 import tachiyomi.domain.source.interactor.DeleteSavedSearchById
 import tachiyomi.domain.source.interactor.GetRemoteManga
+import tachiyomi.domain.source.interactor.InsertFeedSavedSearch
 import tachiyomi.domain.source.interactor.InsertSavedSearch
+import tachiyomi.domain.source.interactor.ManageSavedSearches
 import tachiyomi.domain.source.model.EXHSavedSearch
+import tachiyomi.domain.source.model.FeedSavedSearch
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.repository.SourcePagingSource
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.api.get
@@ -135,6 +141,11 @@ open class BrowseSourceViewModel(
     private val insertSavedSearch: InsertSavedSearch,
     private val getExhSavedSearch: GetExhSavedSearch,
     // SY <--
+    // ANK -->
+    private val manageSavedSearches: ManageSavedSearches,
+    private val countFeedSavedSearchBySourceId: CountFeedSavedSearchBySourceId,
+    private val insertFeedSavedSearch: InsertFeedSavedSearch,
+    // ANK <--
 ) : StateViewModel<BrowseSourceViewModel.State>(State(Listing.valueOf(listingQuery))) {
     // ANK -->
     @AssistedFactory
@@ -172,6 +183,11 @@ open class BrowseSourceViewModel(
         val deleteSavedSearchById: DeleteSavedSearchById,
         val insertSavedSearch: InsertSavedSearch,
         val getExhSavedSearch: GetExhSavedSearch,
+        // ANK -->
+        val manageSavedSearches: ManageSavedSearches,
+        val countFeedSavedSearchBySourceId: CountFeedSavedSearchBySourceId,
+        val insertFeedSavedSearch: InsertFeedSavedSearch,
+        // ANK <--
     )
 
     constructor(
@@ -206,6 +222,11 @@ open class BrowseSourceViewModel(
         deps.deleteSavedSearchById,
         deps.insertSavedSearch,
         deps.getExhSavedSearch,
+        // ANK -->
+        deps.manageSavedSearches,
+        deps.countFeedSavedSearchBySourceId,
+        deps.insertFeedSavedSearch,
+        // ANK <--
     )
     // ANK <--
 
@@ -283,8 +304,8 @@ open class BrowseSourceViewModel(
                 }
             }
 
+            // ANK: in the user's stored order (TachiyomiSY 2e531fd30)
             getExhSavedSearch.subscribe(source.id, source::getFilterList)
-                .map { it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, EXHSavedSearch::name)) }
                 .onEach { savedSearches ->
                     mutableState.update { it.copy(savedSearches = savedSearches.toImmutableList()) }
                 }
@@ -646,6 +667,11 @@ open class BrowseSourceViewModel(
         // SY -->
         data class DeleteSavedSearch(val idToDelete: Long, val name: String) : Dialog
         data class CreateSavedSearch(val currentSavedSearches: ImmutableList<String>) : Dialog
+
+        // ANK -->
+        data class RenameSavedSearch(val id: Long, val name: String) : Dialog
+        data class AddSavedSearchToFeed(val id: Long, val name: String) : Dialog
+        // ANK <--
         // SY <--
     }
 
@@ -666,8 +692,8 @@ open class BrowseSourceViewModel(
     // KMK -->
     private fun reloadSavedSearches() {
         viewModelScope.launchIO {
+            // ANK: in the user's stored order
             getExhSavedSearch.await(source.id, (source as CatalogueSource)::getFilterList)
-                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, EXHSavedSearch::name))
                 .let { savedSearches ->
                     mutableState.update { it.copy(savedSearches = savedSearches.toImmutableList()) }
                 }
@@ -765,6 +791,62 @@ open class BrowseSourceViewModel(
             )
         }
     }
+
+    // ANK -->
+    // Rename, update, add to feed and reorder (TachiyomiSY 855b12de3, 2e531fd30)
+    fun onSavedSearchRename(search: EXHSavedSearch) {
+        mutableState.update { it.copy(dialog = Dialog.RenameSavedSearch(search.id, search.name)) }
+    }
+
+    fun renameSearch(savedSearchId: Long, name: String, onToast: (StringResource) -> Unit) {
+        viewModelScope.launchNonCancellable {
+            if (!manageSavedSearches.rename(savedSearchId, name)) {
+                withUIContext { onToast(SYMR.strings.save_search_invalid_name) }
+            }
+        }
+    }
+
+    /** Replaces the search's query and filters with the current ones. */
+    fun onSavedSearchUpdate(search: EXHSavedSearch, onToast: (StringResource) -> Unit) {
+        val source = source
+        if (source !is CatalogueSource) return
+        viewModelScope.launchNonCancellable {
+            val query = state.value.toolbarQuery?.takeUnless {
+                it.isBlank() || it == GetRemoteManga.QUERY_POPULAR || it == GetRemoteManga.QUERY_LATEST
+            }?.trim()
+            val filterList = state.value.filters.ifEmpty { source.getFilterList() }
+            val filtersJson = runCatching {
+                filterSerializer.serialize(filterList).ifEmpty { null }?.let { Json.encodeToString(it) }
+            }.getOrElse {
+                withUIContext { onToast(SYMR.strings.save_search_invalid) }
+                return@launchNonCancellable
+            }
+            manageSavedSearches.update(search.id, query, filtersJson)
+        }
+    }
+
+    fun onSavedSearchAddToFeed(search: EXHSavedSearch, onToast: (StringResource) -> Unit) {
+        viewModelScope.launchIO {
+            if (countFeedSavedSearchBySourceId.await(sourceId) > MaxFeedItems) {
+                withUIContext { onToast(KMR.strings.too_many_in_feed) }
+                return@launchIO
+            }
+            mutableState.update { it.copy(dialog = Dialog.AddSavedSearchToFeed(search.id, search.name)) }
+        }
+    }
+
+    fun addSavedSearchToFeed(savedSearchId: Long) {
+        viewModelScope.launchNonCancellable {
+            insertFeedSavedSearch.await(
+                FeedSavedSearch(id = -1, source = sourceId, savedSearch = savedSearchId, global = false, feedOrder = 0),
+            )
+        }
+    }
+
+    fun reorderSavedSearches(savedSearchIds: List<Long>) {
+        viewModelScope.launchNonCancellable { manageSavedSearches.reorder(savedSearchIds) }
+    }
+    // ANK <--
 
     fun deleteSearch(savedSearchId: Long) {
         viewModelScope.launchNonCancellable {

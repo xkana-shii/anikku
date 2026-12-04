@@ -16,4 +16,14 @@ interface SavedSearchRepository {
     suspend fun insert(savedSearch: SavedSearch): Long?
 
     suspend fun insertAll(savedSearch: List<SavedSearch>)
+
+    // ANK -->
+    /** False when the source already has a search with that name. */
+    suspend fun rename(savedSearchId: Long, name: String): Boolean
+
+    suspend fun updateSearch(savedSearchId: Long, query: String?, filtersJson: String?)
+
+    /** Stores [savedSearchIds] as the order of their source's searches. */
+    suspend fun reorder(savedSearchIds: List<Long>)
+    // ANK <--
 }
