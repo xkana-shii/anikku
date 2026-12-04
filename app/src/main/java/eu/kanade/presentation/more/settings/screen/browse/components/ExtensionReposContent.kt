@@ -23,14 +23,17 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.collections.immutable.ImmutableSet
@@ -39,6 +42,7 @@ import mihon.domain.extensionrepo.interactor.CreateExtensionRepo.Companion.ANIKK
 import mihon.domain.extensionrepo.interactor.CreateExtensionRepo.Companion.KANASHII_SIGNATURE
 import mihon.domain.extensionrepo.interactor.CreateExtensionRepo.Companion.REPO_SIGNATURE
 import mihon.domain.extensionrepo.model.ExtensionRepo
+import mihon.domain.extensionrepo.model.githubAvatarUrl
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -104,16 +108,16 @@ private fun ExtensionRepoListItem(
             modifier = Modifier
                 .padding(start = MaterialTheme.padding.medium),
         ) {
-            val resId = repoResId(repo.signingKeyFingerprint)
-            Image(
-                painter = painterResource(id = resId),
-                contentDescription = null,
-                alpha = if (isDisabled) 0.4f else 1f,
+            // ANK -->
+            ExtensionRepoIcon(
+                repo = repo,
+                isDisabled = isDisabled,
                 modifier = Modifier
                     .size(48.dp)
                     .clip(MaterialTheme.shapes.extraSmall)
                     .align(Alignment.CenterVertically),
             )
+            // ANK <--
             Column {
                 // KMK <--
                 Row(
@@ -192,6 +196,44 @@ fun repoResId(signKey: String) = when (signKey) {
     REPO_SIGNATURE -> R.mipmap.repo
     else -> R.mipmap.extension
 }
+
+// ANK -->
+/**
+ * Bundled icon for repos signed by a known key, otherwise the GitHub owner's avatar for GitHub-hosted
+ * repos, otherwise the generic extension icon (Komikku 94fc13cd24).
+ */
+@Composable
+private fun ExtensionRepoIcon(
+    repo: ExtensionRepo,
+    isDisabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val alpha = if (isDisabled) 0.4f else 1f
+    val resId = repoResId(repo.signingKeyFingerprint)
+    val avatarUrl = if (resId == R.mipmap.extension) repo.githubAvatarUrl else null
+    if (avatarUrl != null) {
+        val fallback = painterResource(id = R.mipmap.extension)
+        val placeholderColor = MaterialTheme.colorScheme.surfaceVariant
+        val placeholder = remember(placeholderColor) { ColorPainter(placeholderColor) }
+        AsyncImage(
+            model = avatarUrl,
+            contentDescription = null,
+            alpha = alpha,
+            placeholder = placeholder,
+            error = fallback,
+            fallback = fallback,
+            modifier = modifier,
+        )
+    } else {
+        Image(
+            painter = painterResource(id = resId),
+            contentDescription = null,
+            alpha = alpha,
+            modifier = modifier,
+        )
+    }
+}
+// ANK <--
 
 @Preview
 @Composable
