@@ -46,6 +46,8 @@ dependencies {
     api(libs.preferencektx)
 
     implementation(libs.jsoup)
+    // ANK: user agent metadata for WebView client hints (Mihon #3678)
+    implementation(androidx.webkit)
 
     // Sort
     implementation(libs.natural.comparator)

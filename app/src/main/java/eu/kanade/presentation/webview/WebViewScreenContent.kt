@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.system.getHtml
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
+import eu.kanade.tachiyomi.util.system.setUserAgent
 import eu.kanade.tachiyomi.util.system.toast
 import exh.log.xLogE
 import kotlinx.collections.immutable.persistentListOf
@@ -328,7 +329,7 @@ fun WebViewScreenContent(
 
                     // Header names keep the source's case, e.g. "User-Agent" (Mihon #4374)
                     headers.entries.firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }?.value?.let {
-                        webView.settings.userAgentString = it
+                        webView.setUserAgent(it) // ANK: client hints follow the user agent (Mihon #3678)
                     }
                 },
                 onDispose = { webView ->
