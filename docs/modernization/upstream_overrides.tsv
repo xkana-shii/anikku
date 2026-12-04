@@ -283,3 +283,12 @@ d694c7e4d4	Already present		Show anime action on download notifications
 55fedef4ad	Equivalent		Superseded by the native downloader	
 e21beff4d3	Equivalent		Superseded by the native downloader	
 e7879d8219	Ported	72aaf66974	Follow-up to the shared-folder fix	Compile only
+b446d2a6b1	Adapted	5207817bb6	Store columns on extension_repos instead of a new table; same index format	ExtensionRepoServiceTest, DatabaseMigrationTest
+d4327c8d48	Adapted	5207817bb6	index_v2 moves a legacy repo to its store on refresh	ExtensionRepoServiceTest
+c15f7bee85	Adapted	5207817bb6	The old url is removed when the store moves	Compile only
+5f5a034112	Ported	5207817bb6	Separate extension list file	ExtensionRepoServiceTest
+eb5f57a48c	Ported	5207817bb6	Gzip detection by magic bytes	ExtensionRepoServiceTest
+8e323e30de	Ported	5207817bb6	CONTENT_WARNING_* names accepted	ExtensionRepoServiceTest
+244936e53e	Adapted	5207817bb6	Store format and migration; the content warning model rewrite is not yet ported	ExtensionRepoServiceTest
+a0ae52671f	Adapted	5207817bb6	Same as Mihon b446d2a6b1	
+07adcdc23e	Adapted	5207817bb6	Same as Mihon 5f5a034112	

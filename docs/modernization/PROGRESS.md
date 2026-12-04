@@ -192,3 +192,30 @@ without crashes.
 Remaining, not started: Navigation 3 (Mihon, Komi-kun #116 and the fork's adaptations), Mihon WebView client
 hints (`f61a205ed`), Animiru's player rewrite (#132, #206 and their follow-ups), Komi-kun #43's restore-side
 rules, the rest of the 3,400 changes the audit lists as pending review, and the two server cases that need extra test accounts.
+
+## Batches after `99644c165a` (branch `feat/modernization-sync-parts`)
+
+| Commit | Scope | Upstream |
+|---|---|---|
+| `22110c8434` | SyncYomi extra headers for a proxy, retries only on connection failures, one deletion attempt per run, trimmed API key | TachiyomiSY #1711, #1710, #1706 |
+| `cbccfe3e11` | Notification shows which part of a full sync in parts is running | Komi-kun #118 |
+| `ee9a0e2205` | Google Drive and WebDAV drop entries and episodes the other side deleted, by timestamp, only after a sync through the same service | TachiyomiSY #1708, Komikku |
+| `bbc5c02586` | Library additions and removals follow the side that changed them last | Komikku |
+| `a72a7aa36e` | Original metadata, viewer flags, notes and preference order settle after one sync | TachiyomiSY, Komikku |
+| `f55aa1d6a3` | A deleted category leaves the Discord incognito set | Komikku |
+| `9efd41d455` | WebView client hints match the spoofed Chrome user agent | Mihon #4372 |
+| `2fd97c6242` | Live heap of a full sync in parts: about 2.4 MiB per part against 109 MiB for the whole library at once | measurement |
+| `0a33d238fb`..`cd69136bd6` | Saved searches: unique per source and name with a stored order, rename, update with confirmation, add to feed, reorder, Settings > Browse > Manage saved searches; restored feeds find their search by name | TachiyomiSY `d65554ac5`..`07abbcdf8` |
+| `16ce233707` | Native downloader: HLS, DASH, direct and torrent videos in parallel parts, resumable from a journal, speed limit, thread count, deletion of unfinished parts | Animiru #236..#274 |
+| `ba6ed62155`, `72aaf66974` | Download index read before rescans and written atomically, shared source folders, finished downloads found on disk, fresh error notifications | Mihon `88d4071cc`, `deeb9b258`, `611578313`, `f82a7a68f`, `730e43fd1`; Komikku `e7879d821` |
+| `5207817bb6` | Extension stores in the new index format (JSON or protobuf, gzipped, separate list), legacy repos moving to their store | Mihon #3349, #3398, #3408, #3453, #3454, #3472; Aniyomi #2375 |
+
+Validation: `spotlessCheck`, `testReleaseUnitTest` (241 tests, 13 skipped, 0 failed) and `assemblePreview` pass at `5207817bb6`; server tests with the temporary test account passed 10 of 12 (interrupted resume with a concurrent
+change and the two-device conflict included; the manga-app and v1 cases need accounts that are not available).
+
+Not ported yet, still pending in the audit: the extension model rewrite (content warnings, extensions that failed
+to load, store-matched updates, Mihon `0fbaa1ece`, `e6d8efe6f`, `0938411053`, `2d86a70ce`, `9b5e0ae73`),
+Animiru's service-owned background player (#206), Navigation 3, the remaining Metro migration, Komi-kun's orphaned
+download cleanup (#91, #93, #113), and the other rows the audit lists as pending review. The native downloader runs
+with Anikku's ffmpeg-kit build, not Animiru's newer one, and has not been tried on a device.
+
