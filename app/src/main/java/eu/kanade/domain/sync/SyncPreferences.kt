@@ -13,6 +13,14 @@ class SyncPreferences(
 ) {
     fun clientHost() = preferenceStore.getString("connection_sync_client_host", "https://sync.tachiyomi.org")
     fun clientAPIKey() = preferenceStore.getString("connection_sync_client_api_key", "")
+    // ANK -->
+    // Headers for a proxy in front of the server (TachiyomiSY #1711); private, so never in a backup
+    fun clientExtraHeadersEnabled() = preferenceStore.getBoolean(
+        Preference.privateKey("sync_client_extra_headers_enabled"),
+        false,
+    )
+    fun clientExtraHeaders() = preferenceStore.getString(Preference.privateKey("sync_client_extra_headers"), "")
+    // ANK <--
     fun lastSyncTimestamp() = preferenceStore.getLong(Preference.appStateKey("last_sync_timestamp"), 0L)
 
     fun lastSyncEtag() = preferenceStore.getString("sync_etag", "")
@@ -97,7 +105,7 @@ class SyncPreferences(
 
     /** Host plus a hash of the API key, so the key itself is not stored a second time. */
     fun accountIdentity(): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(clientAPIKey().get().toByteArray())
+        val digest = MessageDigest.getInstance("SHA-256").digest(clientAPIKey().get().trim().toByteArray())
         val hash = digest.take(8).joinToString("") { "%02x".format(it) }
         return "${clientHost().get().trimEnd('/')}|$hash"
     }

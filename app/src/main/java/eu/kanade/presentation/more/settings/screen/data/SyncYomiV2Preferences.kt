@@ -37,6 +37,7 @@ internal fun syncYomiV2Preferences(syncPreferences: SyncPreferences): List<Prefe
     val confirmedIdentity by syncPreferences.v2ConfirmedIdentity().collectAsState()
     val confirmed = remember(host, apiKey, confirmedIdentity) { syncPreferences.isV2Confirmed() }
 
+    val extraHeadersEnabled by syncPreferences.clientExtraHeadersEnabled().collectAsState()
     var showConfirm by remember { mutableStateOf(false) }
     var showForceFull by remember { mutableStateOf(false) }
     var showForcePush by remember { mutableStateOf(false) }
@@ -81,6 +82,16 @@ internal fun syncYomiV2Preferences(syncPreferences: SyncPreferences): List<Prefe
     }
 
     return listOf(
+        Preference.PreferenceItem.SwitchPreference(
+            preference = syncPreferences.clientExtraHeadersEnabled(),
+            title = stringResource(AMR.strings.pref_sync_use_extra_headers),
+        ),
+        Preference.PreferenceItem.EditTextPreference(
+            preference = syncPreferences.clientExtraHeaders(),
+            title = stringResource(AMR.strings.pref_sync_extra_headers),
+            subtitle = stringResource(AMR.strings.pref_sync_extra_headers_summ),
+            enabled = extraHeadersEnabled,
+        ),
         Preference.PreferenceItem.InfoPreference(stringResource(AMR.strings.sync_dedicated_account_hint)),
         Preference.PreferenceItem.CustomPreference(title = stringResource(AMR.strings.sync_v2_title)) {
             SwitchPreferenceWidget(

@@ -116,10 +116,21 @@ class SyncYomiSyncService(
 
     private fun host() = syncPreferences.clientHost().get().trimEnd('/')
 
+    // ANK: set when this run's deletions were not delivered
+    private var deletionsFailed = false
+
     private fun baseHeaders(): Headers.Builder = Headers.Builder()
         .add("X-API-Token", syncPreferences.clientAPIKey().get().trim())
         .add("X-Device-ID", syncPreferences.uniqueDeviceID())
         .add("X-Device-Name", Build.MODEL ?: "Android")
+        .apply {
+            if (syncPreferences.clientExtraHeadersEnabled().get()) {
+                // The message never repeats the header: it may hold a secret
+                val extra = parseExtraHeaders(syncPreferences.clientExtraHeaders().get())
+                    ?: throw SyncYomiException(context.stringResource(AMR.strings.sync_extra_header_invalid))
+                extra.forEach { (name, value) -> add(name, value) }
+            }
+        }
 
     override suspend fun doSync(syncData: SyncData, full: Boolean): SyncResult {
         var v2 = false
@@ -246,6 +257,7 @@ class SyncYomiSyncService(
      * bring in what Anikku's protocol v1 left there. Returns the result that ends the sync, or null to go on.
      */
     suspend fun prepareV2(): SyncResult? {
+        deletionsFailed = false
         val identity = syncPreferences.accountIdentity()
         if (syncPreferences.v2BlockedIdentity().get() == identity) return blocked()
         if (syncPreferences.syncCursor().get() == 0L || syncPreferences.v2MigratedIdentity().get() != identity) {
@@ -270,7 +282,9 @@ class SyncYomiSyncService(
      * does not echo the part did not answer in parts and is refused (TachiyomiSY #1706: fail closed).
      */
     suspend fun mergePart(backup: Backup, baseline: Long, index: Int, count: Int): SyncResult {
-        submitPendingDeletions()
+        // A queue the server just refused is not sent again with every part (TachiyomiSY #1706); it stays
+        // queued for the next sync
+        if (!deletionsFailed) submitPendingDeletions()
         val part = "$index/$count"
         val answer = postMergeWithRetry(mapping.encode(backup), baseline, full = true, part = part)
         if (answer.part != part) throw SyncYomiException("The server did not answer part $part as a part")
@@ -321,7 +335,8 @@ class SyncYomiSyncService(
                 throw e
             } catch (e: Exception) {
                 val status = (e as? SyncYomiException)?.statusCode
-                val transient = (status == null && e is java.io.IOException) || (status != null && status >= 500)
+                // Running out of memory is not cured by sending again (TachiyomiSY #1706)
+                val transient = (status == null && e.isConnectivityFailure()) || (status != null && status >= 500)
                 if (!transient || ++attempt >= MERGE_ATTEMPTS) throw e
                 logcat(LogPriority.WARN, e) { "SyncYomi v2 merge ${part ?: ""} failed, retry $attempt" }
                 kotlinx.coroutines.delay(RETRY_BASE_MS shl (attempt - 1))
@@ -405,11 +420,13 @@ class SyncYomiSyncService(
             throw e
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "SyncYomi v2 deletions not sent" }
+            deletionsFailed = true
             return null
         }
         return response.use { resp ->
             if (!resp.isSuccessful) {
                 logcat(LogPriority.WARN) { "SyncYomi v2 deletions not applied: ${resp.code}" }
+                deletionsFailed = true
                 null
             } else {
                 try {
@@ -626,4 +643,30 @@ internal fun parseSuggestedParts(json: Json, body: String): Int {
     val parts = ((root["fullSync"] as? JsonObject)?.get("parts") as? JsonPrimitive)?.intOrNull ?: 1
     return parts.coerceIn(1, SyncYomiParts.MAX_PARTS)
 }
+// ANK <--
+
+// ANK -->
+/**
+ * User-defined `Name: value` headers separated by commas (TachiyomiSY #1711), or null when one of them could
+ * not be sent. Empty items are skipped; a value may itself contain colons.
+ */
+internal fun parseExtraHeaders(text: String): List<Pair<String, String>>? {
+    val pairs = text.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { item ->
+        val separator = item.indexOf(':')
+        if (separator <= 0) return null
+        item.substring(0, separator).trim() to item.substring(separator + 1).trim()
+    }
+    return try {
+        Headers.Builder().apply { pairs.forEach { (name, value) -> add(name, value) } }
+        pairs
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+}
+// ANK <--
+
+// ANK -->
+/** A dropped or refused connection, worth sending again; not one that ran out of memory. */
+internal fun Throwable.isConnectivityFailure(): Boolean =
+    this is java.io.IOException && generateSequence(this as Throwable) { it.cause }.none { it is OutOfMemoryError }
 // ANK <--

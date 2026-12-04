@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.data.sync.service.SyncResult
 import eu.kanade.tachiyomi.data.sync.service.SyncService
 import eu.kanade.tachiyomi.data.sync.service.SyncYomiSyncService
 import eu.kanade.tachiyomi.data.sync.service.WebDavSyncService
+import eu.kanade.tachiyomi.data.sync.service.isConnectivityFailure
 import eu.kanade.tachiyomi.data.sync.syncyomi.DecodedRemote
 import eu.kanade.tachiyomi.data.sync.syncyomi.FullSyncRun
 import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
@@ -400,8 +401,9 @@ class SyncManager(
             logcat(LogPriority.ERROR, e) { "Error syncing in parts" }
             notifier.showSyncError(e.message)
             service.reportSyncEvent("SYNC_ERROR", e.message)
-            val status = (e as? SyncYomiSyncService.SyncYomiException)?.statusCode
-            if (e is java.io.IOException || (status != null && status >= 500)) {
+            // Only a connectivity failure is retried by the job: a 5xx was already sent again by the client
+            // (TachiyomiSY #1706)
+            if (e.isConnectivityFailure()) {
                 SyncRunOutcome.RETRY
             } else {
                 SyncRunOutcome.PERMANENT_FAILURE

@@ -360,5 +360,9 @@ Use it when another device keeps undoing your changes.</string>
     <string name="sync_pinned_sources">Pinned sources</string>
     <string name="sync_dedicated_account_hint">Use a SyncYomi account that only Anikku syncs with. Sharing it with a manga app mixes both libraries.</string>
     <string name="update_check_integrity_failed">The downloaded update does not match the published checksum and was deleted</string>
+    <string name="pref_sync_use_extra_headers">Use extra headers</string>
+    <string name="pref_sync_extra_headers">Extra headers</string>
+    <string name="pref_sync_extra_headers_summ">Enter proxy headers as \"Name: value\", separated by commas</string>
+    <string name="sync_extra_header_invalid">An extra sync header is not a valid \"Name: value\" pair. Check the extra headers in the sync settings.</string>
     <string name="sync_parts_too_large">A part of the library is still larger than the server allows at 1024 parts. Raise syncMaxBodySizeMB on the server.</string>
 </resources>
