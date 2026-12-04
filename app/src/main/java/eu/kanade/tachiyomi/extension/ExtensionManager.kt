@@ -17,15 +17,21 @@ import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.util.system.toast
 import exh.source.MERGED_SOURCE_ID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
@@ -79,7 +85,59 @@ class ExtensionManager(
     init {
         initExtensions()
         ExtensionInstallReceiver(InstallationListener()).register(context)
+        // ANK -->
+        // Content settings decide what loads, so apply a change right away (Mihon fdc2d40a1)
+        scope.launch {
+            combine(preferences.showNsfwSource().changes(), preferences.enabledContentWarnings().changes()) { _, _ -> }
+                .drop(1)
+                .collectLatest { withContext(Dispatchers.IO) { applyContentWarnings() } }
+        }
+        // ANK <--
     }
+
+    // ANK -->
+    /**
+     * Hides loaded extensions whose content warning is no longer allowed and loads the hidden ones
+     * that are allowed again. Extensions that stay allowed keep the instances they have.
+     */
+    private suspend fun applyContentWarnings() {
+        val hidden = installedExtensionMapFlow.value.values
+            .filterNot { preferences.allowsContentWarning(it.contentWarning) }
+        if (hidden.isNotEmpty()) {
+            installedExtensionMapFlow.value -= hidden.map { it.pkgName }.toSet()
+            notLoadedExtensionMapFlow.value += hidden.associate { it.pkgName to it.toFiltered() }
+        }
+        notLoadedExtensionMapFlow.value.values
+            .filter {
+                it.reason == Extension.NotLoaded.Reason.Filtered && preferences.allowsContentWarning(it.contentWarning)
+            }
+            .forEach { extension ->
+                notLoadedExtensionMapFlow.value -= extension.pkgName
+                when (val result = ExtensionLoader.loadExtensionFromPkgName(context, extension.pkgName)) {
+                    is LoadResult.Success -> registerNewExtension(result.extension.withUpdateCheck())
+                    is LoadResult.NotLoaded -> notLoadedExtensionMapFlow.value += result.extension
+                    LoadResult.Error -> {}
+                }
+            }
+        updatePendingUpdatesCount()
+    }
+
+    private fun Extension.Installed.toFiltered() = Extension.NotLoaded(
+        name = name,
+        pkgName = pkgName,
+        versionName = versionName,
+        versionCode = versionCode,
+        libVersion = libVersion,
+        signatureHash = signatureHash,
+        repoName = repoName,
+        lang = lang,
+        contentWarning = contentWarning,
+        isTorrent = isTorrent,
+        isShared = isShared,
+        hasUpdate = hasUpdate,
+        reason = Extension.NotLoaded.Reason.Filtered,
+    )
+    // ANK <--
 
     private var subLanguagesEnabledOnFirstRun = preferences.enabledLanguages().isSet()
 
