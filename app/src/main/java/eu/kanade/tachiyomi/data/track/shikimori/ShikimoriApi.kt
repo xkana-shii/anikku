@@ -171,7 +171,8 @@ class ShikimoriApi(
             with(json) {
                 authClient.newCall(
                     POST(
-                        "https://shikimori.one/api/graphql",
+                        // ANK: the configured host, as .one does not keep a POST across its redirect
+                        "$API_URL/graphql",
                         body = payload.toString().toRequestBody(jsonMime),
                     ),
                 )
@@ -248,7 +249,8 @@ class ShikimoriApi(
     )
 
     companion object {
-        const val BASE_URL = "https://shikimori.one"
+        // ANK: shikimori.one redirects to .io in a way POST requests do not survive (Mihon #3497)
+        const val BASE_URL = "https://shikimori.io"
         private const val API_URL = "$BASE_URL/api"
         private const val OAUTH_URL = "$BASE_URL/oauth/token"
         private const val LOGIN_URL = "$BASE_URL/oauth/authorize"
