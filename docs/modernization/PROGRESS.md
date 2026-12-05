@@ -235,6 +235,11 @@ with Anikku's ffmpeg-kit build, not Animiru's newer one, and has not been tried 
 | `49c668e2e8` | Copied Yuzono/Mojuru indexes removed; synthetic offline tests, opt-in live test (`ANIKKU_LIVE_TESTS=true`); AGENTS.md/CLAUDE.md describe Metro and Navigation 3 and forbid committing third-party data | — |
 | `79b1f27081` | Library update clears its banner when it fails early, continues when going foreground fails | Komikku `0a30cf2317` |
 | `977125d044` | Stable download folder for sources implementing AnimeSource directly | Mihon `d16a3867f5` |
+| `423e327b43`, `0c9c87c77d` | Every category-id preference translated on restore, kept out of sync, pruned on deletion; migration 19 repairs stale ids | Komi-kun `e00e083023`, `9d7fe268b5` |
+| `e209563fdd` | A restore refreshes name, scanlator, number, summary and preview of existing episodes; fetch date only on sync | Komi-kun #58 |
+| `16572ca1a5` | Feeds restored by source, scope and saved search | Komi-kun #59 |
+| `21dc525d32` | The pinned-sources sync toggle stays on the device | Komi-kun #63 |
+| `5813299db4` | Komi-kun sync/backup rows reviewed: merged references stay add-only and absence never deletes (deliberate divergences) | — |
 
 Validation: `spotlessCheck testReleaseUnitTest assemblePreview` passes at `3e335ac1f3` (272 tests, 14 skipped, 0 failed; the live store test is skipped without `ANIKKU_LIVE_TESTS=true`).
 
@@ -244,6 +249,8 @@ Device checks on the API 36 phone emulator at `34403ad51a` (local source, genera
   - The notification is removed on return.
 - Navigation: a History search survives rotation, and opening an entry from Browse, rotating there and coming back.
   - Process death restores the tabs.
-- Not covered: the Tracking and Episode options sheets (they need a logged-in tracker or a remote source), the TV emulator, extension installs, and sync with the test server.
+- Not covered: the Tracking and Episode options sheets (they need a logged-in tracker or a remote source), the TV emulator and extension installs.
+
+Sync against the test SyncYomi server (`SyncYomiServerIntegrationTest`, after `21dc525d32`): 10 of 12 pass. The two others need a manga-app account and a legacy-v1 account, which the test server has no keys for.
 
 Still pending: about 3,260 audit rows in review, Komikku/Komi-kun sync and settings parity, and TV, extension, download, backup and sync validation on devices.
