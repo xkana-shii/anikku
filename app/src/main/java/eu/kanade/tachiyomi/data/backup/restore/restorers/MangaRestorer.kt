@@ -513,7 +513,7 @@ class MangaRestorer(
         restoreChapters(manga, chapters)
         restoreTracking(manga, tracks, /* ANK --> */ remoteWins /* ANK <-- */)
         restoreHistory(manga, history)
-        restoreExcludedScanlators(manga, excludedScanlators, /* ANK --> */ replace = isSync && remoteWins /* ANK <-- */)
+        restoreExcludedScanlators(manga, excludedScanlators, /* ANK --> */ remoteWins /* ANK <-- */)
         updateManga.awaitUpdateFetchInterval(manga, now, currentFetchWindow)
         // SY -->
         restoreMergedMangaReferencesForManga(manga.id, mergedMangaReferences)
@@ -823,18 +823,18 @@ class MangaRestorer(
         manga: Manga,
         excludedScanlators: List<String>,
         // ANK -->
-        replace: Boolean,
+        remoteWins: Boolean,
         // ANK <--
     ) {
         // ANK -->
-        if (excludedScanlators.isEmpty() && !replace) return
+        if (excludedScanlators.isEmpty() && !isSync) return
         // ANK <--
         val existingExcludedScanlators = handler.awaitList {
             excluded_scanlatorsQueries.getExcludedScanlatorsByAnimeId(manga.id)
             // KMK -->
         }.toSet()
         // ANK -->
-        val (toInsert, toRemove) = excludedScanlatorChanges(existingExcludedScanlators, excludedScanlators, replace)
+        val (toInsert, toRemove) = excludedScanlatorChanges(existingExcludedScanlators, excludedScanlators, isSync, remoteWins)
         if (toInsert.isNotEmpty() || toRemove.isNotEmpty()) {
             handler.await(inTransaction = true) {
                 // KMK <--
@@ -851,15 +851,20 @@ class MangaRestorer(
 // ANK -->
 /**
  * The scanlators to add and to remove. A sync payload that won carries the whole filter, an empty one when the
- * user cleared it, so it replaces the local set; a backup or a losing payload only adds, so a stale copy never
- * deletes a filter edited here (Komi-kun #60).
+ * user cleared it, so it replaces the local set. A losing payload changes nothing: adding its scanlators would
+ * bring back ones a newer edit removed. A backup only adds (Komi-kun #60).
  */
 internal fun excludedScanlatorChanges(
     existing: Set<String>,
     incoming: List<String>,
-    replace: Boolean,
+    isSync: Boolean,
+    remoteWins: Boolean,
 ): Pair<Set<String>, Set<String>> {
     val wanted = incoming.toSet()
-    return wanted - existing to if (replace) existing - wanted else emptySet()
+    return when {
+        !isSync -> wanted - existing to emptySet()
+        remoteWins -> wanted - existing to existing - wanted
+        else -> emptySet<String>() to emptySet()
+    }
 }
 // ANK <--
