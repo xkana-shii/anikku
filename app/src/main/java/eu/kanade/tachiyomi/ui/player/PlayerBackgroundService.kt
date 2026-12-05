@@ -2,8 +2,10 @@ package eu.kanade.tachiyomi.ui.player
 
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.session.MediaSession
 import android.os.Build
@@ -46,10 +48,29 @@ class PlayerBackgroundService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var foreground = false
 
+    /** Whether the service reached the foreground once; until then it must, within the start deadline. */
+    private var started = false
+
+    /** [currentGeneration] when this instance was created; a stop() since then means this instance's end was asked for. */
+    private var generation = 0
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private val dismissReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            close()
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
+        generation = currentGeneration
+        ContextCompat.registerReceiver(
+            this,
+            dismissReceiver,
+            IntentFilter(ACTION_DISMISSED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         state.filterNotNull().onEach(::show).launchIn(scope)
     }
 
@@ -57,10 +78,7 @@ class PlayerBackgroundService : Service() {
         when (intent?.action) {
             ACTION_PLAY_PAUSE -> _actions.tryEmit(Action.PlayPause)
             ACTION_CLOSE -> {
-                // Not running any more: the player closing because of this must not keep itself alive for it
-                state.value = null
-                _actions.tryEmit(Action.Close)
-                stopSelf()
+                close()
                 return START_NOT_STICKY
             }
             else -> state.value?.let(::show) ?: stopSelf()
@@ -88,7 +106,15 @@ class PlayerBackgroundService : Service() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
-            setDeleteIntent(serviceIntent(ACTION_CLOSE, 2))
+            // A broadcast, not a service start: a backgrounded app may be refused one from a dismissal
+            setDeleteIntent(
+                PendingIntent.getBroadcast(
+                    this@PlayerBackgroundService,
+                    3,
+                    Intent(ACTION_DISMISSED).setPackage(packageName),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
             addAction(
                 if (state.paused) R.drawable.ic_play_arrow_24dp else R.drawable.ic_pause_24dp,
                 stringResource(if (state.paused) AYMR.strings.action_play else MR.strings.action_pause),
@@ -102,6 +128,18 @@ class PlayerBackgroundService : Service() {
             )
         }.build()
 
+        // Paused, the service leaves the foreground so the notification can be swiped away: Android does not let the
+        // user dismiss a media notification while its service is in the foreground, and the swipe only hid the card.
+        // The process stays alive meanwhile through the started service and the player's media session.
+        if (state.paused && started) {
+            if (foreground) {
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+                foreground = false
+            }
+            getSystemService(android.app.NotificationManager::class.java)
+                .notify(Notifications.ID_PLAYER_BACKGROUND, notification)
+            return
+        }
         if (foreground) {
             getSystemService(android.app.NotificationManager::class.java)
                 .notify(Notifications.ID_PLAYER_BACKGROUND, notification)
@@ -119,10 +157,26 @@ class PlayerBackgroundService : Service() {
                 },
             )
             foreground = true
+            started = true
         } catch (e: Exception) {
-            logcat(LogPriority.ERROR, e) { "Failed to keep the player in the background" }
-            stopSelf()
+            if (started) {
+                // Resumed from somewhere that may not start a foreground service: keep the notification as it is
+                logcat(LogPriority.WARN, e) { "Could not return the player to the foreground" }
+                getSystemService(android.app.NotificationManager::class.java)
+                    .notify(Notifications.ID_PLAYER_BACKGROUND, notification)
+            } else {
+                logcat(LogPriority.ERROR, e) { "Failed to keep the player in the background" }
+                stopSelf()
+            }
         }
+    }
+
+    private fun close() {
+        currentGeneration++
+        // Not running any more: the player closing because of this must not keep itself alive for it
+        state.value = null
+        _actions.tryEmit(Action.Close)
+        stopSelf()
     }
 
     private fun serviceIntent(action: String, requestCode: Int) = PendingIntent.getService(
@@ -133,8 +187,18 @@ class PlayerBackgroundService : Service() {
     )
 
     override fun onDestroy() {
+        unregisterReceiver(dismissReceiver)
+        // Stopped by the system rather than by close() or stop(), which clear the state first (likely while paused,
+        // out of the foreground): nothing keeps the process up for the player any more, so it closes too instead of
+        // holding a native player nobody can reach
+        if (state.value != null && generation == currentGeneration) {
+            state.value = null
+            _actions.tryEmit(Action.Close)
+        }
         scope.cancel()
         foreground = false
+        started = false
+        getSystemService(android.app.NotificationManager::class.java).cancel(Notifications.ID_PLAYER_BACKGROUND)
         super.onDestroy()
     }
 
@@ -151,8 +215,12 @@ class PlayerBackgroundService : Service() {
         private const val NAME = "PlayerBackgroundService"
         private val ACTION_PLAY_PAUSE = "${BuildConfig.APPLICATION_ID}.$NAME.PLAY_PAUSE"
         private val ACTION_CLOSE = "${BuildConfig.APPLICATION_ID}.$NAME.CLOSE"
+        private val ACTION_DISMISSED = "${BuildConfig.APPLICATION_ID}.$NAME.DISMISSED"
 
         private val state = MutableStateFlow<State?>(null)
+
+        /** Bumped by every requested stop, so a service instance ending late is not taken for a system stop. */
+        private var currentGeneration = 0
 
         private val _actions = MutableSharedFlow<Action>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
         val actions = _actions.asSharedFlow()
@@ -178,6 +246,7 @@ class PlayerBackgroundService : Service() {
 
         fun stop(context: Context) {
             if (state.value == null) return
+            currentGeneration++
             state.value = null
             context.stopService(Intent(context, PlayerBackgroundService::class.java))
         }
