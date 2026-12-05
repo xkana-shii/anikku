@@ -457,7 +457,7 @@ aniyomi		e9891c25aa	2024-10-28	Add confirmation when adding repo via URI	Secozzi
 aniyomi		36e0ec4417	2024-10-30	Confirmation dialog when removing privately installed extensions	Secozzi	extensions	6	Already present		commit is in Anikku history			
 aniyomi		7a7582914c	2024-10-30	run `spotlessApply`	Secozzi	extensions	6	Pending review					
 aniyomi		ba61019280	2024-10-30	Bump compile sdk to 35	Secozzi	extensions	6	Already present		commit is in Anikku history			
-mihon		22d8aad598	2024-10-31	Auto format extension repo URLs	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku		
+mihon		22d8aad598	2024-10-31	Auto format extension repo URLs	AntsyLich	extensions	6	Already present			tachiyomisy,komikku	CreateExtensionRepo formats with toHttpUrlOrNull	ExtensionRepoServiceTest
 aniyomi		161471d94a	2025-01-17	fix: Open correct tab from extension update notifications	Joël Miramon	extensions	6	Already present		referenced by an Anikku commit			
 tachiyomisy		456db52653	2025-01-21	Minor cleanup	Jobobby04	extensions	6	Already present		referenced by an Anikku commit			
 komikku		9d2a030bf5	2025-02-01	Remove extensions repo	Cuong-Tran	extensions	6	Already present		referenced by an Anikku commit			
@@ -473,84 +473,84 @@ mihon	#2483	87c6f34a55	2025-11-01	Fix extension download stuck at pending state 
 mihon		e059190fab	2025-12-27	Cleanup extension screen search query predicate	AntsyLich	extensions	6	Already present		komikku 3a7898eeac is in Anikku history	tachiyomisy,komikku,animiru		
 komikku	#1345	eb8e9ba986	2025-12-31	feat(extension): add refresh functionality for extension list after enabling/disabling repos (#1345)	Cuong-Tran	extensions	6	Already present		referenced by an Anikku commit			
 mihon	#2837	4ce249c1a0	2026-01-07	Fix crash when trying to install/update extensions while shizuku isn't running (#2837)	NGB-Was-Taken	extensions	6	Already present		komikku 59ecc73253 is in Anikku history	tachiyomisy,komikku,animiru		
-mihon	#2816	82ffc8efa6	2026-01-24	Fix Add Repo input not taking up the full dialog width (#2816)	Cuong-Tran	extensions	6	Pending review			tachiyomisy,animiru		
+mihon	#2816	82ffc8efa6	2026-01-24	Fix Add Repo input not taking up the full dialog width (#2816)	Cuong-Tran	extensions	6	Already present			tachiyomisy,animiru	Repo dialog field fills the width	
 komikku	#1506	78f9cf65c0	2026-02-20	feat(navigation): Allow clearing search when Back on Extensions Screen (#1506)	Cuong-Tran	extensions	6	Already present		referenced by an Anikku commit			
-mihon	#2906	75b445fa8f	2026-02-25	Going back now first clears search query on browse extension tab (#2906)	Cuong-Tran	extensions	6	Pending review			tachiyomisy		
+mihon	#2906	75b445fa8f	2026-02-25	Going back now first clears search query on browse extension tab (#2906)	Cuong-Tran	extensions	6	Already present			tachiyomisy	ExtensionsTab BackHandler clears the search	
 mihon	#3000	84265febf3	2026-02-26	Fix extension install/update stuck at pending (#3000)	AntsyLich	extensions	6	Adapted	15c79bb034		tachiyomisy,komikku,animiru	Adds unique IDs, real cancellation and a completing flow	InstallStepFlowTest; Device
 mihon	#3073	33faa5a356	2026-03-18	Address bundleOf deprecation (#3073)	MajorTanya	extensions	6	Pending review			tachiyomisy,komikku,animiru		
-mihon	#3049	2f9edb551f	2026-03-19	Fix extension actions disappearing after installing and uninstalling in same session (#3049)	Leodyver Semilla	extensions	6	Pending review			tachiyomisy,komikku,animiru		
-mihon		42daa3f432	2026-03-23	Fix occasional crash when mass installing/uninstalling extension using `PackageManager`	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,animiru		
+mihon	#3049	2f9edb551f	2026-03-19	Fix extension actions disappearing after installing and uninstalling in same session (#3049)	Leodyver Semilla	extensions	6	Ported	488b473111		tachiyomisy,komikku,animiru		
+mihon		42daa3f432	2026-03-23	Fix occasional crash when mass installing/uninstalling extension using `PackageManager`	AntsyLich	extensions	6	Ported	488b473111		tachiyomisy,komikku,animiru		
 mihon		cb0e329716	2026-03-23	Fix wrong exception being caught after 8c480c6355 migration	AntsyLich	extensions	6	Adapted	44243ccbbc		tachiyomisy,animiru	Also applied to the custom button repository	Compile only
 mihon	#3215	b201ed163e	2026-04-09	Remove usage of deprecated `LocalBroadcastManager` (#3215)	AntsyLich	extensions	6	Pending review					
 mihon		5f548243e1	2026-04-11	"Revert ""Remove usage of deprecated `LocalBroadcastManager` (#3215)"""	AntsyLich	extensions	6	Pending review					
-komikku	#1648	dc7dd8045e	2026-05-18	Ensure extension installer's download IDs are non-negative (#1648)	Cuong-Tran	extensions	6	Pending review					
+komikku	#1648	dc7dd8045e	2026-05-18	Ensure extension installer's download IDs are non-negative (#1648)	Cuong-Tran	extensions	6	Equivalent				Download IDs come from an AtomicLong counter	
 komikku	#1649	94eac94ce7	2026-05-19	ExtensionInstaller: Fix mistakenly canceling unrelated `waitingInstall` & avoid adding duplicate entry to installing `queue` (#1649)	Cuong-Tran	extensions	6	Adapted	1a8ad4273f			Logging changes not taken; queue iteration also synchronized	InstallerCancelTest
-komikku	#1652	9a7d1b6143	2026-05-19	Fix ANR while installing extensions (#1652)	Cuong-Tran	extensions	6	Pending review					
-mihon	#3356	1fd02d0c82	2026-06-02	Use RECEIVER_NOT_EXPORTED for ShizukuInstaller broadcast receiver (#3356)	IDika31	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
+komikku	#1652	9a7d1b6143	2026-05-19	Fix ANR while installing extensions (#1652)	Cuong-Tran	extensions	6	Ported	488b473111				
+mihon	#3356	1fd02d0c82	2026-06-02	Use RECEIVER_NOT_EXPORTED for ShizukuInstaller broadcast receiver (#3356)	IDika31	extensions	6	Ported	abc6857b75		tachiyomisy,animiru,komi-kun		
 mihon	#3349	b446d2a6b1	2026-06-03	 Change extension repo to extension store and add support for newer extension index format (#3349)	AntsyLich	extensions	6	Adapted	5207817bb6		komikku,animiru	Store columns on extension_repos instead of a new table; same index format	ExtensionRepoServiceTest, DatabaseMigrationTest
 mihon	#3398	d4327c8d48	2026-06-10	Add auto migration support from legacy extension store index (#3398)	AntsyLich	extensions	6	Adapted	5207817bb6		tachiyomisy,komikku,animiru	index_v2 moves a legacy repo to its store on refresh	ExtensionRepoServiceTest
 mihon	#3408	c15f7bee85	2026-06-13	Ensure old extension store is removed if index url changes (#3408)	AntsyLich	extensions	6	Adapted	5207817bb6		tachiyomisy,komikku,animiru	The old url is removed when the store moves	Compile only
-mihon		e3610cbe2c	2026-06-16	Allow app to load TachiyomiX 1.6 extensions	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku		
+mihon		e3610cbe2c	2026-06-16	Allow app to load TachiyomiX 1.6 extensions	AntsyLich	extensions	6	Not applicable			tachiyomisy,komikku	TachiyomiX 1.6 is the manga lib	
 mihon	#3454	5f5a034112	2026-06-21	Allow extension stores to have separate extension list file (#3454)	AntsyLich	extensions	6	Ported	5207817bb6		komikku,animiru	Separate extension list file	ExtensionRepoServiceTest
 mihon	#3453	eb5f57a48c	2026-06-21	Simplify extension store decoding and add gzip compression support (#3453)	AntsyLich	extensions	6	Ported	5207817bb6		tachiyomisy,komikku,animiru	Gzip detection by magic bytes	ExtensionRepoServiceTest
-mihon		3bb734dde7	2026-06-22	Swap store content rating for warning and move to extension level	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,animiru		
+mihon		3bb734dde7	2026-06-22	Swap store content rating for warning and move to extension level	AntsyLich	extensions	6	Adapted	35fe1ef596		tachiyomisy,komikku,animiru	Content warning moved to extension level with the store mapping	ExtensionRepoServiceTest
 tachiyomisy		d71503b8d3	2026-06-22	Fix build	Jobobby04	extensions	6	Pending review					
-mihon	#3464	41265cce32	2026-06-23	Query for new tachiyomix metadata from extensions (#3464)	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku		
+mihon	#3464	41265cce32	2026-06-23	Query for new tachiyomix metadata from extensions (#3464)	AntsyLich	extensions	6	Equivalent	6aacc59a89		tachiyomisy,komikku	Animiru counterpart ported	
 mihon	#3472	8e323e30de	2026-06-26	Update store decoding to account for new CONTENT_WARNING_UNSPECIFIED (#3472)	AntsyLich	extensions	6	Ported	5207817bb6		tachiyomisy,komikku,animiru	CONTENT_WARNING_* names accepted	ExtensionRepoServiceTest
 tachiyomisy		a0ae52671f	2026-06-27	Change extension repo to extension store and add support for newer extension index format (#3349) # Conflicts: # CHANGELOG.md # app/src/main/java/eu/kanade/domain/DomainModule.kt # app/src/main/java/eu/kanade/presentation/more/settings/screen/SettingsBrowseScreen.kt # app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/ExtensionReposScreen.kt # app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/ExtensionReposScreenModel.kt # app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionReposDialogs.kt # app/src/main/java/eu/kanade/presentation/more/settings/screen/browse/components/ExtensionStoresContent.kt # app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupCreator.kt # app/src/main/java/eu/kanade/tachiyomi/data/backup/create/BackupOptions.kt # app/src/main/java/eu/kanade/tachiyomi/data/backup/models/Backup.kt # app/src/main/java/eu/kanade/tachiyomi/data/backup/restore/BackupRestorer.kt # app/src/main/java/eu/kanade/tachiyomi/data/backup/restore/RestoreOptions.kt # app/src/main/java/eu/kanade/tachiyomi/extension/api/ExtensionApi.kt # app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt # data/src/main/sqldelight/tachiyomi/migrations/11.sqm # domain/src/main/java/eu/kanade/tachiyomi/extension/model/Extension.kt	AntsyLich	extensions	6	Adapted	5207817bb6			Same as Mihon b446d2a6b1	
 tachiyomisy		07adcdc23e	2026-06-28	Allow extension stores to have separate extension list file (#3454) # Conflicts: # data/src/main/sqldelight/tachiyomi/migrations/13.sqm	AntsyLich	extensions	6	Adapted	5207817bb6			Same as Mihon 5f5a034112	
-mihon	#3545	66b390c62a	2026-07-08	Fix app not reading `tachiyomix.extensionLib` extension metadata (#3545)	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku		
-mihon	#3559	75f506836c	2026-07-09	Fix app not reading `tachiyomix.extensionLib` extension metadata 2 (#3559)	AntsyLich	extensions	6	Pending review			komikku,animiru		
-tachiyomisy		ce810a10d1	2026-07-09	Fix app not reading `tachiyomix.extensionLib` extension metadata 2 (#3559) # Conflicts: # CHANGELOG.md	AntsyLich	extensions	6	Pending review					
-mihon	#3614	e454cf8e9d	2026-07-21	Always use Private installer to update Private extensions (#3614)	MajorTanya	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3630	4ac9f3474b	2026-07-25	Fix extension installation with shizuku (#3630)	NGB-Was-Taken	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3658	d15a05602a	2026-07-30	Check for app and extension update on every cold start (#3658)	AntsyLich	extensions	6	Pending review			animiru,komi-kun		
+mihon	#3545	66b390c62a	2026-07-08	Fix app not reading `tachiyomix.extensionLib` extension metadata (#3545)	AntsyLich	extensions	6	Equivalent	6aacc59a89		tachiyomisy,komikku	Animiru counterpart ported	
+mihon	#3559	75f506836c	2026-07-09	Fix app not reading `tachiyomix.extensionLib` extension metadata 2 (#3559)	AntsyLich	extensions	6	Equivalent	6aacc59a89		komikku,animiru	Animiru counterpart ported	
+tachiyomisy		ce810a10d1	2026-07-09	Fix app not reading `tachiyomix.extensionLib` extension metadata 2 (#3559) # Conflicts: # CHANGELOG.md	AntsyLich	extensions	6	Equivalent	6aacc59a89			Animiru counterpart ported	
+mihon	#3614	e454cf8e9d	2026-07-21	Always use Private installer to update Private extensions (#3614)	MajorTanya	extensions	6	Ported	abc6857b75		tachiyomisy,animiru,komi-kun		
+mihon	#3630	4ac9f3474b	2026-07-25	Fix extension installation with shizuku (#3630)	NGB-Was-Taken	extensions	6	Ported	abc6857b75		tachiyomisy,animiru,komi-kun		
+mihon	#3658	d15a05602a	2026-07-30	Check for app and extension update on every cold start (#3658)	AntsyLich	extensions	6	Not applicable			animiru,komi-kun	Anikku keeps the once-a-day limit for extension and app update checks	
 mihon	#3729	77a1a5afbd	2026-08-08	Make ExtensionsViewModel collect extensions only while subscribed (#3729)	AntsyLich	extensions	6	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 mihon	#3718	864281af7d	2026-08-08	Make ExtensionFilterViewModel collect languages only while subscribed (#3718)	AntsyLich	extensions	6	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 mihon	#3726	ae37c1651a	2026-08-08	Make ExtensionDetailsViewModel collect sources only while subscribed (#3726)	AntsyLich	extensions	6	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
-animiru	#192	1b9f687a1b	2026-08-13	Query for new aniyomix metadata from extensions	Secozzi	extensions	6	Pending review					
+animiru	#192	1b9f687a1b	2026-08-13	Query for new aniyomix metadata from extensions	Secozzi	extensions	6	Adapted	6aacc59a89			aniyomix name, lib and torrent read; lib range stays 12-16	
 aniyomi	#2375	244936e53e	2026-08-13	feat: Replace extension repo with extension store and implement new format (#2375)	Secozzi	extensions	6	Adapted	5207817bb6			Store format and migration; the content warning model rewrite is not yet ported	ExtensionRepoServiceTest
 animiru	#192	ae4c8ce6fb	2026-08-13	Add missing parameter in NetworkLegacyExtensionRepo	Secozzi	extensions	6	Pending review					
 animiru	#192	8d15389d9a	2026-08-14	Fix build	Secozzi	extensions	6	Pending review					
-mihon	#3788	5fa5f7e159	2026-08-16	Load extensions off the main thread (#3788)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#200	02cfb8e518	2026-08-26	Fix app not reading `aniyomix.extensionLib` extension metadata 2	Secozzi	extensions	6	Pending review					
-mihon	#3874	7f342ca076	2026-08-29	Use built-in DelegateLastClassLoader for extensions (#3874)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3951	0fbaa1ecec	2026-09-14	Replace extension NSFW flag with content warning app-wide (#3951)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3953	e6d8efe6f8	2026-09-14	Expose installed extensions that failed to load (#3953)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#3954	fdc2d40a1d	2026-09-14	Reload extensions when relevant settings are updated (#3954)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-animiru	#208	fee5aa2a55	2026-09-14	Bump supported ext lib	Secozzi	extensions	6	Pending review					
-mihon		0938411053	2026-09-27	Install and update extensions only from a store whose signing key matches	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		fc5592ff75	2026-09-27	Don't bring back extension stores removed during a refresh	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		09edf7dc8d	2026-09-28	Keep an installed extension's store current as stores change	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		2d86a70ce2	2026-09-28	Offer updates for extensions that aren't loaded	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-mihon		4f33486aa4	2026-09-28	Clean up extension update checking	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
+mihon	#3788	5fa5f7e159	2026-08-16	Load extensions off the main thread (#3788)	AntsyLich	extensions	6	Not applicable			tachiyomisy,animiru,komi-kun	Deferred: the download queue restore, library update, sync and notifications read sources at cold start without waiting; loading async would drop queued downloads	
+animiru	#200	02cfb8e518	2026-08-26	Fix app not reading `aniyomix.extensionLib` extension metadata 2	Secozzi	extensions	6	Adapted	6aacc59a89			Reads the meta-data whatever its stored type	
+mihon	#3874	7f342ca076	2026-08-29	Use built-in DelegateLastClassLoader for extensions (#3874)	AntsyLich	extensions	6	Not applicable			tachiyomisy,animiru,komi-kun	ChildFirstPathClassLoader with the PathClassLoader fallback is kept for extension compatibility (minSdk 26 has no DelegateLastClassLoader)	
+mihon	#3951	0fbaa1ecec	2026-09-14	Replace extension NSFW flag with content warning app-wide (#3951)	AntsyLich	extensions	6	Adapted	35fe1ef596		tachiyomisy,animiru,komi-kun	ContentWarning enum; the show_nsfw_source switch stays the master gate so old backups keep their meaning	ContentWarningTest
+mihon	#3953	e6d8efe6f8	2026-09-14	Expose installed extensions that failed to load (#3953)	AntsyLich	extensions	6	Adapted	5131188eb9		tachiyomisy,animiru,komi-kun	Untrusted becomes NotLoaded with reasons; Installed keeps its name for the KMK code; the trust gate stays off on purpose (3985de6ae7)	Compile only
+mihon	#3954	fdc2d40a1d	2026-09-14	Reload extensions when relevant settings are updated (#3954)	AntsyLich	extensions	6	Adapted	a567b4367b		tachiyomisy,animiru,komi-kun	Only the content filter is re-applied; extensions that stay allowed keep their instances	Compile only
+animiru	#208	fee5aa2a55	2026-09-14	Bump supported ext lib	Secozzi	extensions	6	Not applicable				Lib 17 is not published by yuzono; the 12-16 range is kept	
+mihon		0938411053	2026-09-27	Install and update extensions only from a store whose signing key matches	AntsyLich	extensions	6	Already present	96e0630afa		tachiyomisy,animiru,komi-kun	KMK keys listings by package and signing key; the newest listing per key now wins	Compile only
+mihon		fc5592ff75	2026-09-27	Don't bring back extension stores removed during a refresh	AntsyLich	extensions	6	Adapted	23442d7aa5		tachiyomisy,animiru,komi-kun	Conditional refresh in one transaction on the KMK repo table	ExtensionRepoRepositoryImplTest
+mihon		09edf7dc8d	2026-09-28	Keep an installed extension's store current as stores change	AntsyLich	extensions	6	Adapted	23442d7aa5		tachiyomisy,animiru,komi-kun	repoName follows the repo list by signing key	Compile only
+mihon		2d86a70ce2	2026-09-28	Offer updates for extensions that aren't loaded	AntsyLich	extensions	6	Adapted	96e0630afa		tachiyomisy,animiru,komi-kun	NotLoaded.hasUpdate and update action	Compile only
+mihon		4f33486aa4	2026-09-28	Clean up extension update checking	AntsyLich	extensions	6	Adapted	96e0630afa		tachiyomisy,animiru,komi-kun	Update lookup uses the package and signing key in every path	Compile only
 mihon	#3955	9b5e0ae735	2026-09-28	Show an extension's store and install failures in the extension list (#3955)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		8972882a34	2026-10-10	Use plain icon buttons for extension actions	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#4071	260e31cd2c	2026-10-11	Improve performance across screens (#4071)	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-komi-kun	#1	5a3c266458	2026-10-11	fix(extensions): re-filter the available list when content warnings change	Luca Auer	extensions	6	Pending review					
-mihon		8066b8dfc9	2026-10-11	Read extension stores once at startup	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
-komi-kun	#1	96565494c7	2026-10-11	fix(extensions): use CAS for the remaining extension map updates	Luca Auer	extensions	6	Pending review					
+komi-kun	#1	5a3c266458	2026-10-11	fix(extensions): re-filter the available list when content warnings change	Luca Auer	extensions	6	Ported	abc6857b75				
+mihon		8066b8dfc9	2026-10-11	Read extension stores once at startup	AntsyLich	extensions	6	Already present			tachiyomisy,animiru,komi-kun	The loader reads the repos once per load (KMK extRepos)	
+komi-kun	#1	96565494c7	2026-10-11	fix(extensions): use CAS for the remaining extension map updates	Luca Auer	extensions	6	Ported	23442d7aa5				
 komi-kun	#1	9d52eeafa3	2026-10-11	fix(extensions): build ExtensionsViewModel through Metro	Luca Auer	extensions	6	Pending review					
-mihon		b15af71b94	2026-10-11	Load installed extension and source icons through Coil	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
+mihon		b15af71b94	2026-10-11	Load installed extension and source icons through Coil	AntsyLich	extensions	6	Adapted	2a1c58ad9d		tachiyomisy,animiru,komi-kun	Also used by the KMK library source badge, with an explicit request size	Compile only
 tachiyomisy		dc2b882ee2	2026-10-11	Check for app and extension update on every cold start (#3658) # Conflicts: # CHANGELOG.md # app/src/main/java/eu/kanade/tachiyomi/extension/api/ExtensionApi.kt # domain/src/main/java/tachiyomi/domain/release/interactor/GetApplicationRelease.kt # domain/src/test/java/tachiyomi/domain/release/interactor/GetApplicationReleaseTest.kt	AntsyLich	extensions	6	Pending review					
-komi-kun	#1	e89b30364a	2026-10-11	fix(extensions): use CAS updates for the extension maps	Luca Auer	extensions	6	Pending review					
-mihon		07b9fb695c	2026-10-12	Fix extension installer crash when cancelling off the main thread	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,animiru,komi-kun		
-mihon		2df48e19a1	2026-10-12	Fail the install when nothing can confirm it instead of crashing	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,animiru,komi-kun		
-mihon		ae749bb4f8	2026-10-12	Only cancel the install of the extension being cancelled	AntsyLich	extensions	6	Pending review			tachiyomisy,animiru,komi-kun		
+komi-kun	#1	e89b30364a	2026-10-11	fix(extensions): use CAS updates for the extension maps	Luca Auer	extensions	6	Ported	23442d7aa5				
+mihon		07b9fb695c	2026-10-12	Fix extension installer crash when cancelling off the main thread	AntsyLich	extensions	6	Already present			tachiyomisy,komikku,animiru,komi-kun	Installer queue already synchronized (ANK)	InstallStepFlowTest
+mihon		2df48e19a1	2026-10-12	Fail the install when nothing can confirm it instead of crashing	AntsyLich	extensions	6	Ported	488b473111		tachiyomisy,komikku,animiru,komi-kun		
+mihon		ae749bb4f8	2026-10-12	Only cancel the install of the extension being cancelled	AntsyLich	extensions	6	Already present			tachiyomisy,animiru,komi-kun	findEntryToCancel only matches the cancelled download	
 komi-kun	#40	8dc87533d5	2026-10-20	fix(library): don't block loading on the extension scan (#40)	Luca Auer	extensions	6	Pending review			komikku-fork		
 tachiyomisy		f4c80adc17	2026-10-22	Read extension stores on the app scope	AntsyLich	extensions	6	Pending review					
-mihon		cdc7d69c92	2026-10-26	Keep the installed extension when replacing it fails	AntsyLich	extensions	6	Pending review			tachiyomisy,komikku,komi-kun,komikku-fork		
-komikku	#1955	9c955b5b1e	2026-11-16	fix(extensions): Stop attributing other stores' updates to installed extensions (#1955)	Cuong-Tran	extensions	6	Pending review			komi-kun		
-komi-kun	#102,#104	44bbafea17	2026-11-18	fix(extension): only record a store rename when the store still exists	Luca Auer	extensions	6	Pending review					
+mihon		cdc7d69c92	2026-10-26	Keep the installed extension when replacing it fails	AntsyLich	extensions	6	Ported	488b473111		tachiyomisy,komikku,komi-kun,komikku-fork		
+komikku	#1955	9c955b5b1e	2026-11-16	fix(extensions): Stop attributing other stores' updates to installed extensions (#1955)	Cuong-Tran	extensions	6	Equivalent			komi-kun	KMK already matches installed extensions to listings by package and signing key	
+komi-kun	#102,#104	44bbafea17	2026-11-18	fix(extension): only record a store rename when the store still exists	Luca Auer	extensions	6	Adapted	23442d7aa5			Same guarantee on the KMK repo table	ExtensionRepoRepositoryImplTest
 komi-kun	#105	773ae3de50	2026-11-18	test(reader): pin the ported navigation, paging and matching behaviour	Luca Auer	extensions	6	Pending review					
-komi-kun	#105	be2e7585c2	2026-11-18	fix(extension): match store updates by signing key on the fork's model	Luca Auer	extensions	6	Pending review					
+komi-kun	#105	be2e7585c2	2026-11-18	fix(extension): match store updates by signing key on the fork's model	Luca Auer	extensions	6	Equivalent				KMK already matches installed extensions to listings by package and signing key	
 komi-kun	#102	fd572f012a	2026-11-18	chore: port the 2026-10-24+ upstream window and bump dependencies (#102)	Luca Auer	extensions	6	Pending review			komikku-fork		
 komi-kun	#105	29d651b880	2026-11-19	refactor(reader): port the activity-owned reader input/state and shared page chrome (#105)	Luca Auer	extensions	6	Pending review					
 mihon		994a095397	2026-11-19	Match the private extension uninstall prompt to Android 17's	AntsyLich	extensions	6	Pending review			tachiyomisy		
-komikku	#2009	94fc13cd24	2026-11-24	Show the GitHub owner's avatar as the extension store icon (#2009)	Cuong-Tran	extensions	6	Pending review					
-komikku		d52df8c6c2	2026-11-27	fix(extension): Close the install session on every failed confirmation and ignore stale session reports	Cuong-Tran	extensions	6	Pending review					
-mihon	#4368	4bed7e663f	2026-11-29	Display extension store icon in the extension store list if provided (#4368)	hazptr	extensions	6	Pending review			tachiyomisy		
-mihon		140ffd396f	2026-12-02	Show the error when extension languages fail to load	AntsyLich	extensions	6	Pending review					
+komikku	#2009	94fc13cd24	2026-11-24	Show the GitHub owner's avatar as the extension store icon (#2009)	Cuong-Tran	extensions	6	Adapted	5b05823d1d			On the KMK repo list	ExtensionRepoGithubTest
+komikku		d52df8c6c2	2026-11-27	fix(extension): Close the install session on every failed confirmation and ignore stale session reports	Cuong-Tran	extensions	6	Ported	488b473111				
+mihon	#4368	4bed7e663f	2026-11-29	Display extension store icon in the extension store list if provided (#4368)	hazptr	extensions	6	Not applicable			tachiyomisy	Neither store format Anikku reads publishes an icon url; GitHub avatars cover hosted repos	
+mihon		140ffd396f	2026-12-02	Show the error when extension languages fail to load	AntsyLich	extensions	6	Already present				ExtensionFilterScreen toasts the error	
 animiru	#2	8c00d10933	2022-03-22	Fix Anime Sources (Pinned, Last Used and Disabled)	Quickdesh	browse	7	Pending review					
 animiru	#2	aa4db32d38	2022-03-27	Fix a couple of strings	Quickdesh	browse	7	Pending review					
 animiru	#2	fe7dc3542c	2022-03-30	upgrade coil to coil:2.0.0-rc02	Quickdesh	browse	7	Pending review					
@@ -1634,7 +1634,7 @@ animiru	#167	1ca132ccda	2026-07-07	More PiP fixes	Secozzi	player	8	Pending revie
 aniyomi	#2348	1fb17be820	2026-07-07	feat: Add an http server for use in extensions (#2348)	Secozzi	player	8	Pending review					
 animiru	#167	3759285808	2026-07-07	Refactor player	Secozzi	player	8	Pending review					
 animiru	#167	3dd7fb80e7	2026-07-07	Fix handling on broken videos	Secozzi	player	8	Pending review					
-animiru	#167	5df4dd3208	2026-07-07	Refactor player (#167)	Secozzi	player	8	Pending review					
+animiru	#167	5df4dd3208	2026-07-07	Refactor player (#167)	Secozzi	player	8	Equivalent	-			Player already keeps mpv state in PlayerViewModel with Compose controls; the Animiru screen/MPVPlayer split is structural only	PlayerViewModel, PlayerControls
 animiru	#167	6da487cee2	2026-07-07	Fix some PiP issues	Secozzi	player	8	Pending review					
 aniyomi	#2343	ad0fb0dade	2026-07-07	feat: Add thumbnail support when seeking (#2343)	Secozzi	player	8	Pending review					
 animiru	#167	d526d70538	2026-07-07	Remove AniyomiMPVView	Secozzi	player	8	Pending review					
@@ -1673,7 +1673,7 @@ animiru	#191	2e596bfb9a	2026-08-10	player: Add thumbnails when seeking	Secozzi	p
 animiru	#191	e8bc49063d	2026-08-10	source-api: Add an http server for use in extensions	Secozzi	player	8	Pending review					
 animiru	#206	306f232048	2026-08-11	wip: player controls restructure, long press group, bottom controls	SoAboveSoBelow	player	8	Pending review					
 aniyomi	#2374	7c90fff82f	2026-08-11	fix: Extensions lib 17 related fixes (#2374)	Secozzi	player	8	Pending review			animiru		
-animiru	#175	22ebf4cca1	2026-08-12	Add chromecast support (#175)	Secozzi	player	8	Pending review					
+animiru	#175	22ebf4cca1	2026-08-12	Add chromecast support (#175)	Secozzi	player	8	Adapted	0a885445e4			Anikku already casts (own CastManager, local files, torrents); added the header/extension-server proxy with registered tokens instead of an open proxy	CastProxyTest
 animiru	#175	293d42971c	2026-08-12	Add chromecast support for torrent and local urls	Secozzi	player	8	Pending review					
 animiru	#206	2bff0e7d4e	2026-08-12	Player: Service-owned player/MediaSession, always-on notification	SoAboveSoBelow	player	8	Pending review					
 animiru	#206	4a658a9b3b	2026-08-12	App-lock exemption for PIP/background playback, pipOnExit fix	SoAboveSoBelow	player	8	Pending review					
@@ -1727,7 +1727,7 @@ animiru	#272	5609b1b9d0	2026-11-13	player: Refactor gesture handling	Secozzi	pla
 animiru	#272	3a3cf20546	2026-11-16	player: add options to toggle gestures & fix locked controls	Secozzi	player	8	Pending review					
 animiru	#272	781d5d5ef2	2026-11-16	player: place buttons on separate rows in portrait mode	Secozzi	player	8	Pending review					
 animiru	#273	c890e39ce5	2026-11-16	player: fix tracking being called multiple times & episodes not being deleted after being seen (#273)	Secozzi	player	8	Pending review					
-animiru	#272	d76e7c63d3	2026-11-16	Rework GestureHandler.kt (#272)	Secozzi	player	8	Pending review					
+animiru	#272	d76e7c63d3	2026-11-16	Rework GestureHandler.kt (#272)	Secozzi	player	8	Adapted	9fcb7c6169			Frame stepping in the screenshot sheet, pinch zoom/pan, speed swipe while holding, gesture toggles	PlayerGestureMathTest
 animiru	#272	f3dccdc4f3	2026-11-16	player: Add frame navigation	Secozzi	player	8	Pending review					
 animiru	#2	28110d6a16	2022-03-22	Fix Extension Updates (+ naming consistency)	Quickdesh	downloads	10	Pending review					
 animiru	#2	e5ed2c04bd	2022-03-27	Fix a couple of strings	Quickdesh	downloads	10	Pending review					
@@ -1866,11 +1866,11 @@ animiru	#253	497da0855a	2026-10-29	downloader: Dont collect in appscope	Secozzi	
 animiru	#252	86ed79cfa7	2026-10-29	downloads: Fix downloads not being recognized for anime with custom titles (#252)	Secozzi	downloads	10	Not applicable				Anikku looks up downloads by the original title already	
 komi-kun	#7	8ac07dd286	2026-10-29	fix(ocr): prune the OCR cache when a chapter or manga is deleted	Luca Auer	downloads	10	Pending review					
 animiru	#253	b09e8fc3e5	2026-10-29	downloader: Set ffmpegStreamArgs for retrieving duration and chapters	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
-komi-kun	#91	15867bc759	2026-11-02	fix(downloads): harden orphan cleanup and scan after review	Luca Auer	downloads	10	Pending review					
-komi-kun	#93	431c849a7d	2026-11-02	fix(downloads): thread-safe scan supersede guard, delete re-entry guard	Luca Auer	downloads	10	Pending review					
-komi-kun	#93	a39a2fb076	2026-11-02	feat(downloads): localise, background and sort orphaned-download cleanup (#93)	Luca Auer	downloads	10	Pending review					
-komi-kun	#91	a8336aaff7	2026-11-02	feat(downloads): remove downloads no chapter can reach (#91)	Luca Auer	downloads	10	Pending review					
-komi-kun	#91	ec919ec0eb	2026-11-02	test(downloads): pin the orphan cleanup wiring; fix scan edge cases	Luca Auer	downloads	10	Pending review					
+komi-kun	#91	15867bc759	2026-11-02	fix(downloads): harden orphan cleanup and scan after review	Luca Auer	downloads	10	Adapted	cb5188eea3			Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+komi-kun	#93	431c849a7d	2026-11-02	fix(downloads): thread-safe scan supersede guard, delete re-entry guard	Luca Auer	downloads	10	Adapted	cb5188eea3			Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+komi-kun	#93	a39a2fb076	2026-11-02	feat(downloads): localise, background and sort orphaned-download cleanup (#93)	Luca Auer	downloads	10	Adapted	cb5188eea3			Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+komi-kun	#91	a8336aaff7	2026-11-02	feat(downloads): remove downloads no chapter can reach (#91)	Luca Auer	downloads	10	Adapted	cb5188eea3			Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+komi-kun	#91	ec919ec0eb	2026-11-02	test(downloads): pin the orphan cleanup wiring; fix scan edge cases	Luca Auer	downloads	10	Adapted	cb5188eea3			Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
 animiru	#270	1411f2eca7	2026-11-11	downloader: Add retry logic for probe and hide banners from log	Secozzi	downloads	10	Adapted	16ce233707			Part of the native downloader port	
 animiru	#274	3e2132bfe1	2026-11-17	Various ext lib related fixes (#274)	Secozzi	downloads	10	Adapted	16ce233707			Downloader parts only; extension library changes are separate	
 animiru	#274	7c12bb8d8d	2026-11-17	downloader: Fix pause/resume for videos using local http server	Secozzi	downloads	10	Not applicable				Local HTTP server for extensions is not in Anikku's downloader	
@@ -2471,13 +2471,13 @@ animiru	#80	586d0d9b5b	2023-12-06	update to v0.15.9.4	Quickdesh	build	14	Pending
 animiru	#80	777173af95	2023-12-06	fix(gradle): remove minification for debugs	Quickdesh	build	14	Pending review					
 animiru	#80	e2cb5f58d4	2023-12-06	updat to v0.15.9.3	Quickdesh	build	14	Pending review					
 animiru	#80	e95b33abb5	2023-12-06	fix(imports): Add missing MR imports	Quickdesh	build	14	Pending review					
-mihon		ec478cbb1b	2024-01-01	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review			tachiyomisy		
 mihon		8321ff6000	2024-01-05	Bump dependencies	arkon	build	14	Pending review					
 mihon		c4ceda59df	2024-01-06	Release v0.15.0	arkon	build	14	Pending review					
 mihon		8a8362203f	2024-01-07	Release v0.15.1	arkon	build	14	Pending review					
 mihon		97e04392d3	2024-01-08	[skip ci] update issue templates	arkon	build	14	Pending review			tachiyomisy		
 mihon		c6601c1f94	2024-01-08	Release v0.15.2	arkon	build	14	Pending review					
 tachiyomisy		0b3ae3c829	2024-01-09	Release 1.10.0	Jobobby04	build	14	Pending review					
+tachiyomisy		98f4b7086a	2024-01-09	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review					
 tachiyomisy		ed88c76010	2024-01-09	Bump dependencies	arkon	build	14	Pending review					
 mihon		9ae71dfe93	2024-01-11	Update Compose compiler and Kotlin	arkon	build	14	Needs verification		same title as 93d4315722			
 tachiyomisy		0af70d23dd	2024-01-13	Release 1.10.1	Jobobby04	build	14	Pending review					

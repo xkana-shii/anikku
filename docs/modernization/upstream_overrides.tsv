@@ -292,3 +292,68 @@ eb5f57a48c	Ported	5207817bb6	Gzip detection by magic bytes	ExtensionRepoServiceT
 244936e53e	Adapted	5207817bb6	Store format and migration; the content warning model rewrite is not yet ported	ExtensionRepoServiceTest
 a0ae52671f	Adapted	5207817bb6	Same as Mihon b446d2a6b1	
 07adcdc23e	Adapted	5207817bb6	Same as Mihon 5f5a034112	
+0fbaa1ecec	Adapted	35fe1ef596	ContentWarning enum; the show_nsfw_source switch stays the master gate so old backups keep their meaning	ContentWarningTest
+3bb734dde7	Adapted	35fe1ef596	Content warning moved to extension level with the store mapping	ExtensionRepoServiceTest
+e6d8efe6f8	Adapted	5131188eb9	Untrusted becomes NotLoaded with reasons; Installed keeps its name for the KMK code; the trust gate stays off on purpose (3985de6ae7)	Compile only
+0938411053	Already present	96e0630afa	KMK keys listings by package and signing key; the newest listing per key now wins	Compile only
+2d86a70ce2	Adapted	96e0630afa	NotLoaded.hasUpdate and update action	Compile only
+4f33486aa4	Adapted	96e0630afa	Update lookup uses the package and signing key in every path	Compile only
+fdc2d40a1d	Adapted	a567b4367b	Only the content filter is re-applied; extensions that stay allowed keep their instances	Compile only
+5fa5f7e159	Not applicable		Deferred: the download queue restore, library update, sync and notifications read sources at cold start without waiting; loading async would drop queued downloads	
+7f342ca076	Not applicable		ChildFirstPathClassLoader with the PathClassLoader fallback is kept for extension compatibility (minSdk 26 has no DelegateLastClassLoader)	
+1b9f687a1b	Adapted	6aacc59a89	aniyomix name, lib and torrent read; lib range stays 12-16	
+02cfb8e518	Adapted	6aacc59a89	Reads the meta-data whatever its stored type	
+fee5aa2a55	Not applicable		Lib 17 is not published by yuzono; the 12-16 range is kept	
+41265cce32	Equivalent	6aacc59a89	Animiru counterpart ported	
+66b390c62a	Equivalent	6aacc59a89	Animiru counterpart ported	
+75f506836c	Equivalent	6aacc59a89	Animiru counterpart ported	
+ce810a10d1	Equivalent	6aacc59a89	Animiru counterpart ported	
+e3610cbe2c	Not applicable		TachiyomiX 1.6 is the manga lib	
+42daa3f432	Ported	488b473111		
+2f9edb551f	Ported	488b473111		
+2df48e19a1	Ported	488b473111		
+07b9fb695c	Already present		Installer queue already synchronized (ANK)	InstallStepFlowTest
+ae749bb4f8	Already present		findEntryToCancel only matches the cancelled download	
+cdc7d69c92	Ported	488b473111		
+dc7dd8045e	Equivalent		Download IDs come from an AtomicLong counter	
+9a7d1b6143	Ported	488b473111		
+d52df8c6c2	Ported	488b473111		
+fc5592ff75	Adapted	23442d7aa5	Conditional refresh in one transaction on the KMK repo table	ExtensionRepoRepositoryImplTest
+44bbafea17	Adapted	23442d7aa5	Same guarantee on the KMK repo table	ExtensionRepoRepositoryImplTest
+09edf7dc8d	Adapted	23442d7aa5	repoName follows the repo list by signing key	Compile only
+e89b30364a	Ported	23442d7aa5		
+96565494c7	Ported	23442d7aa5		
+9c955b5b1e	Equivalent		KMK already matches installed extensions to listings by package and signing key	
+be2e7585c2	Equivalent		KMK already matches installed extensions to listings by package and signing key	
+e454cf8e9d	Ported	abc6857b75		
+4ac9f3474b	Ported	abc6857b75		
+1fd02d0c82	Ported	abc6857b75		
+5a3c266458	Ported	abc6857b75		
+22d8aad598	Already present		CreateExtensionRepo formats with toHttpUrlOrNull	ExtensionRepoServiceTest
+140ffd396f	Already present		ExtensionFilterScreen toasts the error	
+75b445fa8f	Already present		ExtensionsTab BackHandler clears the search	
+82ffc8efa6	Already present		Repo dialog field fills the width	
+d15a05602a	Not applicable		Anikku keeps the once-a-day limit for extension and app update checks	
+b15af71b94	Adapted	2a1c58ad9d	Also used by the KMK library source badge, with an explicit request size	Compile only
+94fc13cd24	Adapted	5b05823d1d	On the KMK repo list	ExtensionRepoGithubTest
+4bed7e663f	Not applicable		Neither store format Anikku reads publishes an icon url; GitHub avatars cover hosted repos	
+8066b8dfc9	Already present		The loader reads the repos once per load (KMK extRepos)	
+ad0fb0dad	Ported	4394ad55a3	Seek preview thumbnails; live seek kept	ExtensionLibContractTest
+1fb17be82	Ported	af40d56b4c	HTTP server API; internal downloader runs its own server	ExtensionLibContractTest, VideoHttpServerTest
+1c2876e93	Adapted	af40d56b4c	HttpServerService; started from loadVideo, reused per source	VideoHttpServerTest
+a8336aaff7	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+ec919ec0eb	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+15867bc759	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+a39a2fb076	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+431c849a7d	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+ec565a5cd	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+d40096cd9	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+4d5712271	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+605d91a32	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+96ea36d8a	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+be60e6754	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+d76e7c63d3	Adapted	9fcb7c6169	Frame stepping in the screenshot sheet, pinch zoom/pan, speed swipe while holding, gesture toggles	PlayerGestureMathTest
+5df4dd3208	Equivalent	-	Player already keeps mpv state in PlayerViewModel with Compose controls; the Animiru screen/MPVPlayer split is structural only	PlayerViewModel, PlayerControls
+c0d3aeaeb	Adapted	d9660d2dc1	Navigation 3 NavDisplay behind a Voyager-shaped navigator; screens are their own keys	device: tabs, push/pop, nested settings, rotation, process death, swipe back
+34ad08dc1	Adapted	d9660d2dc1	Navigation 3 port (Komi-kun #116), same adaptation	same
+22ebf4cca1	Adapted	0a885445e4	Anikku already casts (own CastManager, local files, torrents); added the header/extension-server proxy with registered tokens instead of an open proxy	CastProxyTest
