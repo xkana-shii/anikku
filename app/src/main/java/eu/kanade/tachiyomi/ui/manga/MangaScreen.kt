@@ -389,7 +389,8 @@ class MangaScreen(
             },
             onMigrateClicked = {
                 navigator.push(MigrationConfigScreen(successState.manga.id))
-            }.takeIf { successState.manga.favorite },
+                // ANK: a merged entry has no single source to migrate from (Komi-kun f9b22c7c93)
+            }.takeIf { successState.manga.favorite && successState.manga.source != MERGED_SOURCE_ID },
             onSkipIntroClicked = screenModel::showAnimeSkipIntroDialog.takeIf {
                 successState.manga.favorite /* AY --> */ && successState.manga.fetchType == FetchType.Episodes /* <-- AY */
             },
