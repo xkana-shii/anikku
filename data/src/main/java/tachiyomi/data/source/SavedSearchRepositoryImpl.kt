@@ -1,5 +1,7 @@
 package tachiyomi.data.source
 
+import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.DatabaseHandler
@@ -61,8 +63,8 @@ class SavedSearchRepositoryImpl(
     // ANK -->
     override suspend fun rename(savedSearchId: Long, name: String): Boolean {
         return handler.await(true) {
-            val search = saved_searchQueries.selectById(savedSearchId).executeAsOneOrNull() ?: return@await false
-            val taken = saved_searchQueries.selectBySource(search.source).executeAsList()
+            val search = saved_searchQueries.selectById(savedSearchId).awaitAsOneOrNull() ?: return@await false
+            val taken = saved_searchQueries.selectBySource(search.source).awaitAsList()
                 .any { it._id != savedSearchId && it.name == name }
             if (!taken) saved_searchQueries.rename(name = name, id = savedSearchId)
             !taken
