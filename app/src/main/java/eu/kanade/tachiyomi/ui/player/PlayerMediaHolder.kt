@@ -19,6 +19,7 @@ import androidx.media.AudioFocusRequestCompat
 import androidx.media.AudioManagerCompat
 import animiru.feature.mpvfiles.MpvConfig.Companion.MPV_DIR
 import com.hippo.unifile.UniFile
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.animesource.model.ChapterType
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
@@ -52,6 +53,7 @@ import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.UrlUtils
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import java.util.Calendar
 import kotlin.math.ceil
@@ -128,31 +130,6 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) viewModel.pause()
         }
-    }
-
-    init {
-        // Registers before mpv starts so MpvConfig stops wiping the config directory for as long as
-        // this player lives
-        mpvConfig.onPlayerCreated()
-        writeMpvConfig()
-        viewModel = graph.playerViewModelFactory.create(SavedStateHandle()).also {
-            viewModelStore.put(VIEW_MODEL_KEY, it)
-        }
-        val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
-        mpv.setOptionString("sub-ass-force-margins", showBlackBars)
-        mpv.setOptionString("sub-use-margins", showBlackBars)
-        mpv.addLogObserver(observer)
-        mpv.addObserver(observer)
-
-        setupAudio()
-        setupMediaSession()
-        setupBackgroundPlayback()
-
-        viewModel.eventFlow
-            .onEach(::onEvent)
-            .launchIn(scope)
-
-        updateDiscordRPC(exitingPlayer = false)
     }
 
     fun attach(host: Host) {
@@ -456,6 +433,10 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         if (isExiting) return
         when (eventId) {
             MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> fileLoaded()
+            // A seek moves the position the media session extrapolates from
+            MPV.mpvEvent.MPV_EVENT_PLAYBACK_RESTART -> mediaSession?.setPlaybackState(
+                playbackState(mpv.getPropertyBoolean("pause") ?: true),
+            )
             MPV.mpvEvent.MPV_EVENT_END_FILE -> {
                 val errorNode = node.asMap()?.get("file_error") ?: return
                 var errorMessage = errorNode.asString() ?: "Error: File ended"
@@ -585,7 +566,8 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                 AudioAttributesCompat.Builder().setUsage(AudioAttributesCompat.USAGE_MEDIA)
                     .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC).build(),
             )
-            it.setOnAudioFocusChangeListener(audioFocusChangeListener)
+            // A function, not a property: init {} runs this before later properties are initialized
+            it.setOnAudioFocusChangeListener(::onAudioFocusChange)
         }.build()
         if (AudioManagerCompat.requestAudioFocus(audioManager, request) != AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
             audioFocusRequest = request
@@ -599,8 +581,8 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         )
     }
 
-    private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener {
-        when (it) {
+    private fun onAudioFocusChange(change: Int) {
+        when (change) {
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             -> {
@@ -679,6 +661,13 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                     override fun onStop() {
                         closePlayer()
                     }
+
+                    override fun onCustomAction(action: String, extras: android.os.Bundle?) {
+                        if (action == CUSTOM_ACTION_CLOSE) {
+                            viewModel.pause()
+                            closePlayer()
+                        }
+                    }
                 },
             )
             setPlaybackState(playbackState(paused = true))
@@ -695,10 +684,18 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                 PlaybackState.ACTION_SKIP_TO_PREVIOUS or
                 PlaybackState.ACTION_SKIP_TO_NEXT,
         )
+        // The system media card shows no notification actions, and Android 13+ does not let it be swiped away
+        // while the session is active: this is how it closes the player
+        .addCustomAction(
+            CUSTOM_ACTION_CLOSE,
+            app.stringResource(MR.strings.action_close),
+            R.drawable.ic_close_24dp,
+        )
         .setState(
             if (paused) PlaybackState.STATE_PAUSED else PlaybackState.STATE_PLAYING,
-            PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-            1f,
+            // The system extrapolates from here while playing, so this only has to be right at each change
+            mpv.getPropertyDouble("time-pos")?.let { (it * 1000).toLong() } ?: PlaybackState.PLAYBACK_POSITION_UNKNOWN,
+            if (paused) 0f else (mpv.getPropertyDouble("speed")?.toFloat() ?: 1f),
         )
         .build()
 
@@ -854,8 +851,37 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         updateDiscordRPC(exitingPlayer = true)
     }
 
+    // Last in the class on purpose: Kotlin runs property initializers and init blocks in declaration order, and
+    // setup below reads properties (listeners, receivers) that would still be null if declared after it. Do not
+    // declare properties below this block.
+    init {
+        // Registers before mpv starts so MpvConfig stops wiping the config directory for as long as
+        // this player lives
+        mpvConfig.onPlayerCreated()
+        writeMpvConfig()
+        viewModel = graph.playerViewModelFactory.create(SavedStateHandle()).also {
+            viewModelStore.put(VIEW_MODEL_KEY, it)
+        }
+        val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
+        mpv.setOptionString("sub-ass-force-margins", showBlackBars)
+        mpv.setOptionString("sub-use-margins", showBlackBars)
+        mpv.addLogObserver(observer)
+        mpv.addObserver(observer)
+
+        setupAudio()
+        setupMediaSession()
+        setupBackgroundPlayback()
+
+        viewModel.eventFlow
+            .onEach(::onEvent)
+            .launchIn(scope)
+
+        updateDiscordRPC(exitingPlayer = false)
+    }
+
     companion object {
         private const val VIEW_MODEL_KEY = "PlayerMediaHolder.PlayerViewModel"
+        private const val CUSTOM_ACTION_CLOSE = "close"
 
         /** Upper bound on how long player startup blocks on a pending mpv config copy. */
         private const val MPV_COPY_AWAIT_TIMEOUT_MS = 5_000L
