@@ -357,3 +357,7 @@ d76e7c63d3	Adapted	9fcb7c6169	Frame stepping in the screenshot sheet, pinch zoom
 c0d3aeaeb	Adapted	d9660d2dc1	Navigation 3 NavDisplay behind a Voyager-shaped navigator; screens are their own keys	device: tabs, push/pop, nested settings, rotation, process death, swipe back
 34ad08dc1	Adapted	d9660d2dc1	Navigation 3 port (Komi-kun #116), same adaptation	same
 22ebf4cca1	Adapted	0a885445e4	Anikku already casts (own CastManager, local files, torrents); added the header/extension-server proxy with registered tokens instead of an open proxy	CastProxyTest
+0a30cf2317	Ported	79b1f27081	Try/finally around the whole update and foreground failure tolerated; the unscaled icon half was already present (inScaled = false)	behavioural review
+d16a3867f5	Ported	977125d044	displayName for download folders and extension details; HttpSource, local and stub names unchanged	behavioural review
+be7f3ff242	Not applicable	-	Fixes Animiru's ffprobe-based VideoInformation/CastProxyServer; Anikku casts through CastManager + CastProxy without probing (ffprobe is only used by Downloader/VideoDownloader)	code review
+fee6fb62dc	Not applicable	-	Same ffprobe probing path as be7f3ff242, absent from Anikku's cast	code review

@@ -923,7 +923,7 @@ komikku-fork		27cddb2ba0	2026-11-29	fix(updater): verify release APK integrity a
 komikku-fork		883f633694	2026-11-29	fix(updater): reverify APK on delayed install actions	kana-shii	browse	7	Pending review					
 mihon		2dad27243c	2026-11-30	Pass migration manga IDs as a list so the back stack can be saved	AntsyLich	browse	7	Pending review			tachiyomisy		
 mihon		1c8c1a9321	2026-12-01	List sources implementing Source directly in the filter and migration	AntsyLich	browse	7	Pending review			tachiyomisy		
-mihon		d16a3867f5	2026-12-02	Keep a stable download folder for sources implementing Source directly	AntsyLich	browse	7	Pending review			tachiyomisy		
+mihon		d16a3867f5	2026-12-02	Keep a stable download folder for sources implementing Source directly	AntsyLich	browse	7	Ported	977125d044		tachiyomisy	displayName for download folders and extension details; HttpSource, local and stub names unchanged	behavioural review
 tachiyomisy		07abbcdf89	2026-12-03	Finalize saved search refactor	Jobobby04	browse	7	Adapted	cd69136bd6			Update confirmation dialog; draggable handle and unique index were already in place	Compile only
 tachiyomisy		2e531fd302	2026-12-03	Make saved search chips reorderable	Jobobby04	browse	7	Adapted	4c381d9ed5			Reorder mode on the chips with a Done button; name sorts removed	Compile only
 tachiyomisy		4194e550af	2026-12-03	Consolidate the saved search filter codec	Jobobby04	browse	7	Equivalent				Each call site already serializes empty filters as null and falls back to empty filters on a decode failure; refactor only	
@@ -1466,7 +1466,7 @@ komikku	#1986	16aaa4b598	2026-11-22	fix(mangadex): keep covers when syncing Mang
 komikku	#1990	ba85053fa1	2026-11-22	fix(mangadex): stop syncing follows from logging a no-chapters error per new follow (#1990)	Cuong-Tran	library	7	Pending review					
 komikku	#1988	e2407d1363	2026-11-22	fix(mangadex): stop syncing follows from re-downloading every cover (#1988)	Cuong-Tran	library	7	Pending review					
 komikku	#2008	084750b89b	2026-11-24	feat(library): confirm before resetting info of selected entries (#2008)	Cuong-Tran	library	7	Pending review					
-komikku	#1953	0a30cf2317	2026-11-27	fix(library-update): unblock library update stuck at 0% on Android 8 (TransactionTooLargeException) (#1953)	Watson-Will	library	7	Pending review					
+komikku	#1953	0a30cf2317	2026-11-27	fix(library-update): unblock library update stuck at 0% on Android 8 (TransactionTooLargeException) (#1953)	Watson-Will	library	7	Ported	79b1f27081			Try/finally around the whole update and foreground failure tolerated; the unscaled icon half was already present (inScaled = false)	behavioural review
 tachiyomisy		b391aab6e9	2026-12-02	Added progress support for favorites sync	Jobobby04	library	7	Not applicable				E-Hentai favorites sync	
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	a0395e44c2	2022-04-18	Fix Hiding Status Bar in dialogs	Quickdesh	player	8	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	0290bd56be	2022-04-19	make extra settings fade in and out	Quickdesh	player	8	Pending review					
@@ -1721,8 +1721,8 @@ animiru	#249	53856f3c26	2026-10-27	player: fix episodes not being marked as seen
 animiru	#251	7e71e44a0a	2026-10-28	player: Fix episodes being marked as unseen & episode list not being updated (#251)	Secozzi	player	8	Pending review					
 animiru		4f15ca6609	2026-10-31	player: Fix history not being written to	Secozzi	player	8	Pending review					
 animiru	#259	dd1590d4c4	2026-10-31	cast: fix server not being started and cast not being called on main	Secozzi	player	8	Pending review					
-animiru	#259	be7f3ff242	2026-11-02	Cast fixes (#259)	Secozzi	player	8	Pending review					
-animiru	#259	fee6fb62dc	2026-11-02	cast: fix ffprobe not working for certain videos	Secozzi	player	8	Pending review					
+animiru	#259	be7f3ff242	2026-11-02	Cast fixes (#259)	Secozzi	player	8	Not applicable	-			Fixes Animiru's ffprobe-based VideoInformation/CastProxyServer; Anikku casts through CastManager + CastProxy without probing (ffprobe is only used by Downloader/VideoDownloader)	code review
+animiru	#259	fee6fb62dc	2026-11-02	cast: fix ffprobe not working for certain videos	Secozzi	player	8	Not applicable	-			Same ffprobe probing path as be7f3ff242, absent from Anikku's cast	code review
 animiru	#272	5609b1b9d0	2026-11-13	player: Refactor gesture handling	Secozzi	player	8	Pending review					
 animiru	#272	3a3cf20546	2026-11-16	player: add options to toggle gestures & fix locked controls	Secozzi	player	8	Pending review					
 animiru	#272	781d5d5ef2	2026-11-16	player: place buttons on separate rows in portrait mode	Secozzi	player	8	Pending review					
@@ -2471,13 +2471,13 @@ animiru	#80	586d0d9b5b	2023-12-06	update to v0.15.9.4	Quickdesh	build	14	Pending
 animiru	#80	777173af95	2023-12-06	fix(gradle): remove minification for debugs	Quickdesh	build	14	Pending review					
 animiru	#80	e2cb5f58d4	2023-12-06	updat to v0.15.9.3	Quickdesh	build	14	Pending review					
 animiru	#80	e95b33abb5	2023-12-06	fix(imports): Add missing MR imports	Quickdesh	build	14	Pending review					
+mihon		ec478cbb1b	2024-01-01	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review			tachiyomisy		
 mihon		8321ff6000	2024-01-05	Bump dependencies	arkon	build	14	Pending review					
 mihon		c4ceda59df	2024-01-06	Release v0.15.0	arkon	build	14	Pending review					
 mihon		8a8362203f	2024-01-07	Release v0.15.1	arkon	build	14	Pending review					
 mihon		97e04392d3	2024-01-08	[skip ci] update issue templates	arkon	build	14	Pending review			tachiyomisy		
 mihon		c6601c1f94	2024-01-08	Release v0.15.2	arkon	build	14	Pending review					
 tachiyomisy		0b3ae3c829	2024-01-09	Release 1.10.0	Jobobby04	build	14	Pending review					
-tachiyomisy		98f4b7086a	2024-01-09	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review					
 tachiyomisy		ed88c76010	2024-01-09	Bump dependencies	arkon	build	14	Pending review					
 mihon		9ae71dfe93	2024-01-11	Update Compose compiler and Kotlin	arkon	build	14	Needs verification		same title as 93d4315722			
 tachiyomisy		0af70d23dd	2024-01-13	Release 1.10.1	Jobobby04	build	14	Pending review					
