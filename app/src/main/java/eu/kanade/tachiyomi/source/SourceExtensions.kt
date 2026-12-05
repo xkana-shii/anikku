@@ -4,6 +4,7 @@ import android.graphics.drawable.Drawable
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import exh.source.LOCAL_SOURCE_PACKAGE
 import tachiyomi.domain.source.model.StubSource
@@ -86,6 +87,15 @@ private fun getMergedSourcesString(
 // SY <--
 
 fun Source.isLocalOrStub(): Boolean = isLocal() || this is StubSource
+
+// ANK --> (mihon d16a3867f5)
+/**
+ * The source's name with its language, as [HttpSource.toString] gives it. A source implementing [Source] directly has
+ * no such [toString], and the default one changes on every launch, which would move its downloads.
+ */
+val Source.displayName: String
+    get() = if (this is HttpSource || isLocalOrStub()) toString() else "$name (${lang.uppercase()})"
+// ANK <--
 
 // KMK -->
 fun Source.isIncognitoModeEnabled(incognitoExtensions: Set<String>? = null): Boolean {
