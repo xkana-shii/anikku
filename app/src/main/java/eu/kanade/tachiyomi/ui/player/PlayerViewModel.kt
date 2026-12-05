@@ -1979,6 +1979,13 @@ class PlayerViewModel(
                     }.awaitAll()
 
                     if (hasFoundPreferredVideo.compareAndSet(false, true)) {
+                        // ANK --> With nothing ready, open lazy hosters one at a time until one has a video
+                        for ((idx, hoster) in hosterList.withIndex()) {
+                            if (!hoster.lazy || HosterLoader.selectBestVideo(hosterState.value).first != -1) continue
+                            _hosterState.updateAt(idx, HosterState.Loading(hoster.hosterName))
+                            _hosterState.updateAt(idx, EpisodeLoader.loadHosterVideos(source, hoster, force = true))
+                        }
+                        // ANK <--
                         val (hosterIdx, videoIdx) = HosterLoader.selectBestVideo(hosterState.value)
                         if (hosterIdx == -1) {
                             throw ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos)
