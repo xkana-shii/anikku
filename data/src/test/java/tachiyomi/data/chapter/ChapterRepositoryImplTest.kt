@@ -56,6 +56,9 @@ class ChapterRepositoryImplTest {
         )
 
         added.map { it.url } shouldContainExactly listOf("/3")
+        // A delta sync only uploads episodes modified since its last push
+        (repository.getChapterById(added.single().id)!!.lastModifiedAt > 0) shouldBe true
+        repository.getChapterById(kept.id)!!.version shouldBe kept.version
         repository.getChapterByMangaId(anime).map { it.url to it.name }.sortedBy { it.first } shouldContainExactly
             listOf("/1" to "Renamed", "/3" to "Episode /3")
     }

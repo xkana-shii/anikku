@@ -195,6 +195,13 @@ SET anime_id = coalesce(:animeId, anime_id),
 WHERE _id = :episodeId;
 
 -- ANK -->
+-- Episodes a source just added: they are inserted at last_modified_at 0, which a delta sync leaves out, so they
+-- would only reach the server on the next full sync (Komi-kun d1f0b809dd)
+markAddedFromSource:
+UPDATE episodes SET last_modified_at = strftime('%s', 'now') WHERE _id IN :episodeIds;
+-- ANK <--
+
+-- ANK -->
 -- A restore of an episode that exists here. Its watch state and its metadata follow the merged episode: on a
 -- sync that is the newer side, so a name or scanlator renamed on another device is not left stale, and a null
 -- clears it. The fetch date is only taken when given, as an ordinary restore keeps the local one (Komi-kun #58)
