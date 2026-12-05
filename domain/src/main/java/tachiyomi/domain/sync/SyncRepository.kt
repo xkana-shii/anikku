@@ -21,7 +21,13 @@ object SyncKind {
     const val HISTORY = "history"
     const val CATEGORY = "category"
     const val SAVED_SEARCH = "saved_search"
+
+    /** A feed, as a SyncYomi client-defined item (SyncYomi #382). */
+    const val FEED = "anikku.feed"
 }
+
+/** The version this device gave a client-defined item, and whether it deleted it since. */
+data class SyncItemVersion(val version: Long, val modifiedAt: Long, val payloadHash: String, val deleted: Boolean)
 
 /** An entry a full sync uploads, without its data. */
 data class AnimeSyncRef(val id: Long, val source: Long, val url: String, val episodes: Long)
@@ -61,5 +67,12 @@ interface SyncRepository {
     suspend fun clearPendingDeletionsOfKinds(kinds: Collection<String>)
 
     suspend fun clearPendingDeletion(kind: String, key: String)
+
+    suspend fun getItemVersions(kind: String): Map<String, SyncItemVersion>
+
+    suspend fun setItemVersions(kind: String, versions: Map<String, SyncItemVersion>)
+
+    /** Removes the feeds another device deleted and remembers them as deleted, without queueing anything. */
+    suspend fun deleteFeedsFromSync(keys: Collection<String>)
 }
 // ANK <--

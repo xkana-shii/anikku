@@ -31,7 +31,12 @@ class SavedSearchRepositoryImpl(
     // ANK <--
 
     override suspend fun delete(savedSearchId: Long) {
-        handler.await { saved_searchQueries.deleteById(savedSearchId) }
+        // ANK: its feeds go with it, on the other devices too
+        handler.await(inTransaction = true) {
+            syncQueries.queueFeedDeletionsBySavedSearch(removedAt = System.currentTimeMillis(), savedSearchId = savedSearchId)
+                .await()
+            saved_searchQueries.deleteById(savedSearchId)
+        }
     }
 
     override suspend fun insert(savedSearch: SavedSearch): Long {

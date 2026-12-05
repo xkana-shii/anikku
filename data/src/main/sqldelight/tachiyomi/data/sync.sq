@@ -1,4 +1,6 @@
 -- ANK -->
+import kotlin.Boolean;
+
 -- Sync state that does not belong to one table.
 
 -- Deletions this device still owes the SyncYomi v2 server, keyed exactly like the server's items:
@@ -23,6 +25,18 @@ CREATE TABLE sync_pending_links(
     target_url TEXT NOT NULL,
     data TEXT NOT NULL DEFAULT '',
     PRIMARY KEY(kind, source, url, target_source, target_url)
+);
+
+-- Versions this device gave its SyncYomi client-defined items (SyncYomi #382). A deleted item keeps its
+-- version, so the same key created again is sent with a higher one.
+CREATE TABLE sync_item_versions(
+    kind TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    modified_at INTEGER NOT NULL,
+    payload_hash TEXT NOT NULL,
+    deleted INTEGER AS Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(kind, item_key)
 );
 
 addPendingLink:
@@ -150,6 +164,61 @@ WHERE _id IN :ids;
 clearPendingDeletionsByKind:
 DELETE FROM sync_pending_deletions
 WHERE kind IN :kinds;
+
+getItemVersions:
+SELECT item_key, version, modified_at, payload_hash, deleted FROM sync_item_versions WHERE kind = :kind;
+
+setItemVersion:
+INSERT OR REPLACE INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
+VALUES (:kind, :itemKey, :version, :modifiedAt, :payloadHash, :deleted);
+
+-- A deletion keeps the version, or starts at 0 for a key this device never sent
+markItemDeleted:
+INSERT INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
+VALUES (:kind, :itemKey, 0, 0, '', 1)
+ON CONFLICT(kind, item_key) DO UPDATE SET deleted = 1;
+
+-- A feed's key: whether it is global, its source and its saved search by name (FeedSyncItems.key)
+queueFeedDeletionsByIds {
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'anikku.feed', F.global || '|' || F.source || '|' || coalesce('+' || S.name, '-'), :removedAt
+FROM feed_saved_search F
+LEFT JOIN saved_search S ON S._id = F.saved_search
+WHERE F._id IN :feedIds
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+INSERT INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
+SELECT 'anikku.feed', F.global || '|' || F.source || '|' || coalesce('+' || S.name, '-'), 0, 0, '', 1
+FROM feed_saved_search F
+LEFT JOIN saved_search S ON S._id = F.saved_search
+WHERE F._id IN :feedIds
+ON CONFLICT(kind, item_key) DO UPDATE SET deleted = 1;
+}
+
+-- Deleting a saved search deletes its feeds with it
+queueFeedDeletionsBySavedSearch {
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'anikku.feed', F.global || '|' || F.source || '|' || '+' || S.name, :removedAt
+FROM feed_saved_search F
+JOIN saved_search S ON S._id = F.saved_search
+WHERE F.saved_search = :savedSearchId
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+INSERT INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
+SELECT 'anikku.feed', F.global || '|' || F.source || '|' || '+' || S.name, 0, 0, '', 1
+FROM feed_saved_search F
+JOIN saved_search S ON S._id = F.saved_search
+WHERE F.saved_search = :savedSearchId
+ON CONFLICT(kind, item_key) DO UPDATE SET deleted = 1;
+}
+
+-- A feed another device deleted: removed without queueing the deletion back
+deleteFeedsFromSync:
+DELETE FROM feed_saved_search WHERE _id IN (
+    SELECT F._id FROM feed_saved_search F
+    LEFT JOIN saved_search S ON S._id = F.saved_search
+    WHERE F.global || '|' || F.source || '|' || coalesce('+' || S.name, '-') IN :keys
+);
 
 clearPendingDeletion:
 DELETE FROM sync_pending_deletions

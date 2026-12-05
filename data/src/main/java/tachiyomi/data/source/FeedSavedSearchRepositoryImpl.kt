@@ -49,7 +49,12 @@ class FeedSavedSearchRepositoryImpl(
     }
 
     override suspend fun delete(feedSavedSearchId: Long) {
-        handler.await { feed_saved_searchQueries.deleteById(feedSavedSearchId) }
+        // ANK: the deletion reaches other devices through SyncYomi as a feed item tombstone
+        handler.await(inTransaction = true) {
+            syncQueries.queueFeedDeletionsByIds(removedAt = System.currentTimeMillis(), feedIds = listOf(feedSavedSearchId))
+                .await()
+            feed_saved_searchQueries.deleteById(feedSavedSearchId)
+        }
     }
 
     override suspend fun insert(feedSavedSearch: FeedSavedSearch): Long {

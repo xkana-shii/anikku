@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.sync.animeSyncKey
 import eu.kanade.tachiyomi.data.sync.episodeSyncKey
 import eu.kanade.tachiyomi.data.sync.syncyomi.BackupDeletedItem
+import eu.kanade.tachiyomi.data.sync.syncyomi.BackupSyncItem
 import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -52,6 +53,8 @@ data class SyncResult(
      * download, after which the first v2 sync runs.
      */
     val legacyMigration: Boolean = false,
+    /** SyncYomi client-defined items the server returned (SyncYomi #382). */
+    val items: List<BackupSyncItem> = emptyList(),
 )
 // ANK <--
 
