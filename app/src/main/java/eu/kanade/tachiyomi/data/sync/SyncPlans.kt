@@ -187,6 +187,8 @@ private val NON_SYNCABLE_PREFERENCE_KEYS = setOf(
     "connection_sync_client_host",
     "connection_sync_client_api_key",
     "sync_etag",
+    // ANK: whether this device takes the pins from others is its own choice (Komi-kun b647291717)
+    "sync_pinned_sources",
 )
 
 /**
