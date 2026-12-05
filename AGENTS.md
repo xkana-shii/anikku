@@ -85,7 +85,7 @@ Version catalogs: `gradle/libs.versions.toml`, `kotlinx.versions.toml`, `android
 
 **Images** – Coil 3 (`coil3.*`). No Glide/Picasso.
 
-**App preference migrations** – `app/src/main/java/mihon/core/migration/migrations/`.
+**App preference migrations** – `app/src/main/java/mihon/core/migration/migrations/`, registered in `Migrations.kt`. The migrator runs every migration above the highest version an install applied (`last_migration_version`), up to the version code or the highest migration, whichever is greater. Number a new migration above every existing one (it may be ahead of the version code); a number at or below one already applied never runs.
 
 ---
 

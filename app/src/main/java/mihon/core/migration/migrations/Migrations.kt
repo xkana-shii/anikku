@@ -16,6 +16,7 @@ val migrations: List<Migration>
         EpisodeSortingFlagsMigration(),
         SyncPrefKeyMigration(),
         CategoryPreferenceRepairMigration(),
+        MergedSortModeRepairMigration(),
         // ANK <--
         // AM -->
         SubtitleAssEnumMigration(),
