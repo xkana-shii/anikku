@@ -32,7 +32,8 @@ object TorrentUtils {
                     TorrentFile(file.path, file.id ?: 0, file.length, torrent.hash!!, torrent.trackers ?: emptyList())
                 } ?: emptyList(),
                 torrent.hash!!,
-                torrent.torrent_size!!,
+                // ANK: a magnet has no size until its metadata arrives (Aniyomi 4b5b90a374)
+                torrent.torrent_size ?: -1,
                 torrent.trackers ?: emptyList(),
             )
         } catch (e: SocketTimeoutException) {
