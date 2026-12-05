@@ -789,7 +789,10 @@ class LibraryViewModel(
             getLibraryManga.subscribe(),
             getLibraryItemPreferencesFlow(),
             downloadCache.changes,
-        ) { libraryManga, preferences, _ ->
+            // ANK: entries restored before their extension was installed show the real source once it loads
+            // (Komi-kun #39)
+            sourceManager.catalogueSources,
+        ) { libraryManga, preferences, _, _ ->
             libraryManga.map { manga ->
                 // Display mode based on user preference: take it from global library setting or category
                 // KMK -->
