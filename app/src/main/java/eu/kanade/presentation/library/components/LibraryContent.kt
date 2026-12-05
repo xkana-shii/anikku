@@ -62,7 +62,8 @@ fun LibraryContent(
         var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
 
         if (showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
-            LaunchedEffect(categories) {
+            // ANK: keyed on the ids, so a rename or a flag change does not cancel a swipe (Komi-kun aaebc9632f)
+            LaunchedEffect(categories.map { it.id }) {
                 // KMK -->
                 val targetPage = when {
                     categories.isEmpty() -> 0
