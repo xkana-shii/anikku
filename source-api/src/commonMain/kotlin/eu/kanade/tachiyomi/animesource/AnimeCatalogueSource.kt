@@ -154,6 +154,16 @@ interface AnimeCatalogueSource : AnimeSource {
         anime: SAnime,
         pushResults: suspend (relatedAnime: Pair<String, List<SAnime>>, completed: Boolean) -> Unit,
     ) {
+        // ANK --> A lib 17 source that declares related entries gives them named, through its own call
+        if (supportsRelatedAnime) {
+            runCatching { getRelatedAnimeList(anime) }
+                .onSuccess { relations ->
+                    relations.filter { it.animes.isNotEmpty() }.forEach { pushResults(it.name to it.animes, false) }
+                }
+                .onFailure { e -> logcat(LogPriority.ERROR, e) { "## getRelatedAnimeListByExtension: $e" } }
+            return
+        }
+        // ANK <--
         runCatching { fetchRelatedAnimeList(anime) }
             .onSuccess { if (it.isNotEmpty()) pushResults(Pair("", it), false) }
             .onFailure { e ->
