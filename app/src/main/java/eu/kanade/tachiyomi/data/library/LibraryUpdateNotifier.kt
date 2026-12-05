@@ -29,6 +29,8 @@ import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notificationLargeIcon
 import eu.kanade.tachiyomi.util.system.notify
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -93,7 +95,14 @@ class LibraryUpdateNotifier(
      * @param current the current progress.
      * @param total the total progress.
      */
-    suspend fun showProgressNotification(manga: List<Manga>, current: Int, total: Int) {
+    // ANK --> parallel updates share one builder, and a suspend function cannot be @Synchronized (Komi-kun #47)
+    suspend fun showProgressNotification(manga: List<Manga>, current: Int, total: Int) =
+        progressNotificationMutex.withLock { showProgressNotificationLocked(manga, current, total) }
+
+    private val progressNotificationMutex = Mutex()
+
+    private suspend fun showProgressNotificationLocked(manga: List<Manga>, current: Int, total: Int) {
+        // ANK <--
         progressNotificationBuilder
             .setContentTitle(
                 context.stringResource(
@@ -108,7 +117,10 @@ class LibraryUpdateNotifier(
 
         if (!securityPreferences.hideNotificationContent().get()) {
             val updatingText = manga.joinToString("\n") { it.title.chop(40) }
-            progressNotificationBuilder.setStyle(NotificationCompat.BigTextStyle().bigText(updatingText))
+            // ANK: the worker also reports after an entry finishes, when none may be left; keep the last list
+            if (updatingText.isNotEmpty()) {
+                progressNotificationBuilder.setStyle(NotificationCompat.BigTextStyle().bigText(updatingText))
+            }
         }
 
         context.notify(
