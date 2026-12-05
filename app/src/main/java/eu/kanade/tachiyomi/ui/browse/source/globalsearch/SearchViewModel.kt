@@ -96,6 +96,8 @@ abstract class SearchViewModel(
             { (map[it] as? SearchItemResult.Success)?.isEmpty ?: true },
             { "${it.id}" !in pinnedSources },
             { "${it.name.lowercase()} (${it.lang})" },
+            // ANK: sources sharing a name and language compared equal, so the sorted map kept only one
+            { it.id },
         )
     }
 

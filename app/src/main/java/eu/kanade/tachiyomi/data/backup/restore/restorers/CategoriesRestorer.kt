@@ -27,7 +27,19 @@ class CategoriesRestorer(
     // ANK <--
 
     suspend operator fun invoke(backupCategories: List<BackupCategory>) {
-        if (backupCategories.isNotEmpty()) {
+        if (backupCategories.isEmpty()) return
+        // ANK: one transaction, so the library sees the restored list once instead of every row written in turn, and
+        // a failed write leaves nothing marked as being synced (Komi-kun #55)
+        val (dbCategories, categories) = handler.await(inTransaction = true) { restoreAll(backupCategories) }
+        libraryPreferences.categorizedDisplaySettings().set(
+            (dbCategories + categories)
+                .distinctBy { it.flags }
+                .size > 1,
+        )
+    }
+
+    private suspend fun restoreAll(backupCategories: List<BackupCategory>): Pair<List<Category>, List<Category>> {
+        run {
             val dbCategories = getCategories.await()
             val dbCategoriesByName = dbCategories.associateBy { it.name }
             // ANK -->
@@ -63,12 +75,7 @@ class CategoriesRestorer(
 
             // ANK: flags only, and nothing is left marked as being restored
             if (isSync) handler.await { categoriesQueries.resetIsSyncing() }
-
-            libraryPreferences.categorizedDisplaySettings().set(
-                (dbCategories + categories)
-                    .distinctBy { it.flags }
-                    .size > 1,
-            )
+            return dbCategories to categories
         }
     }
 

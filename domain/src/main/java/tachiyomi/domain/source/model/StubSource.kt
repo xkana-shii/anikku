@@ -11,8 +11,6 @@ class StubSource(
     override val name: String,
 ) : Source {
 
-    private val isInvalid: Boolean = name.isBlank() || lang.isBlank()
-
     override suspend fun getAnimeDetails(anime: SAnime): SAnime =
         throw SourceNotInstalledException()
 
@@ -35,8 +33,14 @@ class StubSource(
     ) = throw SourceNotInstalledException()
     // KMK <--
 
-    override fun toString(): String =
-        if (!isInvalid) "$name (${lang.uppercase()})" else id.toString()
+    // ANK --> a backup carries only the source's name, so a restored stub has no language; the name reads better
+    // than the id until the extension is installed and replaces the stub (Komi-kun #74)
+    override fun toString(): String = when {
+        name.isBlank() -> id.toString()
+        lang.isBlank() -> name
+        else -> "$name (${lang.uppercase()})"
+    }
+    // ANK <--
 
     companion object {
         fun from(source: Source): StubSource {
