@@ -388,3 +388,127 @@ b647291717	Adapted	21dc525d32	sync_pinned_sources never travels in a sync	SyncPl
 febc92f30c	Equivalent	-	The pinned key is filtered from the remote list before restore and comparison (SyncManager.applyResult)	SyncPlansTest
 3cf7f7f02c	Adapted	76c94c7945	Explicit tombstone list (protobuf 11000), same as 63bc10b1bb	code review
 2d1d2e4cab	Not applicable	-	Query rework for Mihon's new schema (unique keys, renamed columns) that Anikku does not have	code review
+09ec3009ba	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+b90e5908f5	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+fe1f345712	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+efb95864cd	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+75c057e83e	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+c4295e776a	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+66077917af	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+2155baf60c	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+0a300ec08b	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0f17184e35	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4a0c4b89ff	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4b1e85a667	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4eedf6fef6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6cf00d7ce4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+850c51557d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+cd7092fbd8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e277af3a71	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+65db04fff0	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+92efff6f6c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+bc392d9b36	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f7cbeeee64	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4ba3a6af5b	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+3db898e5e4	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+9cd0997bcf	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+74a71de53e	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+8b03233c45	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+1d8e5d7eb1	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+ca7bc0382f	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+1ecf35e36b	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+66d53764cd	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+a8675b098a	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+85916d2e22	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+b4d33aa74e	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+a6979b714a	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+724682e978	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+bd35e506cf	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+d8b55062d3	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5bf57a66d6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+895ba2e9c2	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e65874d14c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+31f967235f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+bdb8553e28	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+9b6600d31f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+519c5f822e	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+49048582b8	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+94ea603c75	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+1656575e8f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+04dc14f2f4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+05ea1b83f4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0699f773c6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+08fc3606ee	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0bfa273266	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0d0495668a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+10246b3545	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+14ca4c7325	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+2900a7e8a4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+2b9d2eaa0d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+30eceb5683	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+354313f613	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+3a7bd732c9	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+41a815910c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4851ca5a58	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+48dd2849dd	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+48ee7ab77e	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4d60f0b574	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+526f6f4d9c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5273baa97f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+57b135fb2d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5a877e8dd7	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5aeb83e65a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5b88931b5d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5e58e4e627	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+650b06a669	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6a447882db	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+73d92e423c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+770672351a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+7e36010e3c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+81b9f39b66	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+90a075438e	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+92ec8efbc8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9697f027c1	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9a749afcaa	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9e1a0b228a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+a6d2b2fbdd	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+acaa4b6119	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+bccb7581e1	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+c609b75d78	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+d1720c86f5	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+dabd76357e	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+de0b83393d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f3d03eb699	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f867c0bb5f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f8fcd7a57a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f9de2c4af3	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0c1aa65684	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0d5ede665c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+1f45c6495d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+27b7f77216	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5c90a30363	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+635778efdd	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f3c7d415c1	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+037bced563	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0ec841f943	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+472b03ef35	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+494feacd50	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+576663c5f6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6cb903b6ca	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e9448e93e2	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e9f8bea8c8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+26f5232987	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+59841acb0f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6ed3210add	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+afe2b89f31	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+b0bd746c2f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+47cc1314c3	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+174d273c4e	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+7f02ee583f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku; manga-only tracker absent from Anikku (no such code here)	path review
+4555edbbfc	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+8378c88ba0	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9a40e2b836	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9ce1252c48	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+afa490a97f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0072e56e39	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e8734bacc8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
