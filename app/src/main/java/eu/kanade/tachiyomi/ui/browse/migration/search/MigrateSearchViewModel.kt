@@ -39,6 +39,8 @@ class MigrateSearchViewModel(
         compareBy<CatalogueSource>(
             { (map[it] as? SearchItemResult.Success)?.isEmpty ?: true },
             { migrationSources.indexOf(it.id) },
+            // ANK: sources outside the list share an index, and equal ones collapse in the sorted map
+            { it.id },
         )
     }
 
