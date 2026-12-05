@@ -197,38 +197,56 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
 
         // KMK -->
         libraryUpdateStatus.start()
-
-        deleteLibraryUpdateErrors.cleanUnrelevantMangaErrors()
         // KMK <--
 
-        setForegroundSafely()
+        // ANK --> (Komikku #1953) Clear the banner and the progress notification even when the update fails
+        // before its loop, and keep updating in the background when going foreground fails
+        return try {
+            // KMK -->
+            deleteLibraryUpdateErrors.cleanUnrelevantMangaErrors()
+            // KMK <--
 
-        val categoryId = inputData.getLong(KEY_CATEGORY, -1L)
-        // SY -->
-        val group = inputData.getInt(KEY_GROUP, LibraryGroup.BY_DEFAULT)
-        val groupExtra = inputData.getString(KEY_GROUP_EXTRA)
-        // SY <--
-        addMangaToQueue(categoryId, group, groupExtra)
-
-        return withIOContext {
             try {
-                updateChapterList()
-                libraryPreferences.lastUpdatedTimestamp().set(Instant.now().toEpochMilli())
-                Result.success()
+                setForegroundSafely()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                if (e is CancellationException) {
-                    throw e
-                } else {
-                    logcat(LogPriority.ERROR, e)
-                    Result.failure()
-                }
-            } finally {
-                notifier.cancelProgressNotification()
-                // KMK -->
-                libraryUpdateStatus.stop()
-                // KMK <--
+                logcat(LogPriority.ERROR, e) { "Library update could not go foreground; continuing in the background" }
             }
+
+            val categoryId = inputData.getLong(KEY_CATEGORY, -1L)
+            // SY -->
+            val group = inputData.getInt(KEY_GROUP, LibraryGroup.BY_DEFAULT)
+            val groupExtra = inputData.getString(KEY_GROUP_EXTRA)
+            // SY <--
+            addMangaToQueue(categoryId, group, groupExtra)
+
+            withIOContext {
+                try {
+                    updateChapterList()
+                    libraryPreferences.lastUpdatedTimestamp().set(Instant.now().toEpochMilli())
+                    Result.success()
+                } catch (e: Exception) {
+                    if (e is CancellationException) {
+                        throw e
+                    } else {
+                        logcat(LogPriority.ERROR, e)
+                        Result.failure()
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e)
+            Result.failure()
+        } finally {
+            notifier.cancelProgressNotification()
+            // KMK -->
+            libraryUpdateStatus.stop()
+            // KMK <--
         }
+        // ANK <--
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
