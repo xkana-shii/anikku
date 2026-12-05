@@ -172,11 +172,15 @@ setItemVersion:
 INSERT OR REPLACE INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
 VALUES (:kind, :itemKey, :version, :modifiedAt, :payloadHash, :deleted);
 
--- A deletion keeps the version, or starts at 0 for a key this device never sent
+-- A deletion takes the next version and keeps when it happened, in seconds, so an older copy of the item
+-- received later does not bring it back. An item already deleted keeps its first deletion.
 markItemDeleted:
 INSERT INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
-VALUES (:kind, :itemKey, 0, 0, '', 1)
-ON CONFLICT(kind, item_key) DO UPDATE SET deleted = 1;
+VALUES (:kind, :itemKey, :removedAt / 1000, :removedAt / 1000, '', 1)
+ON CONFLICT(kind, item_key) DO UPDATE SET
+    version = CASE WHEN deleted THEN version ELSE max(version + 1, excluded.version) END,
+    modified_at = CASE WHEN deleted THEN modified_at ELSE excluded.modified_at END,
+    deleted = 1;
 
 -- A feed's key: whether it is global, its source and its saved search by name (FeedSyncItems.key)
 queueFeedDeletionsByIds {
@@ -188,11 +192,15 @@ WHERE F._id IN :feedIds
 ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
 
 INSERT INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
-SELECT 'anikku.feed', F.global || '|' || F.source || '|' || coalesce('+' || S.name, '-'), 0, 0, '', 1
+SELECT 'anikku.feed', F.global || '|' || F.source || '|' || coalesce('+' || S.name, '-'), :removedAt / 1000,
+    :removedAt / 1000, '', 1
 FROM feed_saved_search F
 LEFT JOIN saved_search S ON S._id = F.saved_search
 WHERE F._id IN :feedIds
-ON CONFLICT(kind, item_key) DO UPDATE SET deleted = 1;
+ON CONFLICT(kind, item_key) DO UPDATE SET
+    version = CASE WHEN deleted THEN version ELSE max(version + 1, excluded.version) END,
+    modified_at = CASE WHEN deleted THEN modified_at ELSE excluded.modified_at END,
+    deleted = 1;
 }
 
 -- Deleting a saved search deletes its feeds with it
@@ -205,11 +213,15 @@ WHERE F.saved_search = :savedSearchId
 ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
 
 INSERT INTO sync_item_versions(kind, item_key, version, modified_at, payload_hash, deleted)
-SELECT 'anikku.feed', F.global || '|' || F.source || '|' || '+' || S.name, 0, 0, '', 1
+SELECT 'anikku.feed', F.global || '|' || F.source || '|' || '+' || S.name, :removedAt / 1000, :removedAt / 1000,
+    '', 1
 FROM feed_saved_search F
 JOIN saved_search S ON S._id = F.saved_search
 WHERE F.saved_search = :savedSearchId
-ON CONFLICT(kind, item_key) DO UPDATE SET deleted = 1;
+ON CONFLICT(kind, item_key) DO UPDATE SET
+    version = CASE WHEN deleted THEN version ELSE max(version + 1, excluded.version) END,
+    modified_at = CASE WHEN deleted THEN modified_at ELSE excluded.modified_at END,
+    deleted = 1;
 }
 
 -- A feed another device deleted: removed without queueing the deletion back
@@ -223,6 +235,17 @@ DELETE FROM feed_saved_search WHERE _id IN (
 clearPendingDeletion:
 DELETE FROM sync_pending_deletions
 WHERE kind = :kind AND item_key = :itemKey;
+
+-- Items live again on this device: their queued deletions are superseded
+clearPendingDeletionKeys:
+DELETE FROM sync_pending_deletions
+WHERE kind = :kind AND item_key IN :keys;
+
+-- Another account: nothing this device queued or versioned for the previous one applies
+clearAccountSyncState {
+DELETE FROM sync_pending_deletions;
+DELETE FROM sync_item_versions;
+}
 
 -- Everything a full upload carries: entries that are or were in the library, and the seasons of
 -- library entries (a season is its own row and usually not a favorite)

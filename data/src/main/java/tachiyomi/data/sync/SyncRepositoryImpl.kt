@@ -104,12 +104,23 @@ class SyncRepositoryImpl(
         }
     }
 
-    override suspend fun deleteFeedsFromSync(keys: Collection<String>) {
+    override suspend fun deleteFeedsFromSync(deletedAt: Map<String, Long>) {
+        if (deletedAt.isEmpty()) return
+        handler.await(inTransaction = true) {
+            deletedAt.keys.chunked(500).forEach { syncQueries.deleteFeedsFromSync(it) }
+            deletedAt.forEach { (key, at) -> syncQueries.markItemDeleted(SyncKind.FEED, key, at * 1000) }
+        }
+    }
+
+    override suspend fun clearPendingDeletions(kind: String, keys: Collection<String>) {
         if (keys.isEmpty()) return
         handler.await(inTransaction = true) {
-            keys.chunked(500).forEach { syncQueries.deleteFeedsFromSync(it) }
-            keys.forEach { syncQueries.markItemDeleted(SyncKind.FEED, it) }
+            keys.chunked(500).forEach { syncQueries.clearPendingDeletionKeys(kind, it) }
         }
+    }
+
+    override suspend fun clearAccountSyncState() {
+        handler.await(inTransaction = true) { syncQueries.clearAccountSyncState().await() }
     }
 }
 // ANK <--

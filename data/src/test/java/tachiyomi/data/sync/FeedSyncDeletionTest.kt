@@ -54,14 +54,43 @@ class FeedSyncDeletionTest {
     }
 
     @Test
-    fun `deleting a feed queues its key and marks its version deleted`() = runBlocking<Unit> {
+    fun `deleting a feed queues its key and versions the deletion at its time`() = runBlocking<Unit> {
+        val start = System.currentTimeMillis() / 1000
         sync.setItemVersions(SyncKind.FEED, mapOf("1|7|-" to SyncItemVersion(5, 100, "h", deleted = false)))
 
         feeds.delete(10)
 
         sync.pendingDeletionKeys(SyncKind.FEED) shouldBe setOf("1|7|-")
-        sync.getItemVersions(SyncKind.FEED)["1|7|-"] shouldBe SyncItemVersion(5, 100, "h", deleted = true)
+        val state = sync.getItemVersions(SyncKind.FEED).getValue("1|7|-")
+        state.deleted shouldBe true
+        (state.version >= start) shouldBe true
+        (state.modifiedAt >= start) shouldBe true
         feedCount() shouldBe 1
+    }
+
+    @Test
+    fun `renaming a saved search deletes its feeds' old keys elsewhere`() = runBlocking<Unit> {
+        savedSearches.rename(1, "Isekai 2") shouldBe true
+
+        sync.pendingDeletionKeys(SyncKind.FEED) shouldBe setOf("0|7|+Isekai")
+        sync.getItemVersions(SyncKind.FEED)["0|7|+Isekai"]?.deleted shouldBe true
+        feedCount() shouldBe 2
+
+        // The same name again changes nothing
+        savedSearches.rename(1, "Isekai 2") shouldBe true
+        sync.pendingDeletionKeys(SyncKind.FEED) shouldBe setOf("0|7|+Isekai")
+    }
+
+    @Test
+    fun `a feed live again drops its queued deletion, another account drops everything`() = runBlocking<Unit> {
+        feeds.delete(10)
+        sync.clearPendingDeletions(SyncKind.FEED, listOf("1|7|-"))
+        sync.pendingDeletionKeys(SyncKind.FEED) shouldBe emptySet()
+
+        savedSearches.delete(1)
+        sync.clearAccountSyncState()
+        sync.pendingDeletionKeys(SyncKind.FEED) shouldBe emptySet()
+        sync.getItemVersions(SyncKind.FEED) shouldBe emptyMap()
     }
 
     @Test
@@ -75,12 +104,18 @@ class FeedSyncDeletionTest {
 
     @Test
     fun `a feed another device deleted is removed without queueing it back`() = runBlocking<Unit> {
-        sync.deleteFeedsFromSync(listOf("0|7|+Isekai", "1|9|-"))
+        sync.deleteFeedsFromSync(mapOf("0|7|+Isekai" to 1_800_000_000L, "1|9|-" to 0L))
 
         feedCount() shouldBe 1
         sync.pendingDeletionKeys(SyncKind.FEED) shouldBe emptySet()
-        sync.getItemVersions(SyncKind.FEED).mapValues { it.value.deleted } shouldBe
-            mapOf("0|7|+Isekai" to true, "1|9|-" to true)
+        sync.getItemVersions(SyncKind.FEED) shouldBe mapOf(
+            "0|7|+Isekai" to SyncItemVersion(1_800_000_000L, 1_800_000_000L, "", deleted = true),
+            "1|9|-" to SyncItemVersion(0, 0, "", deleted = true),
+        )
+
+        // A second tombstone for a deleted feed keeps the first deletion
+        sync.deleteFeedsFromSync(mapOf("0|7|+Isekai" to 1_900_000_000L))
+        sync.getItemVersions(SyncKind.FEED)["0|7|+Isekai"]?.version shouldBe 1_800_000_000L
     }
 }
 // ANK <--

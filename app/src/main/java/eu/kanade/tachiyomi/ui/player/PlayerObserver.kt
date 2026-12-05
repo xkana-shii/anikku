@@ -1,40 +1,40 @@
 package eu.kanade.tachiyomi.ui.player
 
+import android.os.Handler
+import android.os.Looper
 import `is`.xyz.mpv.MPV
 import `is`.xyz.mpv.MPVNode
 import logcat.LogPriority
 
-class PlayerObserver(val activity: PlayerActivity) :
+// ANK --> Reports to the playback holder, which outlives the activity, on the main thread
+class PlayerObserver(private val holder: PlayerMediaHolder) :
     MPV.EventObserver,
     MPV.LogObserver {
 
-    override fun eventProperty(property: String) {
-        activity.runOnUiThread { activity.onObserverEvent(property) }
-    }
+    private val handler = Handler(Looper.getMainLooper())
 
-    override fun eventProperty(property: String, value: Long) {
-        activity.runOnUiThread { activity.onObserverEvent(property, value) }
-    }
+    override fun eventProperty(property: String) {}
+
+    override fun eventProperty(property: String, value: Long) {}
 
     override fun eventProperty(property: String, value: Boolean) {
-        activity.runOnUiThread { activity.onObserverEvent(property, value) }
+        handler.post { holder.onObserverEvent(property, value) }
     }
 
     override fun eventProperty(property: String, value: String) {
-        activity.runOnUiThread { activity.onObserverEvent(property, value) }
+        handler.post { holder.onObserverEvent(property, value) }
     }
 
     override fun eventProperty(property: String, value: Double) {
-        activity.runOnUiThread { activity.onObserverEvent(property, value) }
+        handler.post { holder.onObserverEvent(property, value) }
     }
 
-    override fun eventProperty(property: String, value: MPVNode) {
-        activity.runOnUiThread { activity.onObserverEvent(property, value) }
-    }
+    override fun eventProperty(property: String, value: MPVNode) {}
 
     override fun event(eventId: Int, data: MPVNode) {
-        activity.runOnUiThread { activity.event(eventId, data) }
+        handler.post { holder.onEvent(eventId, data) }
     }
+    // ANK <--
 
     var httpError: String? = null
 
@@ -42,7 +42,9 @@ class PlayerObserver(val activity: PlayerActivity) :
         if (level == MPV.mpvLogLevel.MPV_LOG_LEVEL_ERROR) {
             if (text.startsWith(TRACK_LOAD_FAILURE)) {
                 val url = text.removePrefix(TRACK_LOAD_FAILURE).substringBeforeLast(".")
-                activity.onTrackLoadedFailure(url)
+                // ANK -->
+                handler.post { holder.onTrackLoadedFailure(url) }
+                // ANK <--
             }
         }
 

@@ -71,7 +71,14 @@ class SavedSearchRepositoryImpl(
             val search = saved_searchQueries.selectById(savedSearchId).awaitAsOneOrNull() ?: return@await false
             val taken = saved_searchQueries.selectBySource(search.source).awaitAsList()
                 .any { it._id != savedSearchId && it.name == name }
-            if (!taken) saved_searchQueries.rename(name = name, id = savedSearchId)
+            if (!taken && search.name != name) {
+                // Its feeds' keys name it: the old keys are deleted on the other devices, the new ones sent
+                syncQueries.queueFeedDeletionsBySavedSearch(
+                    removedAt = System.currentTimeMillis(),
+                    savedSearchId = savedSearchId,
+                ).await()
+                saved_searchQueries.rename(name = name, id = savedSearchId)
+            }
             !taken
         }
     }

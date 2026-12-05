@@ -125,50 +125,30 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration.Companion.milliseconds
 
-class PlayerActivity : BaseActivity() {
+class PlayerActivity :
+    BaseActivity(),
     // ANK -->
-    internal val viewModel by viewModels<PlayerViewModel> {
-        viewModelFactory {
-            initializer { appGraph.playerViewModelFactory.create(createSavedStateHandle()) }
-        }
-    }
+    PlayerMediaHolder.Host {
+    /** Owns the playback; it outlives this activity while the player plays in the background. */
+    private lateinit var holder: PlayerMediaHolder
+    internal val viewModel get() = holder.viewModel
     // ANK <--
-    private val mpv by lazy { viewModel.mpv }
+    private val mpv get() = holder.mpv
     private val player by lazy { AniyomiMPVView(this, null) }
-    private val playerObserver by lazy { PlayerObserver(this) }
     private val windowInsetsController by lazy { WindowCompat.getInsetsController(window, window.decorView) }
     private val audioManager by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
     private val inputMethodManager by lazy { getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager }
 
-    private var mediaSession: MediaSession? = null
     private var consumedTvKeyDown: Int? = null
     // ANK -->
     private val gesturePreferences: GesturePreferences by lazy { appGraph.gesturePreferences }
     private val uiPreferences: UiPreferences by lazy { appGraph.uiPreferences }
     private val playerPreferences: PlayerPreferences by lazy { appGraph.playerPreferences }
-    private val audioPreferences: AudioPreferences by lazy { appGraph.audioPreferences }
-    private val advancedPlayerPreferences: AdvancedPlayerPreferences by lazy { appGraph.advancedPlayerPreferences }
-    private val subtitlePreferences: SubtitlePreferences by lazy { appGraph.subtitlePreferences }
-    // ANK <--
-
-    // ANK -->
-    // ANK -->
-    private val mpvConfig: MpvConfig by lazy { appGraph.mpvConfig }
-    // ANK <--
     // ANK <--
 
     // Cast -->
     val castManager: CastManager by lazy { CastManager(this, appGraph.preferenceStore) }
     // <-- Cast
-
-    // AM (CONNECTIONS) -->
-    // ANK -->
-    private val connectionsPreferences: ConnectionsPreferences by lazy { appGraph.connectionsPreferences }
-    // ANK <--
-    // <-- AM (CONNECTIONS)
-
-    private var audioFocusRequest: AudioFocusRequestCompat? = null
-    private var restoreAudioFocus: () -> Unit = {}
 
     private var pipRect: Rect? = null
     val isPipSupportedAndEnabled by lazy {
@@ -178,15 +158,13 @@ class PlayerActivity : BaseActivity() {
 
     private var pipReceiver: BroadcastReceiver? = null
 
-    private val noisyReceiver = object : BroadcastReceiver() {
-        var initialized = false
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-                viewModel.pause()
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            }
-        }
-    }
+    // ANK -->
+    /** Set when this screen is replaced by one for another anime, which needs a fresh player. */
+    private var releaseHolderOnDestroy = false
+
+    /** Whether this screen stopped the playback when it was left, so coming back resets the volume. */
+    private var leftStopped = false
+    // ANK <--
 
     companion object {
         // ANK -->
@@ -211,19 +189,6 @@ class PlayerActivity : BaseActivity() {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
         }
-
-        // ANK -->
-        /** Upper bound on how long player startup blocks on a pending mpv config copy. */
-        private const val MPV_COPY_AWAIT_TIMEOUT_MS = 5_000L
-        // ANK <--
-
-        // ANK -->
-        /** mpv option names start alphanumeric and hold nothing but these; anything else is not one. */
-        private val MPV_OPTION_NAME_REGEX = Regex("^[a-zA-Z0-9][a-zA-Z0-9_-]*$")
-
-        /** A value made up of only these needs none of mpv's escaping mechanisms. */
-        private val MPV_PLAIN_OPTION_VALUE_REGEX = Regex("^[a-zA-Z0-9_.:/+-]*$")
-        // ANK <--
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -231,8 +196,25 @@ class PlayerActivity : BaseActivity() {
 
         // ANK -->
         if (intent.getBooleanExtra(EXTRA_RETURN_FROM_BACKGROUND, false)) return
-        // ANK <--
 
+        val animeId = intent.extras?.getLong("animeId") ?: -1
+        // Another anime gets a fresh player instead of reusing this one in place: its state must not
+        // bleed into the new series. The surface goes with this activity, so the old player is freed
+        // once it is destroyed.
+        if (animeId != -1L && viewModel.currentAnime.value != null && !holder.isPlaying(animeId)) {
+            releaseHolderOnDestroy = true
+            holder.stopPlayback()
+            setIntent(intent)
+            recreate()
+            return
+        }
+        setIntent(intent)
+        openIntent(intent)
+        // ANK <--
+    }
+
+    // ANK -->
+    private fun openIntent(intent: Intent) {
         val animeId = intent.extras?.getLong("animeId") ?: -1
         val episodeId = intent.extras?.getLong("episodeId") ?: -1
         val hostList = intent.extras?.getString("hostList") ?: ""
@@ -248,36 +230,9 @@ class PlayerActivity : BaseActivity() {
             Notifications.ID_NEW_EPISODES,
         )
 
-        viewModel.saveCurrentEpisodeWatchingProgress()
-
-        lifecycleScope.launchNonCancellable {
-            viewModel.updateIsLoadingEpisode(true)
-            viewModel.updateIsLoadingHosters(true)
-
-            val initResult = viewModel.init(animeId, episodeId, hostList, hostIndex, vidIndex)
-            if (!initResult.second.getOrDefault(false)) {
-                val exception = initResult.second.exceptionOrNull() ?: IllegalStateException(
-                    "Unknown error",
-                )
-                withUIContext {
-                    setInitialEpisodeError(exception)
-                }
-            }
-
-            viewModel.updateIsLoadingHosters(false)
-
-            lifecycleScope.launch {
-                viewModel.loadHosters(
-                    source = viewModel.currentSource.value!!,
-                    hosterList = initResult.first.hosterList ?: emptyList(),
-                    hosterIndex = initResult.first.videoIndex.first,
-                    videoIndex = initResult.first.videoIndex.second,
-                )
-            }
-        }
-
-        setIntent(intent)
+        holder.open(animeId, episodeId, hostList, hostIndex, vidIndex)
     }
+    // ANK <--
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -286,17 +241,19 @@ class PlayerActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
 
         // ANK -->
-        // Registers before setupPlayerMPV() so MpvConfig stops wiping the config directory for as
-        // long as this player lives.
-        mpvConfig.onPlayerCreated()
-        // ANK <--
-
-        setupPlayerMPV()
-        setupPlayerAudio()
-        setupMediaSession()
+        // A player still playing in the background is picked up again; anything else starts fresh
+        val returning = PlayerMediaHolder.current != null
+        val requestedAnime = intent.extras?.getLong("animeId") ?: -1L
+        if (returning && !intent.getBooleanExtra(EXTRA_RETURN_FROM_BACKGROUND, false) &&
+            savedInstanceState == null && requestedAnime != -1L &&
+            PlayerMediaHolder.current?.isPlaying(requestedAnime) == false
+        ) {
+            PlayerMediaHolder.current?.release()
+        }
+        holder = PlayerMediaHolder.getOrCreate(this)
+        holder.attach(this)
+        player.init(mpv)
         setupPlayerOrientation()
-        // ANK -->
-        setupBackgroundPlayback()
         // ANK <--
 
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
@@ -306,73 +263,6 @@ class PlayerActivity : BaseActivity() {
             logcat(LogPriority.ERROR, throwable)
             finish()
         }
-
-        viewModel.eventFlow
-            .onEach { event ->
-                when (event) {
-                    is PlayerViewModel.Event.SavedImage -> {
-                        onSaveImageResult(event.result)
-                    }
-                    is PlayerViewModel.Event.ShareImage -> {
-                        onShareImageResult(event.uri, event.seconds)
-                    }
-                    is PlayerViewModel.Event.SetCoverResult -> {
-                        onSetAsArtResult(event.result, event.artType)
-                    }
-                    is PlayerViewModel.Event.ShowToast -> {
-                        showToast(stringResource(event.stringResource))
-                    }
-                    is PlayerViewModel.Event.ShowToastString -> {
-                        showToast(event.string)
-                    }
-                    is PlayerViewModel.Event.ChangeEpisode -> {
-                        changeEpisode(event.episodeId, event.autoPlay)
-                    }
-                    is PlayerViewModel.Event.SetVideo -> {
-                        setVideo(event.video)
-                    }
-                    is PlayerViewModel.Event.SetStatusBar -> {
-                        if (event.show) {
-                            windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
-                        } else {
-                            windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
-                        }
-                    }
-                    is PlayerViewModel.Event.SetBrightness -> {
-                        window.attributes = window.attributes.apply {
-                            screenBrightness = event.brightness
-                        }
-                    }
-                    is PlayerViewModel.Event.ChangeVideoAspect -> {
-                        changeVideoAspect(event.aspect)
-                    }
-                    PlayerViewModel.Event.CycleRotations -> {
-                        cycleRotations()
-                    }
-                    is PlayerViewModel.Event.SetKeyboard -> {
-                        if (event.show) {
-                            forceShowSoftwareKeyboard()
-                        } else {
-                            forceHideSoftwareKeyboard()
-                        }
-                    }
-                    PlayerViewModel.Event.ToggleKeyboard -> {
-                        toggleShowSoftwareKeyboard()
-                    }
-                    // ANK -->
-                    is PlayerViewModel.Event.SetVideoLoadError -> {
-                        setInitialEpisodeError(event.error)
-                    }
-                    // ANK <--
-                }
-            }
-            .launchIn(lifecycleScope)
-
-        // AM (DISCORD) -->
-        viewModel.viewModelScope.launchIO {
-            updateDiscordRPC(exitingPlayer = false)
-        }
-        // <-- AM (DISCORD)
 
         // Cast -->
         castManager
@@ -422,50 +312,29 @@ class PlayerActivity : BaseActivity() {
         )
         // ANK <--
 
-        // ANK --> A recreated activity finds its episode still playing in the retained view model; loading it again
-        // would restart the stream
-        if (savedInstanceState == null || viewModel.currentVideo.value == null) onNewIntent(this.intent)
+        // ANK --> A recreated activity, or one reopened from the background notification, finds its episode
+        // still playing in the holder; loading it again would restart the stream
+        if (viewModel.currentVideo.value == null && !viewModel.isLoadingEpisode.value) {
+            openIntent(this.intent)
+        } else if (savedInstanceState == null && !intent.getBooleanExtra(EXTRA_RETURN_FROM_BACKGROUND, false)) {
+            openIntent(this.intent)
+        }
         // ANK <--
     }
 
     override fun onDestroy() {
-        player.isExiting = true
-
-        audioFocusRequest?.let {
-            AudioManagerCompat.abandonAudioFocusRequest(audioManager, it)
-        }
-        audioFocusRequest = null
-
-        // ANK --> A recreated activity (locale, font scale) keeps playing in the background on the retained mpv,
-        // so the service stays until an instance comes back to the front
-        if (!isChangingConfigurations) PlayerBackgroundService.stop(this)
-        // ANK <--
-        mediaSession?.let {
-            it.isActive = false
-            it.release()
-        }
-
-        if (noisyReceiver.initialized) {
-            unregisterReceiver(noisyReceiver)
-            noisyReceiver.initialized = false
-        }
-
-        mpv.removeLogObserver(playerObserver)
-        mpv.removeObserver(playerObserver)
-        // ANK -->
-        // `mpv` is owned by the retained PlayerViewModel and must survive activity
-        // recreation (e.g. config changes), so it's closed in onCleared() instead of here.
-        // mpv.close()
-        // ANK <--
         castManager.cleanup()
 
-        // ANK -->
-        mpvConfig.onPlayerDestroyed()
+        // ANK --> The holder owns playback. It outlives this activity for a configuration change and while the
+        // background service plays on (the task was swiped away or the system reclaimed the activity); in any other
+        // case the player is closing and its native instance is freed now that the surface is gone.
+        holder.detach(this)
+        val keepPlaying = !releaseHolderOnDestroy &&
+            (isChangingConfigurations || PlayerBackgroundService.isRunning)
+        if (!keepPlaying && holder.host == null) {
+            holder.release()
+        }
         // ANK <--
-
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingPlayer = true)
-        // <-- AM (DISCORD)
 
         super.onDestroy()
     }
@@ -476,29 +345,31 @@ class PlayerActivity : BaseActivity() {
         // Maintain active Cast session
         castManager.maintainCastSessionBackground()
 
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingPlayer = true)
-        // <-- AM (DISCORD)
-
         if (isInPictureInPictureMode) {
             super.onPause()
             return
         }
 
         // ANK --> Keep playing with a media notification instead of pausing
-        if (!isFinishing && startBackgroundPlayback()) {
+        if (!isFinishing && !isChangingConfigurations && startBackgroundPlayback()) {
             super.onPause()
             return
         }
         // ANK <--
 
-        player.isExiting = true
+        // AM (DISCORD) -->
+        holder.updateDiscordRPC(exitingPlayer = true)
+        // <-- AM (DISCORD)
+
+        // ANK -->
         if (isFinishing) {
-            viewModel.deletePendingEpisodes()
-            mpv.command("stop")
-        } else {
+            leftStopped = true
+            holder.stopPlayback()
+        } else if (!isChangingConfigurations) {
+            leftStopped = true
             viewModel.pause()
         }
+        // ANK <--
 
         super.onPause()
     }
@@ -576,7 +447,7 @@ class PlayerActivity : BaseActivity() {
         }
 
         // AM (DISCORD) -->
-        updateDiscordRPC(exitingPlayer = false)
+        holder.updateDiscordRPC(exitingPlayer = false)
         // <-- AM (DISCORD)
 
         castManager.apply {
@@ -592,94 +463,6 @@ class PlayerActivity : BaseActivity() {
         }
     }
 
-    private fun UniFile.writeText(text: String) {
-        this.openOutputStream().use {
-            it.write(text.toByteArray())
-        }
-    }
-
-    private fun setupPlayerMPV() {
-        val mpvDir = UniFile.fromFile(applicationContext.filesDir)?.createDirectory(MPV_DIR)
-            ?: run {
-                logcat(LogPriority.ERROR) { "Failed to create MPV directory: $MPV_DIR in ${applicationContext.filesDir}" }
-                return
-            }
-
-        val mpvConfFile = mpvDir.createFile("mpv.conf")!!
-        advancedPlayerPreferences.mpvConf().get().let { mpvConfFile.writeText(it) }
-        val mpvInputFile = mpvDir.createFile("input.conf")!!
-        advancedPlayerPreferences.mpvInput().get().let { mpvInputFile.writeText(it) }
-
-        // ANK -->
-        // mpv reads scripts/, script-opts/ and shaders/ during init, so it must not start while
-        // MpvConfig is midway through deleting and rewriting them.
-        val copied = runBlocking {
-            withTimeoutOrNull(MPV_COPY_AWAIT_TIMEOUT_MS.milliseconds) { mpvConfig.awaitCopy() } != null
-        }
-        if (!copied) {
-            logcat(LogPriority.WARN) { "Timed out waiting for the mpv config copy; initializing anyway" }
-        }
-        // ANK <--
-
-        player.init(mpv)
-
-        val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
-        mpv.setOptionString("sub-ass-force-margins", showBlackBars)
-        mpv.setOptionString("sub-use-margins", showBlackBars)
-        mpv.addLogObserver(playerObserver)
-        mpv.addObserver(playerObserver)
-    }
-
-    private fun setupPlayerAudio() {
-        with(audioPreferences) {
-            audioChannels().get().let { mpv.setPropertyString(it.property, it.value) }
-
-            val request = AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN).also {
-                it.setAudioAttributes(
-                    AudioAttributesCompat.Builder().setUsage(AudioAttributesCompat.USAGE_MEDIA)
-                        .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC).build(),
-                )
-                it.setOnAudioFocusChangeListener(audioFocusChangeListener)
-            }.build()
-            AudioManagerCompat.requestAudioFocus(audioManager, request).let {
-                if (it == AudioManager.AUDIOFOCUS_REQUEST_FAILED) return@let
-                audioFocusRequest = request
-            }
-        }
-    }
-
-    private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener {
-        when (it) {
-            AudioManager.AUDIOFOCUS_LOSS,
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-            -> {
-                val oldRestore = restoreAudioFocus
-                val wasPlayerPaused = viewModel.paused ?: false
-                viewModel.pause()
-                restoreAudioFocus = {
-                    oldRestore()
-                    if (!wasPlayerPaused) viewModel.unpause()
-                }
-            }
-
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                mpv.command("multiply", "volume", "0.5")
-                restoreAudioFocus = {
-                    mpv.command("multiply", "volume", "2")
-                }
-            }
-
-            AudioManager.AUDIOFOCUS_GAIN -> {
-                restoreAudioFocus()
-                restoreAudioFocus = {}
-            }
-
-            AudioManager.AUDIOFOCUS_REQUEST_FAILED -> {
-                logcat(LogPriority.DEBUG) { "didn't get audio focus" }
-            }
-        }
-    }
-
     override fun onResume() {
         // ANK --> Back in front: the activity plays again. Not in onStart, which a recreation in the background
         // also passes through
@@ -692,15 +475,16 @@ class PlayerActivity : BaseActivity() {
         }
 
         // AM (DISCORD) -->
-        updateDiscordRPC(exitingPlayer = false)
+        holder.updateDiscordRPC(exitingPlayer = false)
         // <-- AM (DISCORD)
 
-        if (!player.isExiting) {
+        // ANK -->
+        if (!leftStopped) {
             super.onResume()
             return
         }
-
-        player.isExiting = false
+        leftStopped = false
+        // ANK <--
         super.onResume()
 
         viewModel.currentVolume.update {
@@ -723,91 +507,80 @@ class PlayerActivity : BaseActivity() {
         runOnUiThread { toast(message) }
     }
 
-    // A bunch of observers
+    // ANK -->
+    // PlayerMediaHolder.Host
 
-    @Suppress("unused")
-    internal fun onObserverEvent(property: String, value: Long) {
-        if (player.isExiting) return
-    }
+    override val isInPictureInPicture: Boolean get() = isInPictureInPictureMode
 
-    @Suppress("unused")
-    internal fun onObserverEvent(property: String) {
-        if (player.isExiting) return
-    }
-
-    internal fun onObserverEvent(property: String, value: Boolean) {
-        if (player.isExiting) return
-        when (property) {
-            "pause" if value -> {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
-                // ANK -->
-                updateDiscordRPC(exitingPlayer = false)
-                // ANK <--
-            }
-            "pause" -> {
-                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
-                // ANK -->
-                updateDiscordRPC(exitingPlayer = false)
-                // ANK <--
-            }
-            "eof-reached" -> endFile(value)
-        }
-    }
-
-    internal fun onObserverEvent(property: String, value: String) {
-        if (player.isExiting) return
-        when (property.substringBeforeLast("/")) {
-            "user-data/aniyomi" -> viewModel.handleLuaInvocation(property, value)
-        }
-    }
-
-    @Suppress("unused")
-    internal fun onObserverEvent(property: String, value: Double) {
-        if (player.isExiting) return
-        when (property) {
-            "video-params/aspect" -> if (isPipSupportedAndEnabled) createPipParams()
-        }
-    }
-
-    @Suppress("unused")
-    internal fun onObserverEvent(property: String, value: MPVNode) {
-        if (player.isExiting) return
-    }
-
-    internal fun event(eventId: Int, node: MPVNode) {
-        if (player.isExiting) return
-        when (eventId) {
-            MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> {
-                viewModel.viewModelScope.launchIO { fileLoaded() }
-            }
-            MPV.mpvEvent.MPV_EVENT_PLAYBACK_RESTART -> player.isExiting = false
-            MPV.mpvEvent.MPV_EVENT_END_FILE -> {
-                val errorNode = node.asMap()?.get("file_error") ?: return
-                var errorMessage = errorNode.asString() ?: "Error: File ended"
-
-                val httpError = playerObserver.httpError
-                if (!httpError.isNullOrEmpty()) {
-                    errorMessage += ": $httpError"
-                    playerObserver.httpError = null
-                }
-
-                logcat(LogPriority.ERROR) { errorMessage }
-                showToast(errorMessage)
-
-                viewModel.setCurrentVideoError()
-
-                if (playerPreferences.switchOnFailure().get()) {
-                    if (!viewModel.loadBestVideo()) {
-                        finish()
-                    }
+    override fun onUiEvent(event: PlayerViewModel.Event) {
+        when (event) {
+            is PlayerViewModel.Event.SavedImage -> onSaveImageResult(event.result)
+            is PlayerViewModel.Event.ShareImage -> onShareImageResult(event.uri, event.seconds)
+            is PlayerViewModel.Event.SetCoverResult -> onSetAsArtResult(event.result, event.artType)
+            is PlayerViewModel.Event.ShowToast -> showToast(stringResource(event.stringResource))
+            is PlayerViewModel.Event.ShowToastString -> showToast(event.string)
+            is PlayerViewModel.Event.SetStatusBar -> {
+                if (event.show) {
+                    windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
                 } else {
-                    viewModel.setIsStopped(true)
+                    windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
                 }
             }
+            is PlayerViewModel.Event.SetBrightness -> {
+                window.attributes = window.attributes.apply {
+                    screenBrightness = event.brightness
+                }
+            }
+            is PlayerViewModel.Event.ChangeVideoAspect -> changeVideoAspect(event.aspect)
+            PlayerViewModel.Event.CycleRotations -> cycleRotations()
+            is PlayerViewModel.Event.SetKeyboard -> {
+                if (event.show) forceShowSoftwareKeyboard() else forceHideSoftwareKeyboard()
+            }
+            PlayerViewModel.Event.ToggleKeyboard -> toggleShowSoftwareKeyboard()
+            // Handled by the holder
+            is PlayerViewModel.Event.ChangeEpisode,
+            is PlayerViewModel.Event.SetVideo,
+            is PlayerViewModel.Event.SetVideoLoadError,
+            -> {}
         }
     }
+
+    override fun onPauseChanged(paused: Boolean) {
+        if (paused) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    override fun onVideoAspectChanged() {
+        if (isPipSupportedAndEnabled) createPipParams()
+    }
+
+    override fun onFileLoaded() {
+        setupPlayerOrientation()
+    }
+
+    override fun onMediaButtonPause() {
+        // Cast -->
+        castManager.apply {
+            // Release resources only if not in PIP
+            if (!isInPictureInPictureMode) {
+                unregisterSessionListener()
+            }
+
+            // If you are transmitting, keep an active session
+            if (castState.value == CastManager.CastState.CONNECTED) {
+                maintainCastSessionBackground()
+            }
+        }
+        // <-- Cast
+    }
+
+    override fun close() {
+        finishAndRemoveTask()
+    }
+    // ANK <--
 
     fun createPipParams(): PictureInPictureParams {
         val builder = PictureInPictureParams.Builder()
@@ -880,7 +653,7 @@ class PlayerActivity : BaseActivity() {
     }
 
     private fun setupPlayerOrientation() {
-        if (player.isExiting) return
+        if (holder.isExiting) return
         requestedOrientation = when (playerPreferences.defaultPlayerOrientationType().get()) {
             PlayerOrientation.Free -> ActivityInfo.SCREEN_ORIENTATION_SENSOR
             PlayerOrientation.Video -> if ((player.getVideoOutAspect() ?: 0.0) > 1.0) {
@@ -977,158 +750,14 @@ class PlayerActivity : BaseActivity() {
         return resolveTvUiEnabled(uiPreferences.tvUiMode().get(), isTelevision())
     }
 
-    private fun setupMediaSession() {
-        val previousAction = gesturePreferences.mediaPreviousGesture().get()
-        val playAction = gesturePreferences.mediaPlayPauseGesture().get()
-        val nextAction = gesturePreferences.mediaNextGesture().get()
-
-        mediaSession = MediaSession(this, "PlayerActivity").apply {
-            setCallback(
-                object : MediaSession.Callback() {
-                    override fun onPlay() {
-                        when (playAction) {
-                            SingleActionGesture.None -> {}
-                            SingleActionGesture.Seek -> {}
-                            SingleActionGesture.PlayPause -> {
-                                super.onPlay()
-                                viewModel.unpause()
-                                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                            }
-                            SingleActionGesture.Custom -> {
-                                mpv.command("keypress", CustomKeyCodes.MediaPlay.keyCode)
-                            }
-
-                            SingleActionGesture.Switch -> {}
-                        }
-                    }
-
-                    override fun onPause() {
-                        // Cast -->
-                        castManager.apply {
-                            // Release resources only if not in PIP
-                            if (!isInPictureInPictureMode) {
-                                unregisterSessionListener()
-                            }
-
-                            // If you are transmitting, keep an active session
-                            if (castState.value == CastManager.CastState.CONNECTED) {
-                                maintainCastSessionBackground()
-                            }
-                        }
-                        //
-                        when (playAction) {
-                            SingleActionGesture.None -> {}
-                            SingleActionGesture.Seek -> {}
-                            SingleActionGesture.PlayPause -> {
-                                super.onPause()
-                                viewModel.pause()
-                                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                            }
-                            SingleActionGesture.Custom -> {
-                                mpv.command("keypress", CustomKeyCodes.MediaPlay.keyCode)
-                            }
-
-                            SingleActionGesture.Switch -> {}
-                        }
-                    }
-
-                    override fun onSkipToPrevious() {
-                        when (previousAction) {
-                            SingleActionGesture.None -> {}
-                            SingleActionGesture.Seek -> {
-                                viewModel.leftSeek()
-                            }
-                            SingleActionGesture.PlayPause -> {
-                                viewModel.pauseUnpause()
-                            }
-                            SingleActionGesture.Custom -> {
-                                mpv.command("keypress", CustomKeyCodes.MediaPrevious.keyCode)
-                            }
-
-                            SingleActionGesture.Switch -> viewModel.changeEpisode(true)
-                        }
-                    }
-
-                    override fun onSkipToNext() {
-                        when (nextAction) {
-                            SingleActionGesture.None -> {}
-                            SingleActionGesture.Seek -> {
-                                viewModel.rightSeek()
-                            }
-                            SingleActionGesture.PlayPause -> {
-                                viewModel.pauseUnpause()
-                            }
-                            SingleActionGesture.Custom -> {
-                                mpv.command("keypress", CustomKeyCodes.MediaNext.keyCode)
-                            }
-
-                            SingleActionGesture.Switch -> viewModel.changeEpisode(false)
-                        }
-                    }
-
-                    override fun onStop() {
-                        super.onStop()
-                        isActive = false
-                        this@PlayerActivity.onStop()
-                    }
-                },
-            )
-            setPlaybackState(
-                PlaybackState.Builder()
-                    .setActions(
-                        PlaybackState.ACTION_PLAY or
-                            PlaybackState.ACTION_PAUSE or
-                            PlaybackState.ACTION_STOP or
-                            PlaybackState.ACTION_SKIP_TO_PREVIOUS or
-                            PlaybackState.ACTION_SKIP_TO_NEXT,
-                    )
-                    .build(),
-            )
-            isActive = true
-        }
-
-        val filter = IntentFilter().apply { addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY) }
-        registerReceiver(noisyReceiver, filter)
-        noisyReceiver.initialized = true
-    }
-
-    // ==== END MPVKT ====
-
     // ANK -->
-    private fun backgroundPlaybackState() = PlayerBackgroundService.State(
-        title = viewModel.animeTitle.value,
-        subtitle = viewModel.mediaTitle.value,
-        paused = mpv.getPropertyBoolean("pause") ?: false,
-        session = mediaSession?.sessionToken,
-    )
+    /** Switches the player to [episodeId]; the holder does the loading. */
+    internal fun changeEpisode(episodeId: Long?, autoPlay: Boolean = false) = holder.changeEpisode(episodeId, autoPlay)
 
     /** Starts background playback when it is on and something plays; returns whether it did. */
     private fun startBackgroundPlayback(): Boolean {
-        if (!playerPreferences.playInBackground().get()) return false
-        if (viewModel.paused != false || viewModel.currentVideo.value == null) return false
         if (castManager.castState.value == CastManager.CastState.CONNECTED) return false
-        return PlayerBackgroundService.start(this, backgroundPlaybackState())
-    }
-
-    private fun setupBackgroundPlayback() {
-        PlayerBackgroundService.actions
-            .onEach { action ->
-                when (action) {
-                    PlayerBackgroundService.Action.PlayPause -> viewModel.pauseUnpause()
-                    PlayerBackgroundService.Action.Close -> {
-                        viewModel.pause()
-                        finishAndRemoveTask()
-                    }
-                }
-            }
-            .launchIn(lifecycleScope)
-        combine(
-            mpv.propFlow<Boolean>("pause"),
-            viewModel.animeTitle,
-            viewModel.mediaTitle,
-        ) { _, _, _ -> backgroundPlaybackState() }
-            .onEach { PlayerBackgroundService.update(it) }
-            .launchIn(lifecycleScope)
+        return holder.startBackgroundPlayback(this)
     }
     // ANK <--
 
@@ -1137,256 +766,6 @@ class PlayerActivity : BaseActivity() {
             viewModel.onSaveInstanceStateNonConfigurationChange()
         }
         super.onSaveInstanceState(outState)
-    }
-
-    /**
-     * Switches to the episode based on [episodeId],
-     * @param episodeId id of the episode to switch the player to
-     * @param autoPlay whether the episode is switching due to auto play
-     */
-    internal fun changeEpisode(episodeId: Long?, autoPlay: Boolean = false) {
-        viewModel.sheetShown.update { _ -> Sheets.None }
-        viewModel.panelShown.update { _ -> Panels.None }
-        viewModel.pause()
-        viewModel.clearTracks()
-        viewModel.isLoading.update { _ -> true }
-        viewModel.resetHosterState()
-
-        lifecycleScope.launch {
-            viewModel.updateIsLoadingEpisode(true)
-            viewModel.updateIsLoadingHosters(true)
-            viewModel.cancelHosterVideoLinksJob()
-
-            val pipEpisodeToasts = playerPreferences.pipEpisodeToasts().get()
-            val switchMethod = viewModel.loadEpisode(episodeId)
-
-            viewModel.updateIsLoadingHosters(false)
-
-            when (switchMethod) {
-                null -> {
-                    if (viewModel.currentAnime.value != null && !autoPlay) {
-                        launchUI { toast(AYMR.strings.no_next_episode) }
-                    }
-                    viewModel.isLoading.update { _ -> false }
-                }
-
-                else -> {
-                    if (switchMethod.hosterList != null) {
-                        when {
-                            switchMethod.hosterList.isEmpty() -> setInitialEpisodeError(
-                                PlayerViewModel.ExceptionWithStringResource(
-                                    "Hoster list is empty",
-                                    AYMR.strings.no_hosters,
-                                ),
-                            )
-                            else -> {
-                                viewModel.loadHosters(
-                                    source = switchMethod.source,
-                                    hosterList = switchMethod.hosterList,
-                                    hosterIndex = -1,
-                                    videoIndex = -1,
-                                )
-                            }
-                        }
-                    } else {
-                        logcat(LogPriority.ERROR) { "Error getting links" }
-                    }
-
-                    if (isInPictureInPictureMode && pipEpisodeToasts) {
-                        launchUI { toast(switchMethod.episodeTitle) }
-                    }
-                }
-            }
-        }
-
-        viewModel.updateHasPreviousEpisode(
-            viewModel.getCurrentEpisodeIndex() != 0,
-        )
-        viewModel.updateHasNextEpisode(
-            viewModel.getCurrentEpisodeIndex() != viewModel.currentPlaylist.value.size - 1,
-        )
-    }
-
-    fun setVideo(video: Video?, position: Long? = null) {
-        if (player.isExiting) return
-        if (video == null) return
-
-        viewModel.setIsStopped(false)
-        setHttpOptions(video)
-
-        if (viewModel.isLoadingEpisode.value) {
-            viewModel.currentEpisode.value?.let { episode ->
-                val preservePos = playerPreferences.preserveWatchingPosition().get()
-                val resumePosition = position
-                    ?: if (episode.seen && !preservePos) {
-                        0L
-                    } else {
-                        episode.last_second_seen
-                    }
-                mpv.command("set", "start", "${resumePosition / 1000F}")
-            }
-        } else {
-            viewModel.pos?.let {
-                mpv.command("set", "start", "$it")
-            }
-        }
-
-        if (video.videoUrl.startsWith(TorrentServerUtils.hostUrl) ||
-            video.videoUrl.startsWith("magnet") ||
-            video.videoUrl.endsWith(".torrent")
-        ) {
-            launchIO {
-                TorrentServerService.start()
-                TorrentServerService.wait(10)
-                // ANK -->
-                torrentLinkHandler(video.videoUrl, video.videoTitle, video.mpvArgs)
-                // ANK <--
-            }
-        } else {
-            // ANK -->
-            loadFile(parseVideoUrl(video.videoUrl)!!, video.mpvArgs)
-            // ANK <--
-        }
-
-        // AM (DISCORD) -->
-        updateDiscordRPC(exitingPlayer = false)
-        // <-- AM (DISCORD)
-    }
-
-    // ANK -->
-    /**
-     * Issues a `loadfile` for [url], appending the per-file options that have to apply no matter
-     * which branch started the load. Keeping this in one place is what stops the torrent path from
-     * inheriting the previous file's `sid`/`aid`.
-     */
-    private fun loadFile(url: String, mpvArgs: List<Pair<String, String>> = emptyList()) {
-        // We handle selecting these in the viewmodel
-        val forcedOptions = listOf(
-            Pair("sid", "no"),
-            Pair("aid", "no"),
-        )
-
-        mpv.command(
-            "loadfile",
-            url,
-            "replace",
-            "0",
-            formatMpvOptions(mpvArgs + forcedOptions),
-        )
-    }
-
-    /**
-     * Formats [options] for the `options` argument of `loadfile`.
-     *
-     * mpv parses that argument as its own `key=value` list and never hands it to a shell, so the
-     * FFmpeg sanitizers must not be reused here: they reject values mpv accepts (`$`, `(`, `\`, or
-     * anything starting with `-`) and they *throw*, which would tear down the event collector that
-     * calls [setVideo] -- or crash the app outright from [torrentLinkHandler]'s coroutine.
-     *
-     * Any value the list syntax itself would otherwise eat -- one holding a `,`, a quote, or
-     * whitespace -- is emitted with mpv's `%<bytes>%<value>` escaping. Quoting cannot do the job:
-     * mpv's quoted form ends at the first `"` and has no escape for a literal one, so a value
-     * containing a quote used to produce an unparsable list and lose every option in it. Option
-     * names are validated rather than escaped, since a name mpv could not accept is a mistake in
-     * the extension either way.
-     */
-    private fun formatMpvOptions(options: List<Pair<String, String>>): String {
-        val (valid, invalid) = options.partition { (option, _) -> MPV_OPTION_NAME_REGEX.matches(option) }
-
-        invalid.forEach { (option, _) ->
-            logcat(LogPriority.WARN) { "Ignoring mpv option with unusable name: $option" }
-        }
-
-        return valid.joinToString(",") { (option, value) ->
-            if (MPV_PLAIN_OPTION_VALUE_REGEX.matches(value)) {
-                "$option=$value"
-            } else {
-                "$option=%${value.toByteArray().size}%$value"
-            }
-        }
-    }
-    // ANK <--
-
-    private fun torrentLinkHandler(
-        videoUrl: String,
-        quality: String,
-        // ANK -->
-        mpvArgs: List<Pair<String, String>> = emptyList(),
-        // ANK <--
-    ) {
-        var index = 0
-
-        // check if link is from localSource
-        if (videoUrl.startsWith("content://")) {
-            val videoInputStream = applicationContext.contentResolver.openInputStream(videoUrl.toUri())
-            val torrent = TorrentServerApi.uploadTorrent(videoInputStream!!, quality, "", "", false)
-            val torrentUrl = TorrentServerUtils.getTorrentPlayLink(torrent, 0)
-            // ANK -->
-            loadFile(torrentUrl, mpvArgs)
-            // ANK <--
-            return
-        }
-
-        // check if link is from magnet, in that check if index is present
-        if (videoUrl.startsWith("magnet")) {
-            if (videoUrl.contains("index=")) {
-                index = try {
-                    videoUrl.substringAfter("index=").toInt()
-                } catch (_: NumberFormatException) {
-                    0
-                }
-            }
-        }
-
-        val currentTorrent = TorrentServerApi.addTorrent(videoUrl, quality, "", "", false)
-        val videoTorrentUrl = TorrentServerUtils.getTorrentPlayLink(currentTorrent, index)
-        // ANK -->
-        loadFile(videoTorrentUrl, mpvArgs)
-        // ANK <--
-    }
-
-    /**
-     * Called from the presenter if the initial load couldn't load the videos of the episode. In
-     * this case the activity is closed and a toast is shown to the user.
-     */
-    private fun setInitialEpisodeError(error: Throwable) {
-        if (error is PlayerViewModel.ExceptionWithStringResource) {
-            toast(error.stringResource)
-        } else {
-            toast(error.message)
-        }
-        logcat(LogPriority.ERROR, error)
-        finish()
-    }
-
-    private fun parseVideoUrl(videoUrl: String?): String? {
-        return videoUrl?.toUri()?.resolveUri(this)
-            ?: videoUrl
-    }
-
-    private fun setHttpOptions(video: Video) {
-        if (viewModel.isEpisodeOnline() != true) return
-        val source = viewModel.currentSource.value as? HttpSource ?: return
-
-        val headers = (video.headers ?: source.headers)
-            .toMultimap()
-            .mapValues { it.value.firstOrNull() ?: "" }
-            .toMutableMap()
-
-        val httpHeaderString = headers.map {
-            it.key + ": " + it.value.replace(",", "\\,")
-        }.joinToString(",")
-
-        mpv.setOptionString("http-header-fields", httpHeaderString)
-
-        // need to fix the cache
-        // MPVLib.setOptionString("cache-on-disk", "yes")
-        // val cacheDir = File(applicationContext.filesDir, "media").path
-        // MPVLib.setOptionString("cache-dir", cacheDir)
-    }
-
-    fun onTrackLoadedFailure(url: String) {
-        viewModel.onTrackLoadedFailure(url)
     }
 
     /**
@@ -1492,155 +871,5 @@ class PlayerActivity : BaseActivity() {
 
     private fun forceHideSoftwareKeyboard() {
         inputMethodManager.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
-    }
-
-    private fun fileLoaded() {
-        if (player.isExiting) return
-
-        setMpvOptions()
-        setMpvMediaTitle()
-        setupPlayerOrientation()
-        setupChapters()
-        viewModel.checkFileLoaded()
-
-        // aniSkip stuff
-        viewModel.viewModelScope.launchIO {
-            if (viewModel.introSkipEnabled && playerPreferences.aniSkipEnabled().get() &&
-                !(playerPreferences.disableAniSkipOnChapters().get() && viewModel.getChapterCount() > 0)
-            ) {
-                viewModel.aniSkipResponse(viewModel.duration)?.let {
-                    viewModel.addTimestamps(it)
-                }
-            }
-        }
-    }
-
-    private fun setMpvOptions() {
-        if (player.isExiting) return
-        val video = viewModel.currentVideo.value ?: return
-
-        // Only check for `MPV_ARGS_TAG` on downloaded videos
-        if (listOf("file", "content", "data").none { video.videoUrl.startsWith(it) }) {
-            return
-        }
-
-        try {
-            val metadata = mpv.getPropertyString("metadata")?.let {
-                Json.decodeFromString<Map<String, String>>(it)
-            } ?: return
-
-            val opts = metadata[Video.MPV_ARGS_TAG]
-                ?.split(";")
-                ?.map { it.split("=", limit = 2) }
-                ?: return
-
-            opts.forEach { parts ->
-                // AY -->
-                if (parts.size == 2) {
-                    val (option, value) = parts
-                    // <-- AY
-                    mpv.setPropertyString(option, value)
-                }
-            }
-        } catch (e: Exception) {
-            logcat(LogPriority.ERROR, e) { "Failed to read video metadata" }
-        }
-    }
-
-    private fun setupChapters() {
-        if (player.isExiting) return
-
-        val timestamps = viewModel.currentVideo.value?.timestamps?.takeIf { it.isNotEmpty() }
-            ?.map { timestamp ->
-                if (timestamp.name.isEmpty() && timestamp.type != ChapterType.Other) {
-                    timestamp.copy(
-                        name = timestamp.type.getStringRes()?.let(::stringResource) ?: "",
-                    )
-                } else {
-                    timestamp
-                }
-            }
-            ?: return
-
-        viewModel.addTimestamps(timestamps)
-    }
-
-    private fun setMpvMediaTitle() {
-        if (player.isExiting) return
-        val anime = viewModel.currentAnime.value ?: return
-        val episode = viewModel.currentEpisode.value ?: return
-
-        // Write to mpv table
-        mpv.setPropertyString("user-data/current-anime/episode-title", episode.name)
-
-        val epNumber = episode.episode_number.let { number ->
-            if (ceil(number) == floor(number)) number.toInt() else number
-        }.toString().padStart(2, '0')
-
-        val title = stringResource(
-            AYMR.strings.mpv_media_title,
-            anime.title,
-            epNumber,
-            episode.name,
-        )
-
-        mpv.setPropertyString("force-media-title", title)
-    }
-
-    private fun endFile(eofReached: Boolean) {
-        if (eofReached && playerPreferences.autoplayEnabled().get()) {
-            viewModel.changeEpisode(previous = false, autoPlay = true)
-        }
-    }
-
-    // AM (DISCORD) -->
-    private fun updateDiscordRPC(exitingPlayer: Boolean) {
-        if (!connectionsPreferences.enableDiscordRPC().get()) return
-
-        DiscordRPCService.discordScope.launchIO {
-            try {
-                if (!exitingPlayer) {
-                    // ANK -->
-                    val timePos = viewModel.pos ?: return@launchIO
-                    val duration = viewModel.duration ?: 1440
-                    // ANK <--
-
-                    val currentPosition = timePos.toLong() * 1000
-                    val startTimestamp = Calendar.getInstance().apply {
-                        timeInMillis = System.currentTimeMillis() - currentPosition
-                    }
-                    val endTimestamp = Calendar.getInstance().apply {
-                        timeInMillis = startTimestamp.timeInMillis
-                        add(Calendar.SECOND, duration)
-                    }
-
-                    val anime = viewModel.currentAnime.value ?: return@launchIO
-                    val episode = viewModel.currentEpisode.value ?: return@launchIO
-
-                    DiscordRPCService.setPlayerActivity(
-                        context = this@PlayerActivity,
-                        PlayerData(
-                            incognitoMode = viewModel.currentSource.value?.isNsfw() == true || viewModel.incognitoMode,
-                            animeId = anime.id,
-                            animeTitle = anime.ogTitle,
-                            thumbnailUrl = anime.thumbnailUrl.takeIf { UrlUtils.isOnlineUrl(it) } ?: anime.ogThumbnailUrl,
-                            episodeNumber = if (connectionsPreferences.useChapterTitles().get()) {
-                                episode.name
-                            } else {
-                                episode.episode_number.toString()
-                            },
-                            startTimestamp = startTimestamp.timeInMillis,
-                            endTimestamp = endTimestamp.timeInMillis,
-                        ),
-                    )
-                } else {
-                    with(DiscordRPCService) {
-                        setScreen(this@PlayerActivity)
-                    }
-                }
-            } catch (e: Exception) {
-                logcat(LogPriority.ERROR) { "Error updating Discord RPC: ${e.message}" }
-            }
-        }
     }
 }

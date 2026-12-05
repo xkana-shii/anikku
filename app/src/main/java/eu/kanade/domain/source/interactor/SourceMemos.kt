@@ -44,6 +44,8 @@ class SourceMemos(
         return episode
     }
 
+    suspend fun episodeMemos(animeId: Long): Map<Long, String> = repository.getEpisodeMemos(animeId)
+
     suspend fun save(animeId: Long, anime: SAnime) {
         if (anime.memo.isNotEmpty()) repository.setAnimeMemo(animeId, anime.memo.toString())
     }
@@ -69,6 +71,51 @@ suspend fun Source.getRemoteEpisodes(manga: Manga): List<SChapter> =
 
 suspend fun Source.getRemoteSeasons(manga: Manga): List<SManga> =
     getSeasons(applicationGraph.sourceMemos.sourceCopy(manga))
+
+/**
+ * What one combined call returned: the details when they were asked for or the source changed them, and the
+ * items when they were asked for.
+ */
+class RemoteUpdate<T>(val details: SManga?, val items: List<T>?)
+
+/**
+ * The details and the episodes of [manga] in one call. The source gets the stored episodes with their memos,
+ * so a lib 17 extension can update them without refetching what it already knows.
+ */
+suspend fun Source.getRemoteEpisodeUpdate(
+    manga: Manga,
+    fetchDetails: Boolean,
+    fetchEpisodes: Boolean,
+): RemoteUpdate<SChapter> {
+    val graph = applicationGraph
+    val memos = graph.sourceMemos
+    val anime = memos.sourceCopy(manga)
+    val stored = graph.chapterRepository.getChapterByMangaId(manga.id).sortedBy { it.sourceOrder }
+    val episodeMemos = memos.episodeMemos(manga.id)
+    val episodes = stored.map { episode ->
+        episode.toSEpisode().also { copy -> episodeMemos[episode.id]?.let { copy.memo = it.toJsonObjectOrEmpty() } }
+    }
+    val update = getAnimeEpisodeUpdate(anime, episodes, fetchDetails, fetchEpisodes)
+    val details = update.anime.takeIf { fetchDetails || it !== anime }?.also { memos.save(manga.id, it) }
+    return RemoteUpdate(details, update.episodes.takeIf { fetchEpisodes })
+}
+
+/** The details and the seasons of [manga] in one call, with the stored seasons and their memos. */
+suspend fun Source.getRemoteSeasonUpdate(
+    manga: Manga,
+    fetchDetails: Boolean,
+    fetchSeasons: Boolean,
+): RemoteUpdate<SManga> {
+    val graph = applicationGraph
+    val memos = graph.sourceMemos
+    val anime = memos.sourceCopy(manga)
+    val seasons = graph.mangaRepository.getAnimeSeasonsById(manga.id)
+        .sortedBy { it.anime.seasonSourceOrder }
+        .map { memos.sourceCopy(it.anime) }
+    val update = getAnimeSeasonUpdate(anime, seasons, fetchDetails, fetchSeasons)
+    val details = update.anime.takeIf { fetchDetails || it !== anime }?.also { memos.save(manga.id, it) }
+    return RemoteUpdate(details, update.seasons.takeIf { fetchSeasons })
+}
 
 /** The source copy of [episode] with its stored memo, for a hoster or video call. */
 suspend fun Episode.toSourceEpisode(): SEpisode = applicationGraph.sourceMemos.attach(id, toSEpisode())

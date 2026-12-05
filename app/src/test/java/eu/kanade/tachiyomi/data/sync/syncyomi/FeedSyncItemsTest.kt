@@ -71,8 +71,41 @@ class FeedSyncItemsTest {
 
     @Test
     fun `a feed tombstone is planned by its key`() {
-        deletionPlan(listOf(BackupDeletedItem(kind = FeedSyncItems.KIND, key = "0|7|+Isekai"))).feeds shouldBe
-            listOf("0|7|+Isekai")
+        deletionPlan(listOf(BackupDeletedItem(kind = FeedSyncItems.KIND, key = "0|7|+Isekai", at = now))).feeds shouldBe
+            mapOf("0|7|+Isekai" to now)
+    }
+
+    @Test
+    fun `a received item applies only when newer, once per key, and a legacy copy never revives a deletion`() {
+        val v1 = FeedSyncItems.outgoing(protoBuf, listOf(search), emptyMap(), now).single()
+        val v2 = FeedSyncItems.outgoing(protoBuf, listOf(search), emptyMap(), now + 10).single()
+
+        // The newest copy of a key wins, and the legacy field adds only keys no item carries
+        FeedSyncItems.incoming(protoBuf, listOf(v1.item, v2.item), listOf(search, popular), emptyMap())
+            .map { it.item?.version to FeedSyncItems.key(it.feed) } shouldBe
+            listOf(now + 10 to "0|7|+Isekai", null to "1|7|-")
+
+        // Not newer than what this device has: nothing to apply
+        FeedSyncItems.incoming(protoBuf, listOf(v1.item), emptyList(), mapOf(v1.item.key to v1.state)) shouldBe
+            emptyList()
+
+        // Deleted here after the copy was made: neither the item nor the legacy copy brings it back
+        val deleted = mapOf(
+            v1.item.key to v1.state.copy(version = now + 5, deleted = true),
+            "1|7|-" to FeedSyncItems.State(now, now, "", deleted = true),
+        )
+        FeedSyncItems.incoming(protoBuf, listOf(v1.item), listOf(popular), deleted) shouldBe emptyList()
+        // Re-created elsewhere after that deletion: it comes back
+        FeedSyncItems.incoming(protoBuf, listOf(v2.item), emptyList(), deleted).single().feed shouldBe search
+    }
+
+    @Test
+    fun `another device's deletion does not remove a feed created or changed here after it`() {
+        val live = FeedSyncItems.State(version = now, modifiedAt = now, hash = "h", deleted = false)
+        FeedSyncItems.tombstoneApplies(live, atSeconds = now - 1) shouldBe false
+        FeedSyncItems.tombstoneApplies(live, atSeconds = now) shouldBe true
+        FeedSyncItems.tombstoneApplies(live, atSeconds = 0) shouldBe true
+        FeedSyncItems.tombstoneApplies(null, atSeconds = now - 1) shouldBe true
     }
 }
 // ANK <--

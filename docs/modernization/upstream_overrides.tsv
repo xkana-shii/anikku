@@ -935,3 +935,4 @@ acc6b4ba2f	Equivalent	a1e12d10ae	The blocking getTorrentInfo is hidden and kept 
 1c2876e93e	Adapted	af40d56b4c	HttpServerService owns the server for the player, external player and external downloader	VideoHttpServerTest
 ad0fb0dade	Adapted	4394ad55a3	Seek preview tiles from getVideoThumbnails/getImageTile	Compile only; no extension in the stores provides thumbnails yet
 28e15bf07b	Equivalent	2159694070	Anikku keeps screens java-serializable, so merged results were already saved with the back stack; the lib 17 memo is java-transient	RecommendsScreenSerializationTest
+122a773b2b	Adapted	ded298490f	The bencode parser reads a .torrent file's details; only magnet links start the torrent server, and a file that cannot be fetched or parsed falls back to it	TorrentFileParserTest (synthetic single- and multi-file torrents, info hash checked)
