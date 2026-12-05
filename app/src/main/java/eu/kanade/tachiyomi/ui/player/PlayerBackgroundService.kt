@@ -37,8 +37,9 @@ import androidx.media.app.NotificationCompat as MediaNotificationCompat
 // ANK -->
 /**
  * Keeps the app alive while the player plays on after the user leaves it, and shows the media
- * notification that controls it. The player activity stays alive and owns the playback: this only
- * mirrors its [State] and passes the notification's buttons back through [actions].
+ * notification that controls it. [PlayerMediaHolder] owns the playback, so the player activity can
+ * be destroyed meanwhile: this only mirrors its [State] and passes the notification's buttons back
+ * through [actions]. Swiping the notification away closes the player.
  */
 class PlayerBackgroundService : Service() {
 
@@ -56,6 +57,8 @@ class PlayerBackgroundService : Service() {
         when (intent?.action) {
             ACTION_PLAY_PAUSE -> _actions.tryEmit(Action.PlayPause)
             ACTION_CLOSE -> {
+                // Not running any more: the player closing because of this must not keep itself alive for it
+                state.value = null
                 _actions.tryEmit(Action.Close)
                 stopSelf()
                 return START_NOT_STICKY
@@ -71,7 +74,8 @@ class PlayerBackgroundService : Service() {
             setColor(ContextCompat.getColor(this@PlayerBackgroundService, R.color.ic_launcher))
             setContentTitle(state.title)
             setContentText(state.subtitle)
-            setOngoing(!state.paused)
+            // Not ongoing: some launchers (One UI) hide an ongoing notification on a swipe without deleting
+            // it, so the delete intent that stops the playback never came (Animiru PR #206)
             setShowWhen(false)
             setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             setContentIntent(
@@ -80,7 +84,7 @@ class PlayerBackgroundService : Service() {
                     0,
                     Intent(this@PlayerBackgroundService, PlayerActivity::class.java)
                         .putExtra(PlayerActivity.EXTRA_RETURN_FROM_BACKGROUND, true)
-                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
