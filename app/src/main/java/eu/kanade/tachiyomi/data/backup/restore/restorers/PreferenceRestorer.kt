@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.backup.restore.restorers
 
 import android.app.Application
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.category.CategoryIdPreferenceKeys
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
@@ -23,7 +24,6 @@ import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
-import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
 import uy.kohesive.injekt.api.get
 
@@ -38,11 +38,9 @@ class PreferenceRestorer(
         preferences: List<BackupPreference>,
         backupCategories: List<BackupCategory>?,
     ) {
-        restorePreferences(
-            preferences,
-            preferenceStore,
-            backupCategories,
-        )
+        // ANK -->
+        restoreAppPreferences(preferences, backupCategories)
+        // ANK <--
 
         LibraryUpdateJob.setupTask(context)
         BackupCreateJob.setupTask(context)
@@ -56,6 +54,13 @@ class PreferenceRestorer(
         AppUpdateJob.setupTask(context)
         // KMK <--
     }
+
+    // ANK --> The preferences alone, without rescheduling the jobs they configure
+    internal suspend fun restoreAppPreferences(
+        preferences: List<BackupPreference>,
+        backupCategories: List<BackupCategory>?,
+    ) = restorePreferences(preferences, preferenceStore, backupCategories)
+    // ANK <--
 
     suspend fun restoreSource(preferences: List<BackupSourcePreferences>) {
         preferences.forEach {
@@ -138,8 +143,9 @@ class PreferenceRestorer(
         backupCategoriesById: Map<String, BackupCategory>,
         categoriesByName: Map<String, Category>,
     ): Boolean {
-        val categoryPreferences = LibraryPreferences.categoryPreferenceKeys + DownloadPreferences.categoryPreferenceKeys
-        if (key !in categoryPreferences) return false
+        // ANK --> Every category-id preference, including the Discord and webhook sets (Komi-kun #97)
+        if (key !in CategoryIdPreferenceKeys.all) return false
+        // ANK <--
 
         val ids = value.mapNotNull {
             backupCategoriesById[it]?.name?.let { name ->

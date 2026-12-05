@@ -139,6 +139,10 @@ class SyncPlansTest {
             pref("connection_webdav_password"),
             pref(SourcePreferences.PINNED_SOURCES_PREF_KEY),
             pref("pref_player_speed"),
+            // local category ids and, as before, the source exclusions
+            pref("pref_webhook_excluded_categories"),
+            pref("discord_rpc_incognito_categories"),
+            pref("animelib_update_sources_exclude"),
         )
 
         filterSyncableAppPreferences(prefs, syncPinnedSources = false).map { it.key } shouldContainExactly

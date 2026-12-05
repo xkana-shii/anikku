@@ -10,7 +10,11 @@ class WebhookPreferences(private val store: PreferenceStore) {
     fun genericUrl() = store.getString(Preference.privateKey("pref_webhook_generic_url"), "")
     fun event(event: WebhookEvent) = store.getBoolean("pref_webhook_${event.id}", false)
     fun events() = store.getStringSet("pref_webhook_events", emptySet())
-    fun excludedCategories() = store.getStringSet("pref_webhook_excluded_categories", emptySet())
+    fun excludedCategories() = store.getStringSet(EXCLUDED_CATEGORIES_KEY, emptySet())
+
+    companion object {
+        const val EXCLUDED_CATEGORIES_KEY = "pref_webhook_excluded_categories"
+    }
 }
 
 enum class WebhookEvent(val id: String) {

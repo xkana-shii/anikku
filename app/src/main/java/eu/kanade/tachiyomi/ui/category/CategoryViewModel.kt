@@ -10,6 +10,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import eu.kanade.domain.connections.service.ConnectionsPreferences
+import eu.kanade.domain.connections.service.WebhookPreferences
 import eu.kanade.presentation.util.StateViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -43,6 +44,7 @@ class CategoryViewModel(
     // KMK <--
     // ANK -->
     private val connectionsPreferences: ConnectionsPreferences,
+    private val webhookPreferences: WebhookPreferences,
     // ANK <--
 ) : StateViewModel<CategoryScreenState>(CategoryScreenState.Loading) {
 
@@ -91,12 +93,14 @@ class CategoryViewModel(
             when (deleteCategory.await(categoryId = categoryId)) {
                 is DeleteCategory.Result.InternalError -> _events.send(CategoryEvent.InternalError)
                 // ANK -->
-                // The Discord incognito set holds local category ids: a stale one would make the next
-                // category to reuse the id incognito (Komi-kun #97)
-                is DeleteCategory.Result.Success -> {
-                    val incognito = connectionsPreferences.discordRPCIncognitoCategories()
-                    val ids = incognito.get()
-                    if (categoryId.toString() in ids) incognito.set(ids - categoryId.toString())
+                // The Discord incognito and webhook sets hold local category ids: a stale one would apply to
+                // the next category to reuse the id (Komi-kun #97)
+                is DeleteCategory.Result.Success -> listOf(
+                    connectionsPreferences.discordRPCIncognitoCategories(),
+                    webhookPreferences.excludedCategories(),
+                ).forEach { preference ->
+                    val ids = preference.get()
+                    if (categoryId.toString() in ids) preference.set(ids - categoryId.toString())
                 }
                 // ANK <--
             }

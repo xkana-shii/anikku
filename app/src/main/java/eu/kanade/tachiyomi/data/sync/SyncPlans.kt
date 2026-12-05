@@ -1,6 +1,7 @@
 // ANK -->
 package eu.kanade.tachiyomi.data.sync
 
+import eu.kanade.domain.category.CategoryIdPreferenceKeys
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.sync.models.SyncSettings
 import eu.kanade.tachiyomi.data.backup.models.Backup
@@ -8,7 +9,6 @@ import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.sync.syncyomi.BackupDeletedItem
-import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.sync.SyncKind
 
@@ -216,8 +216,9 @@ internal fun filterSyncableAppPreferences(preferences: List<BackupPreference>, s
     preferences.filterNot { pref ->
         pref.key in NON_SYNCABLE_PREFERENCE_KEYS ||
             NON_SYNCABLE_PREFERENCE_PREFIXES.any { pref.key.startsWith(it) } ||
-            pref.key in LibraryPreferences.categoryPreferenceKeys ||
-            pref.key in DownloadPreferences.categoryPreferenceKeys ||
+            pref.key in CategoryIdPreferenceKeys.all ||
+            // Kept device-local as before, though source ids would be stable
+            pref.key == LibraryPreferences.UPDATE_SOURCES_EXCLUDE_PREF_KEY ||
             (!syncPinnedSources && pref.key == SourcePreferences.PINNED_SOURCES_PREF_KEY)
     }
 
