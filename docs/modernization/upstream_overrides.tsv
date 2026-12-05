@@ -933,3 +933,5 @@ acc6b4ba2f	Equivalent	a1e12d10ae	The blocking getTorrentInfo is hidden and kept 
 4b5b90a374	Ported	9ca83a35fd		Compile only
 1fb17be820	Adapted	af40d56b4c	Server started through a foreground service, port swapped into the video URL	VideoHttpServerTest, ExtensionLibContractTest
 1c2876e93e	Adapted	af40d56b4c	HttpServerService owns the server for the player, external player and external downloader	VideoHttpServerTest
+ad0fb0dade	Adapted	4394ad55a3	Seek preview tiles from getVideoThumbnails/getImageTile	Compile only; no extension in the stores provides thumbnails yet
+28e15bf07b	Equivalent	2159694070	Anikku keeps screens java-serializable, so merged results were already saved with the back stack; the lib 17 memo is java-transient	RecommendsScreenSerializationTest
