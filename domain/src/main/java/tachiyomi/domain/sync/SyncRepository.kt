@@ -72,7 +72,16 @@ interface SyncRepository {
 
     suspend fun setItemVersions(kind: String, versions: Map<String, SyncItemVersion>)
 
-    /** Removes the feeds another device deleted and remembers them as deleted, without queueing anything. */
-    suspend fun deleteFeedsFromSync(keys: Collection<String>)
+    /**
+     * Removes the feeds another device deleted and remembers them as deleted at that time (key to seconds),
+     * without queueing anything.
+     */
+    suspend fun deleteFeedsFromSync(deletedAt: Map<String, Long>)
+
+    /** Drops the queued deletions of items live again on this device. */
+    suspend fun clearPendingDeletions(kind: String, keys: Collection<String>)
+
+    /** Forgets every queued deletion and item version, for another account. */
+    suspend fun clearAccountSyncState()
 }
 // ANK <--

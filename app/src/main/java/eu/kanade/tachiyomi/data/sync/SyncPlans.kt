@@ -234,7 +234,8 @@ internal class DeletionPlan(
     val savedSearches: List<Pair<String, Long>>,
     val skippedKinds: Set<String>,
     /** Keys of feed items (SyncYomi #382). */
-    val feeds: List<String> = emptyList(),
+    // Feed keys, with when each was deleted in seconds (0 when unknown)
+    val feeds: Map<String, Long> = emptyMap(),
 )
 
 internal data class AnimeTombstone(val source: Long, val url: String, val atSeconds: Long)
@@ -266,7 +267,7 @@ internal fun deletionPlan(deletions: List<BackupDeletedItem>): DeletionPlan {
     val names = mutableListOf<String>()
     val savedSearches = mutableListOf<Pair<String, Long>>()
     val skipped = mutableSetOf<String>()
-    val feeds = mutableListOf<String>()
+    val feeds = mutableMapOf<String, Long>()
     deletions.forEach { item ->
         when (item.kind) {
             SyncKind.ANIME -> animeKeyOf(item.key)?.let { anime += AnimeTombstone(it.first, it.second, item.at) }
@@ -283,7 +284,7 @@ internal fun deletionPlan(deletions: List<BackupDeletedItem>): DeletionPlan {
                 val source = item.key.substring(separator + 1).toLongOrNull()
                 if (separator > 0 && source != null) savedSearches += item.key.substring(0, separator) to source
             }
-            SyncKind.FEED -> feeds += item.key
+            SyncKind.FEED -> feeds[item.key] = maxOf(item.at, feeds[item.key] ?: 0)
             // Settings sections are never deleted on the server's word
             else -> skipped += item.kind
         }

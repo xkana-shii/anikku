@@ -52,6 +52,41 @@ object FeedSyncItems {
     /** One outgoing item, and the state to store for it. */
     data class Outgoing(val item: BackupSyncItem, val state: State)
 
+    /** A received feed to apply, with the item it came in, or none when it came in the legacy field. */
+    data class Incoming(val feed: BackupFeed, val item: BackupSyncItem?)
+
+    /**
+     * The received feeds worth applying. Each key once, an item over its copy in the legacy field; an item only
+     * when it is newer than what this device has, so an older copy neither undoes a local edit nor brings back
+     * a feed deleted here. A legacy copy has no version and never brings back a deleted feed.
+     */
+    fun incoming(
+        protoBuf: ProtoBuf,
+        items: List<BackupSyncItem>,
+        legacy: List<BackupFeed>,
+        states: Map<String, State>,
+    ): List<Incoming> {
+        val fromItems = items.filter { it.kind == KIND }
+            .groupBy { it.key }
+            .mapNotNull { (_, copies) -> copies.maxBy { it.version } }
+        val itemKeys = fromItems.mapTo(HashSet()) { it.key }
+        val accepted = fromItems
+            .filter { item -> states[item.key].let { it == null || item.version > it.version } }
+            .mapNotNull { item -> decode(protoBuf, item)?.let { Incoming(it, item) } }
+        val fromLegacy = legacy
+            .distinctBy(::key)
+            .filter { feed -> key(feed) !in itemKeys && states[key(feed)]?.deleted != true }
+            .map { Incoming(it, null) }
+        return accepted + fromLegacy
+    }
+
+    /**
+     * Whether another device's deletion at [atSeconds] removes the feed here. A feed this device created or
+     * changed after it stays, and goes out again with a version above the deletion.
+     */
+    fun tombstoneApplies(state: State?, atSeconds: Long): Boolean =
+        state == null || state.deleted || atSeconds <= 0 || state.modifiedAt <= atSeconds
+
     /**
      * Every live feed as an item. An unchanged feed keeps its version, so re-sending it changes nothing on
      * the server; a changed or re-created one gets the next version.

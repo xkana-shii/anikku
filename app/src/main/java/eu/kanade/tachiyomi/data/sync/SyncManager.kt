@@ -111,6 +111,7 @@ class SyncManager(
         // A different account must never get this device's cursor or queued state
         if (syncPreferences.syncStateIdentity().get() != syncPreferences.accountIdentity()) {
             syncPreferences.resetV2State()
+            syncRepository.clearAccountSyncState()
         }
         // ANK <--
 
@@ -330,6 +331,11 @@ class SyncManager(
             else -> remoteBackup.backupCategories.ifEmpty { backup.backupCategories }
         }
         val savedSearches = remoteBackup.backupSavedSearches.filterNot { (it.name to it.source) in tombstones.savedSearches }
+        // a feed naming a deleted saved search would recreate it
+        val incomingFeeds = remoteFeeds(result, remoteBackup, syncOptions).filterNot { incoming ->
+            FeedSyncItems.key(incoming.feed) in tombstones.feeds ||
+                incoming.feed.savedSearch?.let { (it.name to incoming.feed.source) in tombstones.savedSearches } == true
+        }
         val newSyncData = backup.copy(
             backupManga = withoutDisabledSections(changedFavorites, syncOptions),
             backupCategories = categories,
@@ -339,11 +345,7 @@ class SyncManager(
             backupSourcePreferences = remoteBackup.backupSourcePreferences,
             backupExtensionRepo = remoteBackup.backupExtensionRepo,
             backupSavedSearches = savedSearches,
-            // a feed naming a deleted saved search would recreate it
-            backupFeeds = remoteFeeds(result, remoteBackup, syncOptions).filterNot { feed ->
-                FeedSyncItems.key(feed) in tombstones.feeds ||
-                    feed.savedSearch?.let { (it.name to feed.source) in tombstones.savedSearches } == true
-            },
+            backupFeeds = incomingFeeds.map { it.feed },
         )
 
         // Only a complete category list says a category was deleted elsewhere; an empty one deletes nothing
@@ -353,7 +355,7 @@ class SyncManager(
 
         if (newSyncData.hasNothingToRestore()) {
             storePendingLinks(result.pendingSeasonLinks)
-            recordFeedItems(result, syncOptions)
+            recordFeedItems(result, syncOptions, incomingFeeds)
             onApplied()
             return SyncRunOutcome.SUCCESS
         }
@@ -378,7 +380,7 @@ class SyncManager(
 
         storePendingLinks(result.pendingSeasonLinks)
         resolvePendingLinks()
-        recordFeedItems(result, syncOptions)
+        recordFeedItems(result, syncOptions, incomingFeeds)
         onApplied()
         return SyncRunOutcome.SUCCESS
     }
@@ -391,20 +393,55 @@ class SyncManager(
      * The feeds a response carries. With items, the opaque field is read once per account, to bring in what
      * Anikku wrote there before; after that a stale copy in it would bring back feeds deleted since.
      */
-    private fun remoteFeeds(result: SyncResult, remoteBackup: Backup, syncOptions: SyncSettings): List<BackupFeed> {
-        if (!feedsAsItems(result, syncOptions)) return remoteBackup.backupFeeds
-        val fromItems = result.items.filter { it.kind == SyncKind.FEED }.mapNotNull { FeedSyncItems.decode(graph.protoBuf, it) }
+    private suspend fun remoteFeeds(
+        result: SyncResult,
+        remoteBackup: Backup,
+        syncOptions: SyncSettings,
+    ): List<FeedSyncItems.Incoming> {
+        if (!feedsAsItems(result, syncOptions)) return remoteBackup.backupFeeds.map { FeedSyncItems.Incoming(it, null) }
         val migrated = syncPreferences.feedItemsIdentity().get() == syncPreferences.accountIdentity()
-        return if (migrated) fromItems else fromItems + remoteBackup.backupFeeds
+        return FeedSyncItems.incoming(
+            graph.protoBuf,
+            result.items,
+            if (migrated) emptyList() else remoteBackup.backupFeeds,
+            feedStates(),
+        )
     }
 
-    /** Once the feeds a response carried are applied, their versions are this device's too. */
-    private suspend fun recordFeedItems(result: SyncResult, syncOptions: SyncSettings) {
+    private suspend fun feedStates() = syncRepository.getItemVersions(SyncKind.FEED)
+        .mapValues { (_, it) -> FeedSyncItems.State(it.version, it.modifiedAt, it.payloadHash, it.deleted) }
+
+    /**
+     * Once the feeds a response carried are applied, their versions are this device's too. The restore keeps
+     * an existing feed's saved search, so a newer one received is written to it first: the stored version
+     * then names what this device has.
+     */
+    private suspend fun recordFeedItems(
+        result: SyncResult,
+        syncOptions: SyncSettings,
+        applied: List<FeedSyncItems.Incoming>,
+    ) {
         if (!feedsAsItems(result, syncOptions)) return
-        val received = result.items.filter { it.kind == SyncKind.FEED }.mapNotNull { item ->
-            FeedSyncItems.decode(graph.protoBuf, item)?.let { feed ->
-                item.key to SyncItemVersion(item.version, item.modifiedAt, FeedSyncItems.hash(graph.protoBuf, feed), false)
+        val received = applied.mapNotNull { incoming ->
+            val item = incoming.item ?: return@mapNotNull null
+            incoming.feed.savedSearch?.let { remote ->
+                graph.savedSearchRepository.getBySourceId(incoming.feed.source)
+                    .find { it.name == remote.name }
+                    ?.takeIf { it.query.orEmpty() != remote.query || it.filtersJson.orEmpty() != remote.filterList }
+                    ?.let { local ->
+                        graph.savedSearchRepository.updateSearch(
+                            local.id,
+                            remote.query.ifBlank { null },
+                            remote.filterList.ifBlank { null }?.takeUnless { it == "[]" },
+                        )
+                    }
             }
+            item.key to SyncItemVersion(
+                item.version,
+                item.modifiedAt,
+                FeedSyncItems.hash(graph.protoBuf, incoming.feed),
+                false,
+            )
         }
         syncRepository.setItemVersions(SyncKind.FEED, received.toMap())
         syncPreferences.feedItemsIdentity().set(syncPreferences.accountIdentity())
@@ -628,14 +665,15 @@ class SyncManager(
          * items; this version reads that field only once per account (see [remoteFeeds]).
          */
         private suspend fun feedItems(backup: Backup): List<BackupSyncItem> {
-            val states = syncRepository.getItemVersions(SyncKind.FEED)
-                .mapValues { (_, it) -> FeedSyncItems.State(it.version, it.modifiedAt, it.payloadHash, it.deleted) }
+            val states = feedStates()
             val outgoing = FeedSyncItems.outgoing(graph.protoBuf, backup.backupFeeds, states, System.currentTimeMillis() / 1000)
             syncRepository.setItemVersions(
                 SyncKind.FEED,
                 outgoing.filter { states[it.item.key] != it.state }
                     .associate { it.item.key to SyncItemVersion(it.state.version, it.state.modifiedAt, it.state.hash, false) },
             )
+            // A feed deleted and created again here is sent, not deleted
+            syncRepository.clearPendingDeletions(SyncKind.FEED, outgoing.map { it.item.key })
             return outgoing.map { it.item }
         }
 
@@ -750,7 +788,12 @@ class SyncManager(
                 .map { it.id }
             graph.categoryRepository.deleteFromSync(ids)
         }
-        if (syncOptions.savedSearchesFeeds && plan.feeds.isNotEmpty()) syncRepository.deleteFeedsFromSync(plan.feeds)
+        if (syncOptions.savedSearchesFeeds && plan.feeds.isNotEmpty()) {
+            val states = feedStates()
+            syncRepository.deleteFeedsFromSync(
+                plan.feeds.filter { (key, at) -> FeedSyncItems.tombstoneApplies(states[key], at) },
+            )
+        }
         if (syncOptions.savedSearchesFeeds && plan.savedSearches.isNotEmpty()) {
             plan.savedSearches.groupBy({ it.second }, { it.first }).forEach { (source, names) ->
                 graph.savedSearchRepository.getBySourceId(source)
