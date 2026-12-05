@@ -35,7 +35,9 @@ class ConnectionsPreferences(
     fun discordRPCIncognito() = preferenceStore.getBoolean("pref_discord_rpc_incognito", false)
 
     fun discordRPCIncognitoCategories() = preferenceStore.getStringSet(
-        "discord_rpc_incognito_categories",
+        // ANK -->
+        DISCORD_INCOGNITO_CATEGORIES_KEY,
+        // ANK <--
         emptySet(),
     )
 
@@ -56,6 +58,9 @@ class ConnectionsPreferences(
     fun discordAccounts() = preferenceStore.getString("discord_accounts", "")
 
     companion object {
+        // ANK -->
+        const val DISCORD_INCOGNITO_CATEGORIES_KEY = "discord_rpc_incognito_categories"
+        // ANK <--
 
         fun connectionsUsername(syncId: Long) = "pref_anime_connections_username_$syncId"
 

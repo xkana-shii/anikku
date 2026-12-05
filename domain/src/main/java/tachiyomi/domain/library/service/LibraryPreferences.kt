@@ -431,11 +431,14 @@ class LibraryPreferences(
         private const val FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY = "pref_filter_library_categories_exclude"
         // KMK <--
 
+        // ANK --> Source ids, stable across devices: restored as they are, unlike the category ids below
+        const val UPDATE_SOURCES_EXCLUDE_PREF_KEY = LIBRARY_UPDATE_SOURCES_EXCLUDE_PREF_KEY
+        // ANK <--
+
         val categoryPreferenceKeys = setOf(
             DEFAULT_CATEGORY_PREF_KEY,
             LIBRARY_UPDATE_CATEGORIES_PREF_KEY,
             LIBRARY_UPDATE_CATEGORIES_EXCLUDE_PREF_KEY,
-            LIBRARY_UPDATE_SOURCES_EXCLUDE_PREF_KEY,
             // KMK -->
             FILTER_LIBRARY_CATEGORIES_INCLUDE_PREF_KEY,
             FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY,

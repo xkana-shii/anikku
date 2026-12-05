@@ -292,3 +292,296 @@ eb5f57a48c	Ported	5207817bb6	Gzip detection by magic bytes	ExtensionRepoServiceT
 244936e53e	Adapted	5207817bb6	Store format and migration; the content warning model rewrite is not yet ported	ExtensionRepoServiceTest
 a0ae52671f	Adapted	5207817bb6	Same as Mihon b446d2a6b1	
 07adcdc23e	Adapted	5207817bb6	Same as Mihon 5f5a034112	
+0fbaa1ecec	Adapted	35fe1ef596	ContentWarning enum; the show_nsfw_source switch stays the master gate so old backups keep their meaning	ContentWarningTest
+3bb734dde7	Adapted	35fe1ef596	Content warning moved to extension level with the store mapping	ExtensionRepoServiceTest
+e6d8efe6f8	Adapted	5131188eb9	Untrusted becomes NotLoaded with reasons; Installed keeps its name for the KMK code; the trust gate stays off on purpose (3985de6ae7)	Compile only
+0938411053	Already present	96e0630afa	KMK keys listings by package and signing key; the newest listing per key now wins	Compile only
+2d86a70ce2	Adapted	96e0630afa	NotLoaded.hasUpdate and update action	Compile only
+4f33486aa4	Adapted	96e0630afa	Update lookup uses the package and signing key in every path	Compile only
+fdc2d40a1d	Adapted	a567b4367b	Only the content filter is re-applied; extensions that stay allowed keep their instances	Compile only
+5fa5f7e159	Not applicable		Deferred: the download queue restore, library update, sync and notifications read sources at cold start without waiting; loading async would drop queued downloads	
+7f342ca076	Not applicable		ChildFirstPathClassLoader with the PathClassLoader fallback is kept for extension compatibility (minSdk 26 has no DelegateLastClassLoader)	
+1b9f687a1b	Adapted	6aacc59a89	aniyomix name, lib and torrent read; lib range stays 12-16	
+02cfb8e518	Adapted	6aacc59a89	Reads the meta-data whatever its stored type	
+fee5aa2a55	Not applicable		Lib 17 is not published by yuzono; the 12-16 range is kept	
+41265cce32	Equivalent	6aacc59a89	Animiru counterpart ported	
+66b390c62a	Equivalent	6aacc59a89	Animiru counterpart ported	
+75f506836c	Equivalent	6aacc59a89	Animiru counterpart ported	
+ce810a10d1	Equivalent	6aacc59a89	Animiru counterpart ported	
+e3610cbe2c	Not applicable		TachiyomiX 1.6 is the manga lib	
+42daa3f432	Ported	488b473111		
+2f9edb551f	Ported	488b473111		
+2df48e19a1	Ported	488b473111		
+07b9fb695c	Already present		Installer queue already synchronized (ANK)	InstallStepFlowTest
+ae749bb4f8	Already present		findEntryToCancel only matches the cancelled download	
+cdc7d69c92	Ported	488b473111		
+dc7dd8045e	Equivalent		Download IDs come from an AtomicLong counter	
+9a7d1b6143	Ported	488b473111		
+d52df8c6c2	Ported	488b473111		
+fc5592ff75	Adapted	23442d7aa5	Conditional refresh in one transaction on the KMK repo table	ExtensionRepoRepositoryImplTest
+44bbafea17	Adapted	23442d7aa5	Same guarantee on the KMK repo table	ExtensionRepoRepositoryImplTest
+09edf7dc8d	Adapted	23442d7aa5	repoName follows the repo list by signing key	Compile only
+e89b30364a	Ported	23442d7aa5		
+96565494c7	Ported	23442d7aa5		
+9c955b5b1e	Equivalent		KMK already matches installed extensions to listings by package and signing key	
+be2e7585c2	Equivalent		KMK already matches installed extensions to listings by package and signing key	
+e454cf8e9d	Ported	abc6857b75		
+4ac9f3474b	Ported	abc6857b75		
+1fd02d0c82	Ported	abc6857b75		
+5a3c266458	Ported	abc6857b75		
+22d8aad598	Already present		CreateExtensionRepo formats with toHttpUrlOrNull	ExtensionRepoServiceTest
+140ffd396f	Already present		ExtensionFilterScreen toasts the error	
+75b445fa8f	Already present		ExtensionsTab BackHandler clears the search	
+82ffc8efa6	Already present		Repo dialog field fills the width	
+d15a05602a	Not applicable		Anikku keeps the once-a-day limit for extension and app update checks	
+b15af71b94	Adapted	2a1c58ad9d	Also used by the KMK library source badge, with an explicit request size	Compile only
+94fc13cd24	Adapted	5b05823d1d	On the KMK repo list	ExtensionRepoGithubTest
+4bed7e663f	Not applicable		Neither store format Anikku reads publishes an icon url; GitHub avatars cover hosted repos	
+8066b8dfc9	Already present		The loader reads the repos once per load (KMK extRepos)	
+ad0fb0dad	Ported	4394ad55a3	Seek preview thumbnails; live seek kept	ExtensionLibContractTest
+1fb17be82	Ported	af40d56b4c	HTTP server API; internal downloader runs its own server	ExtensionLibContractTest, VideoHttpServerTest
+1c2876e93	Adapted	af40d56b4c	HttpServerService; started from loadVideo, reused per source	VideoHttpServerTest
+a8336aaff7	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+ec919ec0eb	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+15867bc759	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+a39a2fb076	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+431c849a7d	Adapted	cb5188eea3	Orphaned download cleanup and review screen for episodes	OrphanedDownloadsTest
+ec565a5cd	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+d40096cd9	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+4d5712271	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+605d91a32	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+96ea36d8a	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+be60e6754	Adapted	9e46e709d3	Filtered download sweep for bookmark, filler and fansub filters	FilteredDownloadPolicyTest, PendingDownloadDeletionRepositoryImplTest, DatabaseMigrationTest
+d76e7c63d3	Adapted	9fcb7c6169	Frame stepping in the screenshot sheet, pinch zoom/pan, speed swipe while holding, gesture toggles	PlayerGestureMathTest
+5df4dd3208	Equivalent	-	Player already keeps mpv state in PlayerViewModel with Compose controls; the Animiru screen/MPVPlayer split is structural only	PlayerViewModel, PlayerControls
+c0d3aeaeb	Adapted	d9660d2dc1	Navigation 3 NavDisplay behind a Voyager-shaped navigator; screens are their own keys	device: tabs, push/pop, nested settings, rotation, process death, swipe back
+34ad08dc1	Adapted	d9660d2dc1	Navigation 3 port (Komi-kun #116), same adaptation	same
+22ebf4cca1	Adapted	0a885445e4	Anikku already casts (own CastManager, local files, torrents); added the header/extension-server proxy with registered tokens instead of an open proxy	CastProxyTest
+0a30cf2317	Ported	79b1f27081	Try/finally around the whole update and foreground failure tolerated; the unscaled icon half was already present (inScaled = false)	behavioural review
+d16a3867f5	Ported	977125d044	displayName for download folders and extension details; HttpSource, local and stub names unchanged	behavioural review
+be7f3ff242	Not applicable	-	Fixes Animiru's ffprobe-based VideoInformation/CastProxyServer; Anikku casts through CastManager + CastProxy without probing (ffprobe is only used by Downloader/VideoDownloader)	code review
+fee6fb62dc	Not applicable	-	Same ffprobe probing path as be7f3ff242, absent from Anikku's cast	code review
+b135b8e473	Not applicable	-	BackupFileValidator.validate is not a suspend function here, so a decode cannot be cancelled into an invalid-backup error	code review
+90e2ee99f0	Equivalent	-	Local fetch date kept on an ordinary restore; e209563fdd keeps it unless syncing	ChapterRepositoryImplTest
+d15334899a	Equivalent	-	With categories off the restorer gets no backup categories, so restoreCategories neither replaces nor clears the links	code review
+ca7159035c	Equivalent	-	Backup models already carry proto3 defaults (EncodeDefault on names, defaults on every field)	code review
+f3f0747074	Not applicable	-	Anikku keeps SY's merge design, where the merge has its MERGED_SOURCE_ID self-reference row; Komi-kun removed it	code review
+85a0cf75c7	Not applicable	-	Same self-reference difference as f3f0747074	code review
+e4bf388abc	Equivalent	-	#61: tracking and history restores are gated by their sync toggles and merged by version/last read	code review
+4bf80d89b7	Equivalent	-	Tracking and history are only deleted by explicit tombstones (applyDeletions), never by absence	code review
+00728c00a8	Equivalent	-	History restore keeps the later last_seen of both sides	code review
+3991bd8537	Equivalent	-	#43: equal versions resolved by the later lastModifiedAt in updateChapterBasedOnSyncState	code review
+0678964367	Equivalent	-	The insert triggers on episodes and history cancel a queued sync_pending_deletions row	code review
+0edc7d5514	Equivalent	-	history_update_cancels_pending_deletion covers the update path as well	code review
+e00e083023	Adapted	423e327b43	Category-id preference inventory for restore and sync	PreferenceRestorerTest, SyncPlansTest
+9d7fe268b5	Adapted	0c9c87c77d	Stale category ids repaired by migration 19	CategoryPreferenceRepairMigrationTest
+6611a4dbb5	Adapted	e209563fdd	updateFromBackup writes the merged episode's name, scanlator, number, summary and preview; fetch date only on sync	ChapterRepositoryImplTest
+9215170d59	Adapted	16572ca1a5	Feed identity by source, global and saved search; the extension store half is equivalent, as a store at the same URL is kept untouched	FeedRestorerTest
+e3a7f715b1	Equivalent	-	#42: uid-then-name category matching, mergeSyncCategories for v2 deltas, no prune on a v2 delta, categories off leaves links alone; the order fallback was not taken (it can match an unrelated category)	code review
+224a1f36b5	Not applicable	-	#48: Anikku applies the explicit tombstone list (76c94c7945); absence from a response never deletes, as recorded in PROGRESS.md	code review
+c26fb3b1d5	Not applicable	-	Follow-up to 224a1f36b5's absence pruning, which Anikku does not use	code review
+de600a93f6	Adapted	ff626b9114	#62: custom info is in anime columns, so edits bump the version by trigger and a clear writes NULL; history resets travel as tombstones. Merged references stay add-only by design (no absence deletion)	code review
+01a5bfe07b	Equivalent	-	Custom info is one explicit row update, so no edits.json rewrite; the merged-reference marker is not taken (add-only)	code review
+db8c0cde2d	Not applicable	-	Komi-kun proto renumbering; Anikku's marker is 12003 in its own block	code review
+96ce084c47	Equivalent	-	#63: syncPinnedSources off keeps pins device-local; on, the synced set replaces the local one	SyncPlansTest
+b647291717	Adapted	21dc525d32	sync_pinned_sources never travels in a sync	SyncPlansTest
+febc92f30c	Equivalent	-	The pinned key is filtered from the remote list before restore and comparison (SyncManager.applyResult)	SyncPlansTest
+3cf7f7f02c	Adapted	76c94c7945	Explicit tombstone list (protobuf 11000), same as 63bc10b1bb	code review
+2d1d2e4cab	Not applicable	-	Query rework for Mihon's new schema (unique keys, renamed columns) that Anikku does not have	code review
+09ec3009ba	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+b90e5908f5	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+fe1f345712	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+efb95864cd	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+75c057e83e	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+c4295e776a	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+66077917af	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+2155baf60c	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+0a300ec08b	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0f17184e35	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4a0c4b89ff	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4b1e85a667	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4eedf6fef6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6cf00d7ce4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+850c51557d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+cd7092fbd8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e277af3a71	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+65db04fff0	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+92efff6f6c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+bc392d9b36	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f7cbeeee64	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4ba3a6af5b	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+3db898e5e4	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+9cd0997bcf	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+74a71de53e	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+8b03233c45	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+1d8e5d7eb1	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+ca7bc0382f	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+1ecf35e36b	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+66d53764cd	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+a8675b098a	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+85916d2e22	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+b4d33aa74e	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+a6979b714a	Not applicable	-	Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
+724682e978	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+bd35e506cf	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+d8b55062d3	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5bf57a66d6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+895ba2e9c2	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e65874d14c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+31f967235f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+bdb8553e28	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+9b6600d31f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+519c5f822e	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+49048582b8	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+94ea603c75	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+1656575e8f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+04dc14f2f4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+05ea1b83f4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0699f773c6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+08fc3606ee	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0bfa273266	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0d0495668a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+10246b3545	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+14ca4c7325	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+2900a7e8a4	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+2b9d2eaa0d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+30eceb5683	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+354313f613	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+3a7bd732c9	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+41a815910c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4851ca5a58	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+48dd2849dd	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+48ee7ab77e	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+4d60f0b574	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+526f6f4d9c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5273baa97f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+57b135fb2d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5a877e8dd7	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5aeb83e65a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5b88931b5d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5e58e4e627	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+650b06a669	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6a447882db	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+73d92e423c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+770672351a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+7e36010e3c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+81b9f39b66	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+90a075438e	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+92ec8efbc8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9697f027c1	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9a749afcaa	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9e1a0b228a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+a6d2b2fbdd	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+acaa4b6119	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+bccb7581e1	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+c609b75d78	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+d1720c86f5	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+dabd76357e	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+de0b83393d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f3d03eb699	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f867c0bb5f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f8fcd7a57a	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f9de2c4af3	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0c1aa65684	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0d5ede665c	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+1f45c6495d	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+27b7f77216	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+5c90a30363	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+635778efdd	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+f3c7d415c1	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+037bced563	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0ec841f943	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+472b03ef35	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+494feacd50	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+576663c5f6	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6cb903b6ca	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e9448e93e2	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e9f8bea8c8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+26f5232987	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+59841acb0f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+6ed3210add	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+afe2b89f31	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+b0bd746c2f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+47cc1314c3	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+174d273c4e	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
+7f02ee583f	Not applicable	-	Every changed file belongs to MangaDex integration, absent from Anikku; manga-only tracker absent from Anikku (no such code here)	path review
+4555edbbfc	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+8378c88ba0	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9a40e2b836	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+9ce1252c48	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+afa490a97f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0072e56e39	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+e8734bacc8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0448063c1b	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+547d4e051e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+8fdac452c7	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4219d9e975	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+d81e246269	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+11d6b3a1e4	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+b4e93d28b6	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3920b4ca97	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+cc56f374d9	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+cd9e418cd0	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+e9f14e803b	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+0d7fcb075e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+79a958cc72	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+6f0abfdffe	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4087d37d28	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+55bfa3931e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+d971e16f0a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+076c9f6e28	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+37fa793992	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3a3ec5568a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+59241e2ebf	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+a210b429a7	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+cd53a5c62a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3fbd5be6ef	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+5087a8a257	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+8b96d0fb74	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+91e8f7766f	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+15da1f11b2	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+ab1603beae	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+271db61284	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+27fd3fbf36	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+7c29f9f4d1	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4fba46c42a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3a73d4866d	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+90e556ce61	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+2163bbaa16	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3e5854cf8c	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+29e7971b8c	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+6ba3f39d1e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+e3a6b8589c	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+f5b05220ba	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+1da5ee2a5f	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4b5348a283	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+586d0d9b5b	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+03e4c502f1	Equivalent	-	Animiru release; its episode notification channel rename is already in LibraryUpdateNotifier (ID/CHANNEL/GROUP_NEW_EPISODES)	code review
+5943808fdf	Not applicable	-	Animiru release plus a whitespace fix in its own Migrations.kt	diff review
+aa8b91a648	Not applicable	-	Animiru release plus an import reorder	diff review
+0c2dc43b33	Not applicable	-	Animiru release; drops its manga extension installer service and commented ACRA config, neither present here	code review
+71931cf697	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+3c611b95fb	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+ffd5b4ebc1	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+d14f012bbb	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+ca645424ea	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+28dca3b7b8	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+712cd1493f	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+75c6ce7542	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+7b0b879d65	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+b76f5f5b04	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+b7e55bc9f8	Not applicable	-	detekt baseline/dependency; detekt is not used here	state review
+a8cd7233df	Not applicable	-	detekt baseline/dependency; detekt is not used here	state review
+777ae2461e	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+335f0956b4	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+aeb17fa859	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+69ca0ee524	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+ec478cbb1b	Not applicable	-	ACRA scheduling; no ACRA dependency here	state review
+d3c6a159d8	Equivalent	-	ACRA removal; no ACRA dependency or setting remains here	state review
+dc7a2d9328	Not applicable	-	requery sqlite-android bump; the database uses the AndroidX/SQLCipher driver, no requery	state review
+6c90f88cf2	Not applicable	-	requery sqlite-android bump; the database uses the AndroidX/SQLCipher driver, no requery	state review
+5ae8095ef1	Already present	-	spotless with ktlint in buildSrc mihon.code.lint; spotlessCheck gates CI	state review
+ac41bffdc9	Already present	-	locales_config generated by buildSrc LocalesConfigTask into the build dir	state review
+ef8c3ca119	Not applicable	-	Voyager bump; navigation is Navigation 3 (d9660d2dc1), no Voyager dependency	state review
+c4f235ae07	Not applicable	-	Injekt coordinates superseded: com.github.mihonapp:injekt, used only as the extension bridge beside Metro	state review
+eaea06aee9	Not applicable	-	Injekt coordinates superseded: com.github.mihonapp:injekt, used only as the extension bridge beside Metro	state review

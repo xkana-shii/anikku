@@ -5,7 +5,7 @@ from a fresh session. Per-commit upstream status lives in [`cherrypick_log.md`](
 
 ## Current state
 
-- **Branch:** `feat/upstream-modernization`, created from `masters` at `08f53d49ae` (local only, not pushed)
+- **Branch:** `feat/modernization-sync-parts` (worktree `anikkuu-modernize`, local only, not pushed); earlier work was on `feat/upstream-modernization`, created from `masters` at `08f53d49ae`
 - **Current phase:** remaining work consolidated into three phases (see [Remaining phases](#remaining-phases)). Phase 1 (SyncYomi v2, backup and restore) is done; phase 2 is next
 - **Reference clones:** `C:/Users/Isabella/anikku-refs/<name>`, blobless, outside this repository. Animiru and Komi-kun PR heads are under `refs/pr/<number>`; Komi-kun #75 and #79 are left out because they carry about 9,400 unrelated commits. Regenerate the audit with `python docs/modernization/tools/upstream_audit.py C:/Users/Isabella/anikku-refs`
 - **Feature inventory:** [`FEATURE_INVENTORY.md`](FEATURE_INVENTORY.md), verified by `tools/check_inventory.py`
@@ -213,9 +213,44 @@ rules, the rest of the 3,400 changes the audit lists as pending review, and the 
 Validation: `spotlessCheck`, `testReleaseUnitTest` (241 tests, 13 skipped, 0 failed) and `assemblePreview` pass at `5207817bb6`; server tests with the temporary test account passed 10 of 12 (interrupted resume with a concurrent
 change and the two-device conflict included; the manga-app and v1 cases need accounts that are not available).
 
-Not ported yet, still pending in the audit: the extension model rewrite (content warnings, extensions that failed
+At the time of `5207817bb6`, not ported yet (since done, see the next section): the extension model rewrite (content warnings, extensions that failed
 to load, store-matched updates, Mihon `0fbaa1ece`, `e6d8efe6f`, `0938411053`, `2d86a70ce`, `9b5e0ae73`),
 Animiru's service-owned background player (#206), Navigation 3, the remaining Metro migration, Komi-kun's orphaned
 download cleanup (#91, #93, #113), and the other rows the audit lists as pending review. The native downloader runs
 with Anikku's ffmpeg-kit build, not Animiru's newer one, and has not been tried on a device.
 
+## Batches after `5207817bb6` (branch `feat/modernization-sync-parts`)
+
+| Commit | Scope | Upstream |
+|---|---|---|
+| `35fe1ef596`..`6aacc59a89` | Extension model: content warnings, extensions that failed to load, updates from the newest listing with the same key, aniyomix name/lib/torrent metadata | Mihon `0fbaa1ece`, `e6d8efe6f`, `0938411053`, `2d86a70ce`, `9b5e0ae73` |
+| `488b473111`..`5b05823d1d` | Installer hardening, repo consistency, icons through Coil, GitHub owner avatars | Mihon, Komikku |
+| `dabcf10d04`, `4394ad55a3`, `af40d56b4c` | Extension lib 17 API: pinned members, seek thumbnails, the HTTP server extensions hand out | yuzono/Animiru |
+| `2f6d63ff95`, `a084751c56` | Background playback (activity-owned, media notification); survives a recreation in the background | Animiru #206 (adapted) |
+| `cb5188eea3`, `9e46e709d3` | Orphaned and filtered-out downloads | Komi-kun #91, #93, #113 |
+| `9fcb7c6169` | Frame stepping, pinch zoom, speed swipe | Animiru |
+| `d9660d2dc1`, `34403ad51a` | Navigation 3 behind the Voyager-shaped `Navigator`; tab and sheet view models kept across rotation and covered screens | Mihon `c0d3aeaeb`, `34ad08dc1` |
+| `bedf04ae9a`, `e59e269e49` | Metro for trackers, backup, player and the rest of the app; Injekt only as the extension bridge | Mihon |
+| `0a885445e4` | Cast through a token proxy for streams with headers or the extension server | Komikku `22ebf4cca1` (adapted) |
+| `49c668e2e8` | Copied Yuzono/Mojuru indexes removed; synthetic offline tests, opt-in live test (`ANIKKU_LIVE_TESTS=true`); AGENTS.md/CLAUDE.md describe Metro and Navigation 3 and forbid committing third-party data | — |
+| `79b1f27081` | Library update clears its banner when it fails early, continues when going foreground fails | Komikku `0a30cf2317` |
+| `977125d044` | Stable download folder for sources implementing AnimeSource directly | Mihon `d16a3867f5` |
+| `423e327b43`, `0c9c87c77d` | Every category-id preference translated on restore, kept out of sync, pruned on deletion; migration 19 repairs stale ids | Komi-kun `e00e083023`, `9d7fe268b5` |
+| `e209563fdd` | A restore refreshes name, scanlator, number, summary and preview of existing episodes; fetch date only on sync | Komi-kun #58 |
+| `16572ca1a5` | Feeds restored by source, scope and saved search | Komi-kun #59 |
+| `21dc525d32` | The pinned-sources sync toggle stays on the device | Komi-kun #63 |
+| `5813299db4` | Komi-kun sync/backup rows reviewed: merged references stay add-only and absence never deletes (deliberate divergences) | — |
+
+Validation: `spotlessCheck testReleaseUnitTest assemblePreview` passes at `3e335ac1f3` (272 tests, 14 skipped, 0 failed; the live store test is skipped without `ANIKKU_LIVE_TESTS=true`).
+
+Device checks on the API 36 phone emulator at `34403ad51a` (local source, generated AVI):
+- Background playback: the notification appears on leaving the player.
+  - A font-scale change while in the background, then returning through the notification, continues playback at the same position, with the video rendering.
+  - The notification is removed on return.
+- Navigation: a History search survives rotation, and opening an entry from Browse, rotating there and coming back.
+  - Process death restores the tabs.
+- Not covered: the Tracking and Episode options sheets (they need a logged-in tracker or a remote source), the TV emulator and extension installs.
+
+Sync against the test SyncYomi server (`SyncYomiServerIntegrationTest`, after `21dc525d32`): 10 of 12 pass. The two others need a manga-app account and a legacy-v1 account, which the test server has no keys for.
+
+Still pending: about 3,260 audit rows in review, Komikku/Komi-kun sync and settings parity, and TV, extension, download, backup and sync validation on devices.

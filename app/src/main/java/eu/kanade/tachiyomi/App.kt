@@ -85,6 +85,7 @@ import logcat.LogPriority
 import logcat.LogcatLogger
 import mihon.core.migration.Migrator
 import mihon.core.migration.migrations.migrations
+import mihon.core.migration.nextMigrationTarget
 import org.conscrypt.Conscrypt
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.Preference
@@ -236,22 +237,42 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     private fun initializeMigrator() {
         val preferenceStore = graph.preferenceStore
         val preference = preferenceStore.getInt(Preference.appStateKey("last_version_code"), 0)
-        logcat { "Migration from ${preference.get()} to ${BuildConfig.VERSION_CODE}" }
+        // ANK -->
+        // The highest migration version applied, kept apart from the version code; installs that predate it
+        // start from their version code, which is where their migrations stopped
+        val applied = preferenceStore.getInt(Preference.appStateKey("last_migration_version"), preference.get())
+        val target = nextMigrationTarget(BuildConfig.VERSION_CODE, migrations)
+        val upToDate = applied.get() >= target && applied.get() > 0
+        logcat { "Migration from ${applied.get()} to $target" }
         Migrator.initialize(
-            old = preference.get(),
-            new = BuildConfig.VERSION_CODE,
+            old = applied.get(),
+            new = target,
+            // ANK <--
             migrations = migrations,
             onMigrationComplete = {
-                logcat { "Updating last version to ${BuildConfig.VERSION_CODE}" }
-                if (preference.get() > 0 && preference.get() != BuildConfig.VERSION_CODE) {
-                    graph.webhookNotifier.notify(
-                        WebhookEvent.APP_UPDATED,
-                        data = mapOf("version" to BuildConfig.VERSION_NAME),
-                    )
-                }
-                preference.set(BuildConfig.VERSION_CODE)
+                // ANK -->
+                applied.set(target)
+                recordVersionCode(preference)
+                // ANK <--
             },
         )
+        // ANK -->
+        // Every migration already ran (one was numbered ahead of an earlier release), so the migrator does nothing
+        // and the version code is recorded here
+        if (upToDate) recordVersionCode(preference)
+        // ANK <--
+    }
+
+    private fun recordVersionCode(preference: Preference<Int>) {
+        if (preference.get() == BuildConfig.VERSION_CODE) return
+        logcat { "Updating last version to ${BuildConfig.VERSION_CODE}" }
+        if (preference.get() > 0) {
+            graph.webhookNotifier.notify(
+                WebhookEvent.APP_UPDATED,
+                data = mapOf("version" to BuildConfig.VERSION_NAME),
+            )
+        }
+        preference.set(BuildConfig.VERSION_CODE)
     }
 
     override fun newImageLoader(context: Context): ImageLoader {

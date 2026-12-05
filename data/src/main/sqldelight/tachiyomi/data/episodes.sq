@@ -193,3 +193,27 @@ SET anime_id = coalesce(:animeId, anime_id),
     preview_url = coalesce(:previewUrl, preview_url)
     -- <-- AY
 WHERE _id = :episodeId;
+
+-- ANK -->
+-- A restore of an episode that exists here. Its watch state and its metadata follow the merged episode: on a
+-- sync that is the newer side, so a name or scanlator renamed on another device is not left stale, and a null
+-- clears it. The fetch date is only taken when given, as an ordinary restore keeps the local one (Komi-kun #58)
+updateFromBackup:
+UPDATE episodes
+SET name = :name,
+    scanlator = :scanlator,
+    episode_number = :episodeNumber,
+    summary = :summary,
+    preview_url = :previewUrl,
+    seen = :seen,
+    bookmark = :bookmark,
+    fillermark = :fillermark,
+    last_second_seen = :lastSecondSeen,
+    total_seconds = :totalSeconds,
+    source_order = :sourceOrder,
+    date_upload = :dateUpload,
+    date_fetch = coalesce(:dateFetch, date_fetch),
+    version = :version,
+    is_syncing = 1
+WHERE _id = :episodeId;
+-- ANK <--

@@ -133,38 +133,69 @@ class ExtensionRepoServiceTest {
         service.refresh(legacy)!!.baseUrl shouldBe "$base/index.json"
     }
 
-    private fun fixture(name: String) = javaClass.getResource("/extensionstore/$name")!!.readBytes()
+    // The shapes the published Yuzono store (mojuru/anime-repo) uses, written here rather than copied from it:
+    // quoted int64 source ids and version codes, the CONTENT_WARNING_* names, a torrent extension and a
+    // Discord contact. ExtensionStoreLiveTest checks the real store when asked to.
+    private val signingKey = "cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905"
+    private val largeSourceId = 8542735178285060053L
+
+    private val storeJson = """
+        {"name":"Store","badgeLabel":"St","signingKey":"$signingKey",
+         "contact":{"website":"https://store.example","discord":"https://discord.example/x"},
+         "extensionList":{"extensions":[
+          {"name":"First","packageName":"eu.kanade.tachiyomi.animeextension.all.first",
+           "resources":{"apkUrl":"https://cdn.example/first.apk","iconUrl":"https://cdn.example/first.png"},
+           "extensionLib":"16","versionCode":"12","versionName":"16.12","contentWarning":"CONTENT_WARNING_SAFE",
+           "sources":[{"id":"$largeSourceId","name":"First","language":"all","homeUrl":"https://first.example"}]},
+          {"name":"Torrent","packageName":"eu.kanade.tachiyomi.animeextension.en.torrent",
+           "resources":{"apkUrl":"https://cdn.example/t.apk","iconUrl":"https://cdn.example/t.png"},
+           "extensionLib":"14","versionCode":"3","versionName":"14.3","contentWarning":"CONTENT_WARNING_NSFW",
+           "isTorrent":true,"sources":[{"id":"-4611686018427387904","name":"Torrent","language":"en"}]}
+         ]}}
+    """.trimIndent()
 
     @Test
-    fun `the published Yuzono store reads in both formats, with quoted source ids and torrents`(): Unit = runBlocking {
-        routes["/index.json"] = fixture("yuzono-index.json")
-        routes["/index.pb"] = fixture("yuzono-index.pb")
+    fun `a store reads the same in json and gzipped protobuf, with quoted ids, warnings and torrents`(): Unit =
+        runBlocking {
+            routes["/index.json"] = storeJson.toByteArray()
+            val fromJson = service.fetchStoreExtensions(service.fetchStore("$base/index.json")!!)
+            routes["/index.pb"] = gzip(
+                ProtoBuf.encodeToByteArray(
+                    json.decodeFromString(NetworkExtensionStore.serializer(), storeJson),
+                ),
+            )
+            val store = service.fetchStore("$base/index.pb")!!
+            val fromProto = service.fetchStoreExtensions(store)
 
-        val fromJson = service.fetchStoreExtensions(service.fetchStore("$base/index.json")!!)
-        val store = service.fetchStore("$base/index.pb")!!
-        val fromProto = service.fetchStoreExtensions(store)
-
-        store.signingKeyFingerprint shouldBe "cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905"
-        store.discord shouldBe "https://discord.gg/85MZhUX688"
-        fromProto.size shouldBe 248
-        fromJson.first().sources.first().id shouldBe 8542735178285060053L
-        fromProto.first() shouldBe fromJson.first()
-        fromJson.last().isTorrent shouldBe true
-        fromProto.count { it.isTorrent } shouldBe 7
-    }
+            store.signingKeyFingerprint shouldBe signingKey
+            store.discord shouldBe "https://discord.example/x"
+            fromProto shouldBe fromJson
+            fromJson.first().sources.single().id shouldBe largeSourceId
+            fromJson.first().versionCode shouldBe 12L
+            fromJson.last().sources.single().id shouldBe -4611686018427387904L
+            fromJson.map { it.contentWarning } shouldBe
+                listOf(NetworkExtensionStore.ContentWarning.SAFE, NetworkExtensionStore.ContentWarning.NSFW)
+            fromProto.count { it.isTorrent } shouldBe 1
+        }
 
     @Test
-    fun `the mirror's legacy repo json leads to the store it moved to`(): Unit = runBlocking {
-        routes["/mirror/repo.json"] = String(fixture("yuzono-repo.json"))
-            .replace("https://github.com/yuzono/anime-repo/raw/repo/index.pb", "$base/index.pb")
-            .toByteArray()
-        routes["/mirror/index.min.json"] = fixture("yuzono-index.min.json")
-        routes["/index.pb"] = fixture("yuzono-index.pb")
+    fun `a mirror's legacy repo json leads to the store it moved to`(): Unit = runBlocking {
+        routes["/mirror/repo.json"] = """
+            {"index_v2":"$base/index.pb","meta":{"name":"Store","shortName":"St",
+             "website":"https://store.example","signingKeyFingerprint":"$signingKey"}}
+        """.trimIndent().toByteArray()
+        routes["/mirror/index.min.json"] = """
+            [{"name":"Aniyomi: First","pkg":"eu.kanade.tachiyomi.animeextension.all.first","apk":"first.apk",
+              "lang":"all","code":12,"version":"16.12","nsfw":0,"torrent":0,
+              "sources":[{"name":"First","lang":"all","id":"$largeSourceId","baseUrl":"https://first.example"}]}]
+        """.trimIndent().toByteArray()
+        routes["/index.pb"] = ProtoBuf.encodeToByteArray(json.decodeFromString(NetworkExtensionStore.serializer(), storeJson))
 
         val repo = service.fetchStore("$base/mirror/index.min.json")!!
 
         repo.isLegacy shouldBe false
         repo.baseUrl shouldBe "$base/index.pb"
+        repo.signingKeyFingerprint shouldBe signingKey
     }
 
     @Test

@@ -27,22 +27,19 @@ class ChapterRepositoryImplTest {
         JdbcSqliteDriver.IN_MEMORY,
         Properties().apply { put("foreign_keys", "true") },
     ).also { Database.Schema.synchronous().create(it) }
-    private val repository = ChapterRepositoryImpl(
-        AndroidDatabaseHandler(
-            Database(
-                driver = driver,
-                historyAdapter = History.Adapter(last_seenAdapter = DateColumnAdapter),
-                animesAdapter = Animes.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    fetch_typeAdapter = FetchTypeColumnAdapter,
-                    // ANK -->
-                    custom_genreAdapter = StringListColumnAdapter,
-                    // ANK <--
-                ),
-            ),
+    private val database = Database(
+        driver = driver,
+        historyAdapter = History.Adapter(last_seenAdapter = DateColumnAdapter),
+        animesAdapter = Animes.Adapter(
+            genreAdapter = StringListColumnAdapter,
+            update_strategyAdapter = UpdateStrategyColumnAdapter,
+            fetch_typeAdapter = FetchTypeColumnAdapter,
+            // ANK -->
+            custom_genreAdapter = StringListColumnAdapter,
+            // ANK <--
         ),
     )
+    private val repository = ChapterRepositoryImpl(AndroidDatabaseHandler(database))
 
     @AfterEach
     fun close() = driver.close()
@@ -95,6 +92,47 @@ class ChapterRepositoryImplTest {
         repository.getWatchTime(listOf(anime + 1)) shouldBe 0
         repository.getWatchTime(emptyList()) shouldBe 0
     }
+
+    @Test
+    fun `a restore writes the merged metadata, a null clears it and a missing fetch date keeps the local one`() =
+        runBlocking<Unit> {
+            val anime = insertAnime()
+            val (stale) = repository.addAll(
+                listOf(episode(anime, "/1").copy(scanlator = "Old group", summary = "Old", dateFetch = 500)),
+            )
+
+            database.episodesQueries.restore(
+                stale.copy(name = "Renamed", scanlator = null, chapterNumber = 2.5),
+                dateFetch = null,
+            )
+
+            val restored = repository.getChapterById(stale.id)!!
+            restored.name shouldBe "Renamed"
+            restored.scanlator shouldBe null
+            restored.chapterNumber shouldBe 2.5
+            restored.dateFetch shouldBe 500
+
+            database.episodesQueries.restore(restored, dateFetch = 900)
+            repository.getChapterById(stale.id)!!.dateFetch shouldBe 900
+        }
+
+    private suspend fun tachiyomi.data.EpisodesQueries.restore(chapter: Chapter, dateFetch: Long?) = updateFromBackup(
+        name = chapter.name,
+        scanlator = chapter.scanlator,
+        episodeNumber = chapter.chapterNumber,
+        summary = chapter.summary,
+        previewUrl = chapter.previewUrl,
+        seen = chapter.read,
+        bookmark = chapter.bookmark,
+        fillermark = chapter.fillermark,
+        lastSecondSeen = chapter.lastPageRead,
+        totalSeconds = chapter.totalPages,
+        sourceOrder = chapter.sourceOrder,
+        dateUpload = chapter.dateUpload,
+        dateFetch = dateFetch,
+        version = chapter.version,
+        episodeId = chapter.id,
+    )
 
     private fun insertAnime(): Long {
         driver.execute(

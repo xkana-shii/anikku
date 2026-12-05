@@ -72,6 +72,15 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet?) : BaseMPVView(
     }
 
     fun init(mpvInst: MPV) {
+        // ANK --> The view model's mpv outlives a recreated activity. A new view only adopts it: setting the vo
+        // before its surface exists ends the file, and the options below would reset the playing tracks
+        if (mpvInst.getPropertyString("path") != null) {
+            // Records the vo for surfaceCreated; with no mpv yet, nothing is applied now
+            setVo(if (decoderPreferences.gpuNext().get()) "gpu-next" else "gpu")
+            this.mpv = mpvInst
+            return
+        }
+        // ANK <--
         this.mpv = mpvInst
         setVo(if (decoderPreferences.gpuNext().get()) "gpu-next" else "gpu")
         mpv?.setPropertyBoolean("pause", true)

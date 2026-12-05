@@ -9,7 +9,9 @@ import tachiyomi.domain.manga.interactor.UpdateMergedSettings
 import tachiyomi.domain.manga.model.MergeMangaSettingsUpdate
 
 class MergedMangaDedupeModeMigration : Migration {
-    override val version: Float = 77f
+    // ANK: Komikku's number (77) was never reached here, so the shift of the modes (66239a8ff3, versionCode 5)
+    // went without it; 6 is the first release that has the shift
+    override val version: Float = 6f
 
     override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
         val handler = migrationContext.get<DatabaseHandler>() ?: return@withIOContext false

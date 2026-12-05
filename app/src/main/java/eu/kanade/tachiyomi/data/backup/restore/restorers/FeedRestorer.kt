@@ -22,23 +22,18 @@ class FeedRestorer(
             }
 
             backupFeeds.filter { backupFeed ->
-                // Filter out source's global Popular/Latest feed already existed
-                (
-                    backupFeed.savedSearch == null &&
-                        currentFeeds.none { currentFeed ->
-                            currentFeed.source == backupFeed.source && backupFeed.global
+                // ANK: a feed is its source, whether it is global, and its saved search (by name, unique per
+                // source; TachiyomiSY 0a33d238fb). A saved-search feed no longer hides the source's
+                // Popular/Latest feed, and that feed is not added twice (Komi-kun #59)
+                currentFeeds.none { currentFeed ->
+                    currentFeed.source == backupFeed.source &&
+                        currentFeed.global == backupFeed.global &&
+                        if (backupFeed.savedSearch == null) {
+                            currentFeed.saved_search == null
+                        } else {
+                            currentFeed.saved_search != null && currentFeed.name == backupFeed.savedSearch.name
                         }
-                    ) ||
-                    // Filter out feed with saveSearch already existed (both global/non-global)
-                    (
-                        backupFeed.savedSearch != null &&
-                            currentFeeds.none { currentFeed ->
-                                // ANK: a source's saved search names are unique (TachiyomiSY 0a33d238fb)
-                                currentFeed.source == backupFeed.source &&
-                                    currentFeed.global == backupFeed.global &&
-                                    currentFeed.name == backupFeed.savedSearch.name
-                            }
-                        )
+                }
             }.forEach { backupFeed ->
                 val savedSearchId = backupFeed.savedSearch?.let {
                     val existedSavedSearchId = currentSavedSearches.find { currentSavedSearch ->

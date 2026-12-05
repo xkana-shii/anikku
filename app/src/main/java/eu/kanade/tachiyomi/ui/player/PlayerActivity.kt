@@ -422,7 +422,10 @@ class PlayerActivity : BaseActivity() {
         )
         // ANK <--
 
-        onNewIntent(this.intent)
+        // ANK --> A recreated activity finds its episode still playing in the retained view model; loading it again
+        // would restart the stream
+        if (savedInstanceState == null || viewModel.currentVideo.value == null) onNewIntent(this.intent)
+        // ANK <--
     }
 
     override fun onDestroy() {
@@ -433,8 +436,9 @@ class PlayerActivity : BaseActivity() {
         }
         audioFocusRequest = null
 
-        // ANK -->
-        PlayerBackgroundService.stop(this)
+        // ANK --> A recreated activity (locale, font scale) keeps playing in the background on the retained mpv,
+        // so the service stays until an instance comes back to the front
+        if (!isChangingConfigurations) PlayerBackgroundService.stop(this)
         // ANK <--
         mediaSession?.let {
             it.isActive = false
@@ -541,9 +545,6 @@ class PlayerActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-        // ANK -->
-        PlayerBackgroundService.stop(this)
-        // ANK <--
         setPictureInPictureParams(createPipParams())
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.setFlags(
@@ -680,6 +681,10 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun onResume() {
+        // ANK --> Back in front: the activity plays again. Not in onStart, which a recreation in the background
+        // also passes through
+        PlayerBackgroundService.stop(this)
+        // ANK <--
         // Reconnect cast if it was active
         castManager.apply {
             reconnect()

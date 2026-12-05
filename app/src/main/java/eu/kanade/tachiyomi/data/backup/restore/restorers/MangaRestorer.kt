@@ -424,31 +424,24 @@ class MangaRestorer(
     private suspend fun updateExistingChapters(chapters: List<Chapter>) {
         handler.await(true) {
             chapters.forEach { chapter ->
-                episodesQueries.update(
-                    animeId = null,
-                    url = null,
-                    name = null,
-                    scanlator = null,
-                    // AY -->
-                    summary = null,
-                    previewUrl = null,
-                    // <-- AY
+                // ANK: metadata follows the merged episode too, not only the watch state (Komi-kun #58)
+                episodesQueries.updateFromBackup(
+                    name = chapter.name,
+                    scanlator = chapter.scanlator,
+                    episodeNumber = chapter.chapterNumber,
+                    summary = chapter.summary,
+                    previewUrl = chapter.previewUrl,
                     seen = chapter.read,
                     bookmark = chapter.bookmark,
-                    // AY -->
                     fillermark = chapter.fillermark,
-                    // <-- AY
                     lastSecondSeen = chapter.lastPageRead,
                     totalSeconds = chapter.totalPages,
-                    episodeNumber = null,
-                    dateFetch = null,
-                    // KMK -->
                     sourceOrder = chapter.sourceOrder,
                     dateUpload = chapter.dateUpload,
-                    // KMK <--
-                    episodeId = chapter.id,
+                    // An older backup must not move the episode back in Updates
+                    dateFetch = if (isSync) chapter.dateFetch else null,
                     version = chapter.version,
-                    isSyncing = 1,
+                    episodeId = chapter.id,
                 )
             }
         }
