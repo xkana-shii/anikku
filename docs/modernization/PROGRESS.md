@@ -287,3 +287,18 @@ Feed items: unit and data tests cover keys, versions, tombstones, the SQL queue 
 Upstream refs fetched on 2026-12-05: TachiyomiSY +103 commits, the Komikku fork +10, SyncYomi +28; Mihon, Aniyomi, Komikku, Animiru and Komi-kun had nothing new.
 
 Still pending: about 2,710 audit rows in review, plus Tracking/Episode options sheet checks on devices.
+
+## Batches after `7101c6974a` (branch `feat/modernization-sync-parts`)
+
+| Commits | Change | Source |
+|---------|--------|--------|
+| `9de78e0b3d` | Library updates and the details screen ask the source for details and episodes (or seasons) in one combined call, passing the stored items with their memos, instead of two calls with empty lists; the details apply only when asked for or changed by the source; season memos are kept | Aniyomi `137315f477` (`UpdateAnimeFromRemote`, adapted) |
+| `ded298490f` | A `.torrent` file's details are read with a bencode parser; only magnet links start the torrent server | Aniyomi `122a773b2b` |
+| `dc053c5a3d` | Feed items hardened: a renamed saved search sends tombstones for its feeds' old keys; a deletion takes the next version at its own time; a received item applies only when newer, once per key, and the legacy field never revives a deleted feed; another device's deletion leaves a feed created or changed here after it; a feed live again drops its queued deletion; a newer saved search is written before its version is stored; another account starts with no queued deletions or item versions | — |
+
+Merged entries, migration and the metadata job still make their own separate calls: merged entries run per member, and migration and metadata need only one half.
+
+Service-owned background playback: Animiru's version is the unmerged PR #206 (`refs/pr/206`, head `cab792088`), 31 commits and about 2,800 changed lines that move the mpv instance and the media session into a service, with follow-up fixes for native leaks, PiP task corruption and audio glitches. Anikku keeps the activity-owned version adapted earlier (`2f6d63ff95`, `a084751c56`). The port is its own piece of work: it replaces the player's surface and lifecycle handling and needs phone and TV testing.
+
+
+Audit after the 2026-12-05 refetch: 2,712 rows pending review and 164 needing verification, of 4,463.

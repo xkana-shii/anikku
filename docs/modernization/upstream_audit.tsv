@@ -64,7 +64,7 @@ aniyomi	#2346	c75ab19d45	2026-07-07	feat: Add torrent streaming support (#2346)	
 komikku	#1785	5ef9e8f1b0	2026-07-14	feat(logging): Allow disable verbose log in Debug build (#1785)	Cuong-Tran	architecture	3	Pending review					
 komikku	#1787	af7b919e90	2026-07-14	fix(logging): Prevent app crashes from logging before XLog initialization (#1787)	Cuong-Tran	architecture	3	Pending review					
 komikku	#1786	bc90201cc2	2026-07-14	chore(NetworkHelper): Allow disabling network handling for MangaDex cover images based on delegate source preferences (#1786)	Cuong-Tran	architecture	3	Pending review					
-aniyomi	#2361	122a773b2b	2026-07-25	feat: Fetch .torrent details without starting torrent server (#2361)	lord-ne	architecture	3	Pending review					
+aniyomi	#2361	122a773b2b	2026-07-25	feat: Fetch .torrent details without starting torrent server (#2361)	lord-ne	architecture	3	Adapted	ded298490f			The bencode parser reads a .torrent file's details; only magnet links start the torrent server, and a file that cannot be fetched or parsed falls back to it	TorrentFileParserTest (synthetic single- and multi-file torrents, info hash checked)
 animiru	#175	25ad13f47d	2026-07-29	Update NOOP impl	Secozzi	architecture	3	Pending review					
 animiru	#191	5c56c92cf3	2026-08-10	feat: Fetch .torrent details without starting torrent server & add compatibility for older torrent extensions	Secozzi	architecture	3	Pending review					
 mihon	#3786	00fb597ae9	2026-08-16	Drop legacy decoder (#3786)	w	architecture	3	Pending review			komi-kun		
@@ -2419,6 +2419,9 @@ mihon		77bc46ca24	2026-12-02	Keep the tracker's changes when saving a track afte
 mihon		824efae44a	2026-12-02	Name the enhanced tracker instead of casting for a smart cast	AntsyLich	trackers	13	Pending review					
 mihon		e303b2c901	2026-12-02	Enable the full return value checker	AntsyLich	trackers	13	Pending review					
 tachiyomisy		cb55335ffa	2026-12-04	Optimize imports	Jobobby04	trackers	13	Pending review					
+mihon	#4314	661483bf6c	2026-12-05	Send Komga tracker requests through the Komga source (#4314)	hazptr	trackers	13	Pending review					
+mihon	#4404	8ca23e9e40	2026-12-05	Fix handling of decimal rating Comick entries (#4404)	MajorTanya	trackers	13	Pending review					
+mihon	#4405	c9f01cc784	2026-12-05	Specify Kitsu rate limit explicitly (#4405)	MajorTanya	trackers	13	Pending review					
 animiru	#2	403b9b9aeb	2022-03-29	update coil to 2.0.0	Quickdesh	build	14	Pending review					
 animiru	#2	2ae091e7bd	2022-03-30	Bring back the Coil version format	Quickdesh	build	14	Pending review					
 animiru	#12,#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	5d714be81f	2022-04-21	rebrand to Animiru	Quickdesh	build	14	Pending review					
