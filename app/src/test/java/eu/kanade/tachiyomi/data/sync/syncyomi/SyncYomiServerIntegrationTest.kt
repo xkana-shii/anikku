@@ -4,12 +4,15 @@ import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupFeed
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupMergedMangaReference
+import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupTracking
 import eu.kanade.tachiyomi.data.sync.service.DeletionItem
 import eu.kanade.tachiyomi.data.sync.service.DeletionRequest
+import eu.kanade.tachiyomi.data.sync.service.parseFeatures
 import eu.kanade.tachiyomi.data.sync.service.parseSuggestedParts
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -61,8 +64,11 @@ class SyncYomiServerIntegrationTest {
 
         fun headers() = Headers.Builder().add("X-API-Token", apiKey).add("X-Device-ID", id).add("X-Device-Name", "test")
 
-        fun merge(backup: Backup, full: Boolean): Pair<SyncYomiBackup, Boolean> {
-            val body = SyncYomiRequestBody(SyncYomiTransport.encode(backup, emptyMap(), customInfoIncluded = true), protoBuf)
+        fun merge(backup: Backup, full: Boolean): Pair<SyncYomiBackup, Boolean> =
+            merge(SyncYomiTransport.encode(backup, emptyMap(), customInfoIncluded = true), full)
+
+        fun merge(upload: SyncYomiBackup, full: Boolean): Pair<SyncYomiBackup, Boolean> {
+            val body = SyncYomiRequestBody(upload, protoBuf)
             val request = Request.Builder().url("$host/api/sync/v2/merge")
                 .headers(headers().add("X-Sync-Cursor", cursor.toString()).add("X-Sync-Full", full.toString()).add("Content-Encoding", "gzip").build())
                 .post(body)
@@ -435,6 +441,41 @@ class SyncYomiServerIntegrationTest {
 
         val stored = a.snapshot()!!.backupManga.filter { it.url.startsWith("/$run/resume/") }
         stored.map { it.url } shouldContainExactlyInAnyOrder entries.map { it.url }
+    }
+
+    @Test
+    @Order(30)
+    fun `feeds sync per record as client-defined items, with tombstones`() {
+        val a = Device(key("anikku-a"))
+        val b = Device(key("anikku-a"))
+        assumeTrue("items" in parseFeatures(json, a.capabilities()), "the server does not merge client-defined items")
+        b.merge(Backup(), full = true)
+
+        val source = 7_000_000L + now % 100_000
+        val feed = BackupFeed(source = source, global = false, savedSearch = BackupSavedSearch("Feed $run", "q", "[]", source))
+        val key = FeedSyncItems.key(feed)
+        fun items(vararg feeds: BackupFeed, versionAt: Long) = FeedSyncItems.outgoing(protoBuf, feeds.toList(), emptyMap(), versionAt)
+            .map { it.item }
+
+        // A adds a feed; B's delta receives it as an item and nothing in the opaque field
+        a.merge(SyncYomiBackup(items = items(feed, versionAt = now)), full = true)
+        val (delta, changed) = b.merge(SyncYomiBackup(), full = false)
+        changed shouldBe true
+        val received = delta.items.single { it.key == key }
+        FeedSyncItems.decode(protoBuf, received) shouldBe feed
+
+        // A deletes it; B learns of the tombstone, and an outdated copy from B does not bring it back
+        a.delete(listOf(DeletionItem(FeedSyncItems.KIND, key, at = now + 1)))
+        val (afterDelete, _) = b.merge(SyncYomiBackup(), full = false)
+        afterDelete.deletions.map { it.kind to it.key } shouldContain (FeedSyncItems.KIND to key)
+        val (stale, _) = b.merge(SyncYomiBackup(items = listOf(received)), full = false)
+        stale.deletions.map { it.key } shouldContain key
+        a.snapshot()!!.items.map { it.key } shouldNotContain key
+
+        // Created again with a higher version, it is live again for the other device
+        a.merge(SyncYomiBackup(items = items(feed, versionAt = now + 10)), full = false)
+        val (recreated, _) = b.merge(SyncYomiBackup(), full = false)
+        recreated.items.single { it.key == key }.version shouldBe now + 10
     }
 }
 // ANK <--

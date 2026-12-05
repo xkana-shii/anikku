@@ -65,7 +65,7 @@ internal object ExtensionLoader {
     private const val METADATA_IS_TORRENT = "aniyomix.torrent"
     // ANK <--
     const val LIB_VERSION_MIN = 12
-    const val LIB_VERSION_MAX = 16
+    const val LIB_VERSION_MAX = /* ANK --> */ 17 /* ANK <-- */
 
     @Suppress("DEPRECATION")
     private val PACKAGE_FLAGS = PackageManager.GET_CONFIGURATIONS or

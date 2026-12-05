@@ -268,10 +268,22 @@ Still pending: about 3,260 audit rows in review, Komikku/Komi-kun sync and setti
 | `37a04cf713` | Remaining synchronous queries awaited (they throw on the async driver); a test forbids new ones | — |
 | `abc9d261dd`, `73ed0f9d6d` | Delta sync uploads episodes a library update added, and scanlator filter edits; a winning payload replaces the filter | Komi-kun `d1f0b809dd`, #60 |
 | `9c37c970d9` | A source that fails to load is skipped instead of leaving no sources | Komi-kun #41 (adapted) |
+| `c293336032` | The start screen icon is larger on TVs | — |
+| `3c0ecb3764`, `bb1313d167` | Source metadata validated before registering, linkage errors and cancellation handled, stub sources published; an older sync payload no longer brings back scanlators a newer edit removed, while a backup restore still adds them | — |
+| `276f66bfc1`, `a1e12d10ae`, `9ca83a35fd` | Extension lib 17, checked against the published v17 jar by bytecode: combined calls, memos (own tables, backup fields 112/13), related entries, optional HTTP-source helpers, the lib's parallel-map helpers and suspend `getTorrentInfo` | Aniyomi `137315f477`, `14a064d1fb`, `89b5aba571`, `879fa0ea57`, `acc6b4ba2f`, `4b5b90a374` |
+| `e563b6b685` | With only lazy hosters, the player and downloader open them in turn instead of failing with "No available videos" | — (upstream has the same gap) |
+| `b1e64484c7` | Feeds sync as SyncYomi client-defined items (`anikku.feed`) when the server lists `items`: per-feed versions, explicit tombstones (also for feeds a deleted saved search takes along), received versions stored only after the restore succeeds, the opaque feed field read once per account and still written for older Anikku versions; older servers keep the previous path | SyncYomi `a1265e170b` (#382) |
+| `2159694070` | Test: merged recommendation screens survive the saved back stack, memo left out | TachiyomiSY `28e15bf07b` (already equivalent) |
 | `7e6e515cdf`, `bf2b930ad1`, `1f6e4f2f4e`, `b96cdb585a` | Audit rows closed with code-level notes: features Anikku lacks, release/CI/doc rows, translation-only commits, rows already equivalent | — |
 
 Validation: `spotlessCheck testReleaseUnitTest assemblePreview` passes at `1f6e4f2f4e`. The later fixes pass their own tests (`SetExcludedScanlatorsTest`, `FeedRestorerTest` and the data module). On the emulator, the migration fix ran "17 to 19" once, then reported up to date.
 
 Deliberately left pending: Mihon `0974e787ad` and `db095c87aa` (Shikimori PUT/GraphQL rework), which need a Shikimori account to verify.
 
-Still pending: about 2,700 audit rows in review, plus TV, extension-install, download and Tracking/Episode options sheet checks on devices.
+Lib 17 on the TV emulator (API 36, x86): a test extension built against `extensions-lib:v17` with only lib 17 calls loaded. Browse, details and episodes carried its memo ("memo token: from-browse"). Playback went episode memo → lazy hoster → video and played the synthetic AVI. The downloader resolved the same lazy hoster and fetched the file. The mux then failed because the test AVI is raw RGB, which ffmpeg cannot copy into MKV; that is a limit of the test file. Real lib 14/16 store extensions were not installed: published stores have no lib 17 extensions, and older ones are covered by `ExtensionLibContractTest`.
+
+Feed items: unit and data tests cover keys, versions, tombstones, the SQL queue and the wire field (11001). The test SyncYomi server runs a build from before #382 and does not list `items`: there the new live test skips, and the other live tests show the older-server path unchanged (10 of 12 pass, the same two needing other accounts). The items path has not run against a #382 server: that needs one deployed, or Go to run SyncYomi locally, and neither is available here. SyncYomi #384 only adds e2e flows for TachiyomiSY's source categories in the server repository; nothing in it runs against Anikku.
+
+Upstream refs fetched on 2026-12-05: TachiyomiSY +103 commits, the Komikku fork +10, SyncYomi +28; Mihon, Aniyomi, Komikku, Animiru and Komi-kun had nothing new.
+
+Still pending: about 2,710 audit rows in review, plus Tracking/Episode options sheet checks on devices.

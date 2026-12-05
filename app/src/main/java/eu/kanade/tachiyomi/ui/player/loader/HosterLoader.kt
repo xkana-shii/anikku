@@ -145,6 +145,21 @@ class HosterLoader {
                         videoIdx = newResult.second
                     }
 
+                    // ANK --> Nothing ready: open lazy hosters one at a time, as the player does
+                    for (hoster in hosterList) {
+                        if (!hoster.lazy) continue
+                        val state = EpisodeLoader.loadHosterVideos(source, hoster, force = true)
+                        if (state !is HosterState.Ready) continue
+                        for (video in state.videoList.sortedByDescending { it.preferred }) {
+                            val resolvedVideo = getResolvedVideo(source, video)
+                            if (resolvedVideo?.videoUrl?.isNotEmpty() == true) {
+                                coroutineContext.cancelChildren()
+                                return@withContext resolvedVideo
+                            }
+                        }
+                    }
+                    // ANK <--
+
                     coroutineContext.cancelChildren()
                     return@withContext null
                 }

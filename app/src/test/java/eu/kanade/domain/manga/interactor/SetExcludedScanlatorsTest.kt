@@ -68,14 +68,18 @@ class SetExcludedScanlatorsTest {
     }
 
     @Test
-    fun `a winning sync payload replaces the filter, a backup or a losing payload only adds`() {
+    fun `a winning sync payload replaces the filter, a losing one changes nothing, a backup only adds`() {
         val local = setOf("Group A", "Group B")
 
-        excludedScanlatorChanges(local, listOf("Group B", "Group C"), replace = true) shouldBe
+        excludedScanlatorChanges(local, listOf("Group B", "Group C"), isSync = true, remoteWins = true) shouldBe
             (setOf("Group C") to setOf("Group A"))
         // A cleared filter clears it here too
-        excludedScanlatorChanges(local, emptyList(), replace = true) shouldBe (emptySet<String>() to local)
-        excludedScanlatorChanges(local, listOf("Group C"), replace = false) shouldBe
+        excludedScanlatorChanges(local, emptyList(), isSync = true, remoteWins = true) shouldBe
+            (emptySet<String>() to local)
+        // "Group C" was removed here by a newer edit: an older payload must not bring it back
+        excludedScanlatorChanges(local, listOf("Group C"), isSync = true, remoteWins = false) shouldBe
+            (emptySet<String>() to emptySet())
+        excludedScanlatorChanges(local, listOf("Group C"), isSync = false, remoteWins = true) shouldBe
             (setOf("Group C") to emptySet())
     }
 }

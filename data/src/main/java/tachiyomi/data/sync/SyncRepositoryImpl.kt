@@ -7,6 +7,8 @@ import tachiyomi.data.manga.MangaMapper
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.sync.AnimeSyncRef
 import tachiyomi.domain.sync.PendingDeletion
+import tachiyomi.domain.sync.SyncItemVersion
+import tachiyomi.domain.sync.SyncKind
 import tachiyomi.domain.sync.SyncRepository
 
 @Inject
@@ -87,6 +89,27 @@ class SyncRepositoryImpl(
 
     override suspend fun clearPendingDeletion(kind: String, key: String) {
         handler.await { syncQueries.clearPendingDeletion(kind, key) }
+    }
+
+    override suspend fun getItemVersions(kind: String): Map<String, SyncItemVersion> =
+        handler.awaitList { syncQueries.getItemVersions(kind) }
+            .associate { it.item_key to SyncItemVersion(it.version, it.modified_at, it.payload_hash, it.deleted) }
+
+    override suspend fun setItemVersions(kind: String, versions: Map<String, SyncItemVersion>) {
+        if (versions.isEmpty()) return
+        handler.await(inTransaction = true) {
+            versions.forEach { (key, state) ->
+                syncQueries.setItemVersion(kind, key, state.version, state.modifiedAt, state.payloadHash, state.deleted)
+            }
+        }
+    }
+
+    override suspend fun deleteFeedsFromSync(keys: Collection<String>) {
+        if (keys.isEmpty()) return
+        handler.await(inTransaction = true) {
+            keys.chunked(500).forEach { syncQueries.deleteFeedsFromSync(it) }
+            keys.forEach { syncQueries.markItemDeleted(SyncKind.FEED, it) }
+        }
     }
 }
 // ANK <--

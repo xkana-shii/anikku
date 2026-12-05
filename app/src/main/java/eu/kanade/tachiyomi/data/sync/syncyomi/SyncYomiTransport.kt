@@ -44,6 +44,25 @@ import okio.buffer
 /** Where the server's root keeps explicit deletions (SyncYomi #335). */
 private const val DELETIONS_FIELD = 11000
 
+/** Where the server's root keeps client-defined items (SyncYomi #382). */
+private const val ITEMS_FIELD = 11001
+
+/**
+ * A record the server merges per kind and key without reading it (SyncYomi #382): the higher [version]
+ * wins, then the newer [modifiedAt] (seconds). Only sent to a server that lists the `items` feature.
+ */
+@Serializable
+class BackupSyncItem(
+    @ProtoNumber(1) val kind: String = "",
+    @ProtoNumber(2) val key: String = "",
+    @ProtoNumber(3) val version: Long = 0,
+    @ProtoNumber(4) val modifiedAt: Long = 0,
+    @ProtoNumber(5) val payload: ByteArray = ByteArray(0),
+) {
+    fun copy(key: String = this.key, payload: ByteArray = this.payload) =
+        BackupSyncItem(kind, key, version, modifiedAt, payload)
+}
+
 /** One explicit deletion: the server's kind and key, its sequence number and the action time (seconds). */
 @Serializable
 data class BackupDeletedItem(
@@ -73,6 +92,7 @@ data class SyncYomiBackup(
     @ProtoNumber(610) val backupFeeds: List<BackupFeed> = emptyList(),
     @ProtoNumber(SyncYomiTransport.LIBRARY_MARKER_FIELD) val library: SyncYomiLibraryMarker? = null,
     @ProtoNumber(DELETIONS_FIELD) val deletions: List<BackupDeletedItem> = emptyList(),
+    @ProtoNumber(ITEMS_FIELD) val items: List<BackupSyncItem> = emptyList(),
     // What an Anikku protocol v1 upload left in the server's opaque item. Read once, when an account
     // moves to protocol v2, and never written.
     @ProtoNumber(501) val legacyAnime: List<BackupManga> = emptyList(),
@@ -107,6 +127,8 @@ class DecodedRemote(
     val backup: Backup,
     val deletions: List<BackupDeletedItem>,
     val pendingSeasonLinks: List<PendingSeasonLink>,
+    /** Client-defined items, for the caller to apply by kind. */
+    val items: List<BackupSyncItem> = emptyList(),
 )
 
 object SyncYomiTransport {
@@ -226,6 +248,7 @@ object SyncYomiTransport {
             ),
             deletions = remote.deletions,
             pendingSeasonLinks = pending,
+            items = remote.items,
         )
     }
 

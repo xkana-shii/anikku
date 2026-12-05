@@ -45,6 +45,9 @@ import eu.kanade.domain.manga.model.downloadedFilter
 import eu.kanade.domain.manga.model.seasonDownloadedFilter
 import eu.kanade.domain.manga.model.seasonsFiltered
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.source.interactor.getRemoteDetails
+import eu.kanade.domain.source.interactor.getRemoteEpisodes
+import eu.kanade.domain.source.interactor.getRemoteSeasons
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.domain.track.interactor.RefreshResult
@@ -73,8 +76,10 @@ import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.UnmeteredSource
+import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
+import eu.kanade.tachiyomi.source.getSeasons
 import eu.kanade.tachiyomi.source.isSourceForTorrents
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.all.MergedSource
@@ -717,7 +722,7 @@ class MangaViewModel(
         val state = successState ?: return
         try {
             withIOContext {
-                val networkManga = state.source.getMangaDetails(state.manga.toSManga())
+                val networkManga = state.source.getRemoteDetails(state.manga)
                 updateManga.awaitUpdateFromSource(state.manga, networkManga, manualFetch)
                 // KMK -->
                 clearErrorFromDB(state.manga.id)
@@ -1280,7 +1285,7 @@ class MangaViewModel(
         source: AnimeSource,
         manualFetch: Boolean = false,
     ) {
-        val episodes = source.getEpisodeList(anime.toSManga())
+        val episodes = source.getRemoteEpisodes(anime)
 
         val newEpisodes = syncChaptersWithSource.await(
             episodes,
@@ -1298,7 +1303,7 @@ class MangaViewModel(
         val state = successState ?: return
         try {
             withIOContext {
-                val seasons = state.source.getSeasonList(state.manga.toSManga())
+                val seasons = state.source.getRemoteSeasons(state.manga)
 
                 val newSeasons = syncSeasonsWithSource.await(
                     seasons,

@@ -35,6 +35,7 @@ import eu.kanade.domain.source.interactor.GetSourcesWithFavoriteCount
 import eu.kanade.domain.source.interactor.RenameSourceCategory
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.domain.source.interactor.SetSourceCategories
+import eu.kanade.domain.source.interactor.SourceMemos
 import eu.kanade.domain.source.interactor.ToggleIncognito
 import eu.kanade.domain.source.interactor.ToggleLanguage
 import eu.kanade.domain.source.interactor.ToggleSource
@@ -70,6 +71,7 @@ import tachiyomi.data.libraryUpdateError.LibraryUpdateErrorWithRelationsReposito
 import tachiyomi.data.libraryUpdateErrorMessage.LibraryUpdateErrorMessageRepositoryImpl
 import tachiyomi.data.manga.MangaMergeRepositoryImpl
 import tachiyomi.data.manga.MangaRepositoryImpl
+import tachiyomi.data.manga.SourceMemoRepositoryImpl
 import tachiyomi.data.release.ReleaseServiceImpl
 import tachiyomi.data.source.FeedSavedSearchRepositoryImpl
 import tachiyomi.data.source.SavedSearchRepositoryImpl
@@ -151,6 +153,7 @@ import tachiyomi.domain.manga.interactor.UpdateMangaNotes
 import tachiyomi.domain.manga.interactor.UpdateMergedSettings
 import tachiyomi.domain.manga.repository.MangaMergeRepository
 import tachiyomi.domain.manga.repository.MangaRepository
+import tachiyomi.domain.manga.repository.SourceMemoRepository
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.domain.release.service.ReleaseService
 import tachiyomi.domain.season.interactor.GetAnimeSeasonsByParentId
@@ -219,6 +222,7 @@ interface DomainGraph {
     val updateMangaNotes: UpdateMangaNotes
     val setMangaCategories: SetMangaCategories
     val getExcludedScanlators: GetExcludedScanlators
+    val sourceMemos: SourceMemos // ANK
     val setExcludedScanlators: SetExcludedScanlators
     val migrateMangaUseCase: MigrateMangaUseCase
     val getMangaWithChaptersAndSeasons: GetMangaWithChaptersAndSeasons
@@ -362,6 +366,11 @@ object DomainBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun bindMangaRepository(implementation: MangaRepositoryImpl): MangaRepository = implementation
+
+    // ANK -->
+    @Provides
+    fun bindSourceMemoRepository(implementation: SourceMemoRepositoryImpl): SourceMemoRepository = implementation
+    // ANK <--
 
     @Provides
     @SingleIn(AppScope::class)

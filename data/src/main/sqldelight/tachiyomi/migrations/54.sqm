@@ -1,0 +1,24 @@
+-- ANK: extension lib 17 memos: state an extension keeps with an entry or episode and gets back on later calls
+CREATE TABLE anime_memos(
+    anime_id INTEGER NOT NULL PRIMARY KEY,
+    memo TEXT NOT NULL
+);
+
+CREATE TABLE episode_memos(
+    episode_id INTEGER NOT NULL PRIMARY KEY,
+    anime_id INTEGER NOT NULL,
+    memo TEXT NOT NULL
+);
+
+CREATE INDEX episode_memos_anime_id_index ON episode_memos(anime_id);
+
+-- A reused row id must not pick up the memo of a deleted entry or episode
+CREATE TRIGGER delete_anime_memo AFTER DELETE ON animes
+BEGIN
+    DELETE FROM anime_memos WHERE anime_id = old._id;
+END;
+
+CREATE TRIGGER delete_episode_memo AFTER DELETE ON episodes
+BEGIN
+    DELETE FROM episode_memos WHERE episode_id = old._id;
+END;

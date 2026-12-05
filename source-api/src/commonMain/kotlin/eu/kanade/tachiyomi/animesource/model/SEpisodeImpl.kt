@@ -2,6 +2,9 @@
 
 package eu.kanade.tachiyomi.animesource.model
 
+import kotlinx.serialization.json.JsonObject
+import mihon.core.common.extensions.JsonObjectEmpty
+
 class SEpisodeImpl : SEpisode {
 
     override lateinit var url: String
@@ -23,4 +26,7 @@ class SEpisodeImpl : SEpisode {
 
     override var preview_url: String? = null
     // <-- AY
+
+    @Transient
+    override var memo: JsonObject = JsonObjectEmpty // ANK: not java-serializable, kept out of saved state
 }

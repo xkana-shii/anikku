@@ -24,7 +24,7 @@ interface AnimeCatalogueSource : AnimeSource {
     /**
      * Whether the source has support for latest updates.
      */
-    val supportsLatest: Boolean
+    /* ANK --> */ override /* ANK <-- */ val supportsLatest: Boolean
 
     /**
      * Get a page with a list of anime.
@@ -33,7 +33,8 @@ interface AnimeCatalogueSource : AnimeSource {
      * @param page the page number to retrieve.
      */
     @Suppress("DEPRECATION")
-    suspend fun getPopularAnime(page: Int): AnimesPage {
+    /* ANK --> */
+    override /* ANK <-- */ suspend fun getPopularAnime(page: Int): AnimesPage {
         return fetchPopularAnime(page).awaitSingle()
     }
 
@@ -46,7 +47,8 @@ interface AnimeCatalogueSource : AnimeSource {
      * @param filters the list of filters to apply.
      */
     @Suppress("DEPRECATION")
-    suspend fun getSearchAnime(page: Int, query: String, filters: AnimeFilterList): AnimesPage {
+    /* ANK --> */
+    override /* ANK <-- */ suspend fun getSearchAnime(page: Int, query: String, filters: AnimeFilterList): AnimesPage {
         return fetchSearchAnime(page, query, filters).awaitSingle()
     }
 
@@ -57,14 +59,16 @@ interface AnimeCatalogueSource : AnimeSource {
      * @param page the page number to retrieve.
      */
     @Suppress("DEPRECATION")
-    suspend fun getLatestUpdates(page: Int): AnimesPage {
+    /* ANK --> */
+    override /* ANK <-- */ suspend fun getLatestUpdates(page: Int): AnimesPage {
         return fetchLatestUpdates(page).awaitSingle()
     }
 
     /**
      * Returns the list of filters for the source.
      */
-    fun getFilterList(): AnimeFilterList
+    // ANK: a default, as in lib 17; an abstract one here would hide AnimeSource's for lib 17 extensions
+    override fun getFilterList(): AnimeFilterList = AnimeFilterList()
 
     // Should be replaced as soon as Anime Extension reach 1.5
     @Deprecated(
@@ -150,6 +154,16 @@ interface AnimeCatalogueSource : AnimeSource {
         anime: SAnime,
         pushResults: suspend (relatedAnime: Pair<String, List<SAnime>>, completed: Boolean) -> Unit,
     ) {
+        // ANK --> A lib 17 source that declares related entries gives them named, through its own call
+        if (supportsRelatedAnime) {
+            runCatching { getRelatedAnimeList(anime) }
+                .onSuccess { relations ->
+                    relations.filter { it.animes.isNotEmpty() }.forEach { pushResults(it.name to it.animes, false) }
+                }
+                .onFailure { e -> logcat(LogPriority.ERROR, e) { "## getRelatedAnimeListByExtension: $e" } }
+            return
+        }
+        // ANK <--
         runCatching { fetchRelatedAnimeList(anime) }
             .onSuccess { if (it.isNotEmpty()) pushResults(Pair("", it), false) }
             .onFailure { e ->

@@ -90,6 +90,15 @@ class SyncPreferences(
     fun v2ProbedIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_probed_identity"), "")
     fun serverSupportsV2() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_supported"), false)
 
+    /** Whether the server merges client-defined items (SyncYomi #382), learnt with [serverSupportsV2]. */
+    fun serverSupportsItems() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_items"), false)
+
+    /** The account whose feeds already travel as items, so the opaque feed field is no longer read. */
+    fun feedItemsIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_feed_items_identity"), "")
+
+    /** What the last capabilities probe could learn; an older probe is made again. */
+    fun capabilitiesProbeVersion() = preferenceStore.getInt(Preference.appStateKey("sync_v2_probe_version"), 0)
+
     /**
      * The account the user confirmed as used by Anikku alone. Protocol v2 stores anime as the server's
      * manga entries, so sharing the account with a manga app would mix both libraries. Until the user
@@ -127,6 +136,8 @@ class SyncPreferences(
         forcePushPending().delete()
         v2ProbedIdentity().delete()
         serverSupportsV2().delete()
+        serverSupportsItems().delete()
+        feedItemsIdentity().delete()
         syncStateIdentity().set(accountIdentity())
     }
     // ANK <--

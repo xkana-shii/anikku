@@ -1,0 +1,57 @@
+-- ANK: extension lib 17 memos, kept apart so the entry and episode rows and their sync versions are untouched
+CREATE TABLE anime_memos(
+    anime_id INTEGER NOT NULL PRIMARY KEY,
+    memo TEXT NOT NULL
+);
+
+CREATE TABLE episode_memos(
+    episode_id INTEGER NOT NULL PRIMARY KEY,
+    anime_id INTEGER NOT NULL,
+    memo TEXT NOT NULL
+);
+
+CREATE INDEX episode_memos_anime_id_index ON episode_memos(anime_id);
+
+-- A reused row id must not pick up the memo of a deleted entry or episode
+CREATE TRIGGER delete_anime_memo AFTER DELETE ON animes
+BEGIN
+    DELETE FROM anime_memos WHERE anime_id = old._id;
+END;
+
+CREATE TRIGGER delete_episode_memo AFTER DELETE ON episodes
+BEGIN
+    DELETE FROM episode_memos WHERE episode_id = old._id;
+END;
+
+getAnimeMemo:
+SELECT memo FROM anime_memos WHERE anime_id = :animeId;
+
+setAnimeMemo:
+INSERT OR REPLACE INTO anime_memos(anime_id, memo) VALUES (:animeId, :memo);
+
+deleteAnimeMemo:
+DELETE FROM anime_memos WHERE anime_id = :animeId;
+
+getEpisodeMemosByAnimeId:
+SELECT episode_id, memo FROM episode_memos WHERE anime_id = :animeId;
+
+getEpisodeMemo:
+SELECT memo FROM episode_memos WHERE episode_id = :episodeId;
+
+setEpisodeMemo:
+INSERT OR REPLACE INTO episode_memos(episode_id, anime_id, memo) VALUES (:episodeId, :animeId, :memo);
+
+deleteEpisodeMemo:
+DELETE FROM episode_memos WHERE episode_id = :episodeId;
+
+getEpisodeMemoUrls:
+SELECT episodes.url, episode_memos.memo
+FROM episode_memos
+JOIN episodes ON episodes._id = episode_memos.episode_id
+WHERE episode_memos.anime_id = :animeId;
+
+setEpisodeMemoByUrl:
+INSERT OR REPLACE INTO episode_memos(episode_id, anime_id, memo)
+SELECT episodes._id, episodes.anime_id, :memo
+FROM episodes
+WHERE episodes.anime_id = :animeId AND episodes.url = :url;

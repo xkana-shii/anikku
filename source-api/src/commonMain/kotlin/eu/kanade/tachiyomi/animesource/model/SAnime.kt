@@ -3,6 +3,8 @@
 package eu.kanade.tachiyomi.animesource.model
 
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
+import kotlinx.serialization.json.JsonObject
+import mihon.core.common.extensions.JsonObjectEmpty
 import java.io.Serializable
 
 interface SAnime : Serializable {
@@ -36,6 +38,13 @@ interface SAnime : Serializable {
     // <-- AY
 
     var initialized: Boolean
+
+    // ANK -->
+    /** Extension lib 17: state the extension keeps with the entry; the app stores it and hands it back. */
+    var memo: JsonObject
+        get() = JsonObjectEmpty
+        set(_) {}
+    // ANK <--
 
     fun getGenres(): List<String>? {
         if (genre.isNullOrBlank()) return null
@@ -72,6 +81,7 @@ interface SAnime : Serializable {
         it.season_number = season_number
         // <-- AY
         it.initialized = initialized
+        it.memo = memo // ANK
     }
 
     // SY -->
@@ -107,6 +117,7 @@ interface SAnime : Serializable {
         it.update_strategy = update_strategy
         // ANK <--
         it.initialized = initialized
+        it.memo = memo // ANK
     }
     // SY <--
 
@@ -118,6 +129,7 @@ interface SAnime : Serializable {
         const val PUBLISHING_FINISHED = 4
         const val CANCELLED = 5
         const val ON_HIATUS = 6
+        const val UPCOMING = 7 // ANK: extension lib 17
 
         fun create(): SAnime {
             return SAnimeImpl()

@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupFeed
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestorer
 import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
@@ -19,7 +20,9 @@ import eu.kanade.tachiyomi.data.sync.service.SyncService
 import eu.kanade.tachiyomi.data.sync.service.SyncYomiSyncService
 import eu.kanade.tachiyomi.data.sync.service.WebDavSyncService
 import eu.kanade.tachiyomi.data.sync.service.isConnectivityFailure
+import eu.kanade.tachiyomi.data.sync.syncyomi.BackupSyncItem
 import eu.kanade.tachiyomi.data.sync.syncyomi.DecodedRemote
+import eu.kanade.tachiyomi.data.sync.syncyomi.FeedSyncItems
 import eu.kanade.tachiyomi.data.sync.syncyomi.FullSyncRun
 import eu.kanade.tachiyomi.data.sync.syncyomi.PendingSeasonLink
 import eu.kanade.tachiyomi.data.sync.syncyomi.SyncYomiBackup
@@ -33,6 +36,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.sync.SyncItemVersion
 import tachiyomi.domain.sync.SyncKind
 import tachiyomi.domain.sync.SyncRepository
 import tachiyomi.i18n.ank.AMR
@@ -336,9 +340,9 @@ class SyncManager(
             backupExtensionRepo = remoteBackup.backupExtensionRepo,
             backupSavedSearches = savedSearches,
             // a feed naming a deleted saved search would recreate it
-            backupFeeds = remoteBackup.backupFeeds.filterNot { feed ->
-                val search = feed.savedSearch ?: return@filterNot false
-                (search.name to feed.source) in tombstones.savedSearches
+            backupFeeds = remoteFeeds(result, remoteBackup, syncOptions).filterNot { feed ->
+                FeedSyncItems.key(feed) in tombstones.feeds ||
+                    feed.savedSearch?.let { (it.name to feed.source) in tombstones.savedSearches } == true
             },
         )
 
@@ -349,6 +353,7 @@ class SyncManager(
 
         if (newSyncData.hasNothingToRestore()) {
             storePendingLinks(result.pendingSeasonLinks)
+            recordFeedItems(result, syncOptions)
             onApplied()
             return SyncRunOutcome.SUCCESS
         }
@@ -373,8 +378,36 @@ class SyncManager(
 
         storePendingLinks(result.pendingSeasonLinks)
         resolvePendingLinks()
+        recordFeedItems(result, syncOptions)
         onApplied()
         return SyncRunOutcome.SUCCESS
+    }
+
+    /** Whether this sync's feeds travel as SyncYomi items instead of the opaque field. */
+    private fun feedsAsItems(result: SyncResult, syncOptions: SyncSettings): Boolean =
+        result.protocolV2 && syncOptions.savedSearchesFeeds && syncPreferences.serverSupportsItems().get()
+
+    /**
+     * The feeds a response carries. With items, the opaque field is read once per account, to bring in what
+     * Anikku wrote there before; after that a stale copy in it would bring back feeds deleted since.
+     */
+    private fun remoteFeeds(result: SyncResult, remoteBackup: Backup, syncOptions: SyncSettings): List<BackupFeed> {
+        if (!feedsAsItems(result, syncOptions)) return remoteBackup.backupFeeds
+        val fromItems = result.items.filter { it.kind == SyncKind.FEED }.mapNotNull { FeedSyncItems.decode(graph.protoBuf, it) }
+        val migrated = syncPreferences.feedItemsIdentity().get() == syncPreferences.accountIdentity()
+        return if (migrated) fromItems else fromItems + remoteBackup.backupFeeds
+    }
+
+    /** Once the feeds a response carried are applied, their versions are this device's too. */
+    private suspend fun recordFeedItems(result: SyncResult, syncOptions: SyncSettings) {
+        if (!feedsAsItems(result, syncOptions)) return
+        val received = result.items.filter { it.kind == SyncKind.FEED }.mapNotNull { item ->
+            FeedSyncItems.decode(graph.protoBuf, item)?.let { feed ->
+                item.key to SyncItemVersion(item.version, item.modifiedAt, FeedSyncItems.hash(graph.protoBuf, feed), false)
+            }
+        }
+        syncRepository.setItemVersions(SyncKind.FEED, received.toMap())
+        syncPreferences.feedItemsIdentity().set(syncPreferences.accountIdentity())
     }
 
     /**
@@ -572,10 +605,11 @@ class SyncManager(
                 .associate { (it.source to it.url) to (it.target_source to it.target_url) }
         }
 
-        override fun encode(backup: Backup): SyncYomiBackup {
+        override suspend fun encode(backup: Backup, items: Boolean): SyncYomiBackup {
             // The removal of a history entry travels as a tombstone, not as a zero row
             dropRemovedHistory(backup.backupManga)
             val encoded = SyncYomiTransport.encode(backup, parents, syncOptions.customInfo)
+                .let { if (items && syncOptions.savedSearchesFeeds) it.copy(items = feedItems(backup)) else it }
             if (pendingParents.isEmpty()) return encoded
             return encoded.copy(
                 backupManga = encoded.backupManga.map { entry ->
@@ -587,6 +621,22 @@ class SyncManager(
                     }
                 },
             )
+        }
+
+        /**
+         * Every live feed as an item. The feeds also stay in their field for Anikku versions that do not know
+         * items; this version reads that field only once per account (see [remoteFeeds]).
+         */
+        private suspend fun feedItems(backup: Backup): List<BackupSyncItem> {
+            val states = syncRepository.getItemVersions(SyncKind.FEED)
+                .mapValues { (_, it) -> FeedSyncItems.State(it.version, it.modifiedAt, it.payloadHash, it.deleted) }
+            val outgoing = FeedSyncItems.outgoing(graph.protoBuf, backup.backupFeeds, states, System.currentTimeMillis() / 1000)
+            syncRepository.setItemVersions(
+                SyncKind.FEED,
+                outgoing.filter { states[it.item.key] != it.state }
+                    .associate { it.item.key to SyncItemVersion(it.state.version, it.state.modifiedAt, it.state.hash, false) },
+            )
+            return outgoing.map { it.item }
         }
 
         override suspend fun decode(remote: SyncYomiBackup): DecodedRemote {
@@ -700,6 +750,7 @@ class SyncManager(
                 .map { it.id }
             graph.categoryRepository.deleteFromSync(ids)
         }
+        if (syncOptions.savedSearchesFeeds && plan.feeds.isNotEmpty()) syncRepository.deleteFeedsFromSync(plan.feeds)
         if (syncOptions.savedSearchesFeeds && plan.savedSearches.isNotEmpty()) {
             plan.savedSearches.groupBy({ it.second }, { it.first }).forEach { (source, names) ->
                 graph.savedSearchRepository.getBySourceId(source)
@@ -905,7 +956,8 @@ class SyncManager(
     // ANK -->
     companion object {
         private const val PENDING_SEASON = "season"
-        private val ALL_DELETION_KINDS = listOf(SyncKind.ANIME, SyncKind.EPISODE, SyncKind.HISTORY, SyncKind.CATEGORY)
+        private val ALL_DELETION_KINDS =
+            listOf(SyncKind.ANIME, SyncKind.EPISODE, SyncKind.HISTORY, SyncKind.CATEGORY, SyncKind.FEED)
     }
     // ANK <--
 }

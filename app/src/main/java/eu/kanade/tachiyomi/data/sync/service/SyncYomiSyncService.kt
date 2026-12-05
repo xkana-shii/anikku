@@ -63,7 +63,8 @@ class SyncYomiSyncService(
 
     // ANK -->
     interface Mapping {
-        fun encode(backup: Backup): SyncYomiBackup
+        /** [items] is whether the server merges client-defined items. */
+        suspend fun encode(backup: Backup, items: Boolean): SyncYomiBackup
         suspend fun decode(remote: SyncYomiBackup): DecodedRemote
     }
     // ANK <--
@@ -175,14 +176,20 @@ class SyncYomiSyncService(
         val identity = syncPreferences.accountIdentity()
         // A probe already made for this account is reused; parts are only learnt by probing, so a full sync
         // probes again (cheap: one fixed-size request).
-        if (!forceProbe && syncPreferences.v2ProbedIdentity().get() == identity) {
+        if (!forceProbe &&
+            syncPreferences.v2ProbedIdentity().get() == identity &&
+            syncPreferences.capabilitiesProbeVersion().get() == CAPABILITIES_PROBE_VERSION
+        ) {
             return syncPreferences.serverSupportsV2().get()
         }
         val response = quickClient.newCall(GET("${host()}/api/sync/v2/capabilities", baseHeaders().build())).await()
+        var items = false
         val supported = response.use { resp ->
             when (resp.code) {
                 HttpStatus.SC_OK -> {
-                    suggestedParts = parseSuggestedParts(json, resp.body.string())
+                    val body = resp.body.string()
+                    suggestedParts = parseSuggestedParts(json, body)
+                    items = FEATURE_ITEMS in parseFeatures(json, body)
                     true
                 }
                 HttpStatus.SC_NOT_FOUND -> false
@@ -190,10 +197,15 @@ class SyncYomiSyncService(
             }
         }
         syncPreferences.serverSupportsV2().set(supported)
+        syncPreferences.serverSupportsItems().set(items)
+        syncPreferences.capabilitiesProbeVersion().set(CAPABILITIES_PROBE_VERSION)
         syncPreferences.v2ProbedIdentity().set(identity)
         logcat(LogPriority.INFO) { "SyncYomi server supports protocol v2: $supported" }
         return supported
     }
+
+    /** Whether the server merges client-defined items, as the last capabilities probe found. */
+    fun itemsSupported(): Boolean = syncPreferences.serverSupportsItems().get()
 
     /**
      * The server's whole library in its own layout, or null when it holds nothing (404 or an empty body).
@@ -248,7 +260,7 @@ class SyncYomiSyncService(
         val backup = syncData.backup ?: return SyncResult(null, protocolV2 = true)
         prepareV2()?.let { return it }
         submitPendingDeletions()
-        val answer = postMergeWithRetry(mapping.encode(backup), syncPreferences.syncCursor().get(), full, part = null)
+        val answer = postMergeWithRetry(mapping.encode(backup, itemsSupported()), syncPreferences.syncCursor().get(), full, part = null)
         return toResult(answer) ?: blocked()
     }
 
@@ -286,7 +298,7 @@ class SyncYomiSyncService(
         // queued for the next sync
         if (!deletionsFailed) submitPendingDeletions()
         val part = "$index/$count"
-        val answer = postMergeWithRetry(mapping.encode(backup), baseline, full = true, part = part)
+        val answer = postMergeWithRetry(mapping.encode(backup, itemsSupported()), baseline, full = true, part = part)
         if (answer.part != part) throw SyncYomiException("The server did not answer part $part as a part")
         return toResult(answer) ?: blocked()
     }
@@ -311,6 +323,7 @@ class SyncYomiSyncService(
             fullSyncRequested = answer.fullRequested,
             deletions = decoded.deletions,
             pendingSeasonLinks = decoded.pendingSeasonLinks,
+            items = decoded.items,
         )
     }
 
@@ -385,6 +398,7 @@ class SyncYomiSyncService(
             if (settings.history) add(SyncKind.HISTORY)
             if (settings.libraryEntries) add(SyncKind.ANIME)
             if (settings.categories) add(SyncKind.CATEGORY)
+            if (settings.savedSearchesFeeds && itemsSupported()) add(SyncKind.FEED)
         }
         if (kinds.isEmpty()) return
 
@@ -577,6 +591,11 @@ class SyncYomiSyncService(
         // TachiyomiSY #1708: a week, since a full sync of a large library is costly and deltas carry the rest
         private val FULL_SYNC_INTERVAL_MS = 7.days.inWholeMilliseconds
 
+        /** Raised when the probe learns something new, so accounts probed before learn it too. */
+        private const val CAPABILITIES_PROBE_VERSION = 1
+
+        private const val FEATURE_ITEMS = "items"
+
         /** Deletions per request: "clear all history" can queue a whole library. */
         internal const val DELETION_BATCH = 500
     }
@@ -629,6 +648,16 @@ internal fun acknowledgedDeletions(responseBody: String, page: List<PendingDelet
         null
     }
     return if (response?.applied != null) page else page.filter { it.kind == SyncKind.EPISODE }
+}
+
+/** The `features` a capabilities answer lists. */
+internal fun parseFeatures(json: Json, body: String): Set<String> {
+    val root = try {
+        json.parseToJsonElement(body) as? JsonObject
+    } catch (_: SerializationException) {
+        null
+    } ?: return emptySet()
+    return (root["features"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty().toSet()
 }
 
 /** `fullSync.parts` of a capabilities answer when it lists the `parts` feature (SyncYomi #368), else 0. */

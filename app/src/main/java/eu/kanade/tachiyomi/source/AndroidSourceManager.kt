@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import exh.source.BlacklistedSources
 import exh.source.MERGED_SOURCE_ID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -97,16 +98,11 @@ class AndroidSourceManager(
                         // SY <--
                     }
                     extensions.forEach { extension ->
-                        extension.sources.forEach {
+                        extension.sources.forEach { source ->
                             // ANK -->
-                            // A source that throws while it is read (its id, name or language) is left out:
-                            // otherwise this collector ends and no source loads at all (Komi-kun #41)
-                            try {
-                                mutableMap[it.id] = it
-                                registerStubSource(StubSource.from(it))
-                            } catch (e: Exception) {
-                                logcat(LogPriority.ERROR, e) { "Skipping a source of ${extension.pkgName}" }
-                            }
+                            val stub = loadableSource(source, extension.pkgName) ?: return@forEach
+                            mutableMap[stub.id] = source
+                            registerStubSource(stub)
                             // ANK <--
                         }
                     }
@@ -118,10 +114,8 @@ class AndroidSourceManager(
         scope.launch {
             sourceRepository.subscribeAll()
                 .collectLatest { sources ->
-                    val mutableMap = stubSourcesMap.toMutableMap()
-                    sources.forEach {
-                        mutableMap[it.id] = it
-                    }
+                    // ANK: the stored stubs replace the cached ones; the copy built here was never published
+                    sources.forEach { stubSourcesMap[it.id] = it }
                 }
         }
     }
@@ -189,3 +183,29 @@ class AndroidSourceManager(
         return StubSource(id = id, lang = "", name = "")
     }
 }
+
+// ANK -->
+/**
+ * The stub of [source], or null when the source cannot be used: a blank name, an id of 0 or one of the
+ * built-in sources, or a property that throws, including a linkage error from an extension built against
+ * another API. One such source is logged and left out instead of ending the loading of every source.
+ */
+internal fun loadableSource(source: Source, pkgName: String): StubSource? {
+    val stub = try {
+        StubSource.from(source)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        source.logcat(LogPriority.ERROR, e) { "Skipping a source of $pkgName" }
+        return null
+    } catch (e: LinkageError) {
+        source.logcat(LogPriority.ERROR, e) { "Skipping a source of $pkgName built against another API" }
+        return null
+    }
+    if (stub.id == 0L || stub.id == LocalSource.ID || stub.id == MERGED_SOURCE_ID || stub.name.isBlank()) {
+        source.logcat(LogPriority.ERROR) { "Skipping a source of $pkgName with invalid metadata: ${stub.id} '${stub.name}'" }
+        return null
+    }
+    return stub
+}
+// ANK <--

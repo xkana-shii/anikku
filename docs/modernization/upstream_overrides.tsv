@@ -925,3 +925,13 @@ cc602552f0	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdat
 6f840dcd9c	Adapted	73ed0f9d6d	Scanlator filter: edits bump the anime version (bumpAnimeVersion) and a winning sync payload replaces the filter. Not taken: clearing artist/author/description/cover from a payload (Anikku's update keeps coalesce, so an uninitialised copy cannot wipe source details; a library update refreshes them) and the favorite trigger change (setFavoriteModifiedAtFromSync already writes the remote time after the restore)	SetExcludedScanlatorsTest
 9a92d36310	Adapted	73ed0f9d6d	Replacement only when the payload wins (isSync && remoteWins); otherwise add-only	SetExcludedScanlatorsTest
 f9a1bf398f	Adapted	9c37c970d9	Anikku has no delegated sources; each extension source is registered in a try/catch so one failing source cannot stop the source map from loading	
+137315f477	Adapted	276f66bfc1,a1e12d10ae	Lib 17 calls are defaulted next to lib 12-16; the app goes through combined-call bridges; memos live in their own tables; runtime helpers checked against the published v17 jar by bytecode	ExtensionLib17CompatTest, ExtensionLib17UtilTest, ExtensionLibContractTest; lib 17 APK built against the real jar loaded, browsed, played on the TV emulator
+14a064d1fb	Adapted	276f66bfc1	Hoster and Video memo with the lib 16 constructors kept hidden; memos reach getVideoList on device	ExtensionLib17CompatTest; TV emulator playback
+89b5aba571	Adapted	276f66bfc1,a1e12d10ae	Related entries feed the existing Komikku related screen; a source that sets supportsRelatedAnime is asked through getRelatedAnimeList	ExtensionLib17UtilTest
+879fa0ea57	Adapted	276f66bfc1	Http source request/parse helpers are optional and getHomeUrl added	ExtensionLib17CompatTest
+acc6b4ba2f	Equivalent	a1e12d10ae	The blocking getTorrentInfo is hidden and kept for binary compatibility	ExtensionLib17UtilTest
+4b5b90a374	Ported	9ca83a35fd		Compile only
+1fb17be820	Adapted	af40d56b4c	Server started through a foreground service, port swapped into the video URL	VideoHttpServerTest, ExtensionLibContractTest
+1c2876e93e	Adapted	af40d56b4c	HttpServerService owns the server for the player, external player and external downloader	VideoHttpServerTest
+ad0fb0dade	Adapted	4394ad55a3	Seek preview tiles from getVideoThumbnails/getImageTile	Compile only; no extension in the stores provides thumbnails yet
+28e15bf07b	Equivalent	2159694070	Anikku keeps screens java-serializable, so merged results were already saved with the back stack; the lib 17 memo is java-transient	RecommendsScreenSerializationTest

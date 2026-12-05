@@ -9,6 +9,9 @@ import eu.kanade.domain.anime.interactor.SyncSeasonsWithSource
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.source.interactor.getRemoteDetails
+import eu.kanade.domain.source.interactor.getRemoteEpisodes
+import eu.kanade.domain.source.interactor.getRemoteSeasons
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.tachiyomi.animesource.model.FetchType
@@ -16,6 +19,7 @@ import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
+import eu.kanade.tachiyomi.source.getSeasons
 import exh.source.MERGED_SOURCE_ID
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -218,7 +222,7 @@ class MigrationListViewModel(
 
             if (result != null && result.first.thumbnailUrl == null) {
                 try {
-                    val newManga = sourceManager.getOrStub(result.first.source).getMangaDetails(result.first.toSManga())
+                    val newManga = sourceManager.getOrStub(result.first.source).getRemoteDetails(result.first)
                     updateManga.awaitUpdateFromSource(result.first, newManga, true)
                 } catch (e: CancellationException) {
                     throw e
@@ -272,7 +276,7 @@ class MigrationListViewModel(
                         source.getChapterList(localManga.toSManga(), throttleManager::throttle)
                     } else {
                     KMK <-- */
-                    source.getChapterList(localManga.toSManga())
+                    source.getRemoteEpisodes(localManga)
                 // }
                 syncChaptersWithSource.await(chapters, localManga, source)
             } catch (e: Exception) {
@@ -330,12 +334,12 @@ class MigrationListViewModel(
                     // AY -->
                     when (manga.fetchType) {
                         FetchType.Seasons -> {
-                            val seasons = source.getSeasonList(manga.toSManga())
+                            val seasons = source.getRemoteSeasons(manga)
                             syncSeasonsWithSource.await(seasons, manga, source)
                         }
                         // <-- AY
                         FetchType.Episodes -> {
-                            val chapters = source.getChapterList(manga.toSManga())
+                            val chapters = source.getRemoteEpisodes(manga)
                             syncChaptersWithSource.await(chapters, manga, source)
                         }
                     }
@@ -367,7 +371,7 @@ class MigrationListViewModel(
             // <-- AY
 
             try {
-                val newAnime = sourceManager.getOrStub(resultAnime.source).getAnimeDetails(resultAnime.toSManga())
+                val newAnime = sourceManager.getOrStub(resultAnime.source).getRemoteDetails(resultAnime)
                 updateManga.awaitUpdateFromSource(resultAnime, newAnime, true)
             } catch (e: CancellationException) {
                 // Ignore cancellations

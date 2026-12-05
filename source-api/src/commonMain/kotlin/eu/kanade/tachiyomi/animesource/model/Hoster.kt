@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.animesource.model.SerializableVideo.Companion.seriali
 import eu.kanade.tachiyomi.animesource.model.SerializableVideo.Companion.toVideoList
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import mihon.core.common.extensions.JsonObjectEmpty
 
 open class Hoster(
     val hosterUrl: String = "",
@@ -11,7 +13,19 @@ open class Hoster(
     val videoList: List<Video>? = null,
     val internalData: String = "",
     val lazy: Boolean = false,
+    // ANK -->
+    val memo: JsonObject = JsonObjectEmpty,
 ) {
+    // Extension lib 16 constructor
+    constructor(
+        hosterUrl: String = "",
+        hosterName: String = "",
+        videoList: List<Video>? = null,
+        internalData: String = "",
+        lazy: Boolean = false,
+    ) : this(hosterUrl, hosterName, videoList, internalData, lazy, JsonObjectEmpty)
+
+    // ANK <--
     @Transient
     @Volatile
     var status: State = State.IDLE
@@ -29,9 +43,22 @@ open class Hoster(
         videoList: List<Video>? = this.videoList,
         internalData: String = this.internalData,
         lazy: Boolean = this.lazy,
+        // ANK -->
+        memo: JsonObject = this.memo,
     ): Hoster {
-        return Hoster(hosterUrl, hosterName, videoList, internalData, lazy)
+        return Hoster(hosterUrl, hosterName, videoList, internalData, lazy, memo)
     }
+
+    // Extension lib 16 copy
+    @Deprecated("Used only for compatibility with ext lib 16", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        hosterUrl: String = this.hosterUrl,
+        hosterName: String = this.hosterName,
+        videoList: List<Video>? = this.videoList,
+        internalData: String = this.internalData,
+        lazy: Boolean = this.lazy,
+    ): Hoster = Hoster(hosterUrl, hosterName, videoList, internalData, lazy, memo)
+    // ANK <--
 
     companion object {
         const val NO_HOSTER_LIST = "no_hoster_list"
@@ -55,6 +82,7 @@ data class SerializableHoster(
     val videoList: String? = null,
     val internalData: String = "",
     val lazy: Boolean = false,
+    val memo: JsonObject = JsonObjectEmpty, // ANK
 ) {
     companion object {
         fun List<Hoster>.serialize(): String =
@@ -66,6 +94,7 @@ data class SerializableHoster(
                         host.videoList?.serialize(),
                         host.internalData,
                         host.lazy,
+                        host.memo, // ANK
                     )
                 },
             )
@@ -79,6 +108,7 @@ data class SerializableHoster(
                         sHost.videoList?.toVideoList(),
                         sHost.internalData,
                         sHost.lazy,
+                        sHost.memo, // ANK
                     )
                 }
     }

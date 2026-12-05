@@ -23,6 +23,8 @@ import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.connections.service.WebhookEvent
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.source.interactor.getRemoteDetails
+import eu.kanade.domain.source.interactor.getRemoteEpisodes
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.LibraryUpdateStatus
@@ -594,7 +596,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
 
         // Update manga metadata if needed
         if (libraryPreferences.autoUpdateMetadata().get()) {
-            val networkManga = source.getMangaDetails(manga.toSManga())
+            val networkManga = source.getRemoteDetails(manga)
             // AY -->
             updateManga.awaitUpdateFromSource(manga, networkManga, manualFetch = false, coverCache, backgroundCache)
             // <-- AY
@@ -604,7 +606,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             return source.fetchChaptersAndSync(manga, false)
         }
 
-        val chapters = source.getChapterList(manga.toSManga())
+        val chapters = source.getRemoteEpisodes(manga)
 
         // Get manga from database to account for if it was removed during the update and
         // to get latest data so it doesn't get overwritten later on

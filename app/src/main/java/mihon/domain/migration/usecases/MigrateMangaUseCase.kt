@@ -8,6 +8,8 @@ import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.hasCustomBackground
 import eu.kanade.domain.manga.model.hasCustomCover
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.source.interactor.getRemoteEpisodes
+import eu.kanade.domain.source.interactor.getRemoteSeasons
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.animesource.model.FetchType
 import eu.kanade.tachiyomi.data.cache.BackgroundCache
@@ -17,6 +19,7 @@ import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.webhook.WebhookNotifier
 import eu.kanade.tachiyomi.source.getChapterList
+import eu.kanade.tachiyomi.source.getSeasons
 import kotlinx.coroutines.CancellationException
 import mihon.domain.migration.models.MigrationFlag
 import tachiyomi.domain.category.interactor.GetCategories
@@ -82,7 +85,7 @@ class MigrateMangaUseCase(
             // AY -->
             when (target.fetchType) {
                 FetchType.Seasons -> {
-                    val seasons = targetSource.getSeasonList(target.toSManga())
+                    val seasons = targetSource.getRemoteSeasons(target)
 
                     try {
                         syncSeasonsWithSource.await(seasons, target, targetSource)
@@ -92,7 +95,7 @@ class MigrateMangaUseCase(
                 }
                 FetchType.Episodes -> {
                     // <-- AY
-                    val chapters = targetSource.getChapterList(target.toSManga())
+                    val chapters = targetSource.getRemoteEpisodes(target)
 
                     try {
                         syncChaptersWithSource.await(chapters, target, targetSource)
