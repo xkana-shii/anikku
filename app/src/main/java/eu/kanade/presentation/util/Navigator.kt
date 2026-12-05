@@ -1,5 +1,6 @@
 package eu.kanade.presentation.util
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -26,7 +27,10 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
@@ -84,8 +88,10 @@ class Navigator internal constructor(
     private val stack = mutableStateListOf<NavScreen>().apply { addAll(initial) }
 
     /** View models of the screens shown by [saveableState]; NavDisplay keeps its own per entry. */
-    private val viewModelStores = mutableMapOf<String, ViewModelStore>()
+    internal var stores: NavigatorViewModelStores? = null
     internal var stateHolder: SaveableStateHolder? = null
+
+    private fun storeKey(screen: NavScreen) = "navigator:$key/${screen.key}"
 
     val items: List<NavScreen> get() = stack
     val lastItem: NavScreen get() = stack.last()
@@ -155,21 +161,22 @@ class Navigator internal constructor(
 
     private fun dispose(screen: NavScreen) {
         if (stack.any { it.key == screen.key }) return
-        viewModelStores.remove(screen.key)?.clear()
+        stores?.clear(storeKey(screen))
         stateHolder?.removeState("screen-transition:${screen.key}")
     }
 
+    /** Clears the view models of the screens still on the stack; popped ones were cleared as they left. */
     internal fun disposeAll() {
-        viewModelStores.values.forEach(ViewModelStore::clear)
-        viewModelStores.clear()
+        stack.forEach { stores?.clear(storeKey(it)) }
     }
 
     /** Gives [screen] its saved state and view models while it's on the stack. */
     @Composable
     fun saveableState(key: String, screen: NavScreen, content: @Composable () -> Unit) {
-        val holder = rememberSaveableStateHolder().also { stateHolder = it }
-        val owner = remember(screen.key) {
-            val store = viewModelStores.getOrPut(screen.key) { ViewModelStore() }
+        val holder = checkNotNull(stateHolder) { "saveableState outside its Navigator" }
+        val stores = checkNotNull(stores) { "saveableState outside its Navigator" }
+        val owner = remember(stores, screen.key) {
+            val store = stores.get(storeKey(screen))
             object : ViewModelStoreOwner {
                 override val viewModelStore = store
             }
@@ -198,8 +205,13 @@ fun Navigator(
     val navigator = rememberSaveable(key, saver = Navigator.saver(key, parent)) {
         Navigator(screens, key, parent)
     }
+    // One holder for the whole stack, so a screen's saved state survives a push and pop above it
+    navigator.stateHolder = rememberSaveableStateHolder()
+    navigator.stores = navigatorViewModelStores()
+    val activity = LocalActivity.current
     DisposableEffect(navigator) {
-        onDispose { navigator.disposeAll() }
+        // Like Voyager: a configuration change keeps the view models, which the retained stores outlive
+        onDispose { if (activity?.isChangingConfigurations != true) navigator.disposeAll() }
     }
     val shown = navigator.items.toList()
     LaunchedEffect(shown) { navigator.clearEvent() }
@@ -235,18 +247,25 @@ interface Tab : NavScreen {
     // SY <--
 }
 
-/** Holds the selected tab. Each tab keeps its state and view models while the holder lives. */
+/**
+ * Holds the selected tab. Each tab keeps its saved state and view models for as long as the screen holding
+ * the tabs is on the back stack, also while another screen covers it.
+ */
 @Stable
-class TabNavigator internal constructor(initial: Tab) {
+class TabNavigator internal constructor(initial: Tab, private val key: String) {
     var current: Tab by mutableStateOf(initial)
 
-    private val viewModelStores = mutableMapOf<String, ViewModelStore>()
+    internal var stores: NavigatorViewModelStores? = null
+    internal var stateHolder: SaveableStateHolder? = null
+
+    private val prefix get() = "tabs:$key/"
 
     @Composable
     fun saveableState(key: String, tab: Tab, content: @Composable () -> Unit) {
-        val holder = rememberSaveableStateHolder()
-        val owner = remember(tab.key) {
-            val store = viewModelStores.getOrPut(tab.key) { ViewModelStore() }
+        val holder = checkNotNull(stateHolder) { "saveableState outside its TabNavigator" }
+        val stores = checkNotNull(stores) { "saveableState outside its TabNavigator" }
+        val owner = remember(stores, tab.key) {
+            val store = stores.get(prefix + tab.key)
             object : ViewModelStoreOwner {
                 override val viewModelStore = store
             }
@@ -255,12 +274,32 @@ class TabNavigator internal constructor(initial: Tab) {
             holder.SaveableStateProvider("$key:${tab.key}", content)
         }
     }
+}
 
-    internal fun disposeAll() {
-        viewModelStores.values.forEach(ViewModelStore::clear)
-        viewModelStores.clear()
+/**
+ * The view model stores of the screens and tabs that navigators show outside NavDisplay. They live in the
+ * enclosing view model store, so they outlive a configuration change and are cleared with it at the latest.
+ */
+internal class NavigatorViewModelStores : ViewModel() {
+    private val stores = mutableMapOf<String, ViewModelStore>()
+
+    fun get(key: String): ViewModelStore = stores.getOrPut(key) { ViewModelStore() }
+
+    fun clear(key: String) {
+        stores.remove(key)?.clear()
+    }
+
+    override fun onCleared() {
+        stores.values.forEach(ViewModelStore::clear)
+        stores.clear()
     }
 }
+
+@Composable
+internal fun navigatorViewModelStores(): NavigatorViewModelStores = viewModel(
+    key = "anikku-navigator-stores",
+    factory = viewModelFactory { initializer { NavigatorViewModelStores() } },
+)
 
 val LocalTabNavigator: ProvidableCompositionLocal<TabNavigator> =
     staticCompositionLocalOf { error("LocalTabNavigator not initialized") }
@@ -273,11 +312,11 @@ fun TabNavigator(
 ) {
     val tabNavigator = rememberSaveable(
         key,
-        saver = Saver<TabNavigator, Tab>(save = { it.current }, restore = { TabNavigator(it) }),
-    ) { TabNavigator(tab) }
-    DisposableEffect(tabNavigator) {
-        onDispose { tabNavigator.disposeAll() }
-    }
+        saver = Saver<TabNavigator, Tab>(save = { it.current }, restore = { TabNavigator(it, key) }),
+    ) { TabNavigator(tab, key) }
+    // Scoped to the enclosing back stack entry: cleared when it is popped, not when another screen covers it
+    tabNavigator.stores = navigatorViewModelStores()
+    tabNavigator.stateHolder = rememberSaveableStateHolder()
     CompositionLocalProvider(LocalTabNavigator provides tabNavigator) {
         content(tabNavigator)
     }
