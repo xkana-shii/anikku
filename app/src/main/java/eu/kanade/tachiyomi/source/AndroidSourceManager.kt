@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetMergedReferencesById
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.repository.StubSourceRepository
@@ -96,8 +98,16 @@ class AndroidSourceManager(
                     }
                     extensions.forEach { extension ->
                         extension.sources.forEach {
-                            mutableMap[it.id] = it
-                            registerStubSource(StubSource.from(it))
+                            // ANK -->
+                            // A source that throws while it is read (its id, name or language) is left out:
+                            // otherwise this collector ends and no source loads at all (Komi-kun #41)
+                            try {
+                                mutableMap[it.id] = it
+                                registerStubSource(StubSource.from(it))
+                            } catch (e: Exception) {
+                                logcat(LogPriority.ERROR, e) { "Skipping a source of ${extension.pkgName}" }
+                            }
+                            // ANK <--
                         }
                     }
                     sourcesMapFlow.value = mutableMap
