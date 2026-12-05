@@ -168,7 +168,7 @@ mihon		986f46c09a	2026-09-27	Merge manga favorite related fields into favorite_a
 mihon		a4abb6292b	2026-09-27	Split the universal update queries into case-specific ones	AntsyLich	database	4	Not applicable			tachiyomisy,animiru,komi-kun	Part of Mihon's update and schema redesign; Anikku keeps its schema and ports behaviors one by one	None
 mihon		b74e010bfe	2026-09-27	Order updates by fetch date in the queries themselves	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		ed17ece4e3	2026-09-27	Return an entry's categories in display order	AntsyLich	database	4	Pending review			tachiyomisy,animiru,komi-kun		
-mihon	#4022	2d1d2e4cab	2026-09-28	Rework database queries for the new schema (#4022)	AntsyLich	database	4	Pending review			tachiyomisy		
+mihon	#4022	2d1d2e4cab	2026-09-28	Rework database queries for the new schema (#4022)	AntsyLich	database	4	Not applicable	-		tachiyomisy	Query rework for Mihon's new schema (unique keys, renamed columns) that Anikku does not have	code review
 mihon	#3805	93cc075116	2026-09-28	Tweak database table and view schema (#3805)	AntsyLich	database	4	Not applicable			tachiyomisy	Mihon's table and column rename; not taken, see PROGRESS decisions	None
 mihon		5df78e305e	2026-10-07	Read the library's last read time without joining history to chapters	AntsyLich	database	4	Adapted	85f0ee7a4c		animiru	Anikku's history has no anime id; history and merged stats views are scoped instead. Library query 244 to 87 ms, seasons 98 to 0.3 ms on a 108k-episode library	SeasonsQueryTest; DatabaseMigrationTest; emulator upgrade with the generated library
 komi-kun	#1	3ecefda83c	2026-10-09	feat(sync): plumb SyncYomi v2 state through the database	Luca Auer	database	4	Pending review					
@@ -1971,7 +1971,7 @@ mihon		6ee529c5aa	2026-09-27	Apply chapter sync in one transaction	AntsyLich	bac
 mihon		8bfa495f34	2026-09-27	Assign category positions inside the database	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		c67a33f3d4	2026-09-27	Remove unused sync scaffold	AntsyLich	backup	11	Not applicable			animiru	Anikku keeps SyncYomi, so its sync scaffold stays	None
 mihon		5910a51eb4	2026-10-07	Keep the names of uninstalled sources across backup restores	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
-komi-kun	#1	ca7159035c	2026-10-09	fix(backup): default model fields for proto3 payloads	Luca Auer	backup	11	Pending review					
+komi-kun	#1	ca7159035c	2026-10-09	fix(backup): default model fields for proto3 payloads	Luca Auer	backup	11	Equivalent	-			Backup models already carry proto3 defaults (EncodeDefault on names, defaults on every field)	code review
 mihon		292381662a	2026-10-10	Follow weekday and monthly release patterns for next update and back it up	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
 tachiyomisy	#1648	380496a5be	2026-10-10	feat(sync): support SyncYomi protocol v2 with v1 fallback. (#1648)	KaiserBh	backup	11	Pending review					
 komi-kun	#1	4dfc7747af	2026-10-10	style: spotless formatting after Mihon ports	Luca Auer	backup	11	Pending review					
@@ -1979,7 +1979,7 @@ komi-kun	#1	bf64efb947	2026-10-10	Align SQLDelight driver with Mihon (AndroidX d
 komikku	#1924	d29c54404e	2026-10-10	fix(sqlite): Read inserted row IDs in a transaction (#1924)	Cuong-Tran	backup	11	Pending review					
 komi-kun	#1	a71a7ab825	2026-10-11	fix(restore): fold duplicate chapters, keep removed history, single-pass restore	Luca Auer	backup	11	Pending review					
 komi-kun	#1	aeba19465c	2026-10-11	refactor(data): restrict raw DB access to :data; make the driver WAL with busy_timeout	Luca Auer	backup	11	Pending review					
-komi-kun	#1	d15334899a	2026-10-11	fix(restore): keep category assignments when a restore excludes categories	Luca Auer	backup	11	Pending review					
+komi-kun	#1	d15334899a	2026-10-11	fix(restore): keep category assignments when a restore excludes categories	Luca Auer	backup	11	Equivalent	-			With categories off the restorer gets no backup categories, so restoreCategories neither replaces nor clears the links	code review
 animiru	#239	37afa1dbeb	2026-10-12	Update sqldelight to v2.4.0	Secozzi	backup	11	Pending review					
 mihon		771ba33a33	2026-10-13	Stream entries when creating and restoring backups	AntsyLich	backup	11	Pending review			tachiyomisy,animiru,komi-kun		
 animiru	#241	a6dcba0fc3	2026-10-14	backup: Remote custom entry option	Secozzi	backup	11	Pending review					
@@ -1987,28 +1987,28 @@ animiru	#245	64d171fd1e	2026-10-17	query - chapter	Secozzi	backup	11	Pending rev
 animiru	#245	8175e73223	2026-10-17	query - excluded_scanlator	Secozzi	backup	11	Pending review					
 animiru	#245	e0bfec0395	2026-10-17	query - history	Secozzi	backup	11	Pending review					
 komi-kun	#45	181a16b797	2026-10-20	fix(sync): harden manga flags, reading progress, and preference reconciliation (#45)	Luca Auer	backup	11	Adapted	d511139b85		komikku-fork	Favorite stamp only on real changes and IS NOT in the version trigger. is_syncing guards and new version fields wait for SyncYomi v2 in Phase 5	AnimeTriggersTest; emulator
-komi-kun	#48	224a1f36b5	2026-10-20	fix(sync): drop chapters tombstoned on the SyncYomi server (#48)	Luca Auer	backup	11	Pending review			komikku-fork		
+komi-kun	#48	224a1f36b5	2026-10-20	fix(sync): drop chapters tombstoned on the SyncYomi server (#48)	Luca Auer	backup	11	Not applicable	-		komikku-fork	#48: Anikku applies the explicit tombstone list (76c94c7945); absence from a response never deletes, as recorded in PROGRESS.md	code review
 komi-kun	#46	249ae243b1	2026-10-20	fix(sync): resolve cross-device category identity mismatch and prevent category wiping (#46)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#43	3991bd8537	2026-10-20	fix(sync): resolve silent unfavoriting, WebDAV/Drive wipes, and reconciliation bugs (#43)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#58	6611a4dbb5	2026-10-20	fix(sync): restore chapter metadata on existing chapters (#58)	Luca Auer	backup	11	Pending review			komikku-fork		
+komi-kun	#43	3991bd8537	2026-10-20	fix(sync): resolve silent unfavoriting, WebDAV/Drive wipes, and reconciliation bugs (#43)	Luca Auer	backup	11	Equivalent	-		komikku-fork	#43: equal versions resolved by the later lastModifiedAt in updateChapterBasedOnSyncState	code review
+komi-kun	#58	6611a4dbb5	2026-10-20	fix(sync): restore chapter metadata on existing chapters (#58)	Luca Auer	backup	11	Adapted	e209563fdd		komikku-fork	updateFromBackup writes the merged episode's name, scanlator, number, summary and preview; fetch date only on sync	ChapterRepositoryImplTest
 komikku-fork		71953f6472	2026-10-20	feat(categories): add nested category logic and branch-scoped Smart Categories	kana-shii	backup	11	Pending review					
-komi-kun	#58	90e2ee99f0	2026-10-20	fix(backup): keep local dateFetch on ordinary restore	Luca Auer	backup	11	Pending review					
-komi-kun	#48,#49	c26fb3b1d5	2026-10-20	fix(sync): bound chapter pruning to the upload snapshot	Luca Auer	backup	11	Pending review					
-komi-kun	#42	e3a7f715b1	2026-10-20	fix(sync): preserve manga category associations during sync (#42)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#61	00728c00a8	2026-10-21	fix(sync): keep history read timestamps monotonic	Luca Auer	backup	11	Pending review					
-komi-kun	#62	01a5bfe07b	2026-10-21	fix(sync): avoid redundant custom-info writes and protect legacy merge refs	Luca Auer	backup	11	Pending review					
+komi-kun	#58	90e2ee99f0	2026-10-20	fix(backup): keep local dateFetch on ordinary restore	Luca Auer	backup	11	Equivalent	-			Local fetch date kept on an ordinary restore; e209563fdd keeps it unless syncing	ChapterRepositoryImplTest
+komi-kun	#48,#49	c26fb3b1d5	2026-10-20	fix(sync): bound chapter pruning to the upload snapshot	Luca Auer	backup	11	Not applicable	-			Follow-up to 224a1f36b5's absence pruning, which Anikku does not use	code review
+komi-kun	#42	e3a7f715b1	2026-10-20	fix(sync): preserve manga category associations during sync (#42)	Luca Auer	backup	11	Equivalent	-		komikku-fork	#42: uid-then-name category matching, mergeSyncCategories for v2 deltas, no prune on a v2 delta, categories off leaves links alone; the order fallback was not taken (it can match an unrelated category)	code review
+komi-kun	#61	00728c00a8	2026-10-21	fix(sync): keep history read timestamps monotonic	Luca Auer	backup	11	Equivalent	-			History restore keeps the later last_seen of both sides	code review
+komi-kun	#62	01a5bfe07b	2026-10-21	fix(sync): avoid redundant custom-info writes and protect legacy merge refs	Luca Auer	backup	11	Equivalent	-			Custom info is one explicit row update, so no edits.json rewrite; the merged-reference marker is not taken (add-only)	code review
 tachiyomisy		06c66c8440	2026-10-21	Keep a stored track's remote entry when restoring	AntsyLich	backup	11	Pending review			komi-kun		
-komi-kun	#61	4bf80d89b7	2026-10-21	fix(sync): never delete tracking or history by absence	Luca Auer	backup	11	Pending review					
+komi-kun	#61	4bf80d89b7	2026-10-21	fix(sync): never delete tracking or history by absence	Luca Auer	backup	11	Equivalent	-			Tracking and history are only deleted by explicit tombstones (applyDeletions), never by absence	code review
 komikku-fork		8f80db6892	2026-10-21	fix: prevent app settings backup restore crash	kana-shii	backup	11	Pending review					
-komi-kun	#59	9215170d59	2026-10-21	fix(backup): preserve feed identity and extension-store metadata (#59)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#63	96ce084c47	2026-10-21	feat(sync): add opt-in pinned-source replacement (#63)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#63	b647291717	2026-10-21	fix(sync): keep pinned-source toggle device-local	Luca Auer	backup	11	Pending review					
-komi-kun	#62	db8c0cde2d	2026-10-21	fix(sync): use fork-reserved backup proto numbers	Luca Auer	backup	11	Pending review					
+komi-kun	#59	9215170d59	2026-10-21	fix(backup): preserve feed identity and extension-store metadata (#59)	Luca Auer	backup	11	Adapted	16572ca1a5		komikku-fork	Feed identity by source, global and saved search; the extension store half is equivalent, as a store at the same URL is kept untouched	FeedRestorerTest
+komi-kun	#63	96ce084c47	2026-10-21	feat(sync): add opt-in pinned-source replacement (#63)	Luca Auer	backup	11	Equivalent	-		komikku-fork	#63: syncPinnedSources off keeps pins device-local; on, the synced set replaces the local one	SyncPlansTest
+komi-kun	#63	b647291717	2026-10-21	fix(sync): keep pinned-source toggle device-local	Luca Auer	backup	11	Adapted	21dc525d32			sync_pinned_sources never travels in a sync	SyncPlansTest
+komi-kun	#62	db8c0cde2d	2026-10-21	fix(sync): use fork-reserved backup proto numbers	Luca Auer	backup	11	Not applicable	-			Komi-kun proto renumbering; Anikku's marker is 12003 in its own block	code review
 komikku-fork		de394f9820	2026-10-21	feat: restore selective category backups with collapsible selection	kana-shii	backup	11	Pending review					
-komi-kun	#62	de600a93f6	2026-10-21	fix(sync): complete client-side restore state (#62)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#61	e4bf388abc	2026-10-21	fix(sync): gate and reconcile tracking and history restores (#61)	Luca Auer	backup	11	Pending review			komikku-fork		
+komi-kun	#62	de600a93f6	2026-10-21	fix(sync): complete client-side restore state (#62)	Luca Auer	backup	11	Adapted	ff626b9114		komikku-fork	#62: custom info is in anime columns, so edits bump the version by trigger and a clear writes NULL; history resets travel as tombstones. Merged references stay add-only by design (no absence deletion)	code review
+komi-kun	#61	e4bf388abc	2026-10-21	fix(sync): gate and reconcile tracking and history restores (#61)	Luca Auer	backup	11	Equivalent	-		komikku-fork	#61: tracking and history restores are gated by their sync toggles and merged by version/last read	code review
 komikku-fork		efe72132a9	2026-10-21	docs: record the Komi-kun sync batch and pin the fork's backup proto numbers	kana-shii	backup	11	Pending review					
-komi-kun	#63	febc92f30c	2026-10-21	fix(sync): converge preference comparison when pins are device-local	Luca Auer	backup	11	Pending review					
+komi-kun	#63	febc92f30c	2026-10-21	fix(sync): converge preference comparison when pins are device-local	Luca Auer	backup	11	Equivalent	-			The pinned key is filtered from the remote list before restore and comparison (SyncManager.applyResult)	SyncPlansTest
 tachiyomisy		570974114c	2026-10-22	Drop favorite_modified_at fallback	Jobobby04	backup	11	Pending review					
 tachiyomisy		7da273427c	2026-10-22	Use inline SY markers for syncingFlag/isSync parameters	Jobobby04	backup	11	Pending review					
 tachiyomisy		f985d34a9c	2026-10-22	Back up each entry once	AntsyLich	backup	11	Pending review			komi-kun,komikku-fork		
@@ -2024,24 +2024,24 @@ tachiyomisy	#1680	c97ffb6025	2026-10-27	fix(sync): apply synced category positio
 komikku-fork		4673ac8c07	2026-10-28	test(kns): cover the Komi-kun #80 schema and backup changes	kana-shii	backup	11	Pending review					
 komi-kun	#80	5195aabdb1	2026-10-28	chore(merged): close the KUN marker the port left open around restoreTracking	Luca Auer	backup	11	Pending review			komikku-fork		
 komi-kun	#7	726ae313da	2026-10-28	test(backup): pin the upstream proto-number ranges, not just the fork block	Luca Auer	backup	11	Pending review					
-komi-kun	#80	85a0cf75c7	2026-10-28	fix(backup): keep a restored merge's sort mode from its self-reference	Luca Auer	backup	11	Pending review			komikku-fork		
+komi-kun	#80	85a0cf75c7	2026-10-28	fix(backup): keep a restored merge's sort mode from its self-reference	Luca Auer	backup	11	Not applicable	-		komikku-fork	Same self-reference difference as f3f0747074	code review
 komi-kun	#80	85d7d1fade	2026-10-28	chore(upstream): port Mihon/SY/Komikku 2024-2026 backlog, translations, and reader-adjacent fixes (#80)	Luca Auer	backup	11	Pending review					
 komi-kun	#7	9cee308e87	2026-10-28	test(backup): check every Backup* model, not just BackupManga	Luca Auer	backup	11	Pending review					
 komi-kun	#80	a4c5a56b57	2026-10-28	refactor(backup): mark the sync-flag parameters with inline SY markers	Luca Auer	backup	11	Pending review			komikku-fork		
 komi-kun	#7	b087d28ece	2026-10-28	feat(ocr): write chapter is_ocr_ready through insert/update	Luca Auer	backup	11	Pending review					
-komi-kun	#80	b135b8e473	2026-10-28	fix(backup): rethrow cancellation instead of reporting an invalid backup	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#80	f3f0747074	2026-10-28	fix(backup): never restore a merge as its own merged_entry	Luca Auer	backup	11	Pending review			komikku-fork		
+komi-kun	#80	b135b8e473	2026-10-28	fix(backup): rethrow cancellation instead of reporting an invalid backup	Luca Auer	backup	11	Not applicable	-		komikku-fork	BackupFileValidator.validate is not a suspend function here, so a decode cannot be cancelled into an invalid-backup error	code review
+komi-kun	#80	f3f0747074	2026-10-28	fix(backup): never restore a merge as its own merged_entry	Luca Auer	backup	11	Not applicable	-		komikku-fork	Anikku keeps SY's merge design, where the merge has its MERGED_SOURCE_ID self-reference row; Komi-kun removed it	code review
 animiru		9c62ed3681	2026-10-29	restore: Add support for restoring legacy backups	Secozzi	backup	11	Pending review					
 animiru		e3a6cb07ac	2026-11-03	restore: restore custom details info	Secozzi	backup	11	Pending review					
 komi-kun	#106,#96	4bddf53a33	2026-11-08	refactor(history): keep the category filter as pure device-local app state	Luca Auer	backup	11	Pending review					
 komi-kun	#106,#96	6ab2e60e88	2026-11-08	feat(history): keep the category filter out of sync, remap it on backup restore	Luca Auer	backup	11	Pending review					
 komi-kun	#106,#96	d9ba24baf9	2026-11-08	test(backup): derive the history filter keys from the real preferences	Luca Auer	backup	11	Pending review					
 komikku-fork		13875ccfe3	2026-11-11	feat(kns): never run backup creation and library update at the same time	kana-shii	backup	11	Pending review					
-komi-kun	#106	3cf7f7f02c	2026-11-20	feat(sync): apply the delta's explicit tombstone list	Luca Auer	backup	11	Pending review					
-komi-kun	#97	9d7fe268b5	2026-11-21	Repair stale category ids in filter preferences (#97)	Luca Auer	backup	11	Pending review			komikku-fork		
-komi-kun	#97	e00e083023	2026-11-21	fix(backup): remap every category-id preference on restore	Luca Auer	backup	11	Pending review					
-komi-kun	#110	0678964367	2026-11-23	Drop a queued tombstone when a restore inserts its entry	Luca Auer	backup	11	Pending review					
-komi-kun	#110	0edc7d5514	2026-11-23	Refuse a restore read over a queued removal in both branches	Luca Auer	backup	11	Pending review					
+komi-kun	#106	3cf7f7f02c	2026-11-20	feat(sync): apply the delta's explicit tombstone list	Luca Auer	backup	11	Adapted	76c94c7945			Explicit tombstone list (protobuf 11000), same as 63bc10b1bb	code review
+komi-kun	#97	9d7fe268b5	2026-11-21	Repair stale category ids in filter preferences (#97)	Luca Auer	backup	11	Adapted	0c9c87c77d		komikku-fork	Stale category ids repaired by migration 19	CategoryPreferenceRepairMigrationTest
+komi-kun	#97	e00e083023	2026-11-21	fix(backup): remap every category-id preference on restore	Luca Auer	backup	11	Adapted	423e327b43			Category-id preference inventory for restore and sync	PreferenceRestorerTest, SyncPlansTest
+komi-kun	#110	0678964367	2026-11-23	Drop a queued tombstone when a restore inserts its entry	Luca Auer	backup	11	Equivalent	-			The insert triggers on episodes and history cancel a queued sync_pending_deletions row	code review
+komi-kun	#110	0edc7d5514	2026-11-23	Refuse a restore read over a queued removal in both branches	Luca Auer	backup	11	Equivalent	-			history_update_cancels_pending_deletion covers the update path as well	code review
 komikku-fork		6bc8e01fb4	2026-11-23	fix(kns): adapt the Komi-kun #106-#110 port to the fork	kana-shii	backup	11	Pending review					
 komi-kun	#109	dd5540d99b	2026-11-23	Drop the comment on the tombstone time	Luca Auer	backup	11	Pending review					
 komikku		3fbc05df51	2026-11-27	fix(sync): Carry the newer copy's notes and memo when restoring an existing manga	Cuong-Tran	backup	11	Pending review					

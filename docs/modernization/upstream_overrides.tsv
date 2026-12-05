@@ -361,3 +361,30 @@ c0d3aeaeb	Adapted	d9660d2dc1	Navigation 3 NavDisplay behind a Voyager-shaped nav
 d16a3867f5	Ported	977125d044	displayName for download folders and extension details; HttpSource, local and stub names unchanged	behavioural review
 be7f3ff242	Not applicable	-	Fixes Animiru's ffprobe-based VideoInformation/CastProxyServer; Anikku casts through CastManager + CastProxy without probing (ffprobe is only used by Downloader/VideoDownloader)	code review
 fee6fb62dc	Not applicable	-	Same ffprobe probing path as be7f3ff242, absent from Anikku's cast	code review
+b135b8e473	Not applicable	-	BackupFileValidator.validate is not a suspend function here, so a decode cannot be cancelled into an invalid-backup error	code review
+90e2ee99f0	Equivalent	-	Local fetch date kept on an ordinary restore; e209563fdd keeps it unless syncing	ChapterRepositoryImplTest
+d15334899a	Equivalent	-	With categories off the restorer gets no backup categories, so restoreCategories neither replaces nor clears the links	code review
+ca7159035c	Equivalent	-	Backup models already carry proto3 defaults (EncodeDefault on names, defaults on every field)	code review
+f3f0747074	Not applicable	-	Anikku keeps SY's merge design, where the merge has its MERGED_SOURCE_ID self-reference row; Komi-kun removed it	code review
+85a0cf75c7	Not applicable	-	Same self-reference difference as f3f0747074	code review
+e4bf388abc	Equivalent	-	#61: tracking and history restores are gated by their sync toggles and merged by version/last read	code review
+4bf80d89b7	Equivalent	-	Tracking and history are only deleted by explicit tombstones (applyDeletions), never by absence	code review
+00728c00a8	Equivalent	-	History restore keeps the later last_seen of both sides	code review
+3991bd8537	Equivalent	-	#43: equal versions resolved by the later lastModifiedAt in updateChapterBasedOnSyncState	code review
+0678964367	Equivalent	-	The insert triggers on episodes and history cancel a queued sync_pending_deletions row	code review
+0edc7d5514	Equivalent	-	history_update_cancels_pending_deletion covers the update path as well	code review
+e00e083023	Adapted	423e327b43	Category-id preference inventory for restore and sync	PreferenceRestorerTest, SyncPlansTest
+9d7fe268b5	Adapted	0c9c87c77d	Stale category ids repaired by migration 19	CategoryPreferenceRepairMigrationTest
+6611a4dbb5	Adapted	e209563fdd	updateFromBackup writes the merged episode's name, scanlator, number, summary and preview; fetch date only on sync	ChapterRepositoryImplTest
+9215170d59	Adapted	16572ca1a5	Feed identity by source, global and saved search; the extension store half is equivalent, as a store at the same URL is kept untouched	FeedRestorerTest
+e3a7f715b1	Equivalent	-	#42: uid-then-name category matching, mergeSyncCategories for v2 deltas, no prune on a v2 delta, categories off leaves links alone; the order fallback was not taken (it can match an unrelated category)	code review
+224a1f36b5	Not applicable	-	#48: Anikku applies the explicit tombstone list (76c94c7945); absence from a response never deletes, as recorded in PROGRESS.md	code review
+c26fb3b1d5	Not applicable	-	Follow-up to 224a1f36b5's absence pruning, which Anikku does not use	code review
+de600a93f6	Adapted	ff626b9114	#62: custom info is in anime columns, so edits bump the version by trigger and a clear writes NULL; history resets travel as tombstones. Merged references stay add-only by design (no absence deletion)	code review
+01a5bfe07b	Equivalent	-	Custom info is one explicit row update, so no edits.json rewrite; the merged-reference marker is not taken (add-only)	code review
+db8c0cde2d	Not applicable	-	Komi-kun proto renumbering; Anikku's marker is 12003 in its own block	code review
+96ce084c47	Equivalent	-	#63: syncPinnedSources off keeps pins device-local; on, the synced set replaces the local one	SyncPlansTest
+b647291717	Adapted	21dc525d32	sync_pinned_sources never travels in a sync	SyncPlansTest
+febc92f30c	Equivalent	-	The pinned key is filtered from the remote list before restore and comparison (SyncManager.applyResult)	SyncPlansTest
+3cf7f7f02c	Adapted	76c94c7945	Explicit tombstone list (protobuf 11000), same as 63bc10b1bb	code review
+2d1d2e4cab	Not applicable	-	Query rework for Mihon's new schema (unique keys, renamed columns) that Anikku does not have	code review
