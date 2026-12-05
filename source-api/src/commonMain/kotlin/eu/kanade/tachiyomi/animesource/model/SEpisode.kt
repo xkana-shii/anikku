@@ -2,6 +2,8 @@
 
 package eu.kanade.tachiyomi.animesource.model
 
+import kotlinx.serialization.json.JsonObject
+import mihon.core.common.extensions.JsonObjectEmpty
 import java.io.Serializable
 
 interface SEpisode : Serializable {
@@ -26,7 +28,15 @@ interface SEpisode : Serializable {
     var preview_url: String?
     // <-- AY
 
+    // ANK -->
+    /** Extension lib 17: state the extension keeps with the episode; the app stores it and hands it back. */
+    var memo: JsonObject
+        get() = JsonObjectEmpty
+        set(_) {}
+    // ANK <--
+
     fun copyFrom(other: SEpisode) {
+        memo = other.memo // ANK
         name = other.name
         url = other.url
         date_upload = other.date_upload

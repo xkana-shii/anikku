@@ -3,6 +3,7 @@ package exh.recs.sources
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -131,6 +132,35 @@ class RecommendationSource(
     // ANK -->
     override suspend fun getSeasonList(anime: SAnime) =
         delegate?.getSeasonList(anime)
+            ?: throw UnsupportedOperationException()
+    // ANK <--
+
+    // ANK -->
+    // The suspend and combined calls are forwarded too: a lib 17 extension may implement only those
+    override suspend fun getAnimeEpisodeUpdate(
+        anime: SAnime,
+        episodes: List<SEpisode>,
+        fetchDetails: Boolean,
+        fetchEpisodes: Boolean,
+    ) = delegate?.getAnimeEpisodeUpdate(anime, episodes, fetchDetails, fetchEpisodes)
+        ?: throw UnsupportedOperationException()
+
+    override suspend fun getAnimeSeasonUpdate(
+        anime: SAnime,
+        seasons: List<SAnime>,
+        fetchDetails: Boolean,
+        fetchSeasons: Boolean,
+    ) = delegate?.getAnimeSeasonUpdate(anime, seasons, fetchDetails, fetchSeasons)
+        ?: throw UnsupportedOperationException()
+
+    override suspend fun getPopularAnime(page: Int) =
+        delegate?.getPopularAnime(page)
+            ?: throw UnsupportedOperationException()
+    override suspend fun getSearchAnime(page: Int, query: String, filters: AnimeFilterList) =
+        delegate?.getSearchAnime(page, query, filters)
+            ?: throw UnsupportedOperationException()
+    override suspend fun getLatestUpdates(page: Int) =
+        delegate?.getLatestUpdates(page)
             ?: throw UnsupportedOperationException()
     // ANK <--
 

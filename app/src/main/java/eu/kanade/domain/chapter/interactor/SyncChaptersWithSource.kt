@@ -6,6 +6,7 @@ import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.domain.manga.interactor.GetExcludedScanlators
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.source.interactor.SourceMemos
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.download.OrphanedDownloadCleaner
@@ -42,6 +43,9 @@ class SyncChaptersWithSource(
     // ANK -->
     private val syncDeletionTracker: SyncDeletionTracker,
     private val orphanedDownloadCleaner: OrphanedDownloadCleaner,
+    // ANK -->
+    private val sourceMemos: SourceMemos,
+    // ANK <--
     // ANK <--
 ) {
 
@@ -166,6 +170,8 @@ class SyncChaptersWithSource(
 
         // Return if there's nothing to add, delete, or update to avoid unnecessary db transactions.
         if (newChapters.isEmpty() && removedChapters.isEmpty() && updatedChapters.isEmpty()) {
+            // ANK: the memos can change while the episodes stay the same
+            sourceMemos.saveEpisodes(manga.id, rawSourceChapters, dbChapters.associate { it.url to it.id })
             if (manualFetch || manga.fetchInterval == 0 || manga.nextUpdate < fetchWindow.first) {
                 updateManga.awaitUpdateFetchInterval(
                     manga,
@@ -249,6 +255,16 @@ class SyncChaptersWithSource(
         // Set this manga as updated since chapters were changed
         // Note that last_update actually represents last time the chapter list changed at all
         updateManga.awaitUpdateLastUpdate(manga.id)
+
+        // ANK -->
+        if (rawSourceChapters.any { it.memo.isNotEmpty() }) {
+            sourceMemos.saveEpisodes(
+                manga.id,
+                rawSourceChapters,
+                getChaptersByMangaId.await(manga.id).associate { it.url to it.id },
+            )
+        }
+        // ANK <--
 
         val excludedScanlators = getExcludedScanlators.await(manga.id).toHashSet()
 

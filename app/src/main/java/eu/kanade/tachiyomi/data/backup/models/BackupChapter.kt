@@ -32,6 +32,8 @@ data class BackupChapter(
     @ProtoNumber(10) var sourceOrder: Long = 0,
     @ProtoNumber(11) var lastModifiedAt: Long = 0,
     @ProtoNumber(12) var version: Long = 0,
+    // ANK: extension lib 17 memo, at Aniyomi's number (bytes there, the same on the wire)
+    @ProtoNumber(13) var memo: String = "",
 
     // AY -->
     // Aniyomi specific values

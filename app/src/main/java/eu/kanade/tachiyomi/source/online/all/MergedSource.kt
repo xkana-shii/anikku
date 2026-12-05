@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.source.online.all
 import eu.kanade.domain.chapter.interactor.SyncChaptersWithSource
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.source.interactor.getRemoteDetails
+import eu.kanade.domain.source.interactor.getRemoteEpisodes
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
@@ -11,6 +13,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getChapterList
+import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.online.HttpSource
 import exh.source.MERGED_SOURCE_ID
@@ -139,7 +142,7 @@ class MergedSource : HttpSource() {
                                 try {
                                     val (source, loadedManga, reference) = it.load()
                                     if (loadedManga != null && reference.getChapterUpdates) {
-                                        val chapterList = source.getChapterList(loadedManga.toSManga())
+                                        val chapterList = source.getRemoteEpisodes(loadedManga)
                                         val results =
                                             syncChaptersWithSource.await(chapterList, loadedManga, source)
 
@@ -182,7 +185,7 @@ class MergedSource : HttpSource() {
                     url = mangaUrl,
                 ),
             )
-            updateManga.awaitUpdateFromSource(newManga, source.getAnimeDetails(newManga.toSManga()), false)
+            updateManga.awaitUpdateFromSource(newManga, source.getRemoteDetails(newManga), false)
             manga = getManga.await(newManga.id)!!
         }
         return LoadedMangaSource(source, manga, this)

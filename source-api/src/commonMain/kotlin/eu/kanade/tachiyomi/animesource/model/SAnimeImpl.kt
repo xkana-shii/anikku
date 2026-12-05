@@ -2,6 +2,9 @@
 
 package eu.kanade.tachiyomi.animesource.model
 
+import kotlinx.serialization.json.JsonObject
+import mihon.core.common.extensions.JsonObjectEmpty
+
 class SAnimeImpl : SAnime {
 
     override lateinit var url: String
@@ -52,4 +55,7 @@ class SAnimeImpl : SAnime {
     override val originalStatus: Int
         get() = status
     // SY <--
+
+    @Transient
+    override var memo: JsonObject = JsonObjectEmpty // ANK: not java-serializable, kept out of saved state
 }

@@ -48,6 +48,8 @@ data class BackupManga(
     @ProtoNumber(109) var version: Long = 0,
     @ProtoNumber(110) var notes: String = "",
     @ProtoNumber(111) var initialized: Boolean = false,
+    // ANK: extension lib 17 memo, at Aniyomi's number (bytes there, the same on the wire)
+    @ProtoNumber(112) var memo: String = "",
 
     // AY -->
     // Aniyomi specific values

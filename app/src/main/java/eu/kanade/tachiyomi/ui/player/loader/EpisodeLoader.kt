@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.player.loader
 
 import eu.kanade.domain.episode.model.toSEpisode
+import eu.kanade.domain.source.interactor.toSourceEpisode
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Hoster.Companion.toHosterList
@@ -125,10 +126,10 @@ class EpisodeLoader {
             return withIOContext {
                 if (hasHosters) {
                     // ANK <--
-                    source.getHosterList(episode.toSEpisode())
+                    source.getHosterList(episode.toSourceEpisode())
                         .let { source.run { it.sortHosters() } }
                 } else {
-                    source.getVideoList(episode.toSEpisode())
+                    source.getVideoList(episode.toSourceEpisode())
                         .let { source.run { it.sortVideos() } }
                         .toHosterList()
                 }

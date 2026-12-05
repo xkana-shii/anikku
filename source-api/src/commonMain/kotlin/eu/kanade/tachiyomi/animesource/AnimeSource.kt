@@ -1,10 +1,17 @@
 package eu.kanade.tachiyomi.animesource
 
+import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
+import eu.kanade.tachiyomi.animesource.model.AnimeRelation
+import eu.kanade.tachiyomi.animesource.model.AnimesPage
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.animesource.model.SAnimeEpisodeUpdate
+import eu.kanade.tachiyomi.animesource.model.SAnimeSeasonUpdate
 import eu.kanade.tachiyomi.animesource.model.SEpisode
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.util.awaitSingle
+import kotlinx.coroutines.async
+import kotlinx.coroutines.supervisorScope
 import rx.Observable
 import eu.kanade.tachiyomi.animesource.model.SAnime as SManga
 
@@ -25,6 +32,51 @@ interface AnimeSource {
 
     val lang: String
         get() = ""
+
+    // ANK -->
+    // Extension lib 17 moved the catalogue and the combined update calls here. Each default falls back to the
+    // calls older extensions implement, so lib 12-16 extensions and the app's own sources keep working.
+    val supportsLatest: Boolean
+        get() = false
+
+    fun getFilterList(): AnimeFilterList = AnimeFilterList()
+
+    suspend fun getPopularAnime(page: Int): AnimesPage = throw UnsupportedOperationException()
+
+    suspend fun getLatestUpdates(page: Int): AnimesPage = throw UnsupportedOperationException()
+
+    suspend fun getSearchAnime(page: Int, query: String, filters: AnimeFilterList): AnimesPage =
+        throw UnsupportedOperationException()
+
+    /** The details and the episodes in one call; a lib 17 extension may implement only this. */
+    suspend fun getAnimeEpisodeUpdate(
+        anime: SAnime,
+        episodes: List<SEpisode>,
+        fetchDetails: Boolean,
+        fetchEpisodes: Boolean,
+    ): SAnimeEpisodeUpdate = supervisorScope {
+        val details = if (fetchDetails) async { getAnimeDetails(anime) } else null
+        val newEpisodes = if (fetchEpisodes) async { getEpisodeList(anime) } else null
+        SAnimeEpisodeUpdate(details?.await() ?: anime, newEpisodes?.await() ?: episodes)
+    }
+
+    /** The details and the seasons in one call; a lib 17 extension may implement only this. */
+    suspend fun getAnimeSeasonUpdate(
+        anime: SAnime,
+        seasons: List<SAnime>,
+        fetchDetails: Boolean,
+        fetchSeasons: Boolean,
+    ): SAnimeSeasonUpdate = supervisorScope {
+        val details = if (fetchDetails) async { getAnimeDetails(anime) } else null
+        val newSeasons = if (fetchSeasons) async { getSeasonList(anime) } else null
+        SAnimeSeasonUpdate(details?.await() ?: anime, newSeasons?.await() ?: seasons)
+    }
+
+    val supportsRelatedAnime: Boolean
+        get() = false
+
+    suspend fun getRelatedAnimeList(anime: SAnime): List<AnimeRelation> = emptyList()
+    // ANK <--
 
     /**
      * Get the updated details for a anime.
@@ -58,7 +110,7 @@ interface AnimeSource {
      * @param anime the anime to fetch seasons for.
      * @return the anime list for the anime.
      */
-    suspend fun getSeasonList(anime: SAnime): List<SAnime>
+    suspend fun getSeasonList(anime: SAnime): List<SAnime> = /* ANK: optional in lib 17 */ throw UnsupportedOperationException()
     // <-- AY
 
     /**

@@ -136,6 +136,7 @@ class MangaRestorer(
                         customManga = bs.getCustomMangaInfo(),
                         remoteWins = seasonWins,
                         customInfoIncluded = bs.customInfoIncluded,
+                        memo = bs.memo,
                     )
                 }
                 // ANK <--
@@ -157,6 +158,7 @@ class MangaRestorer(
                 // ANK -->
                 remoteWins = remoteWins,
                 customInfoIncluded = backupManga.customInfoIncluded,
+                memo = backupManga.memo,
                 // ANK <--
             )
 
@@ -506,11 +508,15 @@ class MangaRestorer(
         // ANK -->
         remoteWins: Boolean = true,
         customInfoIncluded: Boolean = false,
+        memo: String = "",
         // ANK <--
     ): Manga {
         // ANK: entry-level state only follows a remote that won; episodes and history decide per row
         if (remoteWins) restoreCategories(manga, categories, backupCategories)
         restoreChapters(manga, chapters)
+        // ANK --> extension lib 17 memos follow the copy that won
+        if (remoteWins) restoreMemos(manga.id, memo, chapters)
+        // ANK <--
         restoreTracking(manga, tracks, /* ANK --> */ remoteWins /* ANK <-- */)
         restoreHistory(manga, history)
         restoreExcludedScanlators(manga, excludedScanlators, /* ANK --> */ remoteWins /* ANK <-- */)
@@ -539,6 +545,17 @@ class MangaRestorer(
      * @param manga the manga whose categories have to be restored.
      * @param categories the categories to restore.
      */
+    // ANK -->
+    private suspend fun restoreMemos(animeId: Long, memo: String, chapters: List<BackupChapter>) {
+        val episodeMemos = chapters.filter { it.memo.isNotBlank() }
+        if (memo.isBlank() && episodeMemos.isEmpty()) return
+        handler.await(inTransaction = true) {
+            if (memo.isNotBlank()) memosQueries.setAnimeMemo(animeId, memo)
+            episodeMemos.forEach { memosQueries.setEpisodeMemoByUrl(it.memo, animeId, it.url) }
+        }
+    }
+    // ANK <--
+
     private suspend fun restoreCategories(
         manga: Manga,
         categories: List<Long>,

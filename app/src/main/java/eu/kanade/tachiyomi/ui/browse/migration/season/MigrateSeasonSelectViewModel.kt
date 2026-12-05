@@ -19,11 +19,13 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.core.preference.asState
+import eu.kanade.domain.source.interactor.getRemoteSeasons
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.util.StateViewModel
 import eu.kanade.presentation.util.ioCoroutineScope
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.source.getSeasons
 import exh.metadata.metadata.RaisedSearchMetadata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -86,7 +88,7 @@ class MigrateSeasonSelectViewModel(
                 config = PagingConfig(pageSize = 25),
                 pagingSourceFactory = {
                     SeasonListPagingSource(/* ANK --> */source, networkToLocalAnime/* ANK <-- */) {
-                        source.getSeasonList(anime.toSAnime())
+                        source.getRemoteSeasons(anime)
                     }
                 },
             ).flow.map { pagingData ->

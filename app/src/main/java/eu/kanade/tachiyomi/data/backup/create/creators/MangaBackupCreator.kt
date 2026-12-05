@@ -50,6 +50,9 @@ class MangaBackupCreator(
         }
         // SY <--
 
+        // ANK
+        mangaObject.memo = handler.awaitOneOrNull { memosQueries.getAnimeMemo(manga.id) }.orEmpty()
+
         mangaObject.excludedScanlators = handler.awaitList {
             excluded_scanlatorsQueries.getExcludedScanlatorsByAnimeId(manga.id)
         }
@@ -68,6 +71,13 @@ class MangaBackupCreator(
                 )
             }
                 .takeUnless(List<BackupChapter>::isEmpty)
+                // ANK -->
+                ?.also { episodes ->
+                    val memos = handler.awaitList { memosQueries.getEpisodeMemoUrls(manga.id) }
+                        .associate { it.url to it.memo }
+                    if (memos.isNotEmpty()) episodes.forEach { it.memo = memos[it.url].orEmpty() }
+                }
+                // ANK <--
                 ?.let { mangaObject.episodes = it }
         }
 

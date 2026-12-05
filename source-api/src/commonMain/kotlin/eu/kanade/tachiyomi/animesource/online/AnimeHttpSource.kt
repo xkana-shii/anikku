@@ -137,14 +137,14 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      *
      * @param page the page number to retrieve.
      */
-    protected abstract fun popularAnimeRequest(page: Int): Request
+    protected open fun popularAnimeRequest(page: Int): Request = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Parses the response from the site and returns a [AnimesPage] object.
      *
      * @param response the response from the site.
      */
-    protected abstract fun popularAnimeParse(response: Response): AnimesPage
+    protected open fun popularAnimeParse(response: Response): AnimesPage = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Returns an observable containing a page with a list of anime. Normally it's not needed to
@@ -180,14 +180,14 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      * @param query the search query.
      * @param filters the list of filters to apply.
      */
-    protected abstract fun searchAnimeRequest(page: Int, query: String, filters: AnimeFilterList): Request
+    protected open fun searchAnimeRequest(page: Int, query: String, filters: AnimeFilterList): Request = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Parses the response from the site and returns a [AnimesPage] object.
      *
      * @param response the response from the site.
      */
-    protected abstract fun searchAnimeParse(response: Response): AnimesPage
+    protected open fun searchAnimeParse(response: Response): AnimesPage = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Returns an observable containing a page with a list of latest anime updates.
@@ -211,14 +211,14 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      *
      * @param page the page number to retrieve.
      */
-    protected abstract fun latestUpdatesRequest(page: Int): Request
+    protected open fun latestUpdatesRequest(page: Int): Request = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Parses the response from the site and returns a [AnimesPage] object.
      *
      * @param response the response from the site.
      */
-    protected abstract fun latestUpdatesParse(response: Response): AnimesPage
+    protected open fun latestUpdatesParse(response: Response): AnimesPage = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Get the updated details for a anime.
@@ -256,7 +256,7 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      *
      * @param response the response from the site.
      */
-    protected abstract fun animeDetailsParse(response: Response): SAnime
+    protected open fun animeDetailsParse(response: Response): SAnime = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     // KMK -->
     /**
@@ -347,14 +347,14 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      *
      * @param response the response from the site.
      */
-    protected abstract fun episodeListParse(response: Response): List<SEpisode>
+    protected open fun episodeListParse(response: Response): List<SEpisode> = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Parses the response from the site and returns a SEpisode Object.
      *
      * @param response the response from the site.
      */
-    protected abstract fun episodeVideoParse(response: Response): SEpisode
+    protected open fun episodeVideoParse(response: Response): SEpisode = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     // AY -->
     /**
@@ -392,7 +392,7 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      * @param response the response from the site.
      * @return the list of seasons.
      */
-    protected abstract fun seasonListParse(response: Response): List<SAnime>
+    protected open fun seasonListParse(response: Response): List<SAnime> = /* ANK: lib 17 */ throw UnsupportedOperationException()
     // <-- AY
 
     /**
@@ -430,7 +430,7 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      * @param response the response from the site.
      * @return the list of hosters.
      */
-    protected abstract fun hosterListParse(response: Response): List<Hoster>
+    protected open fun hosterListParse(response: Response): List<Hoster> = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     // ANK -->
     /**
@@ -501,7 +501,7 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      * @param hoster the hoster.
      * @return the list of videos.
      */
-    protected abstract fun videoListParse(response: Response, hoster: Hoster): List<Video>
+    protected open fun videoListParse(response: Response, hoster: Hoster): List<Video> = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Returns the resolved video of the episode link. Override only if it's needed to resolve
@@ -551,7 +551,7 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      *
      * @param response the response from the site.
      */
-    protected abstract fun videoListParse(response: Response): List<Video>
+    protected open fun videoListParse(response: Response): List<Video> = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Sorts the hoster list. Override this according to the user's preference.
@@ -614,7 +614,7 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      *
      * @param response the response from the site.
      */
-    protected abstract fun videoUrlParse(response: Response): String
+    protected open fun videoUrlParse(response: Response): String = /* ANK: lib 17 */ throw UnsupportedOperationException()
 
     /**
      * Returns the response of the source video.
@@ -768,6 +768,9 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
     /**
      * Returns the list of filters for the source.
      */
+    // ANK: extension lib 17
+    open fun getHomeUrl(): String = baseUrl
+
     override fun getFilterList() = AnimeFilterList()
 
     // EXH -->
