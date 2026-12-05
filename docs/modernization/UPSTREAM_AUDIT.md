@@ -37,19 +37,19 @@ the title matched, which is not evidence of integration.
 | Phase | Subsystem | Adapted | Already present | Equivalent | Needs verification | Not applicable | Pending review | Ported | Total |
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
 | 3 | architecture | 1 | 21 | 5 | 10 | 4 | 84 | 0 | 125 |
-| 4 | database | 9 | 11 | 0 | 3 | 9 | 125 | 0 | 157 |
+| 4 | database | 9 | 11 | 1 | 3 | 9 | 124 | 0 | 157 |
 | 5 | sync | 55 | 13 | 4 | 0 | 21 | 0 | 0 | 93 |
 | 6 | extensions | 25 | 39 | 8 | 12 | 6 | 72 | 15 | 177 |
-| 7 | browse | 12 | 76 | 3 | 10 | 0 | 278 | 1 | 380 |
-| 7 | details | 2 | 48 | 0 | 15 | 1 | 220 | 0 | 286 |
-| 7 | history-updates | 3 | 21 | 1 | 2 | 0 | 74 | 0 | 101 |
-| 7 | library | 3 | 37 | 0 | 8 | 2 | 98 | 2 | 150 |
+| 7 | browse | 13 | 76 | 3 | 10 | 0 | 276 | 2 | 380 |
+| 7 | details | 2 | 48 | 0 | 15 | 2 | 217 | 2 | 286 |
+| 7 | history-updates | 3 | 21 | 1 | 2 | 1 | 73 | 0 | 101 |
+| 7 | library | 3 | 37 | 0 | 8 | 2 | 97 | 3 | 150 |
 | 8 | player | 3 | 73 | 3 | 0 | 3 | 179 | 0 | 261 |
 | 10 | downloads | 42 | 34 | 6 | 8 | 20 | 43 | 3 | 156 |
 | 11 | backup | 9 | 26 | 15 | 2 | 9 | 101 | 0 | 162 |
 | 12 | network | 5 | 12 | 0 | 1 | 22 | 63 | 1 | 104 |
-| 13 | trackers | 3 | 43 | 0 | 13 | 12 | 179 | 0 | 250 |
+| 13 | trackers | 3 | 43 | 0 | 13 | 12 | 177 | 2 | 250 |
 | 14 | build | 2 | 96 | 7 | 37 | 227 | 350 | 0 | 719 |
-| 14 | other | 3 | 81 | 1 | 36 | 201 | 577 | 2 | 901 |
-| 14 | settings-ui | 2 | 87 | 0 | 7 | 8 | 312 | 0 | 416 |
-| | **Total** | 179 | 718 | 53 | 164 | 545 | 2755 | 24 | 4438 |
+| 14 | other | 5 | 81 | 7 | 36 | 231 | 539 | 2 | 901 |
+| 14 | settings-ui | 2 | 87 | 0 | 7 | 9 | 311 | 0 | 416 |
+| | **Total** | 182 | 718 | 60 | 164 | 578 | 2706 | 30 | 4438 |

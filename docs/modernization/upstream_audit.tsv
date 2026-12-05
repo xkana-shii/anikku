@@ -227,7 +227,7 @@ komi-kun	#33	c3686cb6da	2026-10-19	feat: recover stale manga covers when loading
 komi-kun	#33	c564e1f5b7	2026-10-19	fix(sync): stop cover-only churn from bumping the manga version	Luca Auer	database	4	Pending review					
 komi-kun	#33	d01ba7d07d	2026-10-19	perf: avoid decoding recovered covers twice	Luca Auer	database	4	Pending review					
 komikku-fork		74f5529b48	2026-10-20	feat(db): add KNS feature columns and convert old-fork databases	kana-shii	database	4	Pending review					
-komi-kun	#51	c96b78491f	2026-10-20	fix(sync): include favorites with a null favorite timestamp (#51)	Luca Auer	database	4	Pending review			komikku-fork		
+komi-kun	#51	c96b78491f	2026-10-20	fix(sync): include favorites with a null favorite timestamp (#51)	Luca Auer	database	4	Equivalent	data/src/main/sqldelight/tachiyomi/data/sync.sq		komikku-fork	Every sync upload query already selects favorite = 1 OR favorite_modified_at IS NOT NULL, so a favorite with a null timestamp is uploaded; getAnimesWithFavoriteTimestamp has no caller	
 komikku-fork		ec97ca1958	2026-10-20	fix(db): migrate fresh-installed Komikku databases through 49.sqm	kana-shii	database	4	Pending review					
 komi-kun	#48,#49	f513c4d23c	2026-10-20	fix(data): align migrations with the fresh schema	Luca Auer	database	4	Pending review					
 tachiyomisy		40efdb448e	2026-10-21	Remove unused SY database queries	AntsyLich	database	4	Pending review					
@@ -909,7 +909,7 @@ tachiyomisy		8b66a71337	2026-10-23	Add back button to source feed	Jobobby04	brow
 tachiyomisy		8ecbb0f311	2026-10-23	Add SY file markers	Jobobby04	browse	7	Pending review					
 komi-kun	#70	7a349a710d	2026-10-24	fix(review): harden the legacy import, avoid a stale-row bump, fix Hitomi ids	Luca Auer	browse	7	Pending review			komikku-fork		
 komi-kun	#70	f0293ff4e4	2026-10-24	fix(review): run the edits.json import, keep restore timestamps, restore fork UX	Luca Auer	browse	7	Adapted	6896b0188c		komikku-fork	Only the edits.json import part: it runs at startup because preview builds keep the version code. The other fixes in this commit are reviewed with their phases	Emulator same-version update
-komi-kun	#74	45c51d699f	2026-10-25	fix(source): show the name of restored stub sources instead of their id (#74)	Luca Auer	browse	7	Pending review			komikku-fork		
+komi-kun	#74	45c51d699f	2026-10-25	fix(source): show the name of restored stub sources instead of their id (#74)	Luca Auer	browse	7	Ported	92558bcf0d		komikku-fork	StubSource shows the name when the language is blank	StubSourceTest
 komikku-fork		701498fdc4	2026-10-25	"Revert ""fix(source): show the name of restored stub sources instead of their id (#74)"""	kana-shii	browse	7	Pending review					
 tachiyomisy		18ad09a09e	2026-10-26	Implement feed re-ordering and feed backups	Jobobby04	browse	7	Pending review					
 tachiyomisy		dec92e29e0	2026-10-26	Fix feed tab excess refreshes	Jobobby04	browse	7	Pending review			komi-kun,komikku-fork		
@@ -917,7 +917,7 @@ animiru		a47745bb8c	2026-10-29	browse: Add loaded extensions to extensions scree
 animiru	#267	123001e5ee	2026-11-09	ui: Add icons to dropdown menus	Secozzi	browse	7	Pending review					
 komikku-fork		c2870a0989	2026-11-09	feat(kns): compare the incoming manga with library duplicates	kana-shii	browse	7	Pending review					
 komikku	#1974	07f6b434e8	2026-11-16	fix(global-search): Fix sources stuck loading and leaked search threads (#1974)	Cuong-Tran	browse	7	Adapted	fb7d1e471f		komikku-fork	Tie-breaker is central, which also fixes migration search	SearchItemsTest
-komi-kun	#102,#104	cac8a27724	2026-11-18	Fix global search hiding sources and recommendations stuck loading	Luca Auer	browse	7	Pending review					
+komi-kun	#102,#104	cac8a27724	2026-11-18	Fix global search hiding sources and recommendations stuck loading	Luca Auer	browse	7	Adapted	c25b14eb86			Source id tie-breaker in the global and migration search order; the recommendations half is already applied atomically (RecommendsViewModel.updateItem)	compile, code review
 komikku	#1987	ef7db639af	2026-11-22	fix(cover): stop updates from overwriting the source cover URL with the custom one (#1987)	Cuong-Tran	browse	7	Pending review					
 komikku-fork		27cddb2ba0	2026-11-29	fix(updater): verify release APK integrity across download paths	kana-shii	browse	7	Pending review					
 komikku-fork		883f633694	2026-11-29	fix(updater): reverify APK on delayed install actions	kana-shii	browse	7	Pending review					
@@ -1117,7 +1117,7 @@ komikku		e0340be73c	2026-01-27	Minor fixes	Jobobby04	details	7	Pending review
 mihon	#2921	20c899f2cd	2026-02-20	Don't wrap an intent-chooser inside another intent-chooser (#2921)	Cuong-Tran	details	7	Pending review			tachiyomisy,animiru		
 komikku	#1505	a09e55270c	2026-02-20	(chore): Don't wrap an intent-chooser inside another intent-chooser (#1505)	Cuong-Tran	details	7	Already present		referenced by an Anikku commit			
 mihon	#2891	3c6f0f1697	2026-02-21	Add option for bookmarked chapters to download dropdown (#2891)	NarwhalHorns	details	7	Pending review			tachiyomisy,komikku,animiru		
-tachiyomisy		0a9f36402b	2026-02-27	Remove migrate button from merged manga	Jobobby04	details	7	Pending review			komikku		
+tachiyomisy		0a9f36402b	2026-02-27	Remove migrate button from merged manga	Jobobby04	details	7	Ported	f6b4c2c406		komikku	Migrate hidden for MERGED_SOURCE_ID entries (via Komi-kun f9b22c7c93)	compile
 animiru	#138	07d24beeee	2026-03-27	Add two-way sync for enhanced trackers (#138)	Secozzi	details	7	Pending review					
 komikku	#1527	fd60bc7f13	2026-04-16	fix(MangaDex): Fix nullability issues in track creation for MangaDex (#1527)	Cuong-Tran	details	7	Pending review					
 komikku	#2976	a52609b549	2026-05-08	Remove redundant `userSelected` from selection methods (mihonapp-mihon#2976)	Cuong-Tran	details	7	Pending review					
@@ -1204,9 +1204,9 @@ tachiyomisy		166e675baf	2026-10-27	Support reordering for Keep All chapters	Jobo
 tachiyomisy		74dae544f0	2026-10-27	Move EditMergedSettingsDialog logic to a ViewModel and add open manga info	Jobobby04	details	7	Pending review			komi-kun,komikku-fork		
 tachiyomisy		ba3fea6a72	2026-10-27	Add ability to collate tags for merged manga	Jobobby04	details	7	Pending review			komi-kun,komikku-fork		
 tachiyomisy		fc5c40ea19	2026-10-27	Add ability to re-order tags around	Jobobby04	details	7	Pending review			komi-kun,komikku-fork		
-komi-kun	#80	c7f047132c	2026-10-28	fix(manga): keep the cover edit button reachable for non-library entries	Luca Auer	details	7	Pending review			komikku-fork		
+komi-kun	#80	c7f047132c	2026-10-28	fix(manga): keep the cover edit button reachable for non-library entries	Luca Auer	details	7	Not applicable	-		komikku-fork	Keeps Komi-kun's add-to-library prompt reachable; Anikku has no such prompt, so the favourite guard on cover editing stays	code review
 komikku-fork		d341b59e5f	2026-10-28	fix(kns): keep tracker metadata autofill in the Compose edit info sheet	kana-shii	details	7	Pending review					
-komi-kun	#80	f9b22c7c93	2026-10-28	fix(manga): hide the migrate button for merged manga	Luca Auer	details	7	Pending review			komikku-fork		
+komi-kun	#80	f9b22c7c93	2026-10-28	fix(manga): hide the migrate button for merged manga	Luca Auer	details	7	Ported	f6b4c2c406		komikku-fork	Migrate hidden for MERGED_SOURCE_ID entries	compile
 komikku-fork		2cbc2895dc	2026-10-30	feat(kns): long press the chapter header to reset filters	kana-shii	details	7	Pending review					
 animiru	#257	595f75e87a	2026-10-31	download: Fix downloads not being queued (#257)	Secozzi	details	7	Not applicable				Anikku queues the download synchronously from the dialog, nothing is cancelled with the screen	
 animiru		5b32a595a6	2026-11-02	anime: fix default season flags not applying and add reset option	Secozzi	details	7	Pending review					
@@ -1280,7 +1280,7 @@ mihon	#3772	abdecb3cb4	2026-08-15	Show updates and upcoming filter icon as activ
 mihon	#3877	056d9baeeb	2026-08-30	Migrate composeGrid to new group ID (#3877)	천재웅	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		1e471a414c	2026-10-07	Stop updates showing a finished chapter as still downloading	AntsyLich	history-updates	7	Pending review			tachiyomisy,animiru		
 mihon	#3790	287cbbb986	2026-10-10	Keep the last update time on an empty Updates screen (#3790)	AntsyLich	history-updates	7	Pending review			tachiyomisy,animiru,komi-kun		
-komi-kun	#1	264efd0e65	2026-10-11	fix(ui): key the category-filter dialog state on the category list	Luca Auer	history-updates	7	Pending review					
+komi-kun	#1	264efd0e65	2026-10-11	fix(ui): key the category-filter dialog state on the category list	Luca Auer	history-updates	7	Not applicable	-			Anikku's updates filter dialog has no category list to key	code review
 komi-kun	#1	48d5f9079c	2026-10-11	fix(updates): stop showing a finished chapter as still downloading	Luca Auer	history-updates	7	Equivalent	-			Updates items are rebuilt from the queue and download cache on every queue change, and the state provider reads the live Download.status	code review
 tachiyomisy		a82473af8f	2026-10-11	Add category filters to Upcoming calendar (#3607) # Conflicts: # CHANGELOG.md	MajorTanya	history-updates	7	Pending review					
 tachiyomisy		25b9d8793e	2026-10-12	Show updates and upcoming filter icon as active for categories (#3772) # Conflicts: # CHANGELOG.md	Secozzi	history-updates	7	Pending review					
@@ -1444,7 +1444,7 @@ komi-kun	#6	9101b3a7d6	2026-10-16	fix: restore behaviour dropped in the SyncYomi
 komi-kun	#6	e15471d50c	2026-10-16	fix: restore behaviour dropped in the SyncYomi v2 rewrite	Luca Auer	library	7	Pending review					
 animiru	#245	43ac574265	2026-10-18	spotless	Secozzi	library	7	Pending review					
 animiru	#245	e532c0d4aa	2026-10-18	Read library selection categories from memory	Secozzi	library	7	Pending review					
-komi-kun	#39	0d9dcfa4e4	2026-10-20	fix(library): refresh source resolution when extensions load (#39)	Luca Auer	library	7	Pending review			komikku-fork		
+komi-kun	#39	0d9dcfa4e4	2026-10-20	fix(library): refresh source resolution when extensions load (#39)	Luca Auer	library	7	Ported	d4c86af4c3		komikku-fork	Library favorites flow also combines sourceManager.catalogueSources	compile
 komi-kun	#55	1f5941c0c6	2026-10-20	fix(sync): address review findings on the category restore fix	Luca Auer	library	7	Pending review					
 komi-kun	#55	aaebc9632f	2026-10-20	fix(library): only realign the pager when the category ids change	Luca Auer	library	7	Ported	2afb07d81a			Pager alignment keyed on the category ids	compile
 mihon		b8070cdc9c	2026-10-20	Update the sources with the most entries first in library updates	AntsyLich	library	7	Pending review			tachiyomisy,animiru,komi-kun		
@@ -2307,7 +2307,7 @@ animiru	#147	55764f04e2	2026-04-13	Fix being able to add unsupported trackers to
 komikku	#1591	ca26501aef	2026-05-19	feat(Anilist): Parse GraphQL error responses for downtime and token expiry (#1591)	Itsmechinmoy	trackers	13	Pending review					
 tachiyomisy		f9ff60395c	2026-06-05	Show AniList publishing type based on country of origin (#3100) # Conflicts: # CHANGELOG.md	Ananda Umamil	trackers	13	Pending review					
 mihon		6ae79d255d	2026-06-13	Address various redundant constructs	AntsyLich	trackers	13	Pending review			tachiyomisy,komi-kun		
-mihon	#3497	3fd76e4f93	2026-07-03	Fix Shikimori URL (#3497)	MajorTanya	trackers	13	Pending review			tachiyomisy,komikku,animiru,komi-kun		
+mihon	#3497	3fd76e4f93	2026-07-03	Fix Shikimori URL (#3497)	MajorTanya	trackers	13	Ported	acbe5a6e75		tachiyomisy,komikku,animiru,komi-kun	Shikimori BASE_URL is shikimori.io (.one answers POSTs with a 308 that OkHttp does not follow)	curl check of both hosts, compile
 mihon	#3499	db095c87aa	2026-07-03	Use Shikimori's GraphQL API where possible (#3499)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#1386	aa46039e6c	2026-07-06	Add Hikka tracker support (#1386)	LorgOn	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
 mihon	#3534	17aed02e56	2026-07-07	Hikka: Set PLAN_TO_READ for manga with no progress (#3534)	MajorTanya	trackers	13	Pending review			tachiyomisy,animiru,komi-kun		
@@ -2362,7 +2362,7 @@ komi-kun	#1	66d53764cd	2026-10-11	fix(trackers): close the Hikka response on a 4
 komi-kun	#1	a8675b098a	2026-10-11	fix(trackers): parse MangaBaka dates at local start of day	Luca Auer	trackers	13	Not applicable	-			Every changed file belongs to manga-only tracker absent from Anikku (no such code here)	path review
 mihon	#4069	c0c0909999	2026-10-11	Fix Kitsu showing novels in search results (#4069)	MajorTanya	trackers	13	Pending review			tachiyomisy,komi-kun		
 komi-kun	#1	cee02fb4fd	2026-10-11	fix(trackers): map Hikka/MangaBaka/Kavita/Suwayomi in parseTrackerStatus	Luca Auer	trackers	13	Pending review					
-komi-kun	#1	e53a9ff023	2026-10-11	fix(trackers): post Shikimori GraphQL metadata to the .io host	Luca Auer	trackers	13	Pending review					
+komi-kun	#1	e53a9ff023	2026-10-11	fix(trackers): post Shikimori GraphQL metadata to the .io host	Luca Auer	trackers	13	Ported	acbe5a6e75			The GraphQL metadata POST uses the configured API host	compile
 mihon	#4090	1ca9b0efb8	2026-10-12	Don't send full Doubles to Comick for progress (#4090)	MajorTanya	trackers	13	Pending review			tachiyomisy,komi-kun		
 animiru	#239	bdf2819f35	2026-10-12	Fix build	Secozzi	trackers	13	Pending review					
 mihon	#4049	ee59394542	2026-10-12	Fix tracker start date being shifted by the UTC offset (#4049)	hazptr	trackers	13	Pending review			tachiyomisy,komikku,animiru,komi-kun		
@@ -3152,7 +3152,7 @@ animiru	#26,#27,#28,#32,#33,#40,#41,#42,#49,#51,#52,#55,#80	bcb7cc1dc3	2022-09-1
 animiru	#27	3c3759ed93	2023-02-02	Limit tracker anime search title length	Khaled	other	14	Pending review					
 animiru	#33,#40,#41,#42,#49,#51,#52,#55,#80	1b4329ca24	2023-04-03	quick discord connection migration fix	Quickdesh	other	14	Pending review					
 animiru	#40,#41,#42,#49,#51,#52,#55,#80	3cb48dbf64	2023-04-03	fix tests	Quickdesh	other	14	Pending review					
-animiru	#40,#41,#42,#49,#51,#52,#55,#80	979e89084c	2023-04-07	fix french downloading string	Quickdesh	other	14	Pending review					
+animiru	#40,#41,#42,#49,#51,#52,#55,#80	979e89084c	2023-04-07	fix french downloading string	Quickdesh	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 animiru	#40,#41,#42,#49,#51,#52,#55,#80	e1f7829a5f	2023-04-07	fix discord rpc switching on when restoring	Quickdesh	other	14	Pending review					
 animiru	#40	0a9e943c8d	2023-04-08	Update AndroidManifest.xml	Khaled	other	14	Pending review					
 animiru	#49,#51,#52,#55,#80	f3b6830534	2023-05-29	hopefully fix app icon	Quickdesh	other	14	Pending review					
@@ -3168,14 +3168,14 @@ animiru	#80	0bce1caf52	2023-12-02	create local anime & fonts folder automaticall
 mihon		8409ebe4eb	2024-01-05	Fix temp chapter files not being able to be created when reading	arkon	other	14	Pending review			tachiyomisy		
 mihon		727289c8eb	2024-01-06	Allow opening .tachibk files directly with app to restore	arkon	other	14	Pending review			tachiyomisy		
 mihon		a3ef3604ee	2024-01-06	Reword onboarding prompt for returning users	arkon	other	14	Pending review					
-tachiyomisy	#985	243f405c37	2024-01-09	[RU] Translations fixes (#985)	Dexroneum	other	14	Pending review					
+tachiyomisy	#985	243f405c37	2024-01-09	[RU] Translations fixes (#985)	Dexroneum	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy		7934d4ee01	2024-01-09	Actual right arrow	Jobobby04	other	14	Pending review					
 tachiyomisy		f3535dcce8	2024-01-09	Reword onboarding prompt for returning users	arkon	other	14	Pending review					
 aniyomi		691a98edc9	2024-01-11	chore(i18n): Replace app name in some strings	jmir1	other	14	Pending review					
 aniyomi		94dd78236d	2024-01-11	fix: Add necessary flags to anime download notification	jmir1	other	14	Pending review					
-tachiyomisy	#999	0ee0df3471	2024-01-13	Update zh-tw strings.xml (#999)	NeKo	other	14	Pending review					
+tachiyomisy	#999	0ee0df3471	2024-01-13	Update zh-tw strings.xml (#999)	NeKo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy		ba2b85c3ee	2024-01-13	"Revert ""Actual right arrow"""	Jobobby04	other	14	Pending review					
-tachiyomisy	#998	c1af389eea	2024-01-13	[RU] Translations (#998)	Dexroneum	other	14	Pending review					
+tachiyomisy	#998	c1af389eea	2024-01-13	[RU] Translations (#998)	Dexroneum	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 aniyomi	#1275	f72e3c4bd3	2024-01-13	fix(storage): Automatically create `localanime` and `fonts` directories (#1275)	Abdallah	other	14	Pending review					
 mihon		4b594fc11f	2024-01-15	Add back update checker	AntsyLich	other	14	Pending review					
 aniyomi		7bd51dc7b2	2024-01-15	fix(i18n): Add strings to correct file	jmir1	other	14	Pending review					
@@ -3189,13 +3189,13 @@ aniyomi		00883792cd	2024-01-17	fix(downloads): Crash while scrolling and missing
 mihon	#68	0a2df21c5b	2024-01-17	Fix Indonesian translation (#68)	Chris	other	14	Needs verification		same title as 80a073dd0b			
 mihon		1849715418	2024-01-17	Fix icons not filled	AntsyLich	other	14	Pending review					
 tachiyomisy	#1013	2204435d29	2024-01-17	zh-rCN translation updates (#1013)	Howard Wu	other	14	Pending review					
-animiru	#80	71c367c189	2024-01-17	Final Update strings-animiru.xml	NeKo	other	14	Pending review					
-tachiyomisy	#1021	7e151ddb83	2024-01-17	Update strings.xml (#1021)	NeKo	other	14	Pending review					
+animiru	#80	71c367c189	2024-01-17	Final Update strings-animiru.xml	NeKo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+tachiyomisy	#1021	7e151ddb83	2024-01-17	Update strings.xml (#1021)	NeKo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy	#75	84e4a66b08	2024-01-17	Fixed Serbian translation (#75)	DavidK004	other	14	Needs verification		same title as 8c2760ebbe			
 aniyomi	#1309	92e9e0a3a1	2024-01-17	chore(i18n): Translations update from Hosted Weblate (#1309)	Weblate (bot)	other	14	Already present		commit is in Anikku history			
-animiru	#80	b5615cb3f5	2024-01-17	Update strings-animiru.xml	NeKo	other	14	Pending review					
-animiru	#80	bf74f1c4cc	2024-01-17	Add files via upload	NeKo	other	14	Pending review					
-mihon	#64	dc6d4f9917	2024-01-17	Fix minor grammatical errors in Finnish strings (#64)	Jere	other	14	Pending review					
+animiru	#80	b5615cb3f5	2024-01-17	Update strings-animiru.xml	NeKo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+animiru	#80	bf74f1c4cc	2024-01-17	Add files via upload	NeKo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+mihon	#64	dc6d4f9917	2024-01-17	Fix minor grammatical errors in Finnish strings (#64)	Jere	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy	#68	ea9427026d	2024-01-17	Fix Indonesian translation (#68)	Chris	other	14	Needs verification		same title as 80a073dd0b			
 mihon	#75	e34043f1fe	2024-01-18	Fixed Serbian translation (#75)	DavidK004	other	14	Needs verification		same title as 8c2760ebbe			
 mihon		26815c7356	2024-01-21	Tweak app icon scaling	AntsyLich	other	14	Pending review					
@@ -3217,35 +3217,35 @@ aniyomi		04bb9f8057	2024-02-10	fix(downloader): fix chapters fab	Quickdesh	other
 aniyomi		0e7860e191	2024-02-10	fix(case): fixed a small alphabetical case error	Quickdesh	other	14	Pending review					
 aniyomi		30a36a55dd	2024-02-10	lint(lint): lint	Quickdesh	other	14	Needs verification		same title as 4b7d9583b1			
 aniyomi		5b307e2a3b	2024-02-10	feat(logs): add mpv related information to debug logs	Quickdesh	other	14	Pending review					
-tachiyomisy	#1038	d44e2df55e	2024-02-17	update zh-rTW strings.xml (#1038)	ouovouo	other	14	Pending review					
+tachiyomisy	#1038	d44e2df55e	2024-02-17	update zh-rTW strings.xml (#1038)	ouovouo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy		e64bddf9d5	2024-02-17	Fix crashes related to MangaCover	Jobobby04	other	14	Pending review			komikku		
 mihon		fb86c470f6	2024-02-17	Update gradle.properties	AntsyLich	other	14	Already present		aniyomi edae0f5222 is in Anikku history	aniyomi,tachiyomisy,komikku		
 aniyomi	#1436	3def939d93	2024-02-18	fix(main): Infinite loop on start screen (#1436)	LuftVerbot	other	14	Pending review					
 aniyomi	#1316	ab30b43d55	2024-02-18	chore(i18n): Translations update from Hosted Weblate (#1316)	Weblate (bot)	other	14	Already present		commit is in Anikku history			
-komikku	#1038	33b44a5a12	2024-02-19	update zh-rTW strings.xml (#1038)	ouovouo	other	14	Pending review					
+komikku	#1038	33b44a5a12	2024-02-19	update zh-rTW strings.xml (#1038)	ouovouo	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku	#190	38f125281d	2024-02-19	[skip ci] Translations update from Hosted Weblate (#190)	Weblate (bot)	other	14	Needs verification		same title as 72ed3e53b0			
 komikku	#189	a5352650b3	2024-02-19	Translations (#189)	AntsyLich	other	14	Needs verification		same title as 10f75c28d9			
-tachiyomisy	#1085	887a27cf3e	2024-03-02	[RU] Translations (#1085)	Dexroneum	other	14	Pending review					
-tachiyomisy	#1080	94e5c33785	2024-03-02	Update zh-rTW strings.xml (#1080)	ɴᴇᴋᴏ	other	14	Pending review					
+tachiyomisy	#1085	887a27cf3e	2024-03-02	[RU] Translations (#1085)	Dexroneum	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+tachiyomisy	#1080	94e5c33785	2024-03-02	Update zh-rTW strings.xml (#1080)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 mihon		d6ba3c8249	2024-03-02	Revert changes to gradle.properties	AntsyLich	other	14	Already present		aniyomi 1d4f5f615e is in Anikku history	aniyomi,tachiyomisy,komikku		
 tachiyomisy		ec32278f1a	2024-03-02	Throw IOException	Jobobby04	other	14	Pending review					
-komikku	#1080	3ac5087f4c	2024-03-04	Update zh-rTW strings.xml (#1080)	ɴᴇᴋᴏ	other	14	Pending review					
+komikku	#1080	3ac5087f4c	2024-03-04	Update zh-rTW strings.xml (#1080)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku		471c8c9909	2024-03-04	Throw IOException	Jobobby04	other	14	Pending review					
-komikku	#1085	df96c7ff4a	2024-03-04	[RU] Translations (#1085)	Dexroneum	other	14	Pending review					
+komikku	#1085	df96c7ff4a	2024-03-04	[RU] Translations (#1085)	Dexroneum	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 aniyomi	#1463	e937d8b792	2024-03-07	fix(main): Fix possible crash (#1463)	LuftVerbot	other	14	Already present		commit is in Anikku history			
 aniyomi	#1444	1c34c4c1b9	2024-03-10	chore(i18n): Translations update from Hosted Weblate (#1444)	Weblate (bot)	other	14	Already present		commit is in Anikku history			
 tachiyomisy		1136644a57	2024-03-16	Remove Client Secrets	Jobobby04	other	14	Pending review			komikku		
 tachiyomisy		45711cd394	2024-03-16	Update Client Secret	Jobobby04	other	14	Pending review					
-tachiyomisy	#1117	b0d91fa83f	2024-03-16	Update zh-rTW (#1117)	ɴᴇᴋᴏ	other	14	Pending review					
+tachiyomisy	#1117	b0d91fa83f	2024-03-16	Update zh-rTW (#1117)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy		d12a9d329b	2024-03-16	[skip ci] Add instructions for supporting Cloud Sync Google Drive Impl	Jobobby04	other	14	Not applicable	-		komikku	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 tachiyomisy		2b064baca1	2024-03-17	Update baseline	Jobobby04	other	14	Pending review					
-tachiyomisy	#1120	87feb58055	2024-03-17	Add files via upload (#1120)	ɴᴇᴋᴏ	other	14	Pending review					
+tachiyomisy	#1120	87feb58055	2024-03-17	Add files via upload (#1120)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy		adc6bbf54f	2024-03-17	Minor doc fix	Jobobby04	other	14	Not applicable	-		komikku	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komikku		7c11ddfc1e	2024-03-18	Update CrashLog to include Unofficial ext’s info	Cuong M. Tran	other	14	Pending review					
 mihon		7e9340aa7f	2024-03-22	Address detekt issues	AntsyLich	other	14	Needs verification		same title as 8378c5a400	tachiyomisy,komikku		
-komikku	#1117	2da0505c41	2024-03-29	Update zh-rTW (#1117)	ɴᴇᴋᴏ	other	14	Pending review					
+komikku	#1117	2da0505c41	2024-03-29	Update zh-rTW (#1117)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku		3a1ff5e4fc	2024-03-29	Update baseline	Jobobby04	other	14	Pending review					
-komikku	#1120	d6fe21f9c3	2024-03-29	Add files via upload (#1120)	ɴᴇᴋᴏ	other	14	Pending review					
+komikku	#1120	d6fe21f9c3	2024-03-29	Add files via upload (#1120)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 mihon	#604	6b3423a12b	2024-03-31	Fix Migrator not doing work (#604)	Andreas	other	14	Already present		aniyomi 26486df267 is in Anikku history	aniyomi,tachiyomisy,komikku		
 mihon		c3fd2df6f5	2024-04-06	Disable mpp and agp compability warning	AntsyLich	other	14	Already present		aniyomi edc9637b25 is in Anikku history	aniyomi,tachiyomisy,komikku		
 mihon		0bfacf5570	2024-04-09	Tweak detekt config	AntsyLich	other	14	Needs verification		a commit with this title was reverted in Anikku	aniyomi,tachiyomisy,komikku		
@@ -3255,11 +3255,11 @@ mihon		fa6fa1f53a	2024-04-09	Disable `SerialVersionUIDInSerializableClass` detek
 aniyomi	#1494	51a8eec43c	2024-04-12	chore(i18n): Translations update from Hosted Weblate (#1494)	Weblate (bot)	other	14	Already present		commit is in Anikku history			
 aniyomi		7df6954538	2024-04-12	fix: Lint	jmir1	other	14	Needs verification		same title as 4b7d9583b1			
 tachiyomisy	#1129	206d824ed2	2024-04-14	[RU] Translations (#1129)	Dexroneum	other	14	Pending review					
-tachiyomisy	#1126	97ed4e55ad	2024-04-14	Update Simplified Chinese Translation (#1126)	Howard Wu	other	14	Pending review					
+tachiyomisy	#1126	97ed4e55ad	2024-04-14	Update Simplified Chinese Translation (#1126)	Howard Wu	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 animiru		55dc5dfeaa	2024-04-23	implement: Use custom Navigation Pill	Quickdesh	other	14	Pending review					
 komikku		28ebabffbc	2024-04-25	allow extensions to disable related mangas & catching exception when using search for related mangas	Cuong M. Tran	other	14	Pending review					
 komikku		6353366e63	2024-04-26	Move Regex out of loop	Cuong Tran	other	14	Pending review					
-komikku	#1126	9a6dbdb60b	2024-04-26	Update Simplified Chinese Translation (#1126)	Howard Wu	other	14	Pending review					
+komikku	#1126	9a6dbdb60b	2024-04-26	Update Simplified Chinese Translation (#1126)	Howard Wu	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku		abc701908e	2024-04-26	Fix try/catch to avoid stop loading related titles when extensions throw somethings	Cuong M. Tran	other	14	Pending review					
 komikku	#1129	d5ed009960	2024-04-26	[RU] Translations (#1129)	Dexroneum	other	14	Pending review					
 komikku		b514a30f22	2024-04-30	More special charaters to split keyword when searching for related titles	Cuong M. Tran	other	14	Pending review					
@@ -3284,23 +3284,23 @@ komikku	#1161	f14dab7fc8	2024-05-19	[RU] Translations (#1161)	Dexroneum	other	14
 komikku		d7864c9272	2024-05-20	[skip ci] reconfigure renovate.json	Cuong Tran	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komikku		dec4410072	2024-05-20	Fix MigratorTest after update io.mockk to v1.13.11	Cuong M. Tran	other	14	Pending review					
 tachiyomisy	#1188	31f967235f	2024-06-01	Add Namicomi support for external chapters on MD (#1188)	Tim Schneeberger	other	14	Not applicable	-		komikku	Every changed file belongs to MangaDex integration, absent from Anikku (no such code here)	path review
-tachiyomisy	#1180	7d6e746257	2024-06-01	Fix build warning: remove non-default string resources (#1180)	Cuong M. Tran	other	14	Pending review					
+tachiyomisy	#1180	7d6e746257	2024-06-01	Fix build warning: remove non-default string resources (#1180)	Cuong M. Tran	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 animiru		828dc24109	2024-06-01	fix(recents): use hardcoded (aniyomi) history tab search	Quickdesh	other	14	Pending review					
 komikku	#52	adb9b7f795	2024-06-04	chore(config): migrate config renovate.json (#52)	Cuong M. Tran	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
-komikku	#1180	cf4280b887	2024-06-04	Fix build warning: remove non-default string resources (#1180)	Cuong M. Tran	other	14	Pending review					
+komikku	#1180	cf4280b887	2024-06-04	Fix build warning: remove non-default string resources (#1180)	Cuong M. Tran	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 aniyomi		b4f0d91481	2024-06-05	Fix extracting ComicInfo.xml files in local source	Secozzi	other	14	Already present		commit is in Anikku history			
 mihon	#814	da62c7a21a	2024-06-07	Fix MigratorTest after update to io.mockk v1.13.11 (#814)	Cuong M. Tran	other	14	Already present		aniyomi fc5fc7ed65 is in Anikku history	aniyomi,tachiyomisy		
 mihon		6a80305d6c	2024-06-08	Fix chapter number parsing when number is after unwanted tag	AntsyLich	other	14	Already present		aniyomi f24b90e738 is in Anikku history	aniyomi,tachiyomisy,komikku		
 komikku		9a39a66dbc	2024-06-12	more i18n-kmk languages	Cuong M. Tran	other	14	Pending review					
 aniyomi		c5cd9947fd	2024-06-12	"Revert ""Tweak detekt config"""	Secozzi	other	14	Already present		commit is in Anikku history			
 komikku		fdf98d7d07	2024-06-12	remove un-translated languages	Cuong M. Tran	other	14	Pending review					
-komikku		e1ccc60893	2024-06-13	replace more translated strings from Mihon to Komikku	Cuong Tran	other	14	Pending review					
+komikku		e1ccc60893	2024-06-13	replace more translated strings from Mihon to Komikku	Cuong Tran	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku		8959741c2d	2024-06-14	Update changelog	Cuong Tran	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komikku		e5bf2de4bd	2024-06-14	Remove warning message for unsupported related titles	Cuong Tran	other	14	Pending review					
 komikku		a753aa196c	2024-06-17	Fix MigratorTest warning	Tran M. Cuong	other	14	Pending review					
 komikku		cb705a87c0	2024-06-17	Fix ApplicationReleaseTest	Tran M. Cuong	other	14	Pending review					
-komikku	#101	d841399f51	2024-06-17	Update TW strings.xml   (#101)	ɴᴇᴋᴏ	other	14	Pending review					
-komikku		27f06e09fd	2024-06-20	update translation	Cuong-Tran	other	14	Pending review					
+komikku	#101	d841399f51	2024-06-17	Update TW strings.xml   (#101)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+komikku		27f06e09fd	2024-06-20	update translation	Cuong-Tran	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku		9b4b1e3e1a	2024-06-20	update changelog	Cuong-Tran	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komikku		af304f7f8b	2024-06-21	update renovate config	Cuong-Tran	other	14	Needs verification		same title as 7af51d6c48			
 komikku		06004de0f1	2024-06-24	refactor(ui): Update text and icon colors in metadata description adapters for delegated sources	Cuong-Tran	other	14	Pending review					
@@ -3308,7 +3308,7 @@ komikku	#110	4726126c6b	2024-06-24	improve delegated's Metadata view (#110)	Tran
 komikku		05565900db	2024-06-25	Add log to ScreenTransition to track screen transition by key used multiple times issue	Cuong-Tran	other	14	Pending review					
 tachiyomisy		6c5282c598	2024-06-26	Another	Jobobby04	other	14	Pending review					
 tachiyomisy	#1204	7b7a594ddb	2024-06-26	Update LewdMangaChecker.kt (#1204)	gelionexists	other	14	Pending review			komikku		
-tachiyomisy	#1202	d29a4ff381	2024-06-26	Update TW strings.xml (#1202)	ɴᴇᴋᴏ	other	14	Pending review					
+tachiyomisy	#1202	d29a4ff381	2024-06-26	Update TW strings.xml (#1202)	ɴᴇᴋᴏ	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 tachiyomisy		efde7afa8e	2024-06-26	Update baseline	Jobobby04	other	14	Pending review					
 tachiyomisy		fa64103a1c	2024-06-26	Actual baseline	Jobobby04	other	14	Pending review					
 aniyomi		39ba4324e2	2024-06-30	fix(datasaver): Escape image URL in data saver requests	jmir1	other	14	Pending review					
@@ -3322,7 +3322,7 @@ komikku		529f36c6e1	2024-07-09	update changelog	Cuong-Tran	other	14	Not applicab
 komikku		922c453622	2024-07-10	Update Github's release to matching vx.xx.xx and rxxxx format	Cuong-Tran	other	14	Pending review					
 aniyomi		162471c7fb	2024-07-12	fix(deps): update okhttp monorepo to v5.0.0-alpha.14	Secozzi	other	14	Already present		commit is in Anikku history			
 aniyomi		03e1ecd75e	2024-07-16	fix: Some issues with relative date calculations	jmir1	other	14	Pending review					
-aniyomi		45d5591b81	2024-07-16	fix(i18n): Remove resources dir	jmir1	other	14	Pending review					
+aniyomi		45d5591b81	2024-07-16	fix(i18n): Remove resources dir	jmir1	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 aniyomi	#1715	1d18aa313f	2024-07-21	"feat(entry): Show ""Now"" instead of ""0 minutes ago"" (#1715)"	Secozzi	other	14	Pending review					
 komikku		a1dbcc022d	2024-07-22	feat: Add option to show manga from download queue item	Cuong-Tran	other	14	Pending review					
 aniyomi	#1720	5c939814a7	2024-07-25	fix(animescreen): Fix airing time not showing (#1720)	Secozzi	other	14	Pending review					
@@ -3527,7 +3527,7 @@ mihon	#2663	506d51a007	2025-11-07	Fix flaky migration tests (#2663)	NGB-Was-Take
 mihon	#2669	aa300cb53e	2025-11-07	Fix extra padding appearing in reader after user interactions (#2669)	AntsyLich	other	14	Pending review					
 mihon	#2680	2ec67ac0c1	2025-11-14	Stop tap zones from triggering when scrolling is stopped by tapping (#2680)	NGB-Was-Taken	other	14	Pending review					
 tachiyomisy		bdbaecd975	2025-11-16	Fix queries and mappers to work with updated views	NGB-Was-Taken	other	14	Pending review					
-tachiyomisy		3d34f3dd2f	2025-11-17	Exclude MergedSource from MigrationConfigScreen	NGB-Was-Taken	other	14	Pending review					
+tachiyomisy		3d34f3dd2f	2025-11-17	Exclude MergedSource from MigrationConfigScreen	NGB-Was-Taken	other	14	Equivalent	-			Migration targets come from getVisibleCatalogueSources, which drops BlacklistedSources.HIDDEN_SOURCES (MERGED_SOURCE_ID)	code review
 tachiyomisy		b8eb75fc68	2025-11-20	Throttle E-Hentai requests	Jobobby04	other	14	Pending review			komikku		
 mihon	#2736	7161bc2e82	2025-11-23	Fix mass migration not using the same search queries as individual migration (#2736)	AntsyLich	other	14	Already present		referenced by an Anikku commit	tachiyomisy,animiru		
 mihon	#2697	c3d858a561	2025-11-23	Fix shizuku installer not updating installed extensions (#2697)	NGB-Was-Taken	other	14	Already present		komikku b7cdc46c0e is in Anikku history	tachiyomisy,komikku,animiru		
@@ -3589,7 +3589,7 @@ tachiyomisy		92f2107544	2026-07-09	Lint	Jobobby04	other	14	Needs verification		s
 tachiyomisy		dce81a42e2	2026-07-09	Fix chapter's `memo` field not being updated for existing chapters (#3538) # Conflicts: # CHANGELOG.md	Cuong-Tran	other	14	Pending review					
 mihon	#3567	b4635c41a8	2026-07-10	Fixed app bars remaining visible after changing pages by tapping in the paged reader after using the chapter navigator slider (#3567)	AntsyLich	other	14	Pending review					
 komikku	#1758	c4c1acca72	2026-07-11	chore: Use `currentCoroutineContext` instead of `coroutineContext` (#1758)	Cuong-Tran	other	14	Pending review					
-mihon	#3576	d171768cff	2026-07-11	Add Vietnamese translation for fastlane metadata (#3576)	Draken	other	14	Pending review					
+mihon	#3576	d171768cff	2026-07-11	Add Vietnamese translation for fastlane metadata (#3576)	Draken	other	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku	#1760	eeacb0a7de	2026-07-11	feat(source-api): Check if extension supports related manga before making request (#1760)	Cuong-Tran	other	14	Pending review					
 komikku		a7ffb61fb7	2026-07-12	Update `num_repos` string to use store	AntsyLich	other	14	Pending review					
 komikku		2011491510	2026-07-13	Update EHTags	Jobobby04	other	14	Pending review					
@@ -3650,7 +3650,7 @@ komikku	#1908	017b77115c	2026-10-07	fix(screen-transition): Register navigator B
 mihon		61cd786e7f	2026-10-07	Use WAL on every device	AntsyLich	other	14	Ported	e2c097009b		animiru	One reader on low-RAM devices, four otherwise	Emulator journal_mode check
 mihon		6d4ed6cb22	2026-10-07	Use the backport class loader for extensions before Android 17	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		76b146f3d4	2026-10-07	Show the updates widget's empty and locked text	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
-komi-kun	#1	4c461a2e04	2026-10-10	Free category positions before a sync reorder	Luca Auer	other	14	Pending review					
+komi-kun	#1	4c461a2e04	2026-10-10	Free category positions before a sync reorder	Luca Auer	other	14	Not applicable	-			categories.sort has no UNIQUE constraint here, so the server's positions are written directly	code review
 komi-kun	#1	5913745272	2026-10-10	docs(fork): update divergences and status after adopting Mihon re-architectures	Luca Auer	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komi-kun	#1	6296319d37	2026-10-10	Reduce Injekt usage in favour of Metro DI (part 17: connections/discord)	Luca Auer	other	14	Pending review					
 mihon	#3558	785f4fd1ed	2026-10-10	Keep downloads in excluded categories when marking them read (#3558)	mliem2k	other	14	Pending review			tachiyomisy,animiru,komi-kun		
@@ -3667,13 +3667,13 @@ komi-kun	#1	35122c9af0	2026-10-11	fix(build): enable isolated projects on Gradle
 mihon	#4072	35bd0a4b35	2026-10-11	Fixed long strip side padding being counted in zoom bounds  (#4072)	WizaHX	other	14	Pending review					
 komi-kun	#1	44f28e979f	2026-10-11	fix(build): keep isolated projects disabled until the build is compatible	Luca Auer	other	14	Pending review					
 komi-kun	#1	7db4fc4d5e	2026-10-11	docs: correct stale FORK.md and AGENTS.md claims	Luca Auer	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
-komi-kun	#1	87189319f5	2026-10-11	fix(sync): allow a sync restore to un-hide a category	Luca Auer	other	14	Pending review					
+komi-kun	#1	87189319f5	2026-10-11	fix(sync): allow a sync restore to un-hide a category	Luca Auer	other	14	Equivalent	-			categoriesQueries.updateFromSync writes hidden as given (no coalesce), so a sync can un-hide	code review
 komi-kun	#1	8b5e2c88ce	2026-10-11	chore: gitignore *.keystore	Luca Auer	other	14	Pending review					
 komi-kun	#1	91ffc307e7	2026-10-11	chore: gitignore the assets client_secrets.json	Luca Auer	other	14	Pending review					
 komi-kun	#1	9697514b86	2026-10-11	fix(migration): use the async SQLDelight API in MoveSortingModeSettingsMigration	Luca Auer	other	14	Pending review					
 mihon		b454c1b469	2026-10-11	Keep the migration screen up for at least a second	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
 mihon		ba44815254	2026-10-11	Count early, late and backdated releases when predicting next update	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun		
-komi-kun	#1	d1f0b809dd	2026-10-11	fix(sync): let a new or re-added chapter reach the server	Luca Auer	other	14	Pending review					
+komi-kun	#1	d1f0b809dd	2026-10-11	fix(sync): let a new or re-added chapter reach the server	Luca Auer	other	14	Adapted	abc9d261dd			syncFromSource stamps the inserted episodes (markAddedFromSource) inside its transaction; restore inserts are left at 0	ChapterRepositoryImplTest
 mihon		d58130a5fc	2026-10-11	Check for app updates every 6 hours while the app is open	AntsyLich	other	14	Pending review			tachiyomisy,animiru,komi-kun,komikku-fork		
 komi-kun	#1	d62ee7ab04	2026-10-11	fix(sync): migrate the sync_etag key to an app-state key	Luca Auer	other	14	Pending review					
 komi-kun	#1	dc9900c40e	2026-10-11	docs: state why isolated projects cannot be enabled yet	Luca Auer	other	14	Pending review					
@@ -3719,7 +3719,7 @@ animiru	#245	ceda111d96	2026-10-19	remove unused changelog	Secozzi	other	14	Pend
 komi-kun		fe52935fe8	2026-10-19	fix: disable the updater in debug builds	Luca Auer	other	14	Pending review			komikku-fork		
 komikku-fork		0deedb3469	2026-10-20	q	kana-shii	other	14	Pending review					
 tachiyomisy		0ee3fa81d7	2026-10-20	Remove unused drawables	AntsyLich	other	14	Pending review					
-komi-kun	#55	2642c16b38	2026-10-20	fix(sync): skip the delete transaction for an empty batch	Luca Auer	other	14	Pending review					
+komi-kun	#55	2642c16b38	2026-10-20	fix(sync): skip the delete transaction for an empty batch	Luca Auer	other	14	Equivalent	data/src/main/java/tachiyomi/data/category/CategoryRepositoryImpl.kt			deleteFromSync returns early on an empty id list before running deleteByIds	
 tachiyomisy		35cb78515d	2026-10-20	Build fix	Jobobby04	other	14	Pending review					
 komikku-fork		775f85b9ef	2026-10-20	docs: adapt the Komi-kun documentation to xkana-shii/komikku	kana-shii	other	14	Pending review					
 komikku-fork		7ab68068eb	2026-10-20	Update features.md	kana-shii	other	14	Pending review					
@@ -3802,7 +3802,7 @@ komi-kun	#7	2900a7e8a4	2026-10-28	fix(ocr): keep the detector input frame stable
 komi-kun	#80	29cddf9b0a	2026-10-28	feat(updater): download the app update from the update screen, not WorkManager	Luca Auer	other	14	Pending review			komikku-fork		
 komi-kun	#7	2b9d2eaa0d	2026-10-28	fix(ocr): stop merging text blocks whose boxes only touch	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	2cfc466518	2026-10-28	docs: add Yomitan/OCR port design, behavior specs, and implementation contract	Luca Auer	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
-komi-kun	#80	2dc071c6cb	2026-10-28	fix(migration): exclude MergedSource from the migration targets	Luca Auer	other	14	Pending review			komikku-fork		
+komi-kun	#80	2dc071c6cb	2026-10-28	fix(migration): exclude MergedSource from the migration targets	Luca Auer	other	14	Equivalent	-		komikku-fork	Migration targets come from getVisibleCatalogueSources, which drops BlacklistedSources.HIDDEN_SOURCES (MERGED_SOURCE_ID)	code review
 komi-kun	#7	30eceb5683	2026-10-28	fix(dictionary): place the popup above a bottom-edge block, and pan it back into view	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	354313f613	2026-10-28	fix(dictionary): drop the duplicated popup tab pills	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	378bb27d8c	2026-10-28	feat(reader): add manual redo OCR for page and chapter with native action sheet	Luca Auer	other	14	Pending review					
@@ -3880,7 +3880,7 @@ komi-kun	#7	dabd76357e	2026-10-28	fix(ocr): count the single-char SFX rule on th
 komi-kun	#7	de0b83393d	2026-10-28	fix(ocr): deduplicate tile seams and paragraph lines for upscaled manga	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	e1ea3fec33	2026-10-28	docs(ocr): align licensing notice and test guard	Luca Auer	other	14	Pending review					
 komi-kun	#7	e3b08f2d5f	2026-10-28	docs(licensing): add GPL-3.0 artifacts and document the Yomitan/OCR port	Luca Auer	other	14	Pending review					
-komi-kun	#80	e8fc017d6c	2026-10-28	fix(merge): await the merge-settings lookup when creating a merge	Luca Auer	other	14	Pending review			komikku-fork		
+komi-kun	#80	e8fc017d6c	2026-10-28	fix(merge): await the merge-settings lookup when creating a merge	Luca Auer	other	14	Adapted	37a04cf713		komikku-fork	Anikku's merge code already awaits its queries; the same async-driver mistake was in extension repo refresh and saved search rename, now awaited and guarded by AsyncQueryUsageTest	AsyncQueryUsageTest
 komikku-fork		f37805dfbf	2026-10-28	docs(kns): exclude TachiyomiSY autoscroll gestures in favor of KNS automation	kana-shii	other	14	Pending review					
 komi-kun	#7	f3d03eb699	2026-10-28	feat(dictionary): path semantics for recursive lookup tabs	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	f66f7f5608	2026-10-28	docs: add ORT + PP-OCRv6 migration status and session handoff	Luca Auer	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
@@ -3942,9 +3942,9 @@ komikku-fork		2d5cc30284	2026-11-09	perf(kns): normalize duplicate candidates wi
 mihon		4df41cef63	2026-11-09	Add agent instructions	AntsyLich	other	14	Not applicable	-		tachiyomisy	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komikku-fork		b1f39f8377	2026-11-09	feat(kns): swipe on the bottom bar to switch tabs	kana-shii	other	14	Pending review					
 tachiyomisy		f8334d644e	2026-11-13	Maybe fix a crash	Jobobby04	other	14	Pending review					
-komi-kun	#98	82574cec05	2026-11-14	Keep history resets atomic above the bind variable limit	DeepSeek V4.1 Flash	other	14	Pending review					
+komi-kun	#98	82574cec05	2026-11-14	Keep history resets atomic above the bind variable limit	DeepSeek V4.1 Flash	other	14	Equivalent	data/src/main/java/tachiyomi/data/history/HistoryRepositoryImpl.kt			resetHistory and resetHistoryByMangaIds already queue the deletions and reset inside one handler.await(inTransaction = true); id lists are not chunked here, as the callers pass one entry or one selection	
 komi-kun	#102,#103	048283959d	2026-11-18	Map OCR blocks through the border crop the viewer applied	Luca Auer	other	14	Pending review					
-komi-kun	#102,#104	5396eb148e	2026-11-18	fix(sync): let the server's category positions win over local-only categories	Luca Auer	other	14	Pending review					
+komi-kun	#102,#104	5396eb148e	2026-11-18	fix(sync): let the server's category positions win over local-only categories	Luca Auer	other	14	Equivalent	-			Synced categories always take the server's position (no UNIQUE fallback); a local-only category may share a position and only ties in sort	code review
 komi-kun	#102,#104	643b7f1b85	2026-11-18	docs: refresh cherry-pick log and upstream state for the 2026-11-18 window	Luca Auer	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komi-kun	#105	8525723ba2	2026-11-18	docs: record the three deferred picks as landed	Luca Auer	other	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 komi-kun	#105	a94eb9bfd7	2026-11-18	refactor(reader): port Mihon reader input and state commit	Luca Auer	other	14	Pending review					
@@ -4113,7 +4113,7 @@ komikku		4909d0ce57	2024-06-17	Fix manual edit on Tracker's chapter doesn't work
 komikku		4ea29bbff6	2024-06-17	add readResolve for Screen & Tab	Tran M. Cuong	settings-ui	14	Pending review					
 komikku		cd7bc8860e	2024-06-17	"Revert ""composed Modifier changes (#9631)"""	Cuong M. Tran	settings-ui	14	Pending review					
 komikku		10c49381a2	2024-06-19	i18n for theme cover based style	Tran M. Cuong	settings-ui	14	Pending review					
-komikku		2ec7d11820	2024-06-19	splash dark background	Tran M. Cuong	settings-ui	14	Pending review					
+komikku		2ec7d11820	2024-06-19	splash dark background	Tran M. Cuong	settings-ui	14	Not applicable				Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 komikku		ae196d9602	2024-06-19	enable help translate menu	Tran M. Cuong	settings-ui	14	Pending review					
 komikku		e9807b2131	2024-06-19	update splash color	Tran M. Cuong	settings-ui	14	Pending review					
 komikku		0bcf4fe2c9	2024-06-24	update splash background color	Cuong-Tran	settings-ui	14	Pending review					
