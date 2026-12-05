@@ -40,7 +40,7 @@ class MpvConfig(
             },
     )
 
-    /** Number of live [eu.kanade.tachiyomi.ui.player.PlayerActivity] instances. */
+    /** Number of live [eu.kanade.tachiyomi.ui.player.PlayerMediaHolder] instances. */
     private val playerSessions = AtomicInteger(0)
     private val copyPending = AtomicBoolean(false)
     // ANK <--

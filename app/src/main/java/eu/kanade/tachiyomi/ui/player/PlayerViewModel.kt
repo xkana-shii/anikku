@@ -1491,9 +1491,8 @@ class PlayerViewModel(
         }
 
         // ANK -->
-        // `mpv` is owned by this (potentially retained) ViewModel, so it must only be
-        // closed when the ViewModel itself is cleared, not on every activity destruction
-        // (e.g. config changes), otherwise a recreated activity gets a dead MPV instance.
+        // `mpv` is owned by this ViewModel, which PlayerMediaHolder keeps for as long as playback
+        // runs, across activity destruction too. It is cleared once, by PlayerMediaHolder.release().
         mpv.close()
         HttpServerService.stop(context)
         // ANK <--
