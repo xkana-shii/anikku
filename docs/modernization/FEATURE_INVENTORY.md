@@ -134,6 +134,8 @@ means the behavior can only be confirmed on real hardware.
 | E08 | Extension repositories | Add, list and remove | `dt/../../mihon/data/repository/ExtensionRepoRepositoryImpl.kt` | `class ExtensionRepoRepositoryImpl` | None |
 | E09 | Add-repo deep link | Existing links add a repository | `~/ui/main/MainActivity.kt` | `add-repo` | Device |
 | E10 | Hoster API | Sources expose hosters | `src/animesource/AnimeSource.kt` | `fun getHosterList` | None |
+| E11 | Extension lib 17 | Combined calls, memos and the lib's runtime helpers next to lib 12-16 | `src/animesource/AnimeSource.kt` | `fun getAnimeEpisodeUpdate` | ExtensionLib17CompatTest, ExtensionLib17UtilTest, Device |
+| E12 | Lazy hosters | Opened in turn when no other hoster has a video | `~/ui/player/loader/HosterLoader.kt` | `fun getBestVideo` | HosterLoaderLazyTest, Device |
 
 ## Downloads
 
@@ -159,6 +161,7 @@ means the behavior can only be confirmed on real hardware.
 | S05 | Sync job | Scheduled and manual sync | `~/data/sync/SyncDataJob.kt` | `class SyncDataJob` | None |
 | S06 | Sync triggers | Episode, app start and resume triggers | `~/data/sync/models/SyncTriggerOptions.kt` | `class SyncTriggerOptions` | None |
 | S07 | Sync settings | Section selection | `d/sync/SyncPreferences.kt` | `fun getSyncSettings` | None |
+| S08 | Feed items | Feeds merge per record with tombstones on a SyncYomi server that lists `items` | `~/data/sync/syncyomi/FeedSyncItems.kt` | `object FeedSyncItems` | FeedSyncItemsTest, FeedSyncDeletionTest |
 | K01 | Backup creation | Selected sections are written | `~/data/backup/create/BackupCreator.kt` | `class BackupCreator` | BackupEntryFilterTest |
 | K02 | Backup restore | Parallel, selective restore | `~/data/backup/restore/BackupRestorer.kt` | `class BackupRestorer` | None |
 | K03 | Legacy backups | Older field layout still restores | `~/data/backup/models/Backup.kt` | `class LegacyBackup` | None |
