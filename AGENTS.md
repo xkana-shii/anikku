@@ -62,7 +62,6 @@ Never skip `spotlessCheck`. If it fails, run `spotlessApply` and retry.
 | `i18n-sy/` | TachiyomiSY strings → `SYMR` (frozen upstream) |
 | `i18n-animiru/` | Animiru strings → `AMMR` (frozen upstream) |
 | `flagkit/` | Country-flag drawables |
-| `telemetry/` | Firebase/Crashlytics (noop unless `-Pinclude-telemetry`) |
 
 Dependency flow: `app` → `domain` → `source-api`; `data` implements `domain` repos.
 
@@ -124,7 +123,6 @@ Gradle `-P` flags:
 
 | Flag | Effect |
 |------|--------|
-| `include-telemetry` | Firebase Analytics + Crashlytics |
 | `enable-updater` | In-app update checker |
 | `disable-code-shrink` | Skip R8 minification |
 | `include-dependency-info` | Dependency metadata in APK |
@@ -133,7 +131,7 @@ Use `assembleDebug` for local verification; `assemblePreview` for CI-equivalent 
 
 ```bash
 ./gradlew assemblePreview                                        # main CI/dev APK
-./gradlew assemblePreview -Pinclude-telemetry -Penable-updater  # full CI build
+./gradlew assemblePreview -Penable-updater                       # full CI build
 ./gradlew testReleaseUnitTest                                    # CI unit tests
 ./gradlew installDebug                                           # device install
 ./gradlew :data:generateSqlDelightInterface                      # after .sq/.sqm changes
@@ -180,5 +178,5 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 - First Gradle build downloads ~1 GB of dependencies; subsequent builds use cache.
 - `local.properties` is `.gitignore`d — recreate if missing.
 - No emulator/device on Cloud VM; use `assembleDebug` for verification.
-- `google-services.json` absent; builds without `-Pinclude-telemetry` succeed.
+- There is no telemetry: Firebase was removed, so no `google-services.json` is needed.
 - OOM: kill daemon with `./gradlew --stop`.

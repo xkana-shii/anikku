@@ -41,8 +41,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew testReleaseUnitTest # Unit tests for release build
 ./gradlew test                # All unit tests
 
-# Full CI build with telemetry and updater
-./gradlew assemblePreview -Pinclude-telemetry -Penable-updater
+# Full CI build with the updater
+./gradlew assemblePreview -Penable-updater
 
 # Install to device/emulator
 ./gradlew installDebug
@@ -60,7 +60,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 | Flag | Effect                                   |
 |------|------------------------------------------|
-| `include-telemetry` | Include Firebase Analytics + Crashlytics |
 | `enable-updater` | Enable In-app update checker             |
 | `disable-code-shrink` | Skip ProGuard/R8 minification            |
 | `include-dependency-info` | Dependency metadata in APK               |
@@ -113,7 +112,6 @@ Multi-module layered architecture (22 modules) with MVVM + MVI patterns.
 | `i18n-animiru/` | Animiru strings → `AMMR` (frozen upstream) |
 | `presentation-widget/` | Home-screen Glance widget |
 | `flagkit/` | Country-flag drawables |
-| `telemetry/` | Firebase/Crashlytics (noop unless `-Pinclude-telemetry`) |
 | `buildSrc/` | Custom Gradle plugins and build logic |
 
 **Dependency flow**: `app` → `domain` → `source-api`; `data` implements `domain` repos.

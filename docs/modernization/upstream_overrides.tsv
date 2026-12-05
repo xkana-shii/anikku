@@ -512,3 +512,76 @@ b0bd746c2f	Not applicable	-	Every changed file belongs to manga reader OCR/dicti
 afa490a97f	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 0072e56e39	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 e8734bacc8	Not applicable	-	Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
+0448063c1b	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+547d4e051e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+8fdac452c7	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4219d9e975	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+d81e246269	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+11d6b3a1e4	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+b4e93d28b6	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3920b4ca97	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+cc56f374d9	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+cd9e418cd0	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+e9f14e803b	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+0d7fcb075e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+79a958cc72	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+6f0abfdffe	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4087d37d28	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+55bfa3931e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+d971e16f0a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+076c9f6e28	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+37fa793992	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3a3ec5568a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+59241e2ebf	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+a210b429a7	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+cd53a5c62a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3fbd5be6ef	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+5087a8a257	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+8b96d0fb74	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+91e8f7766f	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+15da1f11b2	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+ab1603beae	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+271db61284	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+27fd3fbf36	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+7c29f9f4d1	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4fba46c42a	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3a73d4866d	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+90e556ce61	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+2163bbaa16	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+3e5854cf8c	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+29e7971b8c	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+6ba3f39d1e	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+e3a6b8589c	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+f5b05220ba	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+1da5ee2a5f	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+4b5348a283	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+586d0d9b5b	Not applicable	-	Animiru release: only its versionCode/versionName and issue-template version fields change	diff review
+03e4c502f1	Equivalent	-	Animiru release; its episode notification channel rename is already in LibraryUpdateNotifier (ID/CHANNEL/GROUP_NEW_EPISODES)	code review
+5943808fdf	Not applicable	-	Animiru release plus a whitespace fix in its own Migrations.kt	diff review
+aa8b91a648	Not applicable	-	Animiru release plus an import reorder	diff review
+0c2dc43b33	Not applicable	-	Animiru release; drops its manga extension installer service and commented ACRA config, neither present here	code review
+71931cf697	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+3c611b95fb	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+ffd5b4ebc1	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+d14f012bbb	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+ca645424ea	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+28dca3b7b8	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+712cd1493f	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+75c6ce7542	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+7b0b879d65	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+b76f5f5b04	Not applicable	-	Firebase/Crashlytics/Analytics only; the owner removed telemetry in 8573cb7473, no Firebase dependency remains	state review
+b7e55bc9f8	Not applicable	-	detekt baseline/dependency; detekt is not used here	state review
+a8cd7233df	Not applicable	-	detekt baseline/dependency; detekt is not used here	state review
+777ae2461e	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+335f0956b4	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+aeb17fa859	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+69ca0ee524	Equivalent	-	detekt removed with its @Suppress annotations; no detekt plugin, task or config remains here	state review
+ec478cbb1b	Not applicable	-	ACRA scheduling; no ACRA dependency here	state review
+d3c6a159d8	Equivalent	-	ACRA removal; no ACRA dependency or setting remains here	state review
+dc7a2d9328	Not applicable	-	requery sqlite-android bump; the database uses the AndroidX/SQLCipher driver, no requery	state review
+6c90f88cf2	Not applicable	-	requery sqlite-android bump; the database uses the AndroidX/SQLCipher driver, no requery	state review
+5ae8095ef1	Already present	-	spotless with ktlint in buildSrc mihon.code.lint; spotlessCheck gates CI	state review
+ac41bffdc9	Already present	-	locales_config generated by buildSrc LocalesConfigTask into the build dir	state review
+ef8c3ca119	Not applicable	-	Voyager bump; navigation is Navigation 3 (d9660d2dc1), no Voyager dependency	state review
+c4f235ae07	Not applicable	-	Injekt coordinates superseded: com.github.mihonapp:injekt, used only as the extension bridge beside Metro	state review
+eaea06aee9	Not applicable	-	Injekt coordinates superseded: com.github.mihonapp:injekt, used only as the extension bridge beside Metro	state review
