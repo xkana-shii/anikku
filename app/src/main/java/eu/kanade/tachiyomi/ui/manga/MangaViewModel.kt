@@ -46,8 +46,8 @@ import eu.kanade.domain.manga.model.seasonDownloadedFilter
 import eu.kanade.domain.manga.model.seasonsFiltered
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.source.interactor.getRemoteDetails
-import eu.kanade.domain.source.interactor.getRemoteEpisodes
-import eu.kanade.domain.source.interactor.getRemoteSeasons
+import eu.kanade.domain.source.interactor.getRemoteEpisodeUpdate
+import eu.kanade.domain.source.interactor.getRemoteSeasonUpdate
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.domain.track.interactor.RefreshResult
@@ -107,6 +107,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -586,12 +587,14 @@ class MangaViewModel(
                     // KMK -->
                     async { syncTrackers() },
                     // KMK <--
-                    async { if (needRefreshInfo) fetchMangaFromSource() },
+                    // ANK -->
                     async {
-                        // AY -->
-                        if (needRefreshChapter || needRefreshSeason) fetchEpisodesAndSeasonsFromSource()
-                        // <-- AY
+                        fetchFromSource(
+                            fetchDetails = needRefreshInfo,
+                            fetchItems = needRefreshChapter || needRefreshSeason,
+                        )
                     },
+                    // ANK <--
                 )
                 fetchFromSourceTasks.awaitAll()
                 // KMK -->
@@ -704,8 +707,18 @@ class MangaViewModel(
                 // KMK -->
                 async { syncTrackers() },
                 // KMK <--
-                async { fetchMangaFromSource(manualFetch) },
-                async { fetchChaptersFromSource(manualFetch) },
+                // ANK -->
+                async {
+                    if (combinesDetails()) {
+                        fetchChaptersFromSource(manualFetch, fetchDetails = true)
+                    } else {
+                        coroutineScope {
+                            launch { fetchMangaFromSource(manualFetch) }
+                            fetchChaptersFromSource(manualFetch)
+                        }
+                    }
+                },
+                // ANK <--
             )
             fetchFromSourceTasks.awaitAll()
             updateSuccessState { it.copy(isRefreshingData = false) }
@@ -1241,7 +1254,12 @@ class MangaViewModel(
     /**
      * Requests an updated list of chapters from the source.
      */
-    private suspend fun fetchChaptersFromSource(manualFetch: Boolean = false) {
+    private suspend fun fetchChaptersFromSource(
+        manualFetch: Boolean = false,
+        // ANK -->
+        fetchDetails: Boolean = false,
+        // ANK <--
+    ) {
         val state = successState ?: return
         try {
             withIOContext {
@@ -1249,7 +1267,7 @@ class MangaViewModel(
                 if (state.source !is MergedSource) {
                     // SY <--
                     // AY -->
-                    updateEpisodesFromSource(state.manga, state.source, manualFetch)
+                    updateEpisodesFromSource(state.manga, state.source, manualFetch, /* ANK */ fetchDetails)
                     // <-- AY
                     // SY -->
                 } else {
@@ -1284,8 +1302,13 @@ class MangaViewModel(
         anime: Anime,
         source: AnimeSource,
         manualFetch: Boolean = false,
+        // ANK -->
+        fetchDetails: Boolean = false,
     ) {
-        val episodes = source.getRemoteEpisodes(anime)
+        val update = source.getRemoteEpisodeUpdate(anime, fetchDetails, fetchEpisodes = true)
+        applyRemoteDetails(anime, update.details, manualFetch)
+        val episodes = update.items.orEmpty()
+        // ANK <--
 
         val newEpisodes = syncChaptersWithSource.await(
             episodes,
@@ -1299,11 +1322,20 @@ class MangaViewModel(
         }
     }
 
-    private suspend fun fetchSeasonsFromSource(manualFetch: Boolean = false) {
+    private suspend fun fetchSeasonsFromSource(
+        manualFetch: Boolean = false,
+        // ANK -->
+        fetchDetails: Boolean = false,
+        // ANK <--
+    ) {
         val state = successState ?: return
         try {
             withIOContext {
-                val seasons = state.source.getRemoteSeasons(state.manga)
+                // ANK -->
+                val update = state.source.getRemoteSeasonUpdate(state.manga, fetchDetails, fetchSeasons = true)
+                applyRemoteDetails(state.manga, update.details, manualFetch)
+                val seasons = update.items.orEmpty()
+                // ANK <--
 
                 val newSeasons = syncSeasonsWithSource.await(
                     seasons,
@@ -1404,14 +1436,40 @@ class MangaViewModel(
     /**
      * Requests an updated list of episodes and seasons from the source.
      */
-    private suspend fun fetchEpisodesAndSeasonsFromSource(manualFetch: Boolean = false) {
+    private suspend fun fetchEpisodesAndSeasonsFromSource(
+        manualFetch: Boolean = false,
+        // ANK -->
+        fetchDetails: Boolean = false,
+        // ANK <--
+    ) {
         val state = successState ?: return
 
         when (state.manga.fetchType) {
-            FetchType.Seasons -> fetchSeasonsFromSource(manualFetch)
-            FetchType.Episodes -> fetchChaptersFromSource(manualFetch)
+            FetchType.Seasons -> fetchSeasonsFromSource(manualFetch, /* ANK */ fetchDetails)
+            FetchType.Episodes -> fetchChaptersFromSource(manualFetch, /* ANK */ fetchDetails)
         }
     }
+
+    // ANK -->
+    /** Whether the details can come with the episodes or seasons, in one call to the source. */
+    private fun combinesDetails(): Boolean = successState?.source?.let { it !is MergedSource } == true
+
+    private suspend fun fetchFromSource(fetchDetails: Boolean, fetchItems: Boolean, manualFetch: Boolean = false) {
+        when {
+            !fetchItems -> if (fetchDetails) fetchMangaFromSource(manualFetch)
+            fetchDetails && combinesDetails() -> fetchEpisodesAndSeasonsFromSource(manualFetch, fetchDetails = true)
+            else -> coroutineScope {
+                launch { if (fetchDetails) fetchMangaFromSource(manualFetch) }
+                fetchEpisodesAndSeasonsFromSource(manualFetch)
+            }
+        }
+    }
+
+    private suspend fun applyRemoteDetails(manga: Manga, details: SManga?, manualFetch: Boolean) {
+        details ?: return
+        updateManga.awaitUpdateFromSource(manga, details, manualFetch)
+    }
+    // ANK <--
 
     /**
      * Fetch episodes from all seasons of an anime.

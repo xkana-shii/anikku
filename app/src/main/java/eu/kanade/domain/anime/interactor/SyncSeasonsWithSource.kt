@@ -2,6 +2,7 @@
 package eu.kanade.domain.anime.interactor
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.source.interactor.SourceMemos
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import tachiyomi.domain.anime.model.Anime
@@ -24,6 +25,7 @@ class SyncSeasonsWithSource(
     private val networkToLocalAnime: NetworkToLocalAnime,
     private val shouldUpdateDbSeason: ShouldUpdateDbSeason,
     private val getAnimeSeasonsByParentId: GetAnimeSeasonsByParentId,
+    private val sourceMemos: SourceMemos, // ANK
 ) {
 
     /**
@@ -53,6 +55,13 @@ class SyncSeasonsWithSource(
                 networkToLocalAnime.invoke(sAnime.toDomainAnime(source.id))
                     .copy(parentId = anime.id, seasonSourceOrder = i.toLong())
             }
+
+        // ANK -->
+        // Each season keeps the memo its source returned with it
+        rawSourceSeasons.distinctBy { it.url }.zip(sourceSeasons).forEach { (raw, season) ->
+            sourceMemos.save(season.id, raw)
+        }
+        // ANK <--
 
         val dbSeasons = getAnimeSeasonsByParentId.await(anime.id)
 
