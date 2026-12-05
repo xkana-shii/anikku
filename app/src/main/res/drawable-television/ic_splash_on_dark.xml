@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANK: TVs are viewed from a distance, so the icon is larger, still inside the splash screen mask circle -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="112dp" android:height="112dp" android:drawable="@drawable/ic_anikku" android:gravity="center"/>
+</layer-list>
