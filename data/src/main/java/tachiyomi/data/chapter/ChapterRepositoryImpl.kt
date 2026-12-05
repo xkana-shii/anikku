@@ -70,6 +70,8 @@ class ChapterRepositoryImpl(
                 episodesQueries.removeEpisodesWithIds(removedChapterIds)
             }
             val added = chaptersToAdd.map { insertChapter(it) }
+            // ANK: stamped, or a delta sync leaves the new episodes out until the next full sync
+            added.map { it.id }.chunked(500).forEach { episodesQueries.markAddedFromSource(it) }
             chapterUpdates.forEach { updateChapter(it) }
             added
         }

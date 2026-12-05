@@ -867,3 +867,61 @@ cc7ab29f20	Not applicable	-	Upstream project metadata only (README, changelog, a
 c665c0e377	Not applicable	-	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 eed6e21532	Not applicable	-	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 f970740482	Not applicable	-	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
+45c51d699f	Ported	92558bcf0d	StubSource shows the name when the language is blank	StubSourceTest
+f9b22c7c93	Ported	f6b4c2c406	Migrate hidden for MERGED_SOURCE_ID entries	compile
+c7f047132c	Not applicable	-	Keeps Komi-kun's add-to-library prompt reachable; Anikku has no such prompt, so the favourite guard on cover editing stays	code review
+0a9f36402b	Ported	f6b4c2c406	Migrate hidden for MERGED_SOURCE_ID entries (via Komi-kun f9b22c7c93)	compile
+cac8a27724	Adapted	c25b14eb86	Source id tie-breaker in the global and migration search order; the recommendations half is already applied atomically (RecommendsViewModel.updateItem)	compile, code review
+264efd0e65	Not applicable	-	Anikku's updates filter dialog has no category list to key	code review
+0d9dcfa4e4	Ported	d4c86af4c3	Library favorites flow also combines sourceManager.catalogueSources	compile
+3fd76e4f93	Ported	acbe5a6e75	Shikimori BASE_URL is shikimori.io (.one answers POSTs with a 308 that OkHttp does not follow)	curl check of both hosts, compile
+e53a9ff023	Ported	acbe5a6e75	The GraphQL metadata POST uses the configured API host	compile
+e8fc017d6c	Adapted	37a04cf713	Anikku's merge code already awaits its queries; the same async-driver mistake was in extension repo refresh and saved search rename, now awaited and guarded by AsyncQueryUsageTest	AsyncQueryUsageTest
+2dc071c6cb	Equivalent	-	Migration targets come from getVisibleCatalogueSources, which drops BlacklistedSources.HIDDEN_SOURCES (MERGED_SOURCE_ID)	code review
+3d34f3dd2f	Equivalent	-	Migration targets come from getVisibleCatalogueSources, which drops BlacklistedSources.HIDDEN_SOURCES (MERGED_SOURCE_ID)	code review
+87189319f5	Equivalent	-	categoriesQueries.updateFromSync writes hidden as given (no coalesce), so a sync can un-hide	code review
+4c461a2e04	Not applicable	-	categories.sort has no UNIQUE constraint here, so the server's positions are written directly	code review
+5396eb148e	Equivalent	-	Synced categories always take the server's position (no UNIQUE fallback); a local-only category may share a position and only ties in sort	code review
+d1f0b809dd	Adapted	abc9d261dd	syncFromSource stamps the inserted episodes (markAddedFromSource) inside its transaction; restore inserts are left at 0	ChapterRepositoryImplTest
+82574cec05	Equivalent	data/src/main/java/tachiyomi/data/history/HistoryRepositoryImpl.kt	resetHistory and resetHistoryByMangaIds already queue the deletions and reset inside one handler.await(inTransaction = true); id lists are not chunked here, as the callers pass one entry or one selection	
+2642c16b38	Equivalent	data/src/main/java/tachiyomi/data/category/CategoryRepositoryImpl.kt	deleteFromSync returns early on an empty id list before running deleteByIds	
+c96b78491f	Equivalent	data/src/main/sqldelight/tachiyomi/data/sync.sq	Every sync upload query already selects favorite = 1 OR favorite_modified_at IS NOT NULL, so a favorite with a null timestamp is uploaded; getAnimesWithFavoriteTimestamp has no caller	
+979e89084c	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+243f405c37	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+0ee0df3471	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+c1af389eea	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+71c367c189	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+7e151ddb83	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+b5615cb3f5	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+bf74f1c4cc	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+dc6d4f9917	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+d44e2df55e	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+33b44a5a12	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+887a27cf3e	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+94e5c33785	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+3ac5087f4c	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+df96c7ff4a	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+b0d91fa83f	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+87feb58055	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+2da0505c41	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+d6fe21f9c3	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+97ed4e55ad	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+9a6dbdb60b	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+7d6e746257	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+cf4280b887	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+e1ccc60893	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+d841399f51	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+27f06e09fd	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+d29a4ff381	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+45d5591b81	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+d171768cff	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+2ec7d11820	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+35c4f5f51f	Equivalent	app/src/main/java/eu/kanade/tachiyomi/ui/category/CategoryViewModel.kt	Anikku's Updates, Upcoming and History have no category filters; DeleteCategory prunes the library and download sets and CategoryViewModel prunes the Discord and webhook sets	
+26c5acc4f6	Not applicable		Superseded upstream by c564e1f5b7, which removes the cover URL from the version trigger again	
+c564e1f5b7	Equivalent	data/src/main/sqldelight/tachiyomi/data/animes.sq	update_anime_version never included thumbnail_url, so a cover URL change does not bump the version; Anikku has no stale-cover recovery query to bump explicitly	
+32a7b3927b	Equivalent	app/proguard-rules.pro	The broad -keep eu.kanade.** rule and the extensions-lib keeps are still in place, so the $DefaultImpls and extension API classes are kept; Anikku has no kotlinx-datetime dependency	
+ba7a410091	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt	Anikku's update screen has no download stage: accepting starts AppUpdateDownloadJob, which reports through its notification	
+cc602552f0	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt	Changes the cached-APK check of the stage view model, which Anikku does not have	
+6f840dcd9c	Adapted	73ed0f9d6d	Scanlator filter: edits bump the anime version (bumpAnimeVersion) and a winning sync payload replaces the filter. Not taken: clearing artist/author/description/cover from a payload (Anikku's update keeps coalesce, so an uninitialised copy cannot wipe source details; a library update refreshes them) and the favorite trigger change (setFavoriteModifiedAtFromSync already writes the remote time after the restore)	SetExcludedScanlatorsTest
+9a92d36310	Adapted	73ed0f9d6d	Replacement only when the payload wins (isSync && remoteWins); otherwise add-only	SetExcludedScanlatorsTest
+f9a1bf398f	Adapted	9c37c970d9	Anikku has no delegated sources; each extension source is registered in a try/catch so one failing source cannot stop the source map from loading	

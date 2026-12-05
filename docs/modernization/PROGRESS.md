@@ -254,3 +254,24 @@ Device checks on the API 36 phone emulator at `34403ad51a` (local source, genera
 Sync against the test SyncYomi server (`SyncYomiServerIntegrationTest`, after `21dc525d32`): 10 of 12 pass. The two others need a manga-app account and a legacy-v1 account, which the test server has no keys for.
 
 Still pending: about 3,260 audit rows in review, Komikku/Komi-kun sync and settings parity, and TV, extension, download, backup and sync validation on devices.
+
+## Batches after `724ab57ae5` (branch `feat/modernization-sync-parts`)
+
+| Commits | Change | Source |
+|---------|--------|--------|
+| `6dc56b96b9` | Migrations run by their own version (`last_migration_version`), so a migration numbered above the version code still runs; merged sort modes repaired | Komikku (latent bug) |
+| `2e00626d6a`, `2afb07d81a` | The library update notification keeps its entries; the pager realigns only when the category ids change | Komikku, Mihon |
+| `2cd528b1c5` | Categories restored in one transaction | Komi-kun |
+| `92558bcf0d`, `d4c86af4c3` | A stub source shows its name; library sources resolve again once extensions load | Mihon |
+| `f6b4c2c406`, `c25b14eb86` | No Migrate for merged entries; global and migration search keep sources that compare equal | Komikku, Mihon |
+| `acbe5a6e75` | Shikimori moved to `shikimori.io` (the old host's redirect broke every POST) | Mihon |
+| `37a04cf713` | Remaining synchronous queries awaited (they throw on the async driver); a test forbids new ones | — |
+| `abc9d261dd`, `73ed0f9d6d` | Delta sync uploads episodes a library update added, and scanlator filter edits; a winning payload replaces the filter | Komi-kun `d1f0b809dd`, #60 |
+| `9c37c970d9` | A source that fails to load is skipped instead of leaving no sources | Komi-kun #41 (adapted) |
+| `7e6e515cdf`, `bf2b930ad1`, `1f6e4f2f4e`, `b96cdb585a` | Audit rows closed with code-level notes: features Anikku lacks, release/CI/doc rows, translation-only commits, rows already equivalent | — |
+
+Validation: `spotlessCheck testReleaseUnitTest assemblePreview` passes at `1f6e4f2f4e`. The later fixes pass their own tests (`SetExcludedScanlatorsTest`, `FeedRestorerTest` and the data module). On the emulator, the migration fix ran "17 to 19" once, then reported up to date.
+
+Deliberately left pending: Mihon `0974e787ad` and `db095c87aa` (Shikimori PUT/GraphQL rework), which need a Shikimori account to verify.
+
+Still pending: about 2,700 audit rows in review, plus TV, extension-install, download and Tracking/Episode options sheet checks on devices.

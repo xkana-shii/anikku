@@ -19,6 +19,10 @@ class SetExcludedScanlators(
             }
             val toRemove = currentExcluded.minus(excludedScanlators)
             excluded_scanlatorsQueries.remove(mangaId, toRemove)
+            // ANK -->
+            // The filter lives in its own table: without a bump a delta sync never uploads the edit
+            if (toAdd.isNotEmpty() || toRemove.isNotEmpty()) syncQueries.bumpAnimeVersion(mangaId)
+            // ANK <--
         }
     }
 }

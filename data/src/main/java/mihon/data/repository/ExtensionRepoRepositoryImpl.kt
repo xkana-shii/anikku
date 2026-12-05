@@ -1,6 +1,7 @@
 package mihon.data.repository
 
 import android.database.SQLException
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -124,7 +125,7 @@ class ExtensionRepoRepositoryImpl(
     override suspend fun refreshRepo(current: ExtensionRepo, refreshed: ExtensionRepo): Boolean {
         return try {
             handler.await(inTransaction = true) {
-                if (extension_reposQueries.findOne(current.baseUrl, ::mapExtensionRepo).executeAsOneOrNull() == null) {
+                if (extension_reposQueries.findOne(current.baseUrl, ::mapExtensionRepo).awaitAsOneOrNull() == null) {
                     return@await false
                 }
                 if (refreshed.baseUrl != current.baseUrl) {

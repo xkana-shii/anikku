@@ -203,6 +203,13 @@ UPDATE animes SET is_syncing = 0 WHERE _id IN :animeIds AND is_syncing = 1;
 resetIsSyncingForEpisodesOfAnimes:
 UPDATE episodes SET is_syncing = 0 WHERE anime_id IN :animeIds AND is_syncing = 1;
 
+-- A change kept in a child table, such as the scanlator filter, leaves the anime row alone: bump it so a
+-- delta sync uploads the edit and the edit wins against older copies (Komi-kun #60). The
+-- update_last_modified_at_animes trigger stamps last_modified_at.
+bumpAnimeVersion:
+UPDATE animes SET version = version + 1
+WHERE _id = :animeId AND is_syncing = 0;
+
 -- The restore keeps the remote favorite time instead of stamping the time of the restore
 setFavoriteModifiedAtFromSync:
 UPDATE animes
