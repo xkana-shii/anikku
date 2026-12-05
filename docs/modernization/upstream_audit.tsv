@@ -864,7 +864,7 @@ tachiyomisy		cad7d0a707	2026-06-28	Adapt source implementation for TachiyomiX 1.
 komikku	#1756	1bfd8e0876	2026-07-10	chore: Cleanup unused code and redundant method overrides (#1756)	Cuong-Tran	browse	7	Pending review					
 mihon	#3594	c3b99aea07	2026-07-15	Migrate to AndroidX ViewModel from Voyager ScreenModel (#3594)	AntsyLich	browse	7	Adapted	0ddb244c5e		animiru,komi-kun	Keeps Voyager navigation; StateViewModel lives in the app module; classes renamed in 335a16c810	Emulator smoke test
 mihon	#3651	54ae69eaa2	2026-07-28	Remove workarounds for patched compose bugs (#3651)	NGB-Was-Taken	browse	7	Pending review			tachiyomisy,animiru		
-aniyomi	#2369	137315f477	2026-08-06	feat: Adapt tachiyomix 1.6 into extension-lib 17 (#2369)	Secozzi	browse	7	Pending review			animiru		
+aniyomi	#2369	137315f477	2026-08-06	feat: Adapt tachiyomix 1.6 into extension-lib 17 (#2369)	Secozzi	browse	7	Adapted	276f66bfc1,a1e12d10ae		animiru	Lib 17 calls are defaulted next to lib 12-16; the app goes through combined-call bridges; memos live in their own tables; runtime helpers checked against the published v17 jar by bytecode	ExtensionLib17CompatTest, ExtensionLib17UtilTest, ExtensionLibContractTest; lib 17 APK built against the real jar loaded, browsed, played on the TV emulator
 mihon	#3723	3cb9883d62	2026-08-08	Make MigrateSourceViewModel collect sources only while subscribed (#3723)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 mihon	#3721	6c0058d230	2026-08-08	Make SourcesViewModel collect sources only while subscribed (#3721)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
 mihon	#3719	bb9767c9df	2026-08-08	Make SourcesFilterViewModel collect sources only while subscribed (#3719)	AntsyLich	browse	7	Adapted	3fa18fd94e		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	StateViewModelTest; Emulator
@@ -1135,8 +1135,8 @@ mihon	#3716	0834884335	2026-08-08	Make MangaCoverViewModel collect manga only wh
 animiru	#206	c0cdefd950	2026-08-11	video player and local source optimizations	SoAboveSoBelow	details	7	Pending review					
 animiru	#192	24f461b586	2026-08-13	Remove text limit of anime notes	Secozzi	details	7	Pending review					
 animiru	#192	687b6c9226	2026-08-13	entry: fix badges for seasons	Secozzi	details	7	Pending review					
-aniyomi	#2379	14a064d1fb	2026-08-17	feat: Add `memo` to `Hoster` and `Video` (#2379)	Secozzi	details	7	Pending review			animiru		
-aniyomi	#2378	89b5aba571	2026-08-17	feat: Add related entries support (#2378)	Quickdev	details	7	Pending review			animiru		
+aniyomi	#2379	14a064d1fb	2026-08-17	feat: Add `memo` to `Hoster` and `Video` (#2379)	Secozzi	details	7	Adapted	276f66bfc1		animiru	Hoster and Video memo with the lib 16 constructors kept hidden; memos reach getVideoList on device	ExtensionLib17CompatTest; TV emulator playback
+aniyomi	#2378	89b5aba571	2026-08-17	feat: Add related entries support (#2378)	Quickdev	details	7	Adapted	276f66bfc1,a1e12d10ae		animiru	Related entries feed the existing Komikku related screen; a source that sets supportsRelatedAnime is asked through getRelatedAnimeList	ExtensionLib17UtilTest
 animiru	#199	d874259b78	2026-08-25	entry: don't sync if source isn't loaded	Secozzi	details	7	Pending review					
 mihon	#3852	0854bde12e	2026-08-26	Bump webgpuviewer, imagedecoder, fixes (#3852)	w	details	7	Pending review			tachiyomisy,komi-kun		
 animiru	#200	9c44125dc9	2026-08-26	Add upcoming status for SAnime	Secozzi	details	7	Pending review					
@@ -1631,7 +1631,7 @@ animiru	#167	0d2e2656c6	2026-07-07	Decrease composition count for player control
 animiru	#167	11c1ee1a6d	2026-07-07	Fix play/pause button in PiP	Secozzi	player	8	Pending review					
 animiru	#167	169eba663e	2026-07-07	Fix system bar	Secozzi	player	8	Pending review					
 animiru	#167	1ca132ccda	2026-07-07	More PiP fixes	Secozzi	player	8	Pending review					
-aniyomi	#2348	1fb17be820	2026-07-07	feat: Add an http server for use in extensions (#2348)	Secozzi	player	8	Pending review					
+aniyomi	#2348	1fb17be820	2026-07-07	feat: Add an http server for use in extensions (#2348)	Secozzi	player	8	Adapted	af40d56b4c			Server started through a foreground service, port swapped into the video URL	VideoHttpServerTest, ExtensionLibContractTest
 animiru	#167	3759285808	2026-07-07	Refactor player	Secozzi	player	8	Pending review					
 animiru	#167	3dd7fb80e7	2026-07-07	Fix handling on broken videos	Secozzi	player	8	Pending review					
 animiru	#167	5df4dd3208	2026-07-07	Refactor player (#167)	Secozzi	player	8	Equivalent	-			Player already keeps mpv state in PlayerViewModel with Compose controls; the Animiru screen/MPVPlayer split is structural only	PlayerViewModel, PlayerControls
@@ -1665,7 +1665,7 @@ animiru	#185	9c4493ea07	2026-08-03	Fix two issues related to intro skipping (#18
 animiru	#183	d60ec949bd	2026-08-03	player: Fix chapter indicator not showing if position is before first chapter (#183)	Secozzi	player	8	Pending review					
 animiru	#184	ea03bddb91	2026-08-03	player: Fix audio selection not showing for external audio tracks (#184)	Secozzi	player	8	Pending review					
 animiru	#185	eebc3efb5f	2026-08-03	player: fix dont skip for netflix style skipping	Secozzi	player	8	Equivalent				dontSkip clears the Netflix timeout in both branches	
-aniyomi	#2368	1c2876e93e	2026-08-06	fix: Move httpserver starting to service (#2368)	Secozzi	player	8	Pending review					
+aniyomi	#2368	1c2876e93e	2026-08-06	fix: Move httpserver starting to service (#2368)	Secozzi	player	8	Adapted	af40d56b4c			HttpServerService owns the server for the player, external player and external downloader	VideoHttpServerTest
 animiru	#187	1e576bbf4e	2026-08-09	Make some more options overridable by user through mpv (#187)	Secozzi	player	8	Pending review					
 animiru	#188	43211ba163	2026-08-09	player: Fix current chapter not indicator sometimes not showing (#188)	Secozzi	player	8	Pending review					
 animiru	#189	8af274371d	2026-08-09	player: Add language indicator for external tracks (#189)	Secozzi	player	8	Pending review					
@@ -2471,13 +2471,13 @@ animiru	#80	586d0d9b5b	2023-12-06	update to v0.15.9.4	Quickdesh	build	14	Not app
 animiru	#80	777173af95	2023-12-06	fix(gradle): remove minification for debugs	Quickdesh	build	14	Pending review					
 animiru	#80	e2cb5f58d4	2023-12-06	updat to v0.15.9.3	Quickdesh	build	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 animiru	#80	e95b33abb5	2023-12-06	fix(imports): Add missing MR imports	Quickdesh	build	14	Pending review					
-mihon		ec478cbb1b	2024-01-01	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Not applicable	-		tachiyomisy	ACRA scheduling; no ACRA dependency here	state review
 mihon		8321ff6000	2024-01-05	Bump dependencies	arkon	build	14	Pending review					
 mihon		c4ceda59df	2024-01-06	Release v0.15.0	arkon	build	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 mihon		8a8362203f	2024-01-07	Release v0.15.1	arkon	build	14	Pending review					
 mihon		97e04392d3	2024-01-08	[skip ci] update issue templates	arkon	build	14	Not applicable	-		tachiyomisy	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 mihon		c6601c1f94	2024-01-08	Release v0.15.2	arkon	build	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 tachiyomisy		0b3ae3c829	2024-01-09	Release 1.10.0	Jobobby04	build	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
+tachiyomisy		98f4b7086a	2024-01-09	Defer ACRA reporting until device is idle/not low battery/on unmetered network	arkon	build	14	Pending review					
 tachiyomisy		ed88c76010	2024-01-09	Bump dependencies	arkon	build	14	Pending review					
 mihon		9ae71dfe93	2024-01-11	Update Compose compiler and Kotlin	arkon	build	14	Needs verification		same title as 93d4315722			
 tachiyomisy		0af70d23dd	2024-01-13	Release 1.10.1	Jobobby04	build	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
@@ -3599,7 +3599,7 @@ komikku	#1775	94ea603c75	2026-07-13	fix(MangaDex): Fix MangaDex's delegated requ
 mihon	#3565	493140c7ff	2026-07-16	Detect Shizuku with permission check (#3565)	Small_Ku	other	14	Pending review			tachiyomisy,animiru,komi-kun		
 tachiyomisy	#1629	14648c7cf0	2026-07-21	fix: use async SQLDelight API in MoveSortingModeSettingsMigration (#1629)	Amqx	other	14	Pending review					
 mihon		069e5c91ac	2026-07-25	Collect data on device preferred abi	AntsyLich	other	14	Pending review					
-aniyomi	#2364	acc6b4ba2f	2026-07-27	feat: Hide the blocking getTorrentInfo shim function (#2364)	lord-ne	other	14	Pending review					
+aniyomi	#2364	acc6b4ba2f	2026-07-27	feat: Hide the blocking getTorrentInfo shim function (#2364)	lord-ne	other	14	Equivalent	a1e12d10ae			The blocking getTorrentInfo is hidden and kept for binary compatibility	ExtensionLib17UtilTest
 animiru	#181	d90ed28b7f	2026-07-30	home: Always show navigation label	Secozzi	other	14	Pending review					
 animiru	#181	de5317d4a9	2026-07-30	home: Show navigation rail for tablet ui	Secozzi	other	14	Pending review					
 animiru	#181	6a246dcece	2026-08-03	Always display navigation bar labels & implement rail in tablet mode (#181)	Secozzi	other	14	Pending review					
@@ -3622,7 +3622,7 @@ animiru		f797a52ce4	2026-08-26	Fix migration dialog	Secozzi	other	14	Pending rev
 animiru	#205	c02ac306ad	2026-08-29	Add FOSS build support (#205)	Secozzi	other	14	Pending review					
 animiru	#207	22a1e910f6	2026-09-03	Remove duplicate in strings.xml	AntsyLich	other	14	Pending review					
 animiru	#208	81444bbd1b	2026-09-04	home: Set navigation bar background to colorscheme	Secozzi	other	14	Pending review					
-aniyomi	#2386	4b5b90a374	2026-09-05	fix(torrentutils): Fix npe when adding as magnet (#2386)	Secozzi	other	14	Pending review					
+aniyomi	#2386	4b5b90a374	2026-09-05	fix(torrentutils): Fix npe when adding as magnet (#2386)	Secozzi	other	14	Ported	9ca83a35fd				Compile only
 animiru	#208	524dc43c0d	2026-09-13	cast: Reset state when disconnected	Secozzi	other	14	Pending review					
 animiru	#210	0be8fb86f1	2026-09-14	Add AniZipService for fetching episode metadata	Itsmechinmoy	other	14	Pending review					
 animiru	#210	2df5ba5978	2026-09-14	Update strings.xml	Itsmechinmoy	other	14	Pending review					
@@ -4307,7 +4307,7 @@ mihon	#3502	45b1e781eb	2026-07-25	Add Tokyo Night theme (#3502)	Mohannad	setting
 mihon	#3669	7aaa891aef	2026-07-30	Improve app update prompt flow experience (#3669)	AntsyLich	settings-ui	14	Pending review			animiru,komi-kun		
 mihon	#3717	f6aad7497e	2026-08-08	Make ExtensionStoresViewModel collect stores only while subscribed (#3717)	AntsyLich	settings-ui	14	Adapted	ceb647f969		tachiyomisy,animiru,komi-kun	Uses launchWhileActive instead of rewriting state into combine	Emulator
 animiru	#192	5465cd5c3d	2026-08-13	Address various redundant constructs	Secozzi	settings-ui	14	Pending review					
-aniyomi	#2380	879fa0ea57	2026-08-19	Ext lib 17 fixes pt. 2 (#2380)	Secozzi	settings-ui	14	Pending review					
+aniyomi	#2380	879fa0ea57	2026-08-19	Ext lib 17 fixes pt. 2 (#2380)	Secozzi	settings-ui	14	Adapted	276f66bfc1			Http source request/parse helpers are optional and getHomeUrl added	ExtensionLib17CompatTest
 mihon	#3834	a2c24ff042	2026-08-22	Use upstream scaffold (#3834)	AntsyLich	settings-ui	14	Pending review			animiru,komi-kun		
 animiru	#192	8fbb0c8c78	2026-08-23	Merge from mihon and aniyomi (#192)	Secozzi	settings-ui	14	Pending review					
 animiru	#196	03e07e959c	2026-08-24	Update discord rpc implementation	Secozzi	settings-ui	14	Pending review					
