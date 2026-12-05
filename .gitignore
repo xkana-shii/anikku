@@ -21,3 +21,10 @@ local.properties
 /app/google-services.json
 *.jks
 app/standard/preview/*
+
+# Generated audit triage output (never commit)
+docs/modernization/patch_evidence.tsv
+
+# Extension and app packages (never commit)
+*.apk
+*.aab

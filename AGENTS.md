@@ -72,9 +72,9 @@ Version catalogs: `gradle/libs.versions.toml`, `kotlinx.versions.toml`, `android
 
 ## Architecture
 
-**DI** – `uy.kohesive.injekt` (not Hilt). Register in `AppModule.kt`, `DomainModule.kt`, `KMKDomainModule.kt`, `SYDomainModule.kt` via `addSingleton`/`addSingletonFactory`. `injectLazy<T>()` for class-field delegates; `Injekt.get<T>()` for imperative resolution inside functions.
+**DI** – Metro (compile-time, not Hilt or Injekt). Classes take their dependencies in the constructor with `@Inject`; app-wide singletons add `@SingleIn(AppScope::class)`. Interfaces and third-party types are bound with `@Binds`/`@Provides` in `di/DomainGraph.kt` and `di/InfrastructureBindings.kt`; `di/AppGraph.kt` is the graph, with accessors for code that has no injection point. Arguments known only at runtime go through an `@AssistedFactory` (e.g. `PlayerViewModel.Factory`, `BackupRestorer.Factory`). Classes Android creates (activities, workers, receivers, services) read `context.appGraph` or have an `inject(target)` member on `AppGraph`; top-level code and objects use `applicationGraph`; composables use `rememberGraph { … }`. Injekt survives only as the bridge extensions resolve through: `AppModule.kt` and the `*DomainModule.kt` bridges register instances owned by `AppGraph` (add a line there only when extensions need the type), plus `MigrationContext`; never add new `Injekt.get`/`injectLazy` calls.
 
-**UI & navigation** – Navigation 3 behind a Voyager-shaped API in `eu.kanade.presentation.util.Navigator`: a `Screen` (or `NavScreen` object) is its own Navigation 3 key and must stay `java.io.Serializable`; `LocalNavigator.currentOrThrow.push/pop/replace`. Screens in `eu.kanade.tachiyomi.ui.*`, composables in `eu.kanade.presentation.*`. State via `rememberScreenModel { … }`; models extend `StateScreenModel<State>`. Use `screenModelScope` for lifecycle-bound coroutines. `launchIO`/`withIOContext` (from `tachiyomi.core.common.util.lang`) run on **GlobalScope** — prefer `screenModelScope` when the work should be tied to the model's lifecycle.
+**UI & navigation** – Navigation 3 behind a Voyager-shaped API in `eu.kanade.presentation.util.Navigator`: a `Screen` (or `NavScreen` object) is its own Navigation 3 key and must stay `java.io.Serializable`; `LocalNavigator.currentOrThrow.push/pop/replace`. Screens in `eu.kanade.tachiyomi.ui.*`, composables in `eu.kanade.presentation.*`. Each back-stack entry, tab and sheet owns a `ViewModelStore` that is cleared when it leaves the stack. Screen state lives in AndroidX ViewModels that extend `StateViewModel<State>` (`mutableState`, `state`); get one with `graphViewModel<VM>()` when it is contributed with `@ContributesIntoMap(AppScope::class)` + `@ClassKey`, or with `assistedViewModel { factory.create(args) }` when it takes screen arguments. Use `viewModelScope` for lifecycle-bound coroutines. `launchIO`/`withIOContext` (from `tachiyomi.core.common.util.lang`) run on **GlobalScope** — prefer `viewModelScope` when the work should be tied to the screen. Screen arguments live in the `Screen`'s serializable fields so they survive process death.
 
 **Activities (not screens)** – `MainActivity` (shell), `PlayerActivity` + `PlayerViewModel`, `WebViewActivity`, `UnlockActivity`, OAuth login activities, `DeepLinkActivity`. Player: `PlayerActivity.newIntent(context, animeId, episodeId)`. Web: `WebViewScreen` or `WebViewActivity.newIntent(...)`.
 
@@ -103,15 +103,16 @@ Version catalogs: `gradle/libs.versions.toml`, `kotlinx.versions.toml`, `android
 - Signatures: the store's signing key `cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905` (`ANIKKU_SIGNATURE`) and user-trusted fingerprints keep working; a repo's fingerprint is matched against the installed APK.
 - Indexes: the legacy `index.min.json` + `repo.json`, a `repo.json` whose `index_v2` points to a store, and the v2 store in JSON or protobuf, gzipped or not, with the list inline or at `extensionListUrl`.
 - Extension API: yuzono's `keiyoushi.source.AniSource` base runs on both Anikku and Animiru. Keep every member it calls or overrides, including the `@AnikkuOnly` related-anime API (`getRelatedAnimeList*`, `fetchRelatedAnimeList`, `supportsRelatedAnimes`, ...), seasons (`getSeasonList`, `seasonListRequest/Parse`), hosters and both `Video` constructors. Seek thumbnails (`getVideoThumbnails`, `getImageTile`, `ThumbnailInfo`/`TileInfo`) and the HTTP server (`createHttpServer`, `HttpServer` over the app's `fi.iki.elonen` NanoHTTPD, `HttpServer.PLACEHOLDER_URL`) are lib 17 API and must keep their signatures: once `createHttpServer` exists yuzono hands its streams to the app's server, so `HttpServerService`, the player, downloader and external player must keep starting it, and R8 must keep `fi.iki.elonen.**`. Other `@AnimiruOnly` types (`AnimeRelation`, `SAnime*Update`, `getHomeUrl`, `createHttpServer`) are optional: yuzono detects them by reflection and falls back. Adding them is fine, but older extensions that lack them must still load.
-- Tests: `domain/src/test/.../ExtensionRepoServiceTest.kt` reads the published Yuzono fixtures in `domain/src/test/resources/extensionstore/`, and `app/src/test/.../animesource/ExtensionLibContractTest.kt` pins the API members; keep both passing.
+- Tests: `domain/src/test/.../ExtensionRepoServiceTest.kt` reads small synthetic stores written in the test (quoted int64 ids and versionCodes, content warnings, torrents, the signing key, a mirror that moved), and `app/src/test/.../animesource/ExtensionLibContractTest.kt` pins the API members; keep both passing offline. `ExtensionStoreLiveTest` checks the published Yuzono/Mojuru indexes and runs only with `ANIKKU_LIVE_TESTS=true`; it downloads them into a JUnit `@TempDir` and asserts properties, never catalog sizes.
+- **Never commit third-party catalogs, extension APKs or generated external test data** (copied `index*.json`/`index*.pb`/`repo.json`, extension or app APKs, downloaded responses, generated audit reports such as `docs/modernization/patch_evidence.tsv`). Offline tests build minimal synthetic data inline; tests that need the real thing are opt-in live tests that download into temporary directories.
 
 **New Anikku feature workflow:**
 1. Domain interactor in `domain/…/interactor/MyFeature.kt`
-2. Register: `addFactory { MyFeature(get()) }` in `DomainModule.kt`
-3. `ScreenModel` + `Screen` under `app/…/ui/`
+2. Annotate it `@Inject` (no manual registration); bind any new repository interface in `DomainGraph.kt`
+3. `StateViewModel` (`@ContributesIntoMap` + `@ClassKey`, or an assisted factory) + `Screen` under `app/…/ui/`
 4. Strings in `i18n-ank/src/commonMain/moko-resources/base/strings.xml` using `AMR`
 
-Reference: `domain/src/main/java/tachiyomi/domain/category/interactor/HideCategory.kt` + `DomainModule.kt:133`.
+Reference: `domain/src/main/java/tachiyomi/domain/category/interactor/HideCategory.kt`; `app/…/presentation/more/settings/screen/advanced/ClearDatabaseScreen.kt` for a graph ViewModel.
 
 ---
 
@@ -150,10 +151,10 @@ Use `assembleDebug` for local verification; `assemblePreview` for CI-equivalent 
 
 ## Key files
 
-- `App.kt` – Injekt bootstrap, logging setup
+- `App.kt` – creates the Metro `AppGraph`, the Injekt bridge for extensions, logging setup
 - `MainActivity.kt` – navigation host (Navigation 3 `NavDisplay`)
-- `app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt` – core DI
-- `app/src/main/java/eu/kanade/domain/DomainModule.kt` – domain interactors
+- `app/src/main/java/eu/kanade/tachiyomi/di/AppGraph.kt` – the Metro graph; `DomainGraph.kt`/`InfrastructureBindings.kt` – bindings
+- `app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt` – Injekt bridge for extensions only
 
 ---
 

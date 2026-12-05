@@ -20,7 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Development Environment
 
-**Tech Stack**: Jetpack Compose + Material3 • Navigation 3 • SQLDelight database • Injekt DI
+**Tech Stack**: Jetpack Compose + Material3 • Navigation 3 • SQLDelight database • Metro DI
 
 **JDK/Gradle**: JDK 21 (compiles to Kotlin JVM 17 target) • Gradle 9.3+ • Android SDK 36 (compileSdk)
 
@@ -122,7 +122,7 @@ Multi-module layered architecture (22 modules) with MVVM + MVI patterns.
 
 **Navigation:** Navigation 3 (`NavDisplay`) behind the Voyager-shaped API in `eu.kanade.presentation.util.Navigator`; screens are their own serializable keys. Screen classes live in `app/src/main/java/.../ui/`.
 
-**DI:** Injekt (lightweight custom container). Dependencies are registered at app startup and retrieved via `Injekt.get<T>()` or by implementing `Injekt.inject<T>()` delegation.
+**DI:** Metro (compile-time). Constructor `@Inject`, `@SingleIn(AppScope::class)` singletons, bindings in `di/DomainGraph.kt`/`InfrastructureBindings.kt`, graph in `di/AppGraph.kt`. Injekt remains only as the bridge extensions resolve through. See AGENTS.md.
 
 **Database:** SQLDelight with migrations in `data/src/main/sqldelight/`. Schema changes require a new migration file.
 
@@ -168,24 +168,26 @@ Multi-module layered architecture (22 modules) with MVVM + MVI patterns.
 
 ### Dependency Injection
 
-Uses **`uy.kohesive.injekt`** (not Hilt):
-- Register in `AppModule.kt`, `DomainModule.kt`, `KMKDomainModule.kt`, `SYDomainModule.kt`
-- Use `addSingleton` / `addSingletonFactory` for registration
-- In class fields: `injectLazy<T>()`
-- In functions: `Injekt.get<T>()`
+Uses **Metro** (compile-time; not Hilt, and no new Injekt calls):
+- Constructor `@Inject`; app-wide singletons add `@SingleIn(AppScope::class)`
+- Interfaces/third-party types: `@Binds`/`@Provides` in `di/DomainGraph.kt`, `di/InfrastructureBindings.kt`
+- Runtime arguments: `@AssistedFactory` (e.g. `PlayerViewModel.Factory`)
+- Android-created classes: `context.appGraph` or `AppGraph.inject(target)`; top-level code: `applicationGraph`; composables: `rememberGraph { … }`
+- `AppModule.kt` and `*DomainModule.kt` are only the Injekt bridge extensions resolve through
 
 ### UI & Navigation
 
 **Navigation 3** (through `eu.kanade.presentation.util.Navigator`, which keeps Voyager's call shape) is the navigation framework:
 - Screens defined in `app/src/main/java/eu/kanade/presentation/` and `app/src/main/java/eu/kanade/tachiyomi/ui/`
-- State via `rememberScreenModel { … }`; models extend `StateScreenModel<State>`
-- Use `screenModelScope` for lifecycle-bound coroutines
-- `launchIO` / `withIOContext` (from `tachiyomi.core.common.util.lang`) run on GlobalScope — prefer `screenModelScope` for UI lifecycle-bound work
+- Each back-stack entry, tab and sheet owns a `ViewModelStore`; screens must stay `java.io.Serializable`
+- State in AndroidX ViewModels extending `StateViewModel<State>`, via `graphViewModel<VM>()` (`@ContributesIntoMap` + `@ClassKey`) or `assistedViewModel { … }`
+- Use `viewModelScope` for lifecycle-bound coroutines
+- `launchIO` / `withIOContext` (from `tachiyomi.core.common.util.lang`) run on GlobalScope — prefer `viewModelScope` for UI lifecycle-bound work
 
 ### Domain / Data Layer
 
 - One interactor class per operation: verb-based names (e.g., `GetTracksPerManga`, `HideCategory`) under `domain/…/interactor/`
-- Wire in `eu.kanade.domain.DomainModule.kt` + `KMKDomainModule`, `SYDomainModule`
+- Annotate with `@Inject`; Metro wires it (add to the `*DomainModule.kt` bridge only if extensions need it)
 - `SAnime` / `SEpisode` are source-layer interfaces; `Anime` / `Episode` are domain models (never use source types in domain/UI)
 
 ### Database Migrations
@@ -212,12 +214,12 @@ Schema changes in SQLDelight:
 ## Adding New Anikku Features
 
 1. **Create domain interactor**: `domain/src/main/java/tachiyomi/domain/*/interactor/MyFeature.kt`
-2. **Register DI**: Add `addFactory { MyFeature(get()) }` in `DomainModule.kt`
-3. **Create UI**: ScreenModel + Screen under `app/src/main/java/eu/kanade/tachiyomi/ui/`
+2. **Register DI**: `@Inject` constructor; bind new repository interfaces in `di/DomainGraph.kt`
+3. **Create UI**: StateViewModel + Screen under `app/src/main/java/eu/kanade/tachiyomi/ui/`
 4. **Add strings**: Place in `i18n-ank/src/commonMain/moko-resources/base/strings.xml` using `AMR` resource class
 5. **Wrap code**: Surround new/edited lines with `// ANK -->` / `// ANK <--` markers (see [Code Marking Convention](#code-marking-convention)).
 
-Reference: `domain/src/main/java/tachiyomi/domain/category/interactor/HideCategory.kt` + `DomainModule.kt:133`.
+Reference: `domain/src/main/java/tachiyomi/domain/category/interactor/HideCategory.kt`.
 
 ---
 
@@ -238,6 +240,8 @@ Reference: `domain/src/main/java/tachiyomi/domain/category/interactor/HideCatego
 ```
 
 No broad UI test suite exists; focus on domain layer and critical logic tests.
+
+**Never commit third-party catalogs, extension APKs or generated external test data.** Offline tests use minimal synthetic data; tests against real upstream data are opt-in (`ANIKKU_LIVE_TESTS=true`) and download into JUnit `@TempDir`s.
 
 ---
 
@@ -299,10 +303,10 @@ Dependencies managed via version catalogs in `gradle/`:
 
 ## Key Files
 
-- `App.kt` – Injekt bootstrap, logging setup, Coil initialization
+- `App.kt` – Metro `AppGraph` creation, Injekt extension bridge, logging setup, Coil initialization
 - `MainActivity.kt` – navigation host
-- `app/src/main/java/eu/kanade/tachiyomi/di/AppModule.kt` – Core DI setup
-- `app/src/main/java/eu/kanade/domain/DomainModule.kt` – Domain interactor registration
+- `app/src/main/java/eu/kanade/tachiyomi/di/AppGraph.kt` – Metro graph (`AppModule.kt` is only the extension bridge)
+- `app/src/main/java/eu/kanade/tachiyomi/di/DomainGraph.kt` – domain bindings
 
 ---
 
