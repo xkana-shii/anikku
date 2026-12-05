@@ -37,7 +37,7 @@ the title matched, which is not evidence of integration.
 | Phase | Subsystem | Adapted | Already present | Equivalent | Needs verification | Not applicable | Pending review | Ported | Total |
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
 | 3 | architecture | 1 | 21 | 5 | 10 | 4 | 84 | 0 | 125 |
-| 4 | database | 9 | 11 | 1 | 3 | 9 | 124 | 0 | 157 |
+| 4 | database | 11 | 11 | 2 | 3 | 10 | 120 | 0 | 157 |
 | 5 | sync | 55 | 13 | 4 | 0 | 21 | 0 | 0 | 93 |
 | 6 | extensions | 25 | 39 | 8 | 12 | 6 | 72 | 15 | 177 |
 | 7 | browse | 13 | 76 | 3 | 10 | 0 | 276 | 2 | 380 |
@@ -49,7 +49,7 @@ the title matched, which is not evidence of integration.
 | 11 | backup | 9 | 26 | 15 | 2 | 9 | 101 | 0 | 162 |
 | 12 | network | 5 | 12 | 0 | 1 | 22 | 63 | 1 | 104 |
 | 13 | trackers | 3 | 43 | 0 | 13 | 12 | 177 | 2 | 250 |
-| 14 | build | 2 | 96 | 7 | 37 | 227 | 350 | 0 | 719 |
-| 14 | other | 5 | 81 | 7 | 36 | 231 | 539 | 2 | 901 |
+| 14 | build | 3 | 96 | 8 | 37 | 227 | 348 | 0 | 719 |
+| 14 | other | 5 | 81 | 8 | 36 | 233 | 536 | 2 | 901 |
 | 14 | settings-ui | 2 | 87 | 0 | 7 | 9 | 311 | 0 | 416 |
-| | **Total** | 182 | 718 | 60 | 164 | 578 | 2706 | 30 | 4438 |
+| | **Total** | 185 | 718 | 63 | 164 | 581 | 2697 | 30 | 4438 |

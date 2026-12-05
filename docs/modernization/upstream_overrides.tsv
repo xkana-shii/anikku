@@ -916,3 +916,12 @@ d29a4ff381	Not applicable		Upstream locale strings only; Anikku translations are
 45d5591b81	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 d171768cff	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
 2ec7d11820	Not applicable		Upstream locale strings only; Anikku translations are managed in Weblate and the upstream i18n modules are frozen	
+35c4f5f51f	Equivalent	app/src/main/java/eu/kanade/tachiyomi/ui/category/CategoryViewModel.kt	Anikku's Updates, Upcoming and History have no category filters; DeleteCategory prunes the library and download sets and CategoryViewModel prunes the Discord and webhook sets	
+26c5acc4f6	Not applicable		Superseded upstream by c564e1f5b7, which removes the cover URL from the version trigger again	
+c564e1f5b7	Equivalent	data/src/main/sqldelight/tachiyomi/data/animes.sq	update_anime_version never included thumbnail_url, so a cover URL change does not bump the version; Anikku has no stale-cover recovery query to bump explicitly	
+32a7b3927b	Equivalent	app/proguard-rules.pro	The broad -keep eu.kanade.** rule and the extensions-lib keeps are still in place, so the $DefaultImpls and extension API classes are kept; Anikku has no kotlinx-datetime dependency	
+ba7a410091	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt	Anikku's update screen has no download stage: accepting starts AppUpdateDownloadJob, which reports through its notification	
+cc602552f0	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt	Changes the cached-APK check of the stage view model, which Anikku does not have	
+6f840dcd9c	Adapted	73ed0f9d6d	Scanlator filter: edits bump the anime version (bumpAnimeVersion) and a winning sync payload replaces the filter. Not taken: clearing artist/author/description/cover from a payload (Anikku's update keeps coalesce, so an uninitialised copy cannot wipe source details; a library update refreshes them) and the favorite trigger change (setFavoriteModifiedAtFromSync already writes the remote time after the restore)	SetExcludedScanlatorsTest
+9a92d36310	Adapted	73ed0f9d6d	Replacement only when the payload wins (isSync && remoteWins); otherwise add-only	SetExcludedScanlatorsTest
+f9a1bf398f	Adapted	9c37c970d9	Anikku has no delegated sources; each extension source is registered in a try/catch so one failing source cannot stop the source map from loading	

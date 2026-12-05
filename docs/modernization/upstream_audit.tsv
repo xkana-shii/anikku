@@ -220,11 +220,11 @@ animiru	#245	96336f1875	2026-10-18	query - libraryView	Secozzi	database	4	Pendin
 animiru	#245	ab110fa742	2026-10-18	table - anime_relation	Secozzi	database	4	Pending review					
 animiru	#245	b85bf02336	2026-10-18	query - updatesView	Secozzi	database	4	Pending review					
 animiru	#245	cf8475d843	2026-10-18	query - source	Secozzi	database	4	Pending review					
-komi-kun	#33	26c5acc4f6	2026-10-19	fix(sync): bump manga version when the cover URL changes	Luca Auer	database	4	Pending review					
+komi-kun	#33	26c5acc4f6	2026-10-19	fix(sync): bump manga version when the cover URL changes	Luca Auer	database	4	Not applicable				Superseded upstream by c564e1f5b7, which removes the cover URL from the version trigger again	
 komi-kun	#33	af55febdae	2026-10-19	fix(cover): keep the winner's alias on concurrent recovery	Luca Auer	database	4	Pending review					
 komi-kun	#33	b7835d9678	2026-10-19	refactor(db): collapse the cover-trigger migration to 54.sqm	Luca Auer	database	4	Pending review					
 komi-kun	#33	c3686cb6da	2026-10-19	feat: recover stale manga covers when loading fails (#33)	Luca Auer	database	4	Pending review			komikku-fork		
-komi-kun	#33	c564e1f5b7	2026-10-19	fix(sync): stop cover-only churn from bumping the manga version	Luca Auer	database	4	Pending review					
+komi-kun	#33	c564e1f5b7	2026-10-19	fix(sync): stop cover-only churn from bumping the manga version	Luca Auer	database	4	Equivalent	data/src/main/sqldelight/tachiyomi/data/animes.sq			update_anime_version never included thumbnail_url, so a cover URL change does not bump the version; Anikku has no stale-cover recovery query to bump explicitly	
 komi-kun	#33	d01ba7d07d	2026-10-19	perf: avoid decoding recovered covers twice	Luca Auer	database	4	Pending review					
 komikku-fork		74f5529b48	2026-10-20	feat(db): add KNS feature columns and convert old-fork databases	kana-shii	database	4	Pending review					
 komi-kun	#51	c96b78491f	2026-10-20	fix(sync): include favorites with a null favorite timestamp (#51)	Luca Auer	database	4	Equivalent	data/src/main/sqldelight/tachiyomi/data/sync.sq		komikku-fork	Every sync upload query already selects favorite = 1 OR favorite_modified_at IS NOT NULL, so a favorite with a null timestamp is uploaded; getAnimesWithFavoriteTimestamp has no caller	
@@ -232,8 +232,8 @@ komikku-fork		ec97ca1958	2026-10-20	fix(db): migrate fresh-installed Komikku dat
 komi-kun	#48,#49	f513c4d23c	2026-10-20	fix(data): align migrations with the fresh schema	Luca Auer	database	4	Pending review					
 tachiyomisy		40efdb448e	2026-10-21	Remove unused SY database queries	AntsyLich	database	4	Pending review					
 tachiyomisy	#3308	6dc2c0ebdb	2026-10-21	Don't match every library entry as a duplicate of a blank title (#3308)	AntsyLich	database	4	Adapted	6771c89499			SY copy of mihon 40f552981a	GetDuplicateLibraryMangaTest
-komi-kun	#60	6f840dcd9c	2026-10-21	fix(sync): restore clearable manga fields and scanlator filters (#60)	Luca Auer	database	4	Pending review			komikku-fork		
-komi-kun	#60	9a92d36310	2026-10-21	fix(sync): gate scanlator replacement on the winning payload	Luca Auer	database	4	Pending review					
+komi-kun	#60	6f840dcd9c	2026-10-21	fix(sync): restore clearable manga fields and scanlator filters (#60)	Luca Auer	database	4	Adapted	73ed0f9d6d		komikku-fork	Scanlator filter: edits bump the anime version (bumpAnimeVersion) and a winning sync payload replaces the filter. Not taken: clearing artist/author/description/cover from a payload (Anikku's update keeps coalesce, so an uninitialised copy cannot wipe source details; a library update refreshes them) and the favorite trigger change (setFavoriteModifiedAtFromSync already writes the remote time after the restore)	SetExcludedScanlatorsTest
+komi-kun	#60	9a92d36310	2026-10-21	fix(sync): gate scanlator replacement on the winning payload	Luca Auer	database	4	Adapted	73ed0f9d6d			Replacement only when the payload wins (isSync && remoteWins); otherwise add-only	SetExcludedScanlatorsTest
 tachiyomisy		5360589801	2026-10-22	Let migration 42 drop the favorite column under the sync trigger	AntsyLich	database	4	Pending review					
 tachiyomisy		816fa4cbde	2026-10-22	Fix leftovers of the favorite_at merge	AntsyLich	database	4	Pending review			komi-kun,komikku-fork		
 tachiyomisy		aa59e16791	2026-10-22	Guard the database update against duplicates and damaged indexes	AntsyLich	database	4	Pending review					
@@ -2952,7 +2952,7 @@ komi-kun	#1	f77dae283d	2026-10-10	Bump webgpuviewer (#3949)	w	build	14	Pending r
 komi-kun	#1	03f1eff4dd	2026-10-11	docs: fix fork references and compileSdk drift	Luca Auer	build	14	Not applicable	-			Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
 tachiyomisy		1e7c343a18	2026-10-11	Move to updated FlexibleAdapter	Jobobby04	build	14	Pending review					
 tachiyomisy	#3635	31ff413144	2026-10-11	Optimize imports across all modules (#3635)	NGB-Was-Taken	build	14	Pending review					
-komi-kun	#1	32a7b3927b	2026-10-11	fix(proguard): keep the extension API and kotlinx.datetime under R8	Luca Auer	build	14	Pending review					
+komi-kun	#1	32a7b3927b	2026-10-11	fix(proguard): keep the extension API and kotlinx.datetime under R8	Luca Auer	build	14	Equivalent	app/proguard-rules.pro			The broad -keep eu.kanade.** rule and the extensions-lib keeps are still in place, so the $DefaultImpls and extension API classes are kept; Anikku has no kotlinx-datetime dependency	
 komi-kun	#1	8904be0380	2026-10-11	fix(build): drop a duplicate sqldelight dependency and a stale JNI keep	Luca Auer	build	14	Pending review					
 tachiyomisy		974d34e3c4	2026-10-11	Lint	Jobobby04	build	14	Needs verification		same title as 4b7d9583b1			
 tachiyomisy		b7f19ea053	2026-10-11	Add high quality WebGPU renderer (#3388) # Conflicts: # app/src/main/java/eu/kanade/tachiyomi/data/coil/TachiyomiImageDecoder.kt # app/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt # app/src/main/java/eu/kanade/tachiyomi/ui/reader/setting/ReaderPreferences.kt # gradle/libs.versions.toml	w	build	14	Pending review					
@@ -2992,7 +2992,7 @@ komi-kun	#57	bc8e14111d	2026-10-20	ci: post OpenCode findings as individual thre
 tachiyomisy		d2c7418672	2026-10-20	Fix page loading for webgpuviewer and bump version (#3823) # Conflicts: # app/src/main/java/eu/kanade/tachiyomi/data/coil/ImageDecoder.kt	w	build	14	Pending review					
 komi-kun	#57	e26dd8b9f5	2026-10-20	ci: fail closed when staging OpenCode review tooling	Luca Auer	build	14	Not applicable	-			Upstream release/CI process only (its workflows, branding, release notes or version fields); Anikku keeps its own workflows	diff review
 komi-kun	#57	e5fcb3d4f0	2026-10-20	ci: run OpenCode reviews with a read-only, non-interactive agent	Luca Auer	build	14	Not applicable	-			Upstream release/CI process only (its workflows, branding, release notes or version fields); Anikku keeps its own workflows	diff review
-komi-kun	#41	f9a1bf398f	2026-10-20	fix(source): prevent R8 stripping delegated source constructors and protect source loading (#41)	Luca Auer	build	14	Pending review			komikku-fork		
+komi-kun	#41	f9a1bf398f	2026-10-20	fix(source): prevent R8 stripping delegated source constructors and protect source loading (#41)	Luca Auer	build	14	Adapted	9c37c970d9		komikku-fork	Anikku has no delegated sources; each extension source is registered in a try/catch so one failing source cannot stop the source map from loading	
 tachiyomisy		0ccfc28513	2026-10-21	Move metadata descriptions to Compose	AntsyLich	build	14	Pending review			komi-kun,komikku-fork		
 tachiyomisy		1b938bdf90	2026-10-21	Remove leftovers from the Compose migration	AntsyLich	build	14	Pending review					
 tachiyomisy	#3886	24765c7c85	2026-10-21	Bump webgpuviewer (#3886)	w	build	14	Pending review					
@@ -3863,7 +3863,7 @@ komi-kun	#7	a6d2b2fbdd	2026-10-28	fix(dictionary): keep a profile's collapse mod
 komi-kun	#7	a77595dec9	2026-10-28	build(ocr): pin the v5 native artifact	Luca Auer	other	14	Pending review					
 komi-kun	#7	ac65bb95fd	2026-10-28	fix(ocr): review iteration 2 — off-thread integrity check, archive hardening, honest ORT-error stub	Luca Auer	other	14	Pending review					
 komi-kun	#7	acaa4b6119	2026-10-28	feat(ocr): carry the detector resolution limit to the native engine	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
-komi-kun	#80	ba7a410091	2026-10-28	fix(updater): offer Install when the APK is already downloaded	Luca Auer	other	14	Pending review			komikku-fork		
+komi-kun	#80	ba7a410091	2026-10-28	fix(updater): offer Install when the APK is already downloaded	Luca Auer	other	14	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt		komikku-fork	Anikku's update screen has no download stage: accepting starts AppUpdateDownloadJob, which reports through its notification	
 komi-kun	#7	bccb7581e1	2026-10-28	feat(dictionary): harden hoshidicts JNI and add engine unit tests	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	bfaa54caac	2026-10-28	i18n: add strings for OCR redo failures and Anki labels	Luca Auer	other	14	Pending review					
 tachiyomisy		c1eb1e3cbf	2026-10-28	Fix merging	Jobobby04	other	14	Pending review					
@@ -3918,7 +3918,7 @@ komi-kun	#83	576663c5f6	2026-10-30	fix(dictionary): stop kana conversion breakin
 komi-kun	#7	6cb903b6ca	2026-10-30	fix(ocr): OCR the whole chapter at download time and never drop an interrupted run	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#7	a4fc5f85df	2026-10-30	docs(ocr): make the native-artifact and model release pins unambiguous	Luca Auer	other	14	Pending review					
 komi-kun	#82	b7897e5fb0	2026-10-30	build: close the JNI symbol gate's last low findings	Luca Auer	other	14	Pending review					
-komi-kun	#89	cc602552f0	2026-10-30	fix(updater): prevent concurrent race and IO exceptions in checkCachedApk	Luca Auer	other	14	Pending review					
+komi-kun	#89	cc602552f0	2026-10-30	fix(updater): prevent concurrent race and IO exceptions in checkCachedApk	Luca Auer	other	14	Not applicable	app/src/main/java/eu/kanade/tachiyomi/ui/more/NewUpdateScreen.kt			Changes the cached-APK check of the stage view model, which Anikku does not have	
 komi-kun	#82	ccbf525fd8	2026-10-30	refactor(reader): give each reader its own OCR session, closed by the activity	Luca Auer	other	14	Pending review					
 komi-kun	#86	e9448e93e2	2026-10-30	fix(dictionary): prevent HTTPS downgrade and strip sensitive headers on audio redirects	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#83	e9f8bea8c8	2026-10-30	fix(dictionary): split nn before nya, case the sokuon as one token	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
@@ -3936,7 +3936,7 @@ komi-kun	#94	afe2b89f31	2026-11-03	fix(dictionary): reconcile the audio picker i
 komi-kun	#94	b0bd746c2f	2026-11-03	fix(dictionary): recover a stuck picker pointer and guard the cache write path	Luca Auer	other	14	Not applicable	-			Every changed file belongs to manga reader OCR/dictionary/Anki, absent from Anikku (no such code here)	path review
 komi-kun	#106,#96	d68ad0d5b9	2026-11-07	test(history): give chapters and history rows distinct ids in the filter fixture	Luca Auer	other	14	Pending review					
 komi-kun	#97	296b75ae2a	2026-11-08	test(categories): pin the prune-before-reorder ordering on deletion	Luca Auer	other	14	Pending review					
-komi-kun	#106,#96	35c4f5f51f	2026-11-08	fix(category): prune deleted ids from the Updates and Upcoming filters too	Luca Auer	other	14	Pending review					
+komi-kun	#106,#96	35c4f5f51f	2026-11-08	fix(category): prune deleted ids from the Updates and Upcoming filters too	Luca Auer	other	14	Equivalent	app/src/main/java/eu/kanade/tachiyomi/ui/category/CategoryViewModel.kt			Anikku's Updates, Upcoming and History have no category filters; DeleteCategory prunes the library and download sets and CategoryViewModel prunes the Discord and webhook sets	
 komi-kun	#97	3a84cc0f65	2026-11-08	fix(categories): include the Discord incognito set in the repair migration	Luca Auer	other	14	Pending review					
 komikku-fork		2d5cc30284	2026-11-09	perf(kns): normalize duplicate candidates without regexes and once per session	kana-shii	other	14	Pending review					
 mihon		4df41cef63	2026-11-09	Add agent instructions	AntsyLich	other	14	Not applicable	-		tachiyomisy	Upstream project metadata only (README, changelog, agent/contributor docs, issue templates, its own version fields)	diff review
