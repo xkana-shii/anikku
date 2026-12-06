@@ -522,6 +522,23 @@ class PlayerViewModel(
     }
     // ANK <--
 
+    // ANK -->
+    // Declared ahead of init {}: its collectors may run before the properties below it are initialized.
+
+    /** The episode a player killed by the system played, restored from [savedState]; null for a new player. */
+    private var restoredEpisodeId = savedState.get<Long>("episode_id")?.takeIf { it != -1L }
+
+    /** Where the restored episode was, used once when it loads again. */
+    private var restoredPosition: Long? = savedState.get<Long>("episode_position").takeIf { restoredEpisodeId != null }
+
+    /** The restored episode's audio, subtitle and secondary subtitle tracks ([TrackRestore] keys), used once. */
+    private var restoredTracks: List<String?>? = TRACK_KEYS.map { savedState.get<String>(it) }
+        .takeIf { restoredEpisodeId != null && it.any { key -> key != null } }
+
+    /** The current file's tracks, to name the selected ones for [savedState]. */
+    private var trackNodes: List<TrackNode> = emptyList()
+    // ANK <--
+
     init {
         viewModelScope.launchIO {
             subtitlePreferences.subtitleSystemFonts.changes().collectLatest {
@@ -707,6 +724,9 @@ class PlayerViewModel(
      */
     fun onTrackListChanged(tracks: MPVNode) {
         val tracks = tracks.toObject<List<TrackNode>>(json).ifEmpty { return }
+        // ANK -->
+        trackNodes = tracks
+        // ANK <--
         if (hasLoadedTracks.value) {
             onTrackAdded(tracks)
         } else {
@@ -795,20 +815,32 @@ class PlayerViewModel(
         _externalSubtitleTracks.update { _ -> externalSubs }
         _externalAudioTracks.update { _ -> externalAudio }
 
-        val preferredSubtitle = trackSelect.getPreferredTrackIndex(
-            tracks = embeddedSubs.map { VideoTrack.Internal(it) } + externalSubs,
-            subtitle = true,
-        )
+        // ANK --> A player restored after the system killed it selects the tracks it had
+        val restored = restoredTracks
+        restoredTracks = null
+        val subCandidates = embeddedSubs.map { VideoTrack.Internal(it) } + externalSubs
+        val preferredSubtitle = TrackRestore.choose(restored?.get(1), subCandidates) {
+            trackSelect.getPreferredTrackIndex(tracks = subCandidates, subtitle = true)
+        }
+        // ANK <--
         if (preferredSubtitle == null) {
             hasLoadedSubs.update { _ -> true }
         } else {
             selectSub(preferredSubtitle)
         }
+        // ANK --> An embedded secondary subtitle goes on top of an embedded or no main one; an external main
+        // subtitle still loading would take its place
+        if (preferredSubtitle !is VideoTrack.External) {
+            (TrackRestore.choose(restored?.get(2), subCandidates) { null } as? VideoTrack.Internal)
+                ?.takeIf { it != preferredSubtitle }
+                ?.let { selectSubById(it.data.id) }
+        }
 
-        val preferredAudio = trackSelect.getPreferredTrackIndex(
-            tracks = embeddedAudio.map { VideoTrack.Internal(it) } + externalAudio,
-            subtitle = false,
-        )
+        val audioCandidates = embeddedAudio.map { VideoTrack.Internal(it) } + externalAudio
+        val preferredAudio = TrackRestore.choose(restored?.get(0), audioCandidates) {
+            trackSelect.getPreferredTrackIndex(tracks = audioCandidates, subtitle = false)
+        }
+        // ANK <--
         if (preferredAudio == null) {
             hasLoadedAudio.update { _ -> true }
         } else {
@@ -909,6 +941,9 @@ class PlayerViewModel(
 
     private fun onAudioTrackSelectChange() {
         val id = mpv.getPropertyInt("aid")
+        // ANK -->
+        saveTrack(TRACK_KEYS[0], id)
+        // ANK <--
 
         _externalAudioTracks.update { audioTracks ->
             audioTracks.map {
@@ -943,6 +978,10 @@ class PlayerViewModel(
     fun onSubtitleTrackSelectChange() {
         val id = mpv.getPropertyInt("sid")
         val sid = mpv.getPropertyInt("secondary-sid")
+        // ANK -->
+        saveTrack(TRACK_KEYS[1], id)
+        saveTrack(TRACK_KEYS[2], sid)
+        // ANK <--
 
         _externalSubtitleTracks.update { subtitleTracks ->
             subtitleTracks.map {
@@ -957,6 +996,18 @@ class PlayerViewModel(
             }
         }
     }
+
+    // ANK -->
+    private fun saveTrack(key: String, id: Int?) {
+        // Nothing to name while a file loads: its selection is cleared before its tracks are chosen
+        if (_isLoadingEpisode.value) return
+        val urls = if (key == TRACK_KEYS[0]) externalAudioTracks.value else externalSubtitleTracks.value
+        TrackRestore.keyOf(id, trackNodes, urls.map { it.data.url })?.let { savedState[key] = it }
+    }
+
+    /** The position the restored episode was left at, once; null for anything else. */
+    fun takeRestoredPosition(): Long? = restoredPosition.also { restoredPosition = null }
+    // ANK <--
 
     private fun selectSubById(id: Int) {
         val selectedSubs = Pair(mpv.getPropertyInt("sid"), mpv.getPropertyInt("secondary-sid"))
@@ -1684,8 +1735,18 @@ class PlayerViewModel(
         hostIndex: Int,
         vidIndex: Int,
     ): Pair<InitResult, Result<Boolean>> {
+        // ANK --> After the system killed the player, the episode it played wins over the one it was opened for
+        val requestedEpisodeId = initialEpisodeId
+        val restoring = restoredEpisodeId != null
+        val initialEpisodeId = restoredEpisodeId ?: requestedEpisodeId
+        restoredEpisodeId = null
+        // ANK <--
         val defaultResult = InitResult(currentHosterList, qualityIndex, null)
         if (!needsInit(animeId, initialEpisodeId)) return Pair(defaultResult, Result.success(true))
+        // ANK --> Another episode opened into the same player plays once loaded, instead of inheriting the pause
+        // the previous one was left in (Animiru PR #206)
+        _pausedState.update { _ -> false }
+        // ANK <--
         return try {
             val anime = getAnime.await(animeId)
             if (anime != null) {
@@ -1734,7 +1795,10 @@ class PlayerViewModel(
 
                 val currentEp = currentEpisode.value
                     ?: throw ExceptionWithStringResource("No episode loaded", AYMR.strings.no_episode_loaded)
-                if (hostList.isNotBlank()) {
+                // ANK --> The hosters passed along belong to the requested episode, and a restored player keeps the
+                // quality it had
+                if (hostList.isNotBlank() && initialEpisodeId == requestedEpisodeId) {
+                    // ANK <--
                     currentHosterList = hostList.toHosterList().ifEmpty {
                         currentHosterList = null
                         throw ExceptionWithStringResource(
@@ -1742,7 +1806,9 @@ class PlayerViewModel(
                             AYMR.strings.select_hoster_from_empty_list,
                         )
                     }
-                    qualityIndex = Pair(hostIndex, vidIndex)
+                    // ANK -->
+                    if (!restoring) qualityIndex = Pair(hostIndex, vidIndex)
+                    // ANK <--
                 } else {
                     EpisodeLoader.getHosters(
                         episode = currentEp.toDomainEpisode()!!,
@@ -2964,3 +3030,8 @@ fun CustomButton.executeLongPress(mpv: MPV) {
 fun Float.normalize(inMin: Float, inMax: Float, outMin: Float, outMax: Float): Float {
     return (this - inMin) * (outMax - outMin) / (inMax - inMin) + outMin
 }
+
+// ANK -->
+/** [savedState] keys of the selected audio, subtitle and secondary subtitle tracks. */
+private val TRACK_KEYS = listOf("track_aid", "track_sid", "track_ssid")
+// ANK <--

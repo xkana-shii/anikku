@@ -6,10 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
+import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.os.bundleOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -74,7 +77,10 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * Based on the service-owned player of Animiru's unmerged PR #206 (SoAboveSoBelow).
  */
-class PlayerMediaHolder private constructor(private val app: Application) : ViewModelStoreOwner {
+class PlayerMediaHolder private constructor(
+    private val app: Application,
+    restoredState: Bundle?,
+) : ViewModelStoreOwner {
 
     /** What the attached [PlayerActivity] does for the holder. */
     interface Host {
@@ -108,6 +114,12 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
 
     override val viewModelStore = ViewModelStore()
 
+    /**
+     * The view model's restorable state: the episode, quality, position and tracks. The activity saves it with its
+     * own state, so a player the system killed in the background comes back where it was.
+     */
+    private val savedState = SavedStateHandle.createHandle(restoredState, null)
+
     val viewModel: PlayerViewModel
     val mpv: MPV get() = viewModel.mpv
 
@@ -140,6 +152,9 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         if (this.host === host) this.host = null
     }
 
+    /** The view model's state for the activity to save; given back to [getOrCreate] after the process died. */
+    fun saveState(): Bundle = bundleOf(*savedState.keys().map { it to savedState.get<Any?>(it) }.toTypedArray())
+
     /** Whether this holder is playing [animeId] already, so a new player screen can reuse it. */
     fun isPlaying(animeId: Long): Boolean = viewModel.currentAnime.value?.id == animeId
 
@@ -153,7 +168,9 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         }
 
         // mpv reads scripts/, script-opts/ and shaders/ during init, so it must not start while
-        // MpvConfig is midway through deleting and rewriting them.
+        // MpvConfig is midway through deleting and rewriting them. MainActivity.startPlayerActivity waits for the copy
+        // off the main thread, so this only blocks for a player opened some other way within the copy at app start.
+        if (!mpvConfig.isCopying) return
         val copied = runBlocking {
             withTimeoutOrNull(MPV_COPY_AWAIT_TIMEOUT_MS.milliseconds) { mpvConfig.awaitCopy() } != null
         }
@@ -282,7 +299,9 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         if (viewModel.isLoadingEpisode.value) {
             viewModel.currentEpisode.value?.let { episode ->
                 val preservePos = playerPreferences.preserveWatchingPosition().get()
+                // ANK: a player the system killed resumes where it was, even where the progress is not saved
                 val resumePosition = position
+                    ?: viewModel.takeRestoredPosition()
                     ?: if (episode.seen && !preservePos) {
                         0L
                     } else {
@@ -432,7 +451,10 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
     internal fun onEvent(eventId: Int, node: MPVNode) {
         if (isExiting) return
         when (eventId) {
-            MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> fileLoaded()
+            MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> {
+                fileLoaded()
+                updateMetadata()
+            }
             // A seek moves the position the media session extrapolates from
             MPV.mpvEvent.MPV_EVENT_PLAYBACK_RESTART -> mediaSession?.setPlaybackState(
                 playbackState(mpv.getPropertyBoolean("pause") ?: true),
@@ -740,6 +762,23 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                 PlayerBackgroundService.update(it)
             }
             .launchIn(scope)
+        combine(viewModel.animeTitle, viewModel.mediaTitle) { _, _ -> updateMetadata() }
+            .launchIn(scope)
+    }
+
+    /** What the lock screen and the media controls show for the episode (Animiru PR #206). */
+    private fun updateMetadata() {
+        val session = mediaSession ?: return
+        session.setMetadata(
+            MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, viewModel.mediaTitle.value)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, viewModel.animeTitle.value)
+                .putLong(
+                    MediaMetadata.METADATA_KEY_DURATION,
+                    ((mpv.getPropertyDouble("duration") ?: 0.0) * 1000).toLong(),
+                )
+                .build(),
+        )
     }
 
     /**
@@ -859,7 +898,7 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         // this player lives
         mpvConfig.onPlayerCreated()
         writeMpvConfig()
-        viewModel = graph.playerViewModelFactory.create(SavedStateHandle()).also {
+        viewModel = graph.playerViewModelFactory.create(savedState).also {
             viewModelStore.put(VIEW_MODEL_KEY, it)
         }
         val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
@@ -896,8 +935,10 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         var current: PlayerMediaHolder? = null
             private set
 
-        fun getOrCreate(context: Context): PlayerMediaHolder {
-            return current ?: PlayerMediaHolder(context.applicationContext as Application).also { current = it }
+        /** The playing holder, or a new one restoring [restoredState] from [saveState] when there is none. */
+        fun getOrCreate(context: Context, restoredState: Bundle? = null): PlayerMediaHolder {
+            return current
+                ?: PlayerMediaHolder(context.applicationContext as Application, restoredState).also { current = it }
         }
 
         /**

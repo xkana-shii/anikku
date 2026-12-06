@@ -87,6 +87,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.torrentServer.TorrentServerApi
 import eu.kanade.tachiyomi.torrentServer.TorrentServerUtils
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.player.controls.PlayerControls
 import eu.kanade.tachiyomi.ui.player.settings.AdvancedPlayerPreferences
 import eu.kanade.tachiyomi.ui.player.settings.AudioPreferences
@@ -110,6 +111,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
@@ -168,6 +170,9 @@ class PlayerActivity :
 
     companion object {
         // ANK -->
+        /** The holder's state, for a player whose process the system killed. */
+        private const val STATE_PLAYER = "player_state"
+
         /** Set by the background playback notification: bring the player back without reloading. */
         const val EXTRA_RETURN_FROM_BACKGROUND = "returnFromBackground"
         // ANK <--
@@ -250,7 +255,7 @@ class PlayerActivity :
         ) {
             PlayerMediaHolder.current?.release()
         }
-        holder = PlayerMediaHolder.getOrCreate(this)
+        holder = PlayerMediaHolder.getOrCreate(this, savedInstanceState?.getBundle(STATE_PLAYER))
         holder.attach(this)
         player.init(mpv)
         setupPlayerOrientation()
@@ -294,7 +299,9 @@ class PlayerActivity :
                             ) {
                                 enterPictureInPictureMode(createPipParams())
                             } else {
-                                finish()
+                                // ANK -->
+                                leavePlayer()
+                                // ANK <--
                             }
                         },
                     )
@@ -329,8 +336,11 @@ class PlayerActivity :
         // background service plays on (the task was swiped away or the system reclaimed the activity); in any other
         // case the player is closing and its native instance is freed now that the surface is gone.
         holder.detach(this)
-        val keepPlaying = !releaseHolderOnDestroy &&
-            (isChangingConfigurations || PlayerBackgroundService.isRunning)
+        val keepPlaying = PlayerLifecycle.keepsPlayingAfterDestroy(
+            replacedByAnotherAnime = releaseHolderOnDestroy,
+            changingConfigurations = isChangingConfigurations,
+            playingInBackground = PlayerBackgroundService.isRunning,
+        )
         if (!keepPlaying && holder.host == null) {
             holder.release()
         }
@@ -410,6 +420,24 @@ class PlayerActivity :
         }
 
         // Default behavior: finish the activity
+        leavePlayer()
+    }
+
+    /**
+     * Leaves the player for the screen it was opened from. Reopened from the background notification after its task
+     * was removed, the player is its task's only screen, and Back would drop the user on the launcher: it opens the
+     * anime instead (Animiru PR #206).
+     */
+    private fun leavePlayer() {
+        val animeId = viewModel.currentAnime.value?.id
+        if (isTaskRoot && animeId != null) {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .setAction(Constants.SHORTCUT_ANIME)
+                    .putExtra(Constants.ANIME_EXTRA, animeId)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            )
+        }
         finish()
         // ANK <--
     }
@@ -765,6 +793,9 @@ class PlayerActivity :
         if (!isChangingConfigurations) {
             viewModel.onSaveInstanceStateNonConfigurationChange()
         }
+        // ANK -->
+        outState.putBundle(STATE_PLAYER, holder.saveState())
+        // ANK <--
         super.onSaveInstanceState(outState)
     }
 
