@@ -49,7 +49,7 @@ From 2026-11-25 the original phases 5-15 are done as three phases and a final ga
 |---|---|---|
 | 1. SyncYomi v2, backup and restore | 5 (sync), 11 (backup and restore) | Done (schema 51); verified against a local stock server and on the emulator |
 | 2. Application-wide modernization | 6 (extensions), 7 (library and search), 12 (networking, Cloudflare), 13 (trackers), 14 (UI, settings, dependencies) | Not started |
-| 3. Player and downloads | 8 (player re-architecture), 9 (player performance), 10 (downloads) | Not started |
+| 3. Player and downloads | 8 (player re-architecture), 9 (player performance), 10 (downloads) | Phase 8 in progress: service-owned player done (see "Service-owned player") |
 | Final validation | 15 | Not started |
 
 **Upstream cutoff:** the reference heads recorded above (2026-11-24, syncyomi `d13f97e`). Later upstream commits are only taken for correctness fixes found while integrating.
@@ -298,7 +298,38 @@ Still pending: about 2,710 audit rows in review, plus Tracking/Episode options s
 
 Merged entries, migration and the metadata job still make their own separate calls: merged entries run per member, and migration and metadata need only one half.
 
-Service-owned background playback: Animiru's version is the unmerged PR #206 (`refs/pr/206`, head `cab792088`), 31 commits and about 2,800 changed lines that move the mpv instance and the media session into a service, with follow-up fixes for native leaks, PiP task corruption and audio glitches. Anikku keeps the activity-owned version adapted earlier (`2f6d63ff95`, `a084751c56`). The port is its own piece of work: it replaces the player's surface and lifecycle handling and needs phone and TV testing.
+## Service-owned player (branch `feat/player-service-playback`)
+
+Adapted from Animiru's unmerged PR #206 (`refs/pr/206`, head `cab792088`, SoAboveSoBelow); every commit of it is classified in the audit.
+
+| Commits | Change | Source |
+|---------|--------|--------|
+| `830a8666ce`, `639aa3e9d6` | `PlayerMediaHolder` owns the view model, mpv, the media session, audio focus, episode loading, autoplay and Discord; the activity attaches to it and only draws. `PlayerBackgroundService` mirrors its state in a media notification. Another anime gets a fresh holder | #206 `2bff0e7d4`, `22d92913a` |
+| `d46efea5b6` | The holder no longer crashes as it opens: the audio focus listener was a property declared after `init`, still null when `init` requested focus. The media session reports the real position and speed | — |
+| `bb11529ef0` | The notification can be dismissed: the service leaves the foreground while paused, the delete intent is a broadcast to a receiver registered for the service's lifetime, and a Close action ends playback. A generation counter stops a late service instance from closing newer playback | #206 `cab792088` |
+| `f1076512dd` | A reopened player no longer hangs with hardware decoding: mpv decodes in software while there is no surface and returns to the user's decoder when one is back | #206 `86a335402`, `7a63a30a4` (different fix) |
+| `31a34ed912` | The wait for the mpv config copy happens in `MainActivity.startPlayerActivity`, off the main thread; the holder only blocks, bounded, while a copy runs | — |
+| `1ea67a9c9d` | Episode, quality, position and tracks survive process death (saved with the activity, `TrackRestore`). Back from a task-root player opens the anime. A new episode does not inherit the pause. The session carries title, anime and duration | #206 `cd6b3ba4e`, `91f3eec15` |
+| `bafdd0573b` | The view model is created through public lifecycle APIs (lint `RestrictedApi`) | — |
+
+Ownership: the holder is the only owner of mpv (closed by the view model's `onCleared` when `release()` clears its store), the media session, audio focus and the noisy receiver, and its coroutine scope; `release()` frees all of them, once. The service owns only its notification, receiver and scope. The activity owns the surface (`AniyomiMPVView`), PiP, casting and its window.
+
+Not adopted from #206: the app-lock exemption during background playback (returning still asks for unlock), the `moveTaskToBack` PiP mode and its battery preference, the persistent `TextureView`, and the controls restructure (`306f232048` and its fixes, still pending review).
+
+Validation at `bafdd0573b`: `spotlessCheck testReleaseUnitTest assemblePreview :app:lintPreview` pass (app 197, domain 77, data 46 tests, 0 failures; `PlayerLifecycleTest`, `TrackRestoreTest` and `MpvOptionsFormatTest` cover the bugs found here). Lint reports 6 errors, none in the player files changed here (the remaining player one is in `CastDialogs.kt`).
+
+Device checks, API 36 phone emulator, local source (test clip without audio), hardware decoding on:
+- Leaving with Home, and removing the task: playback and the session continue; the media card reopens a new screen on the same player without reloading, four cycles in a row. Before `f1076512dd` the reopen showed a blank window (hang in the `vo` change); fixed with both `gpu` and `gpu-next`.
+- The media card shows the episode and anime; its Close ends playback, the service, notification and session with no screen open. Back releases audio focus and the session.
+- Back from a player reopened after its task was removed opens the anime's details.
+- Next from a paused episode plays the next one. Opening another anime while the first plays in the background leaves one session and the same mpv thread count.
+- PiP shows video; dismissing it releases the player without a crash.
+- Paused, killed with `am kill` and restored from Recents: the same anime and episode at the same position.
+
+Android TV emulator (FireTvLike, x86): playback with hardware decoding; the remote's center key shows the controls and pauses; the seek bar seeks; playback continues after Home and task removal; opening the episode again attaches without reloading and draws frames after a seek; Back releases everything. D-pad focus on the Local source browse grid goes to the Filter button and shows no card focus (outside the player, not changed here).
+
+Not tested: casting (no receiver on the emulators), media keys and audio focus loss from another app (the test clip has no audio track), real extension videos (no extension installed on the test devices), and restoring a selected subtitle or audio track after process death on a real multi-track video (covered by `TrackRestoreTest` only).
+
 
 
 Audit after the 2026-12-05 refetch: 2,712 rows pending review and 164 needing verification, of 4,463.

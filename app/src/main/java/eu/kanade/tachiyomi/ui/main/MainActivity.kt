@@ -768,6 +768,10 @@ class MainActivity : BaseActivity() {
                 } ?: return
                 externalPlayerResult?.launch(intent) ?: return
             } else {
+                // ANK --> The player initializes mpv on the main thread and must not do so while its config files
+                // are rewritten: waiting here, off it, spares it the wait
+                context.appGraph.mpvConfig.awaitCopy()
+                // ANK <--
                 context.startActivity(
                     PlayerActivity.newIntent(
                         context,

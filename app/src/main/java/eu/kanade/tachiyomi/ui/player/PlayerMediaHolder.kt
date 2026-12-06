@@ -6,11 +6,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
+import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.os.bundleOf
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
@@ -19,6 +24,7 @@ import androidx.media.AudioFocusRequestCompat
 import androidx.media.AudioManagerCompat
 import animiru.feature.mpvfiles.MpvConfig.Companion.MPV_DIR
 import com.hippo.unifile.UniFile
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.animesource.model.ChapterType
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
@@ -52,6 +58,7 @@ import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.UrlUtils
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.aniyomi.AYMR
 import java.util.Calendar
 import kotlin.math.ceil
@@ -72,7 +79,10 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * Based on the service-owned player of Animiru's unmerged PR #206 (SoAboveSoBelow).
  */
-class PlayerMediaHolder private constructor(private val app: Application) : ViewModelStoreOwner {
+class PlayerMediaHolder private constructor(
+    private val app: Application,
+    restoredState: Bundle?,
+) : ViewModelStoreOwner {
 
     /** What the attached [PlayerActivity] does for the holder. */
     interface Host {
@@ -106,6 +116,15 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
 
     override val viewModelStore = ViewModelStore()
 
+    /**
+     * The view model's restorable state: the episode, quality, position and tracks. The activity saves it with its
+     * own state, so a player the system killed in the background comes back where it was.
+     */
+    @Suppress("DEPRECATION") // Bundle.get: the values are whatever the view model saved
+    private val savedState = SavedStateHandle(
+        restoredState?.keySet()?.associateWith { restoredState.get(it) }.orEmpty(),
+    )
+
     val viewModel: PlayerViewModel
     val mpv: MPV get() = viewModel.mpv
 
@@ -130,31 +149,6 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         }
     }
 
-    init {
-        // Registers before mpv starts so MpvConfig stops wiping the config directory for as long as
-        // this player lives
-        mpvConfig.onPlayerCreated()
-        writeMpvConfig()
-        viewModel = graph.playerViewModelFactory.create(SavedStateHandle()).also {
-            viewModelStore.put(VIEW_MODEL_KEY, it)
-        }
-        val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
-        mpv.setOptionString("sub-ass-force-margins", showBlackBars)
-        mpv.setOptionString("sub-use-margins", showBlackBars)
-        mpv.addLogObserver(observer)
-        mpv.addObserver(observer)
-
-        setupAudio()
-        setupMediaSession()
-        setupBackgroundPlayback()
-
-        viewModel.eventFlow
-            .onEach(::onEvent)
-            .launchIn(scope)
-
-        updateDiscordRPC(exitingPlayer = false)
-    }
-
     fun attach(host: Host) {
         this.host = host
     }
@@ -162,6 +156,9 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
     fun detach(host: Host) {
         if (this.host === host) this.host = null
     }
+
+    /** The view model's state for the activity to save; given back to [getOrCreate] after the process died. */
+    fun saveState(): Bundle = bundleOf(*savedState.keys().map { it to savedState.get<Any?>(it) }.toTypedArray())
 
     /** Whether this holder is playing [animeId] already, so a new player screen can reuse it. */
     fun isPlaying(animeId: Long): Boolean = viewModel.currentAnime.value?.id == animeId
@@ -176,7 +173,9 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         }
 
         // mpv reads scripts/, script-opts/ and shaders/ during init, so it must not start while
-        // MpvConfig is midway through deleting and rewriting them.
+        // MpvConfig is midway through deleting and rewriting them. MainActivity.startPlayerActivity waits for the copy
+        // off the main thread, so this only blocks for a player opened some other way within the copy at app start.
+        if (!mpvConfig.isCopying) return
         val copied = runBlocking {
             withTimeoutOrNull(MPV_COPY_AWAIT_TIMEOUT_MS.milliseconds) { mpvConfig.awaitCopy() } != null
         }
@@ -305,7 +304,9 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         if (viewModel.isLoadingEpisode.value) {
             viewModel.currentEpisode.value?.let { episode ->
                 val preservePos = playerPreferences.preserveWatchingPosition().get()
+                // ANK: a player the system killed resumes where it was, even where the progress is not saved
                 val resumePosition = position
+                    ?: viewModel.takeRestoredPosition()
                     ?: if (episode.seen && !preservePos) {
                         0L
                     } else {
@@ -455,7 +456,14 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
     internal fun onEvent(eventId: Int, node: MPVNode) {
         if (isExiting) return
         when (eventId) {
-            MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> fileLoaded()
+            MPV.mpvEvent.MPV_EVENT_FILE_LOADED -> {
+                fileLoaded()
+                updateMetadata()
+            }
+            // A seek moves the position the media session extrapolates from
+            MPV.mpvEvent.MPV_EVENT_PLAYBACK_RESTART -> mediaSession?.setPlaybackState(
+                playbackState(mpv.getPropertyBoolean("pause") ?: true),
+            )
             MPV.mpvEvent.MPV_EVENT_END_FILE -> {
                 val errorNode = node.asMap()?.get("file_error") ?: return
                 var errorMessage = errorNode.asString() ?: "Error: File ended"
@@ -585,7 +593,8 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                 AudioAttributesCompat.Builder().setUsage(AudioAttributesCompat.USAGE_MEDIA)
                     .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC).build(),
             )
-            it.setOnAudioFocusChangeListener(audioFocusChangeListener)
+            // A function, not a property: init {} runs this before later properties are initialized
+            it.setOnAudioFocusChangeListener(::onAudioFocusChange)
         }.build()
         if (AudioManagerCompat.requestAudioFocus(audioManager, request) != AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
             audioFocusRequest = request
@@ -599,8 +608,8 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         )
     }
 
-    private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener {
-        when (it) {
+    private fun onAudioFocusChange(change: Int) {
+        when (change) {
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             -> {
@@ -679,6 +688,13 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                     override fun onStop() {
                         closePlayer()
                     }
+
+                    override fun onCustomAction(action: String, extras: android.os.Bundle?) {
+                        if (action == CUSTOM_ACTION_CLOSE) {
+                            viewModel.pause()
+                            closePlayer()
+                        }
+                    }
                 },
             )
             setPlaybackState(playbackState(paused = true))
@@ -695,10 +711,18 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                 PlaybackState.ACTION_SKIP_TO_PREVIOUS or
                 PlaybackState.ACTION_SKIP_TO_NEXT,
         )
+        // The system media card shows no notification actions, and Android 13+ does not let it be swiped away
+        // while the session is active: this is how it closes the player
+        .addCustomAction(
+            CUSTOM_ACTION_CLOSE,
+            app.stringResource(MR.strings.action_close),
+            R.drawable.ic_close_24dp,
+        )
         .setState(
             if (paused) PlaybackState.STATE_PAUSED else PlaybackState.STATE_PLAYING,
-            PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-            1f,
+            // The system extrapolates from here while playing, so this only has to be right at each change
+            mpv.getPropertyDouble("time-pos")?.let { (it * 1000).toLong() } ?: PlaybackState.PLAYBACK_POSITION_UNKNOWN,
+            if (paused) 0f else (mpv.getPropertyDouble("speed")?.toFloat() ?: 1f),
         )
         .build()
 
@@ -743,6 +767,23 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
                 PlayerBackgroundService.update(it)
             }
             .launchIn(scope)
+        combine(viewModel.animeTitle, viewModel.mediaTitle) { _, _ -> updateMetadata() }
+            .launchIn(scope)
+    }
+
+    /** What the lock screen and the media controls show for the episode (Animiru PR #206). */
+    private fun updateMetadata() {
+        val session = mediaSession ?: return
+        session.setMetadata(
+            MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, viewModel.mediaTitle.value)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, viewModel.animeTitle.value)
+                .putLong(
+                    MediaMetadata.METADATA_KEY_DURATION,
+                    ((mpv.getPropertyDouble("duration") ?: 0.0) * 1000).toLong(),
+                )
+                .build(),
+        )
     }
 
     /**
@@ -854,8 +895,42 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         updateDiscordRPC(exitingPlayer = true)
     }
 
+    // Last in the class on purpose: Kotlin runs property initializers and init blocks in declaration order, and
+    // setup below reads properties (listeners, receivers) that would still be null if declared after it. Do not
+    // declare properties below this block.
+    init {
+        // Registers before mpv starts so MpvConfig stops wiping the config directory for as long as
+        // this player lives
+        mpvConfig.onPlayerCreated()
+        writeMpvConfig()
+        viewModel = ViewModelProvider(
+            this,
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    graph.playerViewModelFactory.create(savedState) as T
+            },
+        )[VIEW_MODEL_KEY, PlayerViewModel::class.java]
+        val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
+        mpv.setOptionString("sub-ass-force-margins", showBlackBars)
+        mpv.setOptionString("sub-use-margins", showBlackBars)
+        mpv.addLogObserver(observer)
+        mpv.addObserver(observer)
+
+        setupAudio()
+        setupMediaSession()
+        setupBackgroundPlayback()
+
+        viewModel.eventFlow
+            .onEach(::onEvent)
+            .launchIn(scope)
+
+        updateDiscordRPC(exitingPlayer = false)
+    }
+
     companion object {
         private const val VIEW_MODEL_KEY = "PlayerMediaHolder.PlayerViewModel"
+        private const val CUSTOM_ACTION_CLOSE = "close"
 
         /** Upper bound on how long player startup blocks on a pending mpv config copy. */
         private const val MPV_COPY_AWAIT_TIMEOUT_MS = 5_000L
@@ -870,8 +945,10 @@ class PlayerMediaHolder private constructor(private val app: Application) : View
         var current: PlayerMediaHolder? = null
             private set
 
-        fun getOrCreate(context: Context): PlayerMediaHolder {
-            return current ?: PlayerMediaHolder(context.applicationContext as Application).also { current = it }
+        /** The playing holder, or a new one restoring [restoredState] from [saveState] when there is none. */
+        fun getOrCreate(context: Context, restoredState: Bundle? = null): PlayerMediaHolder {
+            return current
+                ?: PlayerMediaHolder(context.applicationContext as Application, restoredState).also { current = it }
         }
 
         /**

@@ -25,7 +25,7 @@ means the behavior can only be confirmed on real hardware.
 | P03 | TV seek bar | D-pad seeks in steps that grow on key repeat | `~/ui/player/controls/components/SeekBar.kt` | `fun tvSeekStepSeconds` | SeekBarTvInputTest |
 | P04 | Bounded seek | Seeks clamp inside the episode | `~/ui/player/PlayerSeekTarget.kt` | `boundedSeekTarget` | PlayerSeekTargetTest |
 | P05 | Hardware and keyboard keys | Key events reach player actions | `~/ui/player/PlayerActivity.kt` | `override fun onKeyDown` | Device |
-| P06 | Media session | System media controls play, pause and change episode | `~/ui/player/PlayerActivity.kt` | `fun setupMediaSession` | Device |
+| P06 | Media session | System media controls play, pause, close and change episode; title, anime and duration on the lock screen | `~/ui/player/PlayerMediaHolder.kt` | `fun setupMediaSession` | Device |
 | P07 | Touch gestures | Tap, seek, brightness and volume gestures | `~/ui/player/controls/GestureHandler.kt` | `fun GestureHandler` | Device |
 | P08 | Double-tap seek | Left, center and right double-tap actions | `~/ui/player/PlayerViewModel.kt` | `fun handleLeftDoubleTap` | Device |
 | P09 | Hold to fast-forward | Holding plays at the configured speed, release restores it | `~/ui/player/settings/PlayerPreferences.kt` | `fun holdSpeedForward` | Device |
@@ -56,11 +56,11 @@ means the behavior can only be confirmed on real hardware.
 | P34 | Intro skip | AniSkip and manual skip length | `~/ui/player/PlayerViewModel.kt` | `fun onSkipIntro` | Device |
 | P35 | Auto-play | Next episode starts when enabled | `~/ui/player/PlayerViewModel.kt` | `fun setAutoPlay` | Device |
 | P36 | Episode navigation | Next, previous and list dialog | `~/ui/player/PlayerViewModel.kt` | `fun changeEpisode` | Device |
-| P37 | Chapter navigation | MPV chapters and timestamps | `~/ui/player/PlayerActivity.kt` | `fun setupChapters` | Device |
-| P38 | Torrent playback | Torrent links stream through the local server | `~/ui/player/PlayerActivity.kt` | `fun torrentLinkHandler` | Device |
+| P37 | Chapter navigation | MPV chapters and timestamps | `~/ui/player/PlayerMediaHolder.kt` | `fun setupChapters` | Device |
+| P38 | Torrent playback | Torrent links stream through the local server | `~/ui/player/PlayerMediaHolder.kt` | `fun torrentLinkHandler` | Device |
 | P39 | Extension MPV and FFmpeg args | Video-specific arguments reach the engines | `src/animesource/model/Video.kt` | `mpvArgs` | Device |
 | P40 | Screenshots | Save, share or set as cover | `~/ui/player/PlayerViewModel.kt` | `fun takeScreenshot` | Device |
-| P41 | Discord RPC | Presence follows playback | `~/ui/player/PlayerActivity.kt` | `fun updateDiscordRPC` | Device |
+| P41 | Discord RPC | Presence follows playback | `~/ui/player/PlayerMediaHolder.kt` | `fun updateDiscordRPC` | Device |
 | P42 | Watch history | History is written for watched episodes | `~/ui/player/PlayerViewModel.kt` | `fun saveEpisodeHistory` | Device |
 | P43 | Watch progress | Position and seen state persist | `~/ui/player/PlayerViewModel.kt` | `fun saveEpisodeProgress` | Device |
 | P44 | Rewatch prompt | Completing a finished entry can start a rewatch | `~/ui/player/PlayerViewModel.kt` | `fun maybePromptRereadOnEpisodeComplete` | StartRewatchTest, AutoRereadLogicTest |
@@ -71,6 +71,7 @@ means the behavior can only be confirmed on real hardware.
 | P49 | Control lock | Locked controls ignore gestures | `~/ui/player/PlayerViewModel.kt` | `fun lockControls` | Device |
 | P50 | MPV view | Native surface and property handling | `~/ui/player/AniyomiMPVView.kt` | `AniyomiMPVView` | Device |
 | P51 | MPV events | Property and file events update state | `~/ui/player/PlayerObserver.kt` | `PlayerObserver` | Device |
+| P52 | Background playback | Playback outlives the player screen behind a media notification; reopening attaches to it, Close or a swipe while paused ends it | `~/ui/player/PlayerMediaHolder.kt` | `class PlayerMediaHolder` | PlayerLifecycleTest, Device |
 
 ### Player regression fixes
 
@@ -79,15 +80,20 @@ means the behavior can only be confirmed on real hardware.
 | PF01 | `1fd5688352` | Hold speed is configurable | `~/ui/player/controls/GestureHandler.kt` | `holdSpeedForward` | Device |
 | PF02 | `4479da8f71` | Custom buttons load independently of episode initialization | `~/ui/player/PlayerViewModel.kt` | `fun setCustomButtons` | Device |
 | PF03 | `80c01aba4b` | MPV file copies cannot race each other | `a/animiru/feature/mpvfiles/MpvConfig.kt` | `fun copyFiles` | Device |
-| PF04 | `6261ab8166` | Player init waits for the copy job | `~/ui/player/PlayerActivity.kt` | `fun setupPlayerMPV` | Device |
+| PF04 | `6261ab8166` | Player init waits for the copy job | `~/ui/player/PlayerMediaHolder.kt` | `fun writeMpvConfig` | Device |
 | PF05 | `80369e8934` | User files are not deleted while MPV may be alive | `a/animiru/feature/mpvfiles/MpvConfig.kt` | `fun copyUserFiles` | Device |
 | PF06 | `c97002bbb1` | Copy failures cannot crash the app | `a/animiru/feature/mpvfiles/MpvConfig.kt` | `CoroutineExceptionHandler` | Device |
 | PF07 | `35f65db951` | Creating a script works when its directory is missing | `p/more/settings/screen/player/editor/codeeditor/CodeEditScreen.kt` | `CodeEdit` | Device |
 | PF08 | `172eef604d` | Track state does not leak into the next episode | `~/ui/player/PlayerViewModel.kt` | `fun clearLoadedTrackStates` | Device |
 | PF09 | `d7966df3bc` | Episode loading is released when no external track is pending | `~/ui/player/PlayerViewModel.kt` | `fun onTracksLoaded` | Device |
 | PF10 | `66812d6934` | Loading state prevents a double pause or unpause | `~/ui/player/PlayerViewModel.kt` | `fun updateIsLoadingEpisode` | Device |
-| PF11 | `79df0dfedd` | Extensions can set MPV and FFmpeg args | `~/ui/player/PlayerActivity.kt` | `fun formatMpvOptions` | Device |
+| PF11 | `79df0dfedd` | Extensions can set MPV and FFmpeg args | `~/ui/player/PlayerMediaHolder.kt` | `fun formatMpvOptions` | MpvOptionsFormatTest |
 | PF12 | `1777eccb54` | Hosters and videos load on the IO context | `~/ui/player/PlayerViewModel.kt` | `fun loadHosters` | Device |
+| PF13 | `d46efea5b6` | The player holder initializes every property before its init block uses it | `~/ui/player/PlayerMediaHolder.kt` | `fun onAudioFocusChange` | PlayerLifecycleTest |
+| PF14 | `bb11529ef0` | Dismissing the notification or its Close action ends playback; a late service instance cannot close newer playback | `~/ui/player/PlayerBackgroundService.kt` | `dismissReceiver` | PlayerLifecycleTest, Device |
+| PF15 | `f1076512dd` | Reopening with hardware decoding does not hang on the new surface | `~/ui/player/AniyomiMPVView.kt` | `fun surfaceDestroyed` | PlayerLifecycleTest, Device |
+| PF16 | `1ea67a9c9d` | Episode, quality, position and tracks survive process death | `~/ui/player/PlayerMediaHolder.kt` | `fun saveState` | TrackRestoreTest, Device |
+| PF17 | `1ea67a9c9d` | Back from a player that is its task's root opens the anime | `~/ui/player/PlayerActivity.kt` | `fun leavePlayer` | Device |
 
 ## Library and metadata
 

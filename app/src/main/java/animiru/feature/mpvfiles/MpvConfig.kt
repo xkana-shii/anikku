@@ -93,6 +93,9 @@ class MpvConfig(
         copyJob?.join()
     }
 
+    /** Whether a copy is running, which [awaitCopy] would wait for. */
+    val isCopying: Boolean get() = copyJob?.isActive == true
+
     fun onPlayerCreated() {
         playerSessions.incrementAndGet()
     }
