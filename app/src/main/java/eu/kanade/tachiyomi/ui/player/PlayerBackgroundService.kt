@@ -191,7 +191,7 @@ class PlayerBackgroundService : Service() {
         // Stopped by the system rather than by close() or stop(), which clear the state first (likely while paused,
         // out of the foreground): nothing keeps the process up for the player any more, so it closes too instead of
         // holding a native player nobody can reach
-        if (state.value != null && generation == currentGeneration) {
+        if (PlayerLifecycle.serviceStopClosesPlayer(state.value != null, generation, currentGeneration)) {
             state.value = null
             _actions.tryEmit(Action.Close)
         }

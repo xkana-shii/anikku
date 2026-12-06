@@ -23,6 +23,7 @@ import android.os.Environment
 import android.util.AttributeSet
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
+import android.view.SurfaceHolder
 import animiru.feature.mpvfiles.MpvConfig
 import eu.kanade.tachiyomi.di.applicationGraph
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -60,6 +61,31 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet?) : BaseMPVView(
         if (name in mpvOptionNames) return
         mpv?.setOptionString(name, value)
     }
+
+    // ANK -->
+    override fun surfaceDestroyed(holder: SurfaceHolder) {
+        // A hardware decoder losing its surface while it runs can hang mpv's core, and this thread with it in the
+        // vo change below: the player then never draws again when a surface is back (blank screen, then an ANR).
+        // It decodes in software while there is nothing to draw on; the setting lives in mpv, not in this view,
+        // because the next view to show this player is usually another one.
+        mpv?.let { mpv ->
+            PlayerLifecycle.hwdecToPark(mpv.getPropertyString("hwdec"))?.let { hwdec ->
+                mpv.setPropertyString(HWDEC_TO_RESTORE, hwdec)
+                mpv.setPropertyString("hwdec", "no")
+            }
+        }
+        super.surfaceDestroyed(holder)
+    }
+
+    override fun surfaceCreated(holder: SurfaceHolder) {
+        super.surfaceCreated(holder)
+        mpv?.let { mpv ->
+            val hwdec = PlayerLifecycle.hwdecToRestore(mpv.getPropertyString(HWDEC_TO_RESTORE)) ?: return@let
+            mpv.setPropertyString(HWDEC_TO_RESTORE, "")
+            mpv.setPropertyString("hwdec", hwdec)
+        }
+    }
+    // ANK <--
 
     /**
      * Returns the video aspect ratio. Rotation is taken into account.
@@ -250,3 +276,8 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet?) : BaseMPVView(
         mpv?.setOptionString("sub-scale", subtitlePreferences.subtitleFontScale().get().toString())
     }
 }
+
+// ANK -->
+/** The hardware decoding to return to once a surface is back, kept in mpv while there is none. */
+private const val HWDEC_TO_RESTORE = "user-data/anikku/hwdec"
+// ANK <--
