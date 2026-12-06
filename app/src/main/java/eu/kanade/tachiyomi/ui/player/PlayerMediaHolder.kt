@@ -14,6 +14,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
@@ -118,7 +120,10 @@ class PlayerMediaHolder private constructor(
      * The view model's restorable state: the episode, quality, position and tracks. The activity saves it with its
      * own state, so a player the system killed in the background comes back where it was.
      */
-    private val savedState = SavedStateHandle.createHandle(restoredState, null)
+    @Suppress("DEPRECATION") // Bundle.get: the values are whatever the view model saved
+    private val savedState = SavedStateHandle(
+        restoredState?.keySet()?.associateWith { restoredState.get(it) }.orEmpty(),
+    )
 
     val viewModel: PlayerViewModel
     val mpv: MPV get() = viewModel.mpv
@@ -898,9 +903,14 @@ class PlayerMediaHolder private constructor(
         // this player lives
         mpvConfig.onPlayerCreated()
         writeMpvConfig()
-        viewModel = graph.playerViewModelFactory.create(savedState).also {
-            viewModelStore.put(VIEW_MODEL_KEY, it)
-        }
+        viewModel = ViewModelProvider(
+            this,
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    graph.playerViewModelFactory.create(savedState) as T
+            },
+        )[VIEW_MODEL_KEY, PlayerViewModel::class.java]
         val showBlackBars = if (subtitlePreferences.subtitleBlackBars().get()) "yes" else "no"
         mpv.setOptionString("sub-ass-force-margins", showBlackBars)
         mpv.setOptionString("sub-use-margins", showBlackBars)
