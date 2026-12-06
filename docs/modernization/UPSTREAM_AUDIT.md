@@ -11,7 +11,7 @@ the title matched, which is not evidence of integration.
 
 | Repository | Head | Commits scanned |
 |---|---|--:|
-| mihon | `661483bf6c` | 1929 |
+| mihon | `661483bf6c` | 1928 |
 | aniyomi | `97414446b8` | 691 |
 | tachiyomisy | `611bf729de` | 2086 |
 | komikku | `09dbcbb457` | 2270 |
@@ -19,7 +19,7 @@ the title matched, which is not evidence of integration.
 | komi-kun | `f880a251a2` | 1251 |
 | komikku-fork | `99989a16e0` | 348 |
 
-**10250** commits scanned, **3289** excluded by rule, **4463** distinct changes tracked.
+**10249** commits scanned, **3289** excluded by rule, **4463** distinct changes tracked.
 
 ## Excluded by rule
 
@@ -44,7 +44,7 @@ the title matched, which is not evidence of integration.
 | 7 | details | 4 | 48 | 0 | 15 | 2 | 215 | 2 | 286 |
 | 7 | history-updates | 3 | 21 | 1 | 2 | 1 | 73 | 0 | 101 |
 | 7 | library | 3 | 37 | 0 | 8 | 2 | 97 | 3 | 150 |
-| 8 | player | 6 | 73 | 3 | 0 | 3 | 176 | 0 | 261 |
+| 8 | player | 13 | 73 | 9 | 0 | 11 | 155 | 0 | 261 |
 | 10 | downloads | 42 | 34 | 6 | 8 | 20 | 43 | 3 | 156 |
 | 11 | backup | 9 | 26 | 15 | 2 | 9 | 102 | 0 | 163 |
 | 12 | network | 5 | 12 | 0 | 1 | 22 | 63 | 1 | 104 |
@@ -52,4 +52,4 @@ the title matched, which is not evidence of integration.
 | 14 | build | 3 | 96 | 8 | 37 | 226 | 349 | 0 | 719 |
 | 14 | other | 5 | 81 | 10 | 36 | 233 | 537 | 3 | 905 |
 | 14 | settings-ui | 3 | 87 | 0 | 7 | 9 | 310 | 0 | 416 |
-| | **Total** | 193 | 718 | 65 | 164 | 580 | 2712 | 31 | 4463 |
+| | **Total** | 200 | 718 | 71 | 164 | 588 | 2691 | 31 | 4463 |

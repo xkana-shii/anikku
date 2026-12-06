@@ -185,7 +185,6 @@ db8d9d0d91	Not applicable		Release, rebrand or version change of the unmerged Vi
 b56ee040f8	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 ea6b70a190	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
 41399662c4	Not applicable		Release, rebrand or version change of the unmerged Vidi fork in Animiru PR #206	
-91f3eec150	Not applicable		Fixes a pause-state carry-over of #206's own holder; Anikku has no previousPauseState	
 55be95dd5d	Adapted	9efd41d455	setUserAgent with metadata; UA version from the installed WebView (bd496123a5)	WebViewUtilTest
 f61a205ed7	Ported	9efd41d455	Chrome brand list and exact version	WebViewUtilTest
 d65554ac5b	Adapted	0a33d238fb	Migration 51 merges duplicates and repoints their feeds; unique index instead of a table constraint, as SY finalized	DatabaseMigrationTest
@@ -936,3 +935,25 @@ acc6b4ba2f	Equivalent	a1e12d10ae	The blocking getTorrentInfo is hidden and kept 
 ad0fb0dade	Adapted	4394ad55a3	Seek preview tiles from getVideoThumbnails/getImageTile	Compile only; no extension in the stores provides thumbnails yet
 28e15bf07b	Equivalent	2159694070	Anikku keeps screens java-serializable, so merged results were already saved with the back stack; the lib 17 memo is java-transient	RecommendsScreenSerializationTest
 122a773b2b	Adapted	ded298490f	The bencode parser reads a .torrent file's details; only magnet links start the torrent server, and a file that cannot be fetched or parsed falls back to it	TorrentFileParserTest (synthetic single- and multi-file torrents, info hash checked)
+2bff0e7d4e	Adapted	639aa3e9d6	PlayerMediaHolder owns the view model, mpv, media session and audio focus; the service only mirrors its state	Phone and TV emulator
+4a658a9b3b	Not applicable		The app lock still arms when playback continues with no screen: returning asks for unlock as before. PiP keeps the process started, so it never prompts	Phone emulator (PiP)
+3e11130d60	Equivalent	639aa3e9d6	PlayerActivity reuses the holder playing the same anime and releases one playing another	Phone emulator
+91f3eec150	Adapted	1ea67a9c9d	init() resets the paused state for another episode opened into the same player	Phone emulator
+cd6b3ba4e1	Adapted	1ea67a9c9d	leavePlayer() opens the anime when the player is its task root	Phone emulator
+6290ed15c1	Equivalent	639aa3e9d6	A released holder is dropped from current, so a reopen never binds to it; the app-lock part is not adopted (see 4a658a9b3b)	PlayerLifecycleTest
+7ba8a54868	Not applicable		Fixes the PR's own controls restructure (306f232048), which Anikku does not have	
+d0023a68c2	Not applicable		Fixes duplicated code of the PR's own restructure	
+e58a14de0a	Not applicable		Fixes the PR's own controls restructure (306f232048)	
+ef5cc24305	Not applicable		Unit mismatch in the PR's own resume code; Anikku passes milliseconds throughout setVideo	
+0b1520c061	Equivalent	1ea67a9c9d	The holder updates the session state and metadata from the episode and anime titles on every switch	Phone emulator
+16c113c7af	Equivalent	639aa3e9d6	One decision, PlayerMediaHolder.startBackgroundPlayback	
+67fc2bf5e6	Not applicable		Anikku has no recent-position cache	
+27dade5101	Not applicable		Fixes for the PR's finish()-based PiP experiment, not adopted	
+e69cdc2b0d	Not applicable		WIP finish()-based PiP re-entry, marked by its author as not ready	
+760aa5c636	Equivalent	639aa3e9d6	The holder is the only writer of the media session and the service state	Phone emulator
+7a63a30a43	Adapted	f1076512dd	The reopen glitch is fixed by setting aside hardware decoding while there is no surface instead of a persistent TextureView; the moveTaskToBack mode and its preference are not adopted	PlayerLifecycleTest; phone and TV emulator with hardware decoding
+94db1c7652	Not applicable		Anikku has no background-skip artwork path	
+2c8241f858	Equivalent	639aa3e9d6	Anikku's Back handling has no one-shot guard; dismissing PiP releases the holder without a crash	Phone emulator (PiP dismissal)
+86a3354026	Adapted	f1076512dd	Hardware decoding hung a reopened player; Anikku keeps mediacodec-copy (Animiru #177, #281) and decodes in software only while there is no surface	PlayerLifecycleTest; phone emulator, gpu and gpu-next
+22d92913a7	Adapted	639aa3e9d6	Another anime gets a fresh holder and the old mpv is closed	Phone emulator: one session, mpv thread count unchanged
+cab792088a	Adapted	bb11529ef0	Broadcast delete intent with a registered receiver, Close action, and leaving the foreground while paused	PlayerLifecycleTest; phone emulator

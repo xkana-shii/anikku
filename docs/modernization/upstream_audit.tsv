@@ -967,11 +967,11 @@ animiru	#27	f31e2c1d90	2023-02-03	fix Download filesize lag	Khaled	details	7	Pen
 animiru	#49,#51,#52,#55,#80	454ad57925	2023-04-08	fix file size in Anime Screen	Quickdesh	details	7	Pending review					
 animiru	#51	b87e94caab	2023-06-16	Move fileSize calculation from ui thread to pre-loading	Khaled	details	7	Pending review					
 animiru	#80	cc2292d437	2023-08-04	refactor(fileSize): fix code and UI inconsistencies	Quickdesh	details	7	Pending review					
-mihon		22589a9c30	2024-01-01	Fix next expected update being weird number sometimes	arkon	details	7	Pending review			tachiyomisy		
 mihon		32bed9b041	2024-01-05	Change fetch interval action to show days until next expected update	arkon	details	7	Pending review			tachiyomisy		
 mihon		850813820c	2024-01-05	Disable customized fetch intervals for stable builds for now	arkon	details	7	Pending review			tachiyomisy		
 mihon		dba5e6fbfd	2024-01-05	"Revert ""Implement predictive back animation (#10273)"""	arkon	details	7	Pending review			tachiyomisy		
 mihon		e6c6c32d81	2024-01-07	Fix selecting custom fetch interval not persisting sometimes	arkon	details	7	Pending review			tachiyomisy		
+tachiyomisy		6398f92518	2024-01-09	Fix next expected update being weird number sometimes	arkon	details	7	Pending review					
 aniyomi	#1263	9b168cbeca	2024-01-10	fix: Extension settings (#1263)	Samfun75	details	7	Pending review					
 aniyomi		87d232c151	2024-01-12	fix: Favourite button in anime screen	jmir1	details	7	Pending review					
 aniyomi		d268a2b5cc	2024-01-16	fix: Use some anime-specific strings	jmir1	details	7	Pending review					
@@ -1691,42 +1691,42 @@ animiru	#206	306f232048	2026-08-11	wip: player controls restructure, long press 
 aniyomi	#2374	7c90fff82f	2026-08-11	fix: Extensions lib 17 related fixes (#2374)	Secozzi	player	8	Pending review			animiru		
 animiru	#175	22ebf4cca1	2026-08-12	Add chromecast support (#175)	Secozzi	player	8	Adapted	0a885445e4			Anikku already casts (own CastManager, local files, torrents); added the header/extension-server proxy with registered tokens instead of an open proxy	CastProxyTest
 animiru	#175	293d42971c	2026-08-12	Add chromecast support for torrent and local urls	Secozzi	player	8	Pending review					
-animiru	#206	2bff0e7d4e	2026-08-12	Player: Service-owned player/MediaSession, always-on notification	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	4a658a9b3b	2026-08-12	App-lock exemption for PIP/background playback, pipOnExit fix	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	2bff0e7d4e	2026-08-12	Player: Service-owned player/MediaSession, always-on notification	SoAboveSoBelow	player	8	Adapted	639aa3e9d6			PlayerMediaHolder owns the view model, mpv, media session and audio focus; the service only mirrors its state	Phone and TV emulator
+animiru	#206	4a658a9b3b	2026-08-12	App-lock exemption for PIP/background playback, pipOnExit fix	SoAboveSoBelow	player	8	Not applicable				The app lock still arms when playback continues with no screen: returning asks for unlock as before. PiP keeps the process started, so it never prompts	Phone emulator (PiP)
 animiru	#206	8a9c6f0aac	2026-08-12	Add vertical swipe gesture to switch episodes	SoAboveSoBelow	player	8	Pending review					
 animiru	#175	b7133ba257	2026-08-12	player: slide skip intro button down with seekbar	Secozzi	player	8	Pending review					
 animiru	#206	e2d5624028	2026-08-12	Fix media control gestures not affecting in-player buttons	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	3e11130d60	2026-08-13	Add PlayerMediaHolder-aware needsInit() check to prevent duplicate-instance reload	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	91f3eec150	2026-08-13	Fix new video inheriting previous episode's pause state on load	SoAboveSoBelow	player	8	Not applicable				Fixes a pause-state carry-over of #206's own holder; Anikku has no previousPauseState	
+animiru	#206	3e11130d60	2026-08-13	Add PlayerMediaHolder-aware needsInit() check to prevent duplicate-instance reload	SoAboveSoBelow	player	8	Equivalent	639aa3e9d6			PlayerActivity reuses the holder playing the same anime and releases one playing another	Phone emulator
+animiru	#206	91f3eec150	2026-08-13	Fix new video inheriting previous episode's pause state on load	SoAboveSoBelow	player	8	Adapted	1ea67a9c9d			init() resets the paused state for another episode opened into the same player	Phone emulator
 animiru	#206	956c49743d	2026-08-13	Fix: move BottomPlayerButton to domain module	Scratch Clone	player	8	Pending review					
-animiru	#206	cd6b3ba4e1	2026-08-13	Fix back button dropping to launcher when PlayerActivity is task root	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	cd6b3ba4e1	2026-08-13	Fix back button dropping to launcher when PlayerActivity is task root	SoAboveSoBelow	player	8	Adapted	1ea67a9c9d			leavePlayer() opens the anime when the player is its task root	Phone emulator
 animiru	#206	dee74533c0	2026-08-13	Fix settings row and seekbar overlapping system bars when shown with controls	SoAboveSoBelow	player	8	Pending review					
 animiru	#206	015c473808	2026-08-14	Integrate Cast button into the configurable bottom-buttons picker; nudge skip button right	Scratch Clone	player	8	Pending review					
-animiru	#206	6290ed15c1	2026-08-14	Fix PIP+notification-reopen task teardown, stale app-lock prompt, and stuck player state	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	7ba8a54868	2026-08-14	Fix circular seekbar/bottomControls constraint causing controls to render at screen top	Scratch Clone	player	8	Pending review					
-animiru	#206	d0023a68c2	2026-08-14	Fix duplicate Prefs/state-flow block and stale references in PlayerViewModel/PlayerControls/EpisodeListDialog	Scratch Clone	player	8	Pending review					
-animiru	#206	e58a14de0a	2026-08-14	Fix skipButton (custom seek/skip-intro pill) overlapping bottomControls	Scratch Clone	player	8	Pending review					
-animiru	#206	ef5cc24305	2026-08-14	Fix resumePosition unit mismatch and missing padding import	Scratch Clone	player	8	Pending review					
-animiru	#206	0b1520c061	2026-08-15	Sync holder session state on every episode switch, not just session start	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	16c113c7af	2026-08-15	Consolidate duplicated enter-background decision into one function	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	6290ed15c1	2026-08-14	Fix PIP+notification-reopen task teardown, stale app-lock prompt, and stuck player state	SoAboveSoBelow	player	8	Equivalent	639aa3e9d6			A released holder is dropped from current, so a reopen never binds to it; the app-lock part is not adopted (see 4a658a9b3b)	PlayerLifecycleTest
+animiru	#206	7ba8a54868	2026-08-14	Fix circular seekbar/bottomControls constraint causing controls to render at screen top	Scratch Clone	player	8	Not applicable				Fixes the PR's own controls restructure (306f232048), which Anikku does not have	
+animiru	#206	d0023a68c2	2026-08-14	Fix duplicate Prefs/state-flow block and stale references in PlayerViewModel/PlayerControls/EpisodeListDialog	Scratch Clone	player	8	Not applicable				Fixes duplicated code of the PR's own restructure	
+animiru	#206	e58a14de0a	2026-08-14	Fix skipButton (custom seek/skip-intro pill) overlapping bottomControls	Scratch Clone	player	8	Not applicable				Fixes the PR's own controls restructure (306f232048)	
+animiru	#206	ef5cc24305	2026-08-14	Fix resumePosition unit mismatch and missing padding import	Scratch Clone	player	8	Not applicable				Unit mismatch in the PR's own resume code; Anikku passes milliseconds throughout setVideo	
+animiru	#206	0b1520c061	2026-08-15	Sync holder session state on every episode switch, not just session start	SoAboveSoBelow	player	8	Equivalent	1ea67a9c9d			The holder updates the session state and metadata from the episode and anime titles on every switch	Phone emulator
+animiru	#206	16c113c7af	2026-08-15	Consolidate duplicated enter-background decision into one function	SoAboveSoBelow	player	8	Equivalent	639aa3e9d6			One decision, PlayerMediaHolder.startBackgroundPlayback	
 animiru	#206	542684a8c7	2026-08-15	Fix system status bar not shown alongside controls on first open	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	67fc2bf5e6	2026-08-15	Clear recent-position cache when an episode reaches its final second	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	67fc2bf5e6	2026-08-15	Clear recent-position cache when an episode reaches its final second	SoAboveSoBelow	player	8	Not applicable				Anikku has no recent-position cache	
 animiru	#192	a6a5ce2396	2026-08-15	Remove non cancellable call when trying to init ~~reader~~ player	Secozzi	player	8	Pending review					
-animiru	#206	27dade5101	2026-08-17	Fix reopen/PIP/background-skip cascade on pip-finish-based-wip	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	e69cdc2b0d	2026-08-17	WIP: finish()-based PIP re-entry fix - fixes original crash but introduces cascade of Activity-lifecycle-assumption bugs (episode/playlist state loss, stale reopen, DB race). Needs further work before merging.	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	760aa5c636	2026-08-22	Consolidate MediaSession/notification into single writer, wait for complete data before rendering	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	7a63a30a43	2026-08-22	Fix audio blip on PIP-hide/notification-reopen; PiP 'Background Play' now keeps Activity alive by default	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	94db1c7652	2026-08-22	Fix background-skip artwork/notification desync and unify shared logic with foreground path	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	2c8241f858	2026-08-23	Fix back-handler stale guard, PIP-entry lock race, and PIP-dismiss crash	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	27dade5101	2026-08-17	Fix reopen/PIP/background-skip cascade on pip-finish-based-wip	SoAboveSoBelow	player	8	Not applicable				Fixes for the PR's finish()-based PiP experiment, not adopted	
+animiru	#206	e69cdc2b0d	2026-08-17	WIP: finish()-based PIP re-entry fix - fixes original crash but introduces cascade of Activity-lifecycle-assumption bugs (episode/playlist state loss, stale reopen, DB race). Needs further work before merging.	SoAboveSoBelow	player	8	Not applicable				WIP finish()-based PiP re-entry, marked by its author as not ready	
+animiru	#206	760aa5c636	2026-08-22	Consolidate MediaSession/notification into single writer, wait for complete data before rendering	SoAboveSoBelow	player	8	Equivalent	639aa3e9d6			The holder is the only writer of the media session and the service state	Phone emulator
+animiru	#206	7a63a30a43	2026-08-22	Fix audio blip on PIP-hide/notification-reopen; PiP 'Background Play' now keeps Activity alive by default	SoAboveSoBelow	player	8	Adapted	f1076512dd			The reopen glitch is fixed by setting aside hardware decoding while there is no surface instead of a persistent TextureView; the moveTaskToBack mode and its preference are not adopted	PlayerLifecycleTest; phone and TV emulator with hardware decoding
+animiru	#206	94db1c7652	2026-08-22	Fix background-skip artwork/notification desync and unify shared logic with foreground path	SoAboveSoBelow	player	8	Not applicable				Anikku has no background-skip artwork path	
+animiru	#206	2c8241f858	2026-08-23	Fix back-handler stale guard, PIP-entry lock race, and PIP-dismiss crash	SoAboveSoBelow	player	8	Equivalent	639aa3e9d6			Anikku's Back handling has no one-shot guard; dismissing PiP releases the holder without a crash	Phone emulator (PiP dismissal)
 animiru	#196	5c4ae5987d	2026-08-24	Fix rpc being updated when being paused/seeking	Secozzi	player	8	Pending review					
-animiru	#206	86a3354026	2026-08-24	Fix PIP/backgrounding: task corruption, audio glitch on reopen, and remove unsafe moveTaskToBack path	SoAboveSoBelow	player	8	Pending review					
-animiru	#206	22d92913a7	2026-08-25	Fix native mpv/GPU leak and cross-series playback bleed	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	86a3354026	2026-08-24	Fix PIP/backgrounding: task corruption, audio glitch on reopen, and remove unsafe moveTaskToBack path	SoAboveSoBelow	player	8	Adapted	f1076512dd			Hardware decoding hung a reopened player; Anikku keeps mediacodec-copy (Animiru #177, #281) and decodes in software only while there is no surface	PlayerLifecycleTest; phone emulator, gpu and gpu-next
+animiru	#206	22d92913a7	2026-08-25	Fix native mpv/GPU leak and cross-series playback bleed	SoAboveSoBelow	player	8	Adapted	639aa3e9d6			Another anime gets a fresh holder and the old mpv is closed	Phone emulator: one session, mpv thread count unchanged
 animiru	#199	894ca93597	2026-08-25	player: Brightness can be changed from quick settings before any drag gestures	Secozzi	player	8	Pending review					
 animiru	#199	a97b034f43	2026-08-25	Tweaks (#199)	Secozzi	player	8	Pending review					
 animiru	#199	c5b691b20f	2026-08-25	player: Don't toggle controls visibility when double tap seeking	Secozzi	player	8	Pending review					
 animiru		2d8d8f136c	2026-08-26	Fix brightness when returning from pip	Secozzi	player	8	Pending review					
 animiru		455638bbfa	2026-08-26	Use IO context for loading hosters and videos	Secozzi	player	8	Already present		referenced by an Anikku commit			
-animiru	#206	cab792088a	2026-08-27	Fix notification swipe-dismiss not stopping background playback	SoAboveSoBelow	player	8	Pending review					
+animiru	#206	cab792088a	2026-08-27	Fix notification swipe-dismiss not stopping background playback	SoAboveSoBelow	player	8	Adapted	bb11529ef0			Broadcast delete intent with a registered receiver, Close action, and leaving the foreground while paused	PlayerLifecycleTest; phone emulator
 animiru	#208	56e737f904	2026-09-12	Mark EpisodeLoader and HosterLoader as singleton	Secozzi	player	8	Pending review					
 animiru	#210	32c3f07a83	2026-09-14	Update EpisodeItem.kt	Itsmechinmoy	player	8	Pending review					
 animiru	#210	6cd4e85faf	2026-09-14	Add rating display to EpisodeItem component	Itsmechinmoy	player	8	Pending review					
