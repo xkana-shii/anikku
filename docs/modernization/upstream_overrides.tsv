@@ -957,3 +957,7 @@ e69cdc2b0d	Not applicable		WIP finish()-based PiP re-entry, marked by its author
 86a3354026	Adapted	f1076512dd	Hardware decoding hung a reopened player; Anikku keeps mediacodec-copy (Animiru #177, #281) and decodes in software only while there is no surface	PlayerLifecycleTest; phone emulator, gpu and gpu-next
 22d92913a7	Adapted	639aa3e9d6	Another anime gets a fresh holder and the old mpv is closed	Phone emulator: one session, mpv thread count unchanged
 cab792088a	Adapted	bb11529ef0	Broadcast delete intent with a registered receiver, Close action, and leaving the foreground while paused	PlayerLifecycleTest; phone emulator
+e2639f3247	Equivalent		Removal is already guarded by removeAfterSeenSlots != -1	None
+3ba8b8d80e	Adapted	53b4bcd5c6	Backup names carry seconds; older names still match	Existing tests
+b1f39f8377	Adapted	bbbe3da5e7	Swipe on the bottom bar, right-to-left aware	Not tested on a device
+2cbc2895dc	Adapted	bbbe3da5e7	Episode header only; resets to the default settings	Not tested on a device

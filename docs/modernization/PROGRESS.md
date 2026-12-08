@@ -3,6 +3,29 @@
 Working state for the multi-phase upstream integration. Update it with every batch so work can resume
 from a fresh session. Per-commit upstream status lives in [`cherrypick_log.md`](../../cherrypick_log.md).
 
+## 2026-12-08 batch (`feat/modernization-integration`)
+
+Branch created from `masters` at `21586a6903`; the earlier modernization branches were already contained in it. Local only, not pushed.
+
+| Commit | Change | Validation |
+|---|---|---|
+| `d9489862e3` | Track restore matches by type and finds a renumbered track by name | Unit; no real multi-track video |
+| `53b4bcd5c6` | Backup names carry seconds | Unit suite |
+| `1ea406c01d` | SyncYomi 1.9: known fields and trackers, tracker unlinks | Unit and data tests; **not run against a 1.9 server** |
+| `bbbe3da5e7` | Bottom bar swipe, episode header long press | Build only |
+| `25911623b3` | Six lint errors | `:app:lintPreview` 0 errors, 175 warnings, 5 hints |
+| `eaa0ae25f8` | TV: Up from browse results returns to the listing last focused | TV emulator with D-pad |
+
+`spotlessCheck` and `testReleaseUnitTest` pass at `eaa0ae25f8`. `assemblePreview` and lint last ran at `25911623b3`; a preview with the TV fix was built and run on the TV emulator. No release build, phone emulator or real device run.
+
+Open, in order:
+
+1. Sync uploads every app and source preference with each delta, so a stale device can overwrite newer settings (TachiyomiSY `b51717edc`). Check how the server merges settings first.
+2. Live SyncYomi 1.9 run (tracker unlinks, declared lists, items). Blocked: no Go or 1.9 server here, and downloading a server release needs permission.
+3. Nested categories, colored bookmarks, episode blacklist ranges, per-category update intervals.
+4. Extension lib 17 mux test with real video, performance profiling, remaining Animiru player commits.
+5. TV card focus highlight is faint; the rest of the remote-only audit is not done.
+
 ## Current state
 
 - **Branch:** `feat/modernization-sync-parts` (worktree `anikkuu-modernize`, local only, not pushed); earlier work was on `feat/upstream-modernization`, created from `masters` at `08f53d49ae`

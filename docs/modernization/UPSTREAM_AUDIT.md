@@ -11,23 +11,23 @@ the title matched, which is not evidence of integration.
 
 | Repository | Head | Commits scanned |
 |---|---|--:|
-| mihon | `661483bf6c` | 1928 |
+| mihon | `0ea2a8a7f9` | 1940 |
 | aniyomi | `97414446b8` | 691 |
-| tachiyomisy | `611bf729de` | 2086 |
-| komikku | `09dbcbb457` | 2270 |
-| animiru | `cf60ead905` | 1675 |
-| komi-kun | `f880a251a2` | 1251 |
+| tachiyomisy | `012985ecf9` | 2100 |
+| komikku | `a4e8a62831` | 2291 |
+| animiru | `e2639f3247` | 1676 |
+| komi-kun | `79689c92c4` | 1252 |
 | komikku-fork | `99989a16e0` | 348 |
 
-**10249** commits scanned, **3289** excluded by rule, **4463** distinct changes tracked.
+**10298** commits scanned, **3291** excluded by rule, **4506** distinct changes tracked.
 
 ## Excluded by rule
 
 | Reason | Commits |
 |---|--:|
 | automated dependency update, handled in Phase 14 | 2377 |
-| translation update, managed by Weblate | 300 |
-| manga reader only, Anikku has no reader | 241 |
+| translation update, managed by Weblate | 301 |
+| manga reader only, Anikku has no reader | 242 |
 | CI configuration of another repository | 240 |
 | documentation of another repository | 116 |
 | no file changes | 15 |
@@ -38,18 +38,18 @@ the title matched, which is not evidence of integration.
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
 | 3 | architecture | 2 | 21 | 5 | 10 | 4 | 83 | 0 | 125 |
 | 4 | database | 11 | 11 | 2 | 3 | 10 | 121 | 0 | 158 |
-| 5 | sync | 55 | 13 | 4 | 0 | 21 | 9 | 0 | 102 |
-| 6 | extensions | 25 | 39 | 8 | 12 | 6 | 72 | 15 | 177 |
+| 5 | sync | 55 | 13 | 4 | 0 | 21 | 21 | 0 | 114 |
+| 6 | extensions | 25 | 39 | 8 | 12 | 6 | 74 | 15 | 179 |
 | 7 | browse | 14 | 76 | 3 | 10 | 0 | 281 | 2 | 386 |
-| 7 | details | 4 | 48 | 0 | 15 | 2 | 215 | 2 | 286 |
+| 7 | details | 5 | 48 | 0 | 15 | 2 | 215 | 2 | 287 |
 | 7 | history-updates | 3 | 21 | 1 | 2 | 1 | 73 | 0 | 101 |
-| 7 | library | 3 | 37 | 0 | 8 | 2 | 97 | 3 | 150 |
-| 8 | player | 13 | 73 | 9 | 0 | 11 | 155 | 0 | 261 |
-| 10 | downloads | 42 | 34 | 6 | 8 | 20 | 43 | 3 | 156 |
-| 11 | backup | 9 | 26 | 15 | 2 | 9 | 102 | 0 | 163 |
+| 7 | library | 3 | 37 | 0 | 8 | 2 | 98 | 3 | 151 |
+| 8 | player | 13 | 73 | 10 | 0 | 11 | 155 | 0 | 262 |
+| 10 | downloads | 42 | 34 | 6 | 8 | 20 | 45 | 3 | 158 |
+| 11 | backup | 10 | 26 | 15 | 2 | 9 | 102 | 0 | 164 |
 | 12 | network | 5 | 12 | 0 | 1 | 22 | 63 | 1 | 104 |
-| 13 | trackers | 3 | 43 | 0 | 13 | 12 | 181 | 2 | 254 |
+| 13 | trackers | 3 | 43 | 0 | 13 | 12 | 187 | 2 | 260 |
 | 14 | build | 3 | 96 | 8 | 37 | 226 | 349 | 0 | 719 |
-| 14 | other | 5 | 81 | 10 | 36 | 233 | 537 | 3 | 905 |
-| 14 | settings-ui | 3 | 87 | 0 | 7 | 9 | 310 | 0 | 416 |
-| | **Total** | 200 | 718 | 71 | 164 | 588 | 2691 | 31 | 4463 |
+| 14 | other | 6 | 81 | 10 | 36 | 233 | 549 | 3 | 918 |
+| 14 | settings-ui | 3 | 87 | 0 | 7 | 9 | 314 | 0 | 420 |
+| | **Total** | 203 | 718 | 72 | 164 | 588 | 2730 | 31 | 4506 |

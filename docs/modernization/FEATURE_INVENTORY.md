@@ -118,6 +118,7 @@ means the behavior can only be confirmed on real hardware.
 | L17 | History | History list and removal | `~/ui/history/HistoryViewModel.kt` | `class HistoryViewModel` | None |
 | L18 | Statistics | Library and watch statistics | `~/ui/stats/StatsViewModel.kt` | `class StatsViewModel` | None |
 | L19 | Home-screen widgets | Updates grid widgets | `presentation-widget/src/main/java/tachiyomi/presentation/widget/UpdatesGridGlanceReceiver.kt` | `UpdatesGridGlanceReceiver` | None |
+| L20 | Reset episode filters | Long press on the episode header restores the default filters | `~/ui/manga/MangaScreen.kt` | `onFilterLongClicked` | None |
 
 ## Browse and extensions
 
@@ -130,6 +131,7 @@ means the behavior can only be confirmed on real hardware.
 | B05 | Bulk favorite | Multi-select add to library | `~/ui/browse/BulkFavoriteViewModel.kt` | `class BulkFavoriteViewModel` | None |
 | B06 | Migration | Move entries between sources | `a/mihon/feature/migration/list/MigrationListViewModel.kt` | `class MigrationListViewModel` | None |
 | B07 | TV browse focus | D-pad moves from listings to results | `~/ui/browse/source/browse/BrowseSourceScreen.kt` | `fun canRouteSourceListingToContent` | BrowseSourceTvFocusTest |
+| B08 | TV listing return | Up from browse results returns to the listing last focused | `~/ui/browse/source/browse/BrowseSourceScreen.kt` | `focusRestorer(initialListingFocusRequester)` | Device |
 | E01 | Extension manager | Available, installed and update state | `~/extension/ExtensionManager.kt` | `class ExtensionManager` | None |
 | E02 | Extension loader | Shared and private loading | `~/extension/util/ExtensionLoader.kt` | `object ExtensionLoader` | None |
 | E03 | Class loader | Child-first extension loading | `~/util/system/ChildFirstPathClassLoader.kt` | `ChildFirstPathClassLoader` | None |
@@ -168,6 +170,7 @@ means the behavior can only be confirmed on real hardware.
 | S06 | Sync triggers | Episode, app start and resume triggers | `~/data/sync/models/SyncTriggerOptions.kt` | `class SyncTriggerOptions` | None |
 | S07 | Sync settings | Section selection | `d/sync/SyncPreferences.kt` | `fun getSyncSettings` | None |
 | S08 | Feed items | Feeds merge per record with tombstones on a SyncYomi server that lists `items` | `~/data/sync/syncyomi/FeedSyncItems.kt` | `object FeedSyncItems` | FeedSyncItemsTest, FeedSyncDeletionTest |
+| S09 | Tracker unlinks | An unlinked tracker stays unlinked on a SyncYomi server that lists `tracker-unlinks` | `~/data/sync/service/SyncYomiSyncService.kt` | `fun listHeaders` | SyncYomiListHeadersTest, TrackSyncDeletionTest |
 | K01 | Backup creation | Selected sections are written | `~/data/backup/create/BackupCreator.kt` | `class BackupCreator` | BackupEntryFilterTest |
 | K02 | Backup restore | Parallel, selective restore | `~/data/backup/restore/BackupRestorer.kt` | `class BackupRestorer` | None |
 | K03 | Legacy backups | Older field layout still restores | `~/data/backup/models/Backup.kt` | `class LegacyBackup` | None |
@@ -202,6 +205,7 @@ means the behavior can only be confirmed on real hardware.
 | A01 | TV UI mode | TV layouts can be selected | `d/ui/model/TvUiMode.kt` | `enum class TvUiMode` | TvUiPolicyTest, TvUtilsTest |
 | A02 | TV app bar focus | D-pad reaches app bar actions | `p/components/AppBar.kt` | `fun rememberTvAppBarContentFocusRequesters` | Device |
 | A03 | TV media play key | Play key activates focused items | `p/util/TvMediaPlay.kt` | `fun Modifier.tvMediaPlayAction` | Device |
+| A12 | Bottom bar swipe | Swiping the bottom bar moves to the next tab | `~/ui/home/HomeScreen.kt` | `fun Modifier.bottomBarSwipe` | None |
 | A04 | Themes | App themes | `d/ui/model/AppTheme.kt` | `AppTheme` | None |
 | A05 | Main app icon | Fixed launcher icon | `app/src/main/AndroidManifest.xml` | `MainActivity` | None |
 | A06 | App updater | Checks and installs updates | `~/data/updater/AppUpdateChecker.kt` | `class AppUpdateChecker` | GetApplicationReleaseTest, AppUpdateProgressTest |
