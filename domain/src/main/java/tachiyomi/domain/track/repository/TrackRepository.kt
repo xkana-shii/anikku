@@ -19,7 +19,8 @@ interface TrackRepository {
 
     fun getTracksByMangaIdAsFlow(mangaId: Long): Flow<List<Track>>
 
-    suspend fun delete(mangaId: Long, trackerId: Long)
+    // ANK: [queueForSync] records the unlink for SyncYomi in the same transaction
+    suspend fun delete(mangaId: Long, trackerId: Long, queueForSync: Boolean = false)
 
     suspend fun insert(track: Track)
 

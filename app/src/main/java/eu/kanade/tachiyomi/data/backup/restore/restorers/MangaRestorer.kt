@@ -664,8 +664,18 @@ class MangaRestorer(
         // ANK <--
     ) {
         val dbTrackByTrackerId = getTracks.await(manga.id).associateBy { it.trackerId }
+        // ANK -->
+        // A tracker unlinked here that the server has not heard about yet must not be linked again
+        val unlinked = if (isSync && backupTracks.isNotEmpty()) {
+            handler.awaitList { syncQueries.getPendingDeletionKeys(SyncKind.TRACKING) }.toSet()
+        } else {
+            emptySet()
+        }
+        // ANK <--
 
         val (existingTracks, newTracks) = backupTracks
+            // ANK
+            .filterNot { "${manga.source}|${manga.url}\u001f${it.syncId}" in unlinked }
             .mapNotNull {
                 val track = it.getTrackImpl()
                 val dbTrack = dbTrackByTrackerId[track.trackerId]

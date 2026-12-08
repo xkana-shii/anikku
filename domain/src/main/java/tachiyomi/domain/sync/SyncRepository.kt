@@ -22,6 +22,9 @@ object SyncKind {
     const val CATEGORY = "category"
     const val SAVED_SEARCH = "saved_search"
 
+    /** A tracker unlink (SyncYomi #440). */
+    const val TRACKING = "tracking"
+
     /** A feed, as a SyncYomi client-defined item (SyncYomi #382). */
     const val FEED = "anikku.feed"
 }

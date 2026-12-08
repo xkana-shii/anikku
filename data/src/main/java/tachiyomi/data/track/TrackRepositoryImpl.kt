@@ -47,8 +47,10 @@ class TrackRepositoryImpl(
         }
     }
 
-    override suspend fun delete(mangaId: Long, trackerId: Long) {
-        handler.await {
+    override suspend fun delete(mangaId: Long, trackerId: Long, queueForSync: Boolean) {
+        handler.await(inTransaction = true) {
+            // ANK: read before the row is gone
+            if (queueForSync) syncQueries.queueTrackDeletion(System.currentTimeMillis(), mangaId, trackerId)
             anime_syncQueries.delete(
                 animeId = mangaId,
                 syncId = trackerId,
@@ -67,6 +69,8 @@ class TrackRepositoryImpl(
     private suspend fun insertValues(vararg tracks: Track) {
         handler.await(inTransaction = true) {
             tracks.forEach { mangaTrack ->
+                // ANK
+                syncQueries.clearTrackDeletion(mangaTrack.trackerId.toString(), mangaTrack.mangaId)
                 anime_syncQueries.insert(
                     animeId = mangaTrack.mangaId,
                     syncId = mangaTrack.trackerId,

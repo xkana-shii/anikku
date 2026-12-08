@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.data.sync.service
 import android.content.Context
 import android.os.Build
 import eu.kanade.domain.sync.SyncPreferences
+import eu.kanade.domain.sync.models.SyncSettings
 import eu.kanade.tachiyomi.data.backup.BackupDetector
 import eu.kanade.tachiyomi.data.backup.models.Backup
+import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.LegacyBackup
 import eu.kanade.tachiyomi.data.sync.SyncNotifier
 import eu.kanade.tachiyomi.data.sync.syncyomi.DecodedRemote
@@ -32,6 +34,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.serialization.protobuf.ProtoNumber
 import logcat.LogPriority
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaType
@@ -58,6 +61,8 @@ class SyncYomiSyncService(
     private val syncRepository: SyncRepository,
     /** Maps between Anikku's backups and the server's layout; see [SyncYomiTransport]. */
     private val mapping: Mapping,
+    /** The trackers this build can store, announced so the server never drops one it is not sent. */
+    private val knownTrackerIds: List<Long> = emptyList(),
     // ANK <--
 ) : SyncService(context, json, syncPreferences) {
 
@@ -178,18 +183,20 @@ class SyncYomiSyncService(
         // probes again (cheap: one fixed-size request).
         if (!forceProbe &&
             syncPreferences.v2ProbedIdentity().get() == identity &&
-            syncPreferences.capabilitiesProbeVersion().get() == CAPABILITIES_PROBE_VERSION
+            syncPreferences.capabilitiesProbeVersion().get() == CAPABILITIES_PROBE_VERSION &&
+            // A server upgraded since is noticed within a day (TachiyomiSY #1722)
+            System.currentTimeMillis() - syncPreferences.lastCapabilitiesProbe().get() in 0..<PROBE_INTERVAL_MS
         ) {
             return syncPreferences.serverSupportsV2().get()
         }
         val response = quickClient.newCall(GET("${host()}/api/sync/v2/capabilities", baseHeaders().build())).await()
-        var items = false
+        var features = emptySet<String>()
         val supported = response.use { resp ->
             when (resp.code) {
                 HttpStatus.SC_OK -> {
                     val body = resp.body.string()
                     suggestedParts = parseSuggestedParts(json, body)
-                    items = FEATURE_ITEMS in parseFeatures(json, body)
+                    features = parseFeatures(json, body)
                     true
                 }
                 HttpStatus.SC_NOT_FOUND -> false
@@ -197,7 +204,9 @@ class SyncYomiSyncService(
             }
         }
         syncPreferences.serverSupportsV2().set(supported)
-        syncPreferences.serverSupportsItems().set(items)
+        syncPreferences.serverSupportsItems().set(FEATURE_ITEMS in features)
+        syncPreferences.serverFeatures().set(features)
+        syncPreferences.lastCapabilitiesProbe().set(System.currentTimeMillis())
         syncPreferences.capabilitiesProbeVersion().set(CAPABILITIES_PROBE_VERSION)
         syncPreferences.v2ProbedIdentity().set(identity)
         logcat(LogPriority.INFO) { "SyncYomi server supports protocol v2: $supported" }
@@ -362,6 +371,10 @@ class SyncYomiSyncService(
             .add("X-Sync-Cursor", cursor.toString())
             .add("X-Sync-Full", full.toString())
             .apply { if (part != null) add("X-Sync-Part", part) }
+            .apply {
+                listHeaders(syncPreferences.serverFeatures().get(), syncPreferences.getSyncSettings(), knownTrackerIds)
+                    .forEach { (name, value) -> add(name, value) }
+            }
             .add("Content-Encoding", "gzip")
             .build()
         val body = SyncYomiRequestBody(upload, protoBuf, gzip = true)
@@ -393,7 +406,11 @@ class SyncYomiSyncService(
      */
     private suspend fun submitPendingDeletions() {
         val settings = syncPreferences.getSyncSettings()
+        val unlinks = FEATURE_TRACKER_UNLINKS in syncPreferences.serverFeatures().get()
+        // An older server takes the uploaded tracker list as it is, which already carries the unlink
+        if (!unlinks) syncRepository.clearPendingDeletionsOfKinds(listOf(SyncKind.TRACKING))
         val kinds = buildList {
+            if (settings.tracking && unlinks) add(SyncKind.TRACKING)
             if (settings.episodes) add(SyncKind.EPISODE)
             if (settings.history) add(SyncKind.HISTORY)
             if (settings.libraryEntries) add(SyncKind.ANIME)
@@ -592,9 +609,10 @@ class SyncYomiSyncService(
         private val FULL_SYNC_INTERVAL_MS = 7.days.inWholeMilliseconds
 
         /** Raised when the probe learns something new, so accounts probed before learn it too. */
-        private const val CAPABILITIES_PROBE_VERSION = 1
+        private const val CAPABILITIES_PROBE_VERSION = 2
 
         private const val FEATURE_ITEMS = "items"
+        private val PROBE_INTERVAL_MS = 1.days.inWholeMilliseconds
 
         /** Deletions per request: "clear all history" can queue a whole library. */
         internal const val DELETION_BATCH = 500
@@ -603,7 +621,37 @@ class SyncYomiSyncService(
 }
 
 // ANK -->
-/** One entry of `POST /api/sync/v2/deletions`. Only history carries its action time (`at`, seconds). */
+private const val FEATURE_KNOWN_FIELDS = "known-fields"
+private const val FEATURE_TRACKER_UNLINKS = "tracker-unlinks"
+private const val CATEGORIES_FIELD = 17
+private const val TRACKING_FIELD = 18
+
+/**
+ * What a merge declares about the lists it carries (SyncYomi #437-#440). A server from 1.9 keeps an entry's
+ * stored categories and tracking when an upload has none, so removing an entry from every category only
+ * reaches it when field 17 is declared, and unlinking a tracker only as an explicit deletion. A section the
+ * user does not sync is left undeclared, which keeps the server's copy.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+internal fun listHeaders(
+    features: Set<String>,
+    settings: SyncSettings,
+    knownTrackerIds: List<Long>,
+): List<Pair<String, String>> = buildList {
+    if (FEATURE_KNOWN_FIELDS in features) {
+        val descriptor = BackupManga.serializer().descriptor
+        val fields = (0..<descriptor.elementsCount)
+            .mapNotNull { descriptor.getElementAnnotations(it).filterIsInstance<ProtoNumber>().firstOrNull()?.number }
+            .filterNot { it == CATEGORIES_FIELD && !settings.categories }
+            .filterNot { it == TRACKING_FIELD && !settings.tracking }
+        add("X-Sync-Known-Fields" to "manga=" + fields.sorted().joinToString(","))
+    }
+    if (FEATURE_TRACKER_UNLINKS in features && settings.tracking && knownTrackerIds.isNotEmpty()) {
+        add("X-Sync-Known-Trackers" to knownTrackerIds.filter { it > 0 }.sorted().joinToString(","))
+    }
+}
+
+/** One entry of `POST /api/sync/v2/deletions`. History and tracker unlinks carry their action time (`at`, seconds). */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 internal data class DeletionItem(
@@ -633,7 +681,11 @@ internal fun deletionItems(page: List<PendingDeletion>): List<DeletionItem> =
         DeletionItem(
             kind = it.kind,
             key = it.key,
-            at = if (it.kind == SyncKind.HISTORY) (it.removedAt / 1000).takeIf { at -> at > 0 } else null,
+            at = if (it.kind == SyncKind.HISTORY || it.kind == SyncKind.TRACKING) {
+                (it.removedAt / 1000).takeIf { at -> at > 0 }
+            } else {
+                null
+            },
         )
     }
 

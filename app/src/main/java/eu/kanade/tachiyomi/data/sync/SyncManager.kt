@@ -132,6 +132,7 @@ class SyncManager(
                     graph.protoBuf,
                     syncRepository,
                     TransportMapping(syncOptions).prepare(),
+                    graph.trackerManager.trackers.map { it.id },
                 )
             }
 
@@ -740,7 +741,8 @@ class SyncManager(
 
     /** Applies a response's explicit deletions to the sections the user syncs. */
     private suspend fun applyDeletions(plan: DeletionPlan, syncOptions: SyncSettings) {
-        val needsAnime = plan.anime.isNotEmpty() || plan.episodes.isNotEmpty() || plan.history.isNotEmpty()
+        val needsAnime = plan.anime.isNotEmpty() || plan.episodes.isNotEmpty() || plan.history.isNotEmpty() ||
+            plan.trackers.isNotEmpty()
         val localByKey = if (needsAnime) syncRepository.getAllAnime().associateBy { it.source to it.url } else emptyMap()
 
         if (syncOptions.libraryEntries) {
@@ -748,6 +750,14 @@ class SyncManager(
                 val anime = localByKey[tombstone.source to tombstone.url] ?: return@forEach
                 if (!animeTombstoneApplies(anime.favorite, anime.favoriteModifiedAt, tombstone.atSeconds)) return@forEach
                 deleteAnimeRow(anime)
+            }
+        }
+
+        if (syncOptions.tracking) {
+            // A plain delete, so the unlink is not queued back; the answer's entry is restored afterwards
+            plan.trackers.forEach { tombstone ->
+                val anime = localByKey[tombstone.source to tombstone.url] ?: return@forEach
+                graph.trackRepository.delete(anime.id, tombstone.trackerId)
             }
         }
 
@@ -1000,7 +1010,14 @@ class SyncManager(
     companion object {
         private const val PENDING_SEASON = "season"
         private val ALL_DELETION_KINDS =
-            listOf(SyncKind.ANIME, SyncKind.EPISODE, SyncKind.HISTORY, SyncKind.CATEGORY, SyncKind.FEED)
+            listOf(
+                SyncKind.ANIME,
+                SyncKind.EPISODE,
+                SyncKind.HISTORY,
+                SyncKind.CATEGORY,
+                SyncKind.FEED,
+                SyncKind.TRACKING,
+            )
     }
     // ANK <--
 }

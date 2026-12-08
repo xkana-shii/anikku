@@ -236,11 +236,22 @@ internal class DeletionPlan(
     /** Keys of feed items (SyncYomi #382). */
     // Feed keys, with when each was deleted in seconds (0 when unknown)
     val feeds: Map<String, Long> = emptyMap(),
+    val trackers: List<TrackTombstone> = emptyList(),
 )
 
 internal data class AnimeTombstone(val source: Long, val url: String, val atSeconds: Long)
 
 internal data class EpisodeTombstone(val source: Long, val animeUrl: String, val episodeUrl: String)
+
+/** A tracker another device unlinked. It applies whatever its time (SyncYomi #440). */
+internal data class TrackTombstone(val source: Long, val url: String, val trackerId: Long)
+
+internal fun trackKeyOf(key: String): TrackTombstone? {
+    val separator = key.lastIndexOf(EPISODE_KEY_SEPARATOR)
+    if (separator < 0) return null
+    val (source, url) = animeKeyOf(key.substring(0, separator)) ?: return null
+    return TrackTombstone(source, url, key.substring(separator + 1).toLongOrNull() ?: return null)
+}
 
 /** [atSeconds] is when the removal happened, 0 when the server recorded no time. */
 internal data class HistoryTombstone(val episode: EpisodeTombstone, val atSeconds: Long)
@@ -268,6 +279,7 @@ internal fun deletionPlan(deletions: List<BackupDeletedItem>): DeletionPlan {
     val savedSearches = mutableListOf<Pair<String, Long>>()
     val skipped = mutableSetOf<String>()
     val feeds = mutableMapOf<String, Long>()
+    val trackers = mutableListOf<TrackTombstone>()
     deletions.forEach { item ->
         when (item.kind) {
             SyncKind.ANIME -> animeKeyOf(item.key)?.let { anime += AnimeTombstone(it.first, it.second, item.at) }
@@ -284,12 +296,13 @@ internal fun deletionPlan(deletions: List<BackupDeletedItem>): DeletionPlan {
                 val source = item.key.substring(separator + 1).toLongOrNull()
                 if (separator > 0 && source != null) savedSearches += item.key.substring(0, separator) to source
             }
+            SyncKind.TRACKING -> trackKeyOf(item.key)?.let(trackers::add)
             SyncKind.FEED -> feeds[item.key] = maxOf(item.at, feeds[item.key] ?: 0)
             // Settings sections are never deleted on the server's word
             else -> skipped += item.kind
         }
     }
-    return DeletionPlan(anime, episodes, history, uids, names, savedSearches, skipped, feeds)
+    return DeletionPlan(anime, episodes, history, uids, names, savedSearches, skipped, feeds, trackers)
 }
 
 /**

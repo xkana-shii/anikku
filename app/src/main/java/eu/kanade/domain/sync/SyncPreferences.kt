@@ -93,6 +93,10 @@ class SyncPreferences(
     /** Whether the server merges client-defined items (SyncYomi #382), learnt with [serverSupportsV2]. */
     fun serverSupportsItems() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_items"), false)
 
+    /** The capability `features` of the last probe, and when it was made (epoch milliseconds). */
+    fun serverFeatures() = preferenceStore.getStringSet(Preference.appStateKey("sync_v2_features"), emptySet())
+    fun lastCapabilitiesProbe() = preferenceStore.getLong(Preference.appStateKey("sync_v2_probe_time"), 0L)
+
     /** The account whose feeds already travel as items, so the opaque feed field is no longer read. */
     fun feedItemsIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_feed_items_identity"), "")
 
@@ -137,6 +141,8 @@ class SyncPreferences(
         v2ProbedIdentity().delete()
         serverSupportsV2().delete()
         serverSupportsItems().delete()
+        serverFeatures().delete()
+        lastCapabilitiesProbe().delete()
         feedItemsIdentity().delete()
         syncStateIdentity().set(accountIdentity())
     }

@@ -242,5 +242,20 @@ class SyncPlansTest {
     private fun episode(url: String, modified: Long) = BackupChapter(url = url, name = url, lastModifiedAt = modified)
 
     private fun pref(key: String) = BackupPreference(key, BooleanPreferenceValue(true))
+
+    // ANK -->
+    @Test
+    fun `a tracker unlink names the entry and the tracker`() {
+        val plan = deletionPlan(
+            listOf(
+                BackupDeletedItem(kind = "tracking", key = "7|/a|b2"),
+                BackupDeletedItem(kind = "tracking", key = "7|/a"),
+            ),
+        )
+
+        plan.trackers shouldBe listOf(TrackTombstone(7, "/a|b", 2))
+        plan.skippedKinds shouldBe emptySet()
+    }
+    // ANK <--
 }
 // ANK <--

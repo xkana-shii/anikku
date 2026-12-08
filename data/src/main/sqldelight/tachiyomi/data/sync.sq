@@ -140,6 +140,20 @@ FROM animes A
 WHERE A._id IN :animeIds AND (A.favorite = 1 OR A.favorite_modified_at IS NOT NULL)
 ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
 
+-- A tracker the user unlinked, `<source>|<url>` + '' + `<tracker id>` (SyncYomi #440)
+queueTrackDeletion:
+INSERT INTO sync_pending_deletions(kind, item_key, removed_at)
+SELECT 'tracking', A.source || '|' || A.url || '' || T.sync_id, :removedAt
+FROM anime_sync T
+JOIN animes A ON A._id = T.anime_id
+WHERE T.anime_id = :animeId AND T.sync_id = :syncId
+ON CONFLICT(kind, item_key) DO UPDATE SET removed_at = max(removed_at, excluded.removed_at);
+
+-- A tracker linked again supersedes its queued unlink
+clearTrackDeletion:
+DELETE FROM sync_pending_deletions
+WHERE kind = 'tracking' AND item_key = (SELECT source || '|' || url || '' || :syncId FROM animes WHERE _id = :animeId);
+
 -- Paged by row id, so clearing a large history never builds one unbounded request
 getPendingDeletions:
 SELECT _id, kind, item_key, removed_at
