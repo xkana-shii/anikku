@@ -8,6 +8,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,16 +33,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
 import eu.kanade.core.preference.asState
@@ -82,6 +88,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.util.tvFocusGroup
 import tachiyomi.presentation.core.util.tvFocusable
+import kotlin.math.abs
 
 object HomeScreen : Screen() {
     private fun readResolve(): Any = HomeScreen
@@ -100,6 +107,9 @@ object HomeScreen : Screen() {
         BrowseTab,
         MoreTab,
     )
+
+    // ANK
+    private val BOTTOM_BAR_SWIPE_THRESHOLD = 48.dp
 
     private val uiPreferences: UiPreferences by lazy { applicationGraph.uiPreferences }
     private val defaultTab = uiPreferences.startScreen().get().tab
@@ -195,7 +205,10 @@ object HomeScreen : Screen() {
                                     enter = expandVertically(),
                                     exit = shrinkVertically(),
                                 ) {
-                                    NavigationBar {
+                                    NavigationBar(
+                                        // ANK
+                                        modifier = Modifier.bottomBarSwipe(enabledTabs, tabNavigator),
+                                    ) {
                                         TABS
                                             // SY -->
                                             .fastFilter { it.isEnabled() }
@@ -294,6 +307,39 @@ object HomeScreen : Screen() {
             }
         }
     }
+
+    // ANK -->
+    /** A horizontal swipe on the bottom bar moves one enabled tab, once per gesture; from kana-shii/komikku. */
+    @Composable
+    private fun Modifier.bottomBarSwipe(
+        tabs: List<eu.kanade.presentation.util.Tab>,
+        tabNavigator: TabNavigator,
+    ): Modifier {
+        val currentTabs by rememberUpdatedState(tabs)
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        return pointerInput(tabNavigator, rtl) {
+            val threshold = BOTTOM_BAR_SWIPE_THRESHOLD.toPx()
+            var distance = 0f
+            var handled = false
+            detectHorizontalDragGestures(
+                onDragStart = {
+                    distance = 0f
+                    handled = false
+                },
+            ) { _, amount ->
+                distance += amount
+                if (handled || abs(distance) < threshold) return@detectHorizontalDragGestures
+                handled = true
+                val current = currentTabs.indexOfFirst { it::class == tabNavigator.current::class }
+                // Dragging towards the start goes forward, as in a pager; no wrap-around
+                val forward = (distance < 0) != rtl
+                currentTabs.getOrNull(if (forward) current + 1 else current - 1)
+                    ?.takeIf { current >= 0 }
+                    ?.let { tabNavigator.current = it }
+            }
+        }
+    }
+    // ANK <--
 
     @Composable
     private fun RowScope.NavigationBarItem(

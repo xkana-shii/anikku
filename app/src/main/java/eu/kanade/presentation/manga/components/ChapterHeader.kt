@@ -1,6 +1,6 @@
 package eu.kanade.presentation.manga.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +28,10 @@ fun ChapterHeader(
     missingChapterCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // ANK -->
+    /** Resets the episode filters, sort and display to the defaults; from kana-shii/komikku. */
+    onLongClick: (() -> Unit)? = null,
+    // ANK <--
     // AY -->
     fetchType: FetchType = FetchType.Episodes,
     // <-- AY
@@ -35,10 +39,13 @@ fun ChapterHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(
+            // ANK --> combinedClickable performs the long-press haptic itself
+            .combinedClickable(
                 enabled = enabled,
                 onClick = onClick,
+                onLongClick = onLongClick,
             )
+            // ANK <--
             .padding(horizontal = 16.dp, vertical = 4.dp),
         // KMK -->
         horizontalArrangement = Arrangement.SpaceBetween,

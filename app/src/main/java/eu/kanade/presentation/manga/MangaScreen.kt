@@ -163,6 +163,8 @@ fun MangaScreen(
     onTagSearch: (String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    // ANK
+    onFilterLongClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -255,6 +257,8 @@ fun MangaScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterClicked = onFilterButtonClicked,
+            // ANK
+            onFilterLongClicked = onFilterLongClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
             onSearch = onSearch,
@@ -326,6 +330,8 @@ fun MangaScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterButtonClicked = onFilterButtonClicked,
+            // ANK
+            onFilterLongClicked = onFilterLongClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
             onSearch = onSearch,
@@ -403,6 +409,8 @@ private fun MangaScreenSmallImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterClicked: () -> Unit,
+    // ANK
+    onFilterLongClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -902,6 +910,8 @@ private fun MangaScreenSmallImpl(
                                 FetchType.Episodes -> missingChapterCount
                             },
                             onClick = onFilterClicked,
+                            // ANK
+                            onLongClick = onFilterLongClicked.takeIf { state.manga.fetchType == FetchType.Episodes },
                             fetchType = state.manga.fetchType,
                             modifier = Modifier.ignorePadding(offsetGridPaddingPx),
                         )
@@ -1011,6 +1021,8 @@ private fun MangaScreenLargeImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    // ANK
+    onFilterLongClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -1454,6 +1466,8 @@ private fun MangaScreenLargeImpl(
                                         FetchType.Episodes -> missingChapterCount
                                     },
                                     onClick = onFilterButtonClicked,
+                                    // ANK
+                                    onLongClick = onFilterLongClicked.takeIf { state.manga.fetchType == FetchType.Episodes },
                                     fetchType = state.manga.fetchType,
                                     modifier = Modifier.ignorePadding(offsetGridPaddingPx),
                                 )

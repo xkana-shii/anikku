@@ -349,6 +349,8 @@ class MangaScreen(
             },
             onTagSearch = { scope.launch { performGenreSearch(navigator, it, screenModel.source!!) } },
             onFilterButtonClicked = screenModel::showSettingsDialog,
+            // ANK
+            onFilterLongClicked = screenModel::resetToDefaultSettings,
             onRefresh = screenModel::fetchAllFromSource,
             onContinueReading = {
                 scope.launchIO {
