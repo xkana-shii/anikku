@@ -14,7 +14,7 @@ class TrackRestoreTest {
 
     @Test
     fun `an embedded track is found again in the reloaded file`() {
-        val key = TrackRestore.keyOf(2, listOf(english, japanese), emptyList())
+        val key = TrackRestore.keyOf(2, "audio", listOf(english, japanese), emptyList())
         val candidates = listOf(VideoTrack.Internal(english), VideoTrack.Internal(japanese))
 
         TrackRestore.choose(key, candidates) { candidates.first() } shouldBe VideoTrack.Internal(japanese)
@@ -22,7 +22,7 @@ class TrackRestoreTest {
 
     @Test
     fun `an external track is named by its url, not its per-load id`() {
-        val key = TrackRestore.keyOf(3, listOf(english, externalNode), listOf(externalTrack.url))
+        val key = TrackRestore.keyOf(3, "audio", listOf(english, externalNode), listOf(externalTrack.url))
         val candidates = listOf(VideoTrack.Internal(english), VideoTrack.External(externalTrack, 0))
 
         TrackRestore.choose(key, candidates) { null } shouldBe VideoTrack.External(externalTrack, 0)
@@ -30,7 +30,7 @@ class TrackRestoreTest {
 
     @Test
     fun `a track switched off stays off`() {
-        val key = TrackRestore.keyOf(null, listOf(english), emptyList())
+        val key = TrackRestore.keyOf(null, "audio", listOf(english), emptyList())
 
         key shouldBe TrackRestore.NONE
         TrackRestore.choose(key, listOf(VideoTrack.Internal(english))) { VideoTrack.Internal(english) } shouldBe null
@@ -46,7 +46,27 @@ class TrackRestoreTest {
 
     @Test
     fun `a selection mpv has not listed yet is not saved`() {
-        TrackRestore.keyOf(5, listOf(english), emptyList()) shouldBe null
+        TrackRestore.keyOf(5, "audio", listOf(english), emptyList()) shouldBe null
+    }
+
+    @Test
+    fun `a video or subtitle track sharing the id is never taken for the audio track`() {
+        val video = TrackNode(id = 1, type = "video")
+        val subtitle = TrackNode(id = 1, type = "sub", lang = "eng", title = "English")
+
+        TrackRestore.keyOf(1, "audio", listOf(video, subtitle, english), emptyList()) shouldBe "i:1|eng|English"
+        TrackRestore.keyOf(1, "sub", listOf(video, english, subtitle), emptyList()) shouldBe "i:1|eng|English"
+        TrackRestore.keyOf(1, "audio", listOf(video, subtitle), emptyList()) shouldBe null
+    }
+
+    @Test
+    fun `a renumbered track is found by its language and title only when they name one track`() {
+        val moved = VideoTrack.Internal(japanese.copy(id = 5))
+        val twin = VideoTrack.Internal(japanese.copy(id = 6))
+
+        TrackRestore.choose("i:2|jpn|Japanese", listOf(VideoTrack.Internal(english), moved)) { null } shouldBe moved
+        TrackRestore.choose("i:2|jpn|Japanese", listOf(moved, twin)) { null } shouldBe null
+        TrackRestore.choose("i:2||", listOf(VideoTrack.Internal(TrackNode(id = 5, type = "audio")))) { null } shouldBe null
     }
 }
 // ANK <--

@@ -11,10 +11,13 @@ internal object TrackRestore {
     /** Saved when no track of the kind was selected. */
     const val NONE = "none"
 
-    /** The key of the track mpv selected as [id], or [NONE]; null when [id] is not in [tracks] yet. */
-    fun keyOf(id: Int?, tracks: List<TrackNode>, externalUrls: List<String>): String? {
+    /**
+     * The key of the track of [type] mpv selected as [id], or [NONE]; null when it is not in [tracks] yet.
+     * mpv numbers video, audio and subtitle tracks separately, so an id alone names up to three of them.
+     */
+    fun keyOf(id: Int?, type: String, tracks: List<TrackNode>, externalUrls: List<String>): String? {
         if (id == null) return NONE
-        val node = tracks.firstOrNull { it.id == id } ?: return null
+        val node = tracks.firstOrNull { it.type == type && it.id == id } ?: return null
         val tagged = node.title?.takeIf { it.startsWith(VideoTrack.TRACK_TITLE_TAG) }
         if (tagged != null) {
             val index = tagged.substringAfter("=").toIntOrNull() ?: return null
@@ -30,7 +33,16 @@ internal object TrackRestore {
     fun choose(key: String?, candidates: List<VideoTrack>, fallback: () -> VideoTrack?): VideoTrack? {
         if (key == null) return fallback()
         if (key == NONE) return null
-        return candidates.firstOrNull { keyOf(it) == key } ?: fallback()
+        return candidates.firstOrNull { keyOf(it) == key } ?: renumbered(key, candidates) ?: fallback()
+    }
+
+    /** The one embedded track with the saved language and title, when the reloaded file numbers it differently. */
+    private fun renumbered(key: String, candidates: List<VideoTrack>): VideoTrack? {
+        if (!key.startsWith(INTERNAL)) return null
+        val name = key.substringAfter('|')
+        // Neither a language nor a title: nothing tells one such track from another
+        if (name == "|") return null
+        return candidates.singleOrNull { it is VideoTrack.Internal && keyOf(it).substringAfter('|') == name }
     }
 
     private fun keyOf(track: VideoTrack): String = when (track) {

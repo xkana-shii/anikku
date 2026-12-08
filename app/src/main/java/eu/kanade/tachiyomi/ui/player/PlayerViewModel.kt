@@ -1001,8 +1001,10 @@ class PlayerViewModel(
     private fun saveTrack(key: String, id: Int?) {
         // Nothing to name while a file loads: its selection is cleared before its tracks are chosen
         if (_isLoadingEpisode.value) return
-        val urls = if (key == TRACK_KEYS[0]) externalAudioTracks.value else externalSubtitleTracks.value
-        TrackRestore.keyOf(id, trackNodes, urls.map { it.data.url })?.let { savedState[key] = it }
+        val audio = key == TRACK_KEYS[0]
+        val urls = if (audio) externalAudioTracks.value else externalSubtitleTracks.value
+        TrackRestore.keyOf(id, if (audio) "audio" else "sub", trackNodes, urls.map { it.data.url })
+            ?.let { savedState[key] = it }
     }
 
     /** The position the restored episode was left at, once; null for anything else. */
