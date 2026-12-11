@@ -128,14 +128,25 @@ Komikku has replaced with a non-blocking cancel. It cancels queued work too, so 
 - With Drive, WebDAV or protocol v1, an entry moved out of every category on another device is no longer moved
   out here (the price of not clearing categories a device simply did not sync).
 
+## Device checks
+
+- Phone (emulator-5556) and TV (emulator-5554, AOSP TV) against an isolated SyncYomi 1.9.1 release; the test
+  server was not the production one.
+- Theme: the phone's Light and Dark switch applied without a restart. Sync-driven and restore-driven theme changes
+  on the TV were not re-run in this pass.
+- TV D-pad: Settings, Appearance and Data and storage are reachable. On Data and storage, focus starts on the
+  app-bar back arrow and takes one or two extra presses to reach the content. Not confirmed as a regression.
+- Not run in this pass: API key entry on the TV without the scan button, selective sync, the force full and force
+  push conditions on the TV, and cancelling an active sync on a device.
+- `assemblePreview` passes. `spotlessCheck` passes. `eu.kanade.tachiyomi.data.sync.*` unit tests pass.
+
 ## Still open
 
 1. A run against an older server release.
 2. Live WebDAV and Google Drive runs; needs a test server and an isolated Google account.
 3. Saved-search tombstones carry no time, so a newer recreation elsewhere can still be deleted.
-4. Private settings: the sync toggle has no effect on uploads, since credentials are never synced; it only changes
-   which settings the fingerprint covers. Decide whether to drop the toggle from the sync list.
-5. Theme refresh after a sync or restore, and the TV settings path, are not yet run on a device or emulator.
-6. `SyncDataJob.stop` main-thread block (see the settings parity section).
-7. Large-library profiling (40,000 entries) and a no-change sync measurement.
-8. Instrumented test of a sync answer with only category deletions against a real database.
+4. Theme refresh after a sync or restore on the TV, and the remaining TV checks listed under Device checks.
+5. `SyncDataJob.stop` now queries WorkManager off the UI thread, but Komikku's `cancelAllWorkByTag` also cancels
+   queued requests. Anikku keeps them queued. Not yet verified on a device.
+6. Large-library profiling (40,000 entries) and a no-change sync measurement.
+7. Instrumented test of a sync answer with only category deletions against a real database.
