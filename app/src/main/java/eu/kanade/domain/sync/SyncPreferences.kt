@@ -1,8 +1,13 @@
 package eu.kanade.domain.sync
 
 import eu.kanade.domain.sync.models.SyncSettings
+import eu.kanade.tachiyomi.data.sync.SettingsRecord
 import eu.kanade.tachiyomi.data.sync.SyncManager
+import eu.kanade.tachiyomi.data.sync.decodeSettingEntries
+import eu.kanade.tachiyomi.data.sync.encodeSettingEntries
+import eu.kanade.tachiyomi.data.sync.fingerprintsFor
 import eu.kanade.tachiyomi.data.sync.models.SyncTriggerOptions
+import eu.kanade.tachiyomi.data.sync.settingsCoverage
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import java.security.MessageDigest
@@ -118,6 +123,23 @@ class SyncPreferences(
 
     fun syncStateIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_state_identity"), "")
 
+    private val syncedSettingEntries = preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_record"), emptySet())
+    private val syncedSettingKinds = preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_kinds"), emptySet())
+
+    /** The settings this device last agreed on with the server; null until a sync has settled them. */
+    internal fun syncedSettings(): SettingsRecord? {
+        if (!syncedSettingEntries.isSet()) return null
+        return SettingsRecord(syncedSettingKinds.get(), decodeSettingEntries(syncedSettingEntries.get()))
+    }
+
+    internal fun setSyncedSettings(record: SettingsRecord) {
+        syncedSettingKinds.set(record.covers)
+        syncedSettingEntries.set(record.fingerprints.encodeSettingEntries())
+    }
+
+    /** Whether the server holds settings this device agreed with, for the sections now selected. */
+    fun hasSettingsRecord(): Boolean = syncedSettings().fingerprintsFor(getSyncSettings().settingsCoverage()) != null
+
     /** Host plus a hash of the API key, so the key itself is not stored a second time. */
     fun accountIdentity(): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(clientAPIKey().get().trim().toByteArray())
@@ -144,6 +166,8 @@ class SyncPreferences(
         serverFeatures().delete()
         lastCapabilitiesProbe().delete()
         feedItemsIdentity().delete()
+        syncedSettingEntries.delete()
+        syncedSettingKinds.delete()
         syncStateIdentity().set(accountIdentity())
     }
     // ANK <--

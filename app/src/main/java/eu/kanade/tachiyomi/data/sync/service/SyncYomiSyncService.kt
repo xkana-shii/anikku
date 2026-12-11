@@ -169,6 +169,8 @@ class SyncYomiSyncService(
     override suspend fun needsFullSync(): Boolean {
         if (!syncPreferences.isV2Confirmed() || !supportsV2()) return true
         if (syncPreferences.syncCursor().get() == 0L || syncPreferences.fullSyncRequested().get()) return true
+        // Only a full answer lists every setting of the server, which a device without a record adopts first
+        if (!syncPreferences.hasSettingsRecord()) return true
         val lastFull = syncPreferences.lastFullSync().get()
         return lastFull == 0L || System.currentTimeMillis() - lastFull > FULL_SYNC_INTERVAL_MS
     }

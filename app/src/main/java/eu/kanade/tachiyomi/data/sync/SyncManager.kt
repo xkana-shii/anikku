@@ -243,9 +243,20 @@ class SyncManager(
         // ANK <--
 
         // Create the SyncData object
+        // ANK -->
+        val settingsAsDelta = mergesSettingsOnServer(syncService)
+        val settingsCoverage = syncOptions.settingsCoverage()
+        val settingsRecord = syncPreferences.syncedSettings()
+        val localSettings = backup.settingsItems().let { if (settingsAsDelta) it.forServerMerge() else it }
+        val settingsUpload = if (settingsAsDelta) {
+            settingsUpload(localSettings, settingsRecord.fingerprintsFor(settingsCoverage), graph.protoBuf)
+        } else {
+            SettingsUpload(localSettings, emptyMap())
+        }
+        // ANK <--
         val syncData = SyncData(
             deviceId = syncPreferences.uniqueDeviceID(),
-            backup = backup,
+            backup = backup.withSettings(settingsUpload.items), // ANK
         )
 
         // ANK -->
@@ -284,7 +295,10 @@ class SyncManager(
             syncRepository.markForForcePush(forceVersion, forceModifiedAt, syncOptions.categories)
         }
 
-        return applyResult(result, backup, full, syncOptions) {
+        return applyResult(result, backup, full, syncOptions, settingsAsDelta) {
+            if (settingsAsDelta && result.protocolV2) {
+                settleSettings(settingsRecord, settingsCoverage, settingsUpload.sent, result, localSettings, full, syncOptions)
+            }
             commit(result, full, syncStart, forcePushV2)
             notifier.showSyncSuccess("Sync completed successfully")
         }
@@ -301,10 +315,12 @@ class SyncManager(
         backup: Backup,
         full: Boolean,
         syncOptions: SyncSettings,
-        onApplied: () -> Unit,
+        settingsAsDelta: Boolean,
+        onApplied: suspend () -> Unit,
     ): SyncRunOutcome {
         val remoteBackup = result.backup!!
-        if (result.ownBackup || (result.protocolV2 && !result.changed && result.deletions.isEmpty())) {
+        val remoteSettings = remoteSettings(result, settingsAsDelta)
+        if (result.hasNothingNew()) {
             logcat(LogPriority.DEBUG) { "Skip restore, nothing new on the remote" }
             onApplied()
             return SyncRunOutcome.SUCCESS
@@ -331,7 +347,7 @@ class SyncManager(
             )
             else -> remoteBackup.backupCategories.ifEmpty { backup.backupCategories }
         }
-        val savedSearches = remoteBackup.backupSavedSearches.filterNot { (it.name to it.source) in tombstones.savedSearches }
+        val savedSearches = remoteSettings.savedSearches.filterNot { (it.name to it.source) in tombstones.savedSearches }
         // a feed naming a deleted saved search would recreate it
         val incomingFeeds = remoteFeeds(result, remoteBackup, syncOptions).filterNot { incoming ->
             FeedSyncItems.key(incoming.feed) in tombstones.feeds ||
@@ -341,10 +357,10 @@ class SyncManager(
             backupManga = withoutDisabledSections(changedFavorites, syncOptions),
             backupCategories = categories,
             // a v2 delta only carries changed sources
-            backupSources = remoteBackup.backupSources.ifEmpty { backup.backupSources },
-            backupPreferences = filterSyncableAppPreferences(remoteBackup.backupPreferences, syncOptions.syncPinnedSources),
-            backupSourcePreferences = remoteBackup.backupSourcePreferences,
-            backupExtensionRepo = remoteBackup.backupExtensionRepo,
+            backupSources = remoteSettings.sources.ifEmpty { backup.backupSources },
+            backupPreferences = filterSyncableAppPreferences(remoteSettings.preferences, syncOptions.syncPinnedSources),
+            backupSourcePreferences = remoteSettings.sourcePreferences,
+            backupExtensionRepo = remoteSettings.extensionRepos,
             backupSavedSearches = savedSearches,
             backupFeeds = incomingFeeds.map { it.feed },
         )
@@ -505,6 +521,12 @@ class SyncManager(
             if (result.legacyMigration) return migrateLegacyLibrary(result.backup!!, settings, syncOptions)
         }
 
+        // ANK: like a single upload, the first part carries only the settings changed since the last agreement
+        val settingsCoverage = syncOptions.settingsCoverage()
+        val settingsRecord = syncPreferences.syncedSettings()
+        val localSettings = settings.settingsItems().forServerMerge()
+        val partSettings = settingsUpload(localSettings, settingsRecord.fingerprintsFor(settingsCoverage), graph.protoBuf)
+
         val refs = syncRepository.getAnimeSyncRefs()
         val identity = syncPreferences.accountIdentity()
         val baseline = syncPreferences.syncCursor().get()
@@ -523,7 +545,8 @@ class SyncManager(
             val ids = refs.filter { SyncYomiParts.partOf(it.source, it.url, run.count) == run.nextPart }.map { it.id }
             val entries = backupCreator.backupMangas(syncRepository.getAnimesByIds(ids), backupOptions)
             val upload = if (run.nextPart == 0) {
-                settings.copy(backupManga = entries, backupSources = backupCreator.backupSources(entries))
+                settings.withSettings(partSettings.items)
+                    .copy(backupManga = entries, backupSources = backupCreator.backupSources(entries))
             } else {
                 Backup(
                     backupManga = entries,
@@ -546,7 +569,12 @@ class SyncManager(
                 notifier.showSyncError(it)
                 return SyncRunOutcome.PERMANENT_FAILURE
             }
-            val applied = applyResult(result, upload, full = true, syncOptions) {}
+            val applied = applyResult(result, upload, full = true, syncOptions, settingsAsDelta = true) {
+                // Settings travel with the first part only, whose answer lists every setting of the server
+                if (run.nextPart == 0) {
+                    settleSettings(settingsRecord, settingsCoverage, partSettings.sent, result, localSettings, true, syncOptions)
+                }
+            }
             if (applied != SyncRunOutcome.SUCCESS) return applied
             run = run.after(result.cursor!!, result.fullSyncRequested)
             saveFullSyncRun(run)
@@ -576,6 +604,63 @@ class SyncManager(
 
     private fun saveFullSyncRun(run: FullSyncRun) {
         syncPreferences.fullSyncRun().set(json.encodeToString(FullSyncRun.serializer(), run))
+    }
+
+    /** Whether the server merges settings per key: a SyncYomi v2 account, where only changed settings go. */
+    private fun mergesSettingsOnServer(service: eu.kanade.tachiyomi.data.sync.service.SyncService): Boolean =
+        service is SyncYomiSyncService &&
+            syncPreferences.isV2Confirmed() &&
+            syncPreferences.v2ProbedIdentity().get() == syncPreferences.accountIdentity() &&
+            syncPreferences.serverSupportsV2().get()
+
+    private fun SyncResult.hasNothingNew() = ownBackup || (protocolV2 && !changed && deletions.isEmpty())
+
+    private fun remoteSettings(result: SyncResult, settingsAsDelta: Boolean): SettingsItems {
+        if (result.hasNothingNew()) return SettingsItems()
+        val settings = result.backup?.settingsItems() ?: return SettingsItems()
+        return if (settingsAsDelta) settings.forServerMerge() else settings
+    }
+
+    /**
+     * Records the settings this device and the server now agree on. A setting changed locally while the
+     * answer was restored is not recorded as agreed, so it goes with the next sync.
+     */
+    private suspend fun settleSettings(
+        stored: SettingsRecord?,
+        covers: Set<String>,
+        sent: Map<SettingId, String>,
+        result: SyncResult,
+        before: SettingsItems,
+        full: Boolean,
+        syncOptions: SyncSettings,
+    ) {
+        val protoBuf = graph.protoBuf
+        val answered = remoteSettings(result, settingsAsDelta = true)
+        val answeredFingerprints = answered.fingerprints(protoBuf)
+        val beforeFingerprints = before.fingerprints(protoBuf)
+        val afterFingerprints = if (answeredFingerprints.isEmpty()) {
+            beforeFingerprints
+        } else {
+            val now = librarySettings(backupOptions(syncOptions), syncOptions, emptyList()).settingsItems()
+            SettingsItems(
+                sources = before.sources + answered.sources.filter { s -> before.sources.none { it.sourceId == s.sourceId } },
+                preferences = now.preferences,
+                sourcePreferences = now.sourcePreferences,
+                extensionRepos = now.extensionRepos,
+                savedSearches = now.savedSearches,
+            ).forServerMerge().fingerprints(protoBuf)
+        }
+        syncPreferences.setSyncedSettings(
+            settledSettings(
+                stored = stored,
+                covers = covers,
+                sent = sent,
+                answered = answeredFingerprints,
+                before = beforeFingerprints,
+                after = afterFingerprints,
+                answerIsFull = full && !result.hasNothingNew(),
+            ),
+        )
     }
 
     /** Everything a sync uploads besides the entries; device-specific and credential settings never travel. */
