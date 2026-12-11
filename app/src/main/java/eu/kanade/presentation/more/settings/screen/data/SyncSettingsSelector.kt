@@ -68,15 +68,6 @@ class SyncSettingsSelector : Screen() {
                 item {
                     SectionCard(MR.strings.label_settings) {
                         Options(BackupOptions.settingsOptions, state, model)
-                        // ANK -->
-                        // Device-local unless chosen here (Komi-kun #97)
-                        LabeledCheckbox(
-                            label = stringResource(AMR.strings.sync_pinned_sources),
-                            checked = state.syncPinnedSources,
-                            onCheckedChange = model::setSyncPinnedSources,
-                            enabled = state.options.appSettings,
-                        )
-                        // ANK <--
                     }
                 }
             }
@@ -91,7 +82,11 @@ class SyncSettingsSelector : Screen() {
     ) {
         options.forEach { option ->
             LabeledCheckbox(
-                label = stringResource(option.label),
+                label = stringResource(
+                    // ANK --> Credentials never sync, whatever this box says
+                    if (option.label == MR.strings.private_settings) AMR.strings.sync_private_settings else option.label,
+                    // ANK <--
+                ),
                 checked = option.getter(state.options),
                 onCheckedChange = {
                     model.toggle(option.setter, it)
@@ -109,32 +104,19 @@ class SyncSettingsSelector : Screen() {
 internal class SyncSettingsSelectorModel(
     val syncPreferences: SyncPreferences,
 ) : StateViewModel<SyncSettingsSelectorModel.State>(
-    State(
-        syncOptionsToBackupOptions(syncPreferences.getSyncSettings()),
-        // ANK -->
-        syncPinnedSources = syncPreferences.getSyncSettings().syncPinnedSources,
-        // ANK <--
-    ),
+    State(syncOptionsToBackupOptions(syncPreferences.getSyncSettings())),
 ) {
     fun toggle(setter: (BackupOptions, Boolean) -> BackupOptions, enabled: Boolean) {
         mutableState.update {
             val updatedOptions = setter(it.options, enabled)
-            // ANK: settings without a backup option are kept
+            // ANK: settings without a backup option are kept, and so is the pinned-source choice made on the sync screen
             syncPreferences.setSyncSettings(
-                backupOptionsToSyncOptions(updatedOptions).copy(syncPinnedSources = it.syncPinnedSources),
+                backupOptionsToSyncOptions(updatedOptions)
+                    .copy(syncPinnedSources = syncPreferences.syncPinnedSources().get()),
             )
             it.copy(options = updatedOptions)
         }
     }
-
-    // ANK -->
-    fun setSyncPinnedSources(enabled: Boolean) {
-        mutableState.update {
-            syncPreferences.setSyncSettings(syncPreferences.getSyncSettings().copy(syncPinnedSources = enabled))
-            it.copy(syncPinnedSources = enabled)
-        }
-    }
-    // ANK <--
 
     fun syncNow(context: Context) {
         SyncDataJob.startNow(context)
@@ -143,9 +125,6 @@ internal class SyncSettingsSelectorModel(
     @Immutable
     data class State(
         val options: BackupOptions = BackupOptions(),
-        // ANK -->
-        val syncPinnedSources: Boolean = false,
-        // ANK <--
     ) companion object {
         private fun syncOptionsToBackupOptions(syncSettings: SyncSettings): BackupOptions {
             return BackupOptions(

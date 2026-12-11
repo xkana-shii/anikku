@@ -38,6 +38,7 @@ internal fun syncYomiV2Preferences(syncPreferences: SyncPreferences): List<Prefe
     val confirmed = remember(host, apiKey, confirmedIdentity) { syncPreferences.isV2Confirmed() }
 
     val extraHeadersEnabled by syncPreferences.clientExtraHeadersEnabled().collectAsState()
+    val syncSettings = syncPreferences.getSyncSettings()
     var showConfirm by remember { mutableStateOf(false) }
     var showForceFull by remember { mutableStateOf(false) }
     var showForcePush by remember { mutableStateOf(false) }
@@ -107,25 +108,38 @@ internal fun syncYomiV2Preferences(syncPreferences: SyncPreferences): List<Prefe
                 },
             )
         },
-        Preference.PreferenceItem.TextPreference(
-            title = stringResource(AMR.strings.sync_force_full_title),
-            subtitle = stringResource(AMR.strings.sync_force_full_summary),
-            enabled = confirmed,
-            onClick = { showForceFull = true },
-        ),
-        Preference.PreferenceItem.TextPreference(
-            title = stringResource(AMR.strings.sync_force_push_title),
-            subtitle = stringResource(AMR.strings.sync_force_push_summary),
-            enabled = confirmed,
-            onClick = { showForcePush = true },
-        ),
-    )
+        // Hidden when the sync cannot carry them, as in Komikku: a full sync needs library entries, a force
+        // push needs entries and episodes. The confirmed-account gate still disables both.
+        if (syncSettings.libraryEntries) {
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(AMR.strings.sync_force_full_title),
+                subtitle = stringResource(AMR.strings.sync_force_full_summary),
+                enabled = confirmed,
+                onClick = { showForceFull = true },
+            )
+        } else {
+            null
+        },
+        if (syncSettings.supportsForcePush) {
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(AMR.strings.sync_force_push_title),
+                subtitle = stringResource(AMR.strings.sync_force_push_summary),
+                enabled = confirmed,
+                onClick = { showForcePush = true },
+            )
+        } else {
+            null
+        },
+    ).filterNotNull()
 }
 
 private fun startSync(context: android.content.Context, forceFull: Boolean = false, forcePush: Boolean = false) {
     if (SyncDataJob.isRunning(context)) {
         context.toast(SYMR.strings.sync_in_progress)
     } else {
+        context.toast(
+            if (forcePush) AMR.strings.sync_force_push_started else AMR.strings.sync_force_full_started,
+        )
         SyncDataJob.startNow(context, manual = true, forceFull = forceFull, forcePush = forcePush)
     }
 }

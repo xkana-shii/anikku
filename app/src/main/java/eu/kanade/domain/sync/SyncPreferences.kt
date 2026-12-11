@@ -249,4 +249,14 @@ class SyncPreferences(
         true,
     )
     // KMK <--
+
+    // ANK -->
+    /** Whether the pinned-source set is synced; the same key as [SyncSettings.syncPinnedSources]. */
+    fun syncPinnedSources() = preferenceStore.getBoolean("sync_pinned_sources", false)
+
+    /** Whether the configured server is in protocol v2 use: the server supports it and this account is confirmed. */
+    fun usesSyncYomiV2(): Boolean = syncService().get() == SyncManager.SyncService.SYNCYOMI.value &&
+        serverSupportsV2().get() &&
+        isV2Confirmed()
+    // ANK <--
 }

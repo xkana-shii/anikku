@@ -58,6 +58,7 @@ import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.TrailingWidgetBuffer
 import eu.kanade.presentation.util.LocalNavigator
 import eu.kanade.presentation.util.currentOrThrow
+import eu.kanade.presentation.util.isTvUi
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
@@ -595,16 +596,38 @@ object SettingsDataScreen : SearchableSettings {
 
     @Composable
     private fun getAdditionalPreferences(syncPreferences: SyncPreferences): List<Preference> {
-        return listOf(
-            getSyncNowPref(),
-            getAutomaticSyncGroup(syncPreferences),
+        // ANK --> Replacing the local pins needs the server to merge the upload (protocol v2), and the account
+        // to be confirmed; the switch is hidden otherwise, as Komikku does. Pinned sources ride app settings.
+        // ANK -->
+        // Read as state so that confirming the account on this screen shows the switch at once.
+        val v2Identity by syncPreferences.v2ConfirmedIdentity().collectAsState()
+        val pinnedSourcesVisible = syncPreferences.getSyncSettings().appSettings &&
+            v2Identity.isNotEmpty() &&
+            syncPreferences.usesSyncYomiV2()
+        // ANK <--
+        return buildList {
+            add(getSyncNowPref())
+            add(getAutomaticSyncGroup(syncPreferences))
+            // ANK -->
+            if (pinnedSourcesVisible) {
+                add(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = syncPreferences.syncPinnedSources(),
+                        title = stringResource(AMR.strings.sync_pinned_sources),
+                        subtitle = stringResource(AMR.strings.sync_pinned_sources_summary),
+                    ),
+                )
+            }
+            // ANK <--
             // KMK -->
-            Preference.PreferenceItem.SwitchPreference(
-                preference = syncPreferences.showSyncingProgressBanner(),
-                title = stringResource(KMR.strings.pref_show_syncing_progress_banner),
-            ),
+            add(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = syncPreferences.showSyncingProgressBanner(),
+                    title = stringResource(KMR.strings.pref_show_syncing_progress_banner),
+                ),
+            )
             // KMK <--
-        )
+        }
     }
 
     @Composable
@@ -691,6 +714,9 @@ object SettingsDataScreen : SearchableSettings {
     @Composable
     private fun getSelfHostPreferences(syncPreferences: SyncPreferences): List<Preference> {
         val scope = rememberCoroutineScope()
+        // ANK --> A TV has no camera to scan a key with, so the scan button is left out there
+        val tvUi = isTvUi()
+        // ANK <--
 
         val qrScanLauncher = rememberLauncherForActivityResult(ScanContract()) {
             if (it.contents != null && it.contents.isNotEmpty()) {
@@ -736,14 +762,16 @@ object SettingsDataScreen : SearchableSettings {
                     icon = null,
                     value = values,
                     widget = {
-                        IconButton(
-                            onClick = { qrScanLauncher.launch(scanOptions) },
-                            modifier = Modifier.padding(start = TrailingWidgetBuffer),
-                        ) {
-                            Icon(
-                                Icons.Filled.QrCodeScanner,
-                                contentDescription = stringResource(SYMR.strings.scan_qr_code),
-                            )
+                        if (!tvUi) {
+                            IconButton(
+                                onClick = { qrScanLauncher.launch(scanOptions) },
+                                modifier = Modifier.padding(start = TrailingWidgetBuffer),
+                            ) {
+                                Icon(
+                                    Icons.Filled.QrCodeScanner,
+                                    contentDescription = stringResource(SYMR.strings.scan_qr_code),
+                                )
+                            }
                         }
                     },
                 )
