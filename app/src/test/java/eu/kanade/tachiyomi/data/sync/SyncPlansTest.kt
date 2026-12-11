@@ -23,6 +23,14 @@ import tachiyomi.domain.sync.SyncKind
 class SyncPlansTest {
 
     @Test
+    fun `only a server that keeps unstated lists clears the categories of an entry`() {
+        answerListsEveryCategory(true, true, setOf("items", "keeps-unstated-lists")) shouldBe true
+        answerListsEveryCategory(true, true, setOf("items", "known-fields")) shouldBe false
+        answerListsEveryCategory(false, true, setOf("keeps-unstated-lists")) shouldBe false
+        answerListsEveryCategory(true, false, setOf("keeps-unstated-lists")) shouldBe false
+    }
+
+    @Test
     fun `a delta keeps changed entries with only their changed episodes`() {
         val entries = listOf(
             entry("/a", modified = 50, episodes = listOf(episode("/a/1", 10), episode("/a/2", 60))),

@@ -53,6 +53,15 @@ class MangaRestorer(
     // SY <--
 ) {
     // ANK -->
+    /**
+     * Whether an entry a sync answer lists without categories is in none. Only a SyncYomi v2 server that keeps
+     * the fields an upload leaves out says so (TachiyomiSY c66aa2299): elsewhere an entry last uploaded by a
+     * device that does not sync categories also comes back without any.
+     */
+    var clearsEmptyCategories: Boolean = false
+    // ANK <--
+
+    // ANK -->
     @AssistedFactory
     fun interface Factory {
         fun create(isSync: Boolean): MangaRestorer
@@ -577,7 +586,7 @@ class MangaRestorer(
         }
 
         // ANK: a synced entry moved out of every category is moved out here too
-        val replaceEmpty = isSync && backupCategories.isNotEmpty() && categories.isEmpty()
+        val replaceEmpty = isSync && clearsEmptyCategories && backupCategories.isNotEmpty() && categories.isEmpty()
         if (replaceEmpty) {
             handler.await { animes_categoriesQueries.deleteAnimeCategoryByAnimeId(manga.id) }
         }

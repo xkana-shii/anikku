@@ -377,6 +377,8 @@ class SyncManager(
             return SyncRunOutcome.SUCCESS
         }
 
+        mangaRestorer.clearsEmptyCategories =
+            answerListsEveryCategory(result.protocolV2, syncOptions.categories, syncPreferences.serverFeatures().get())
         // Awaited, so a failed restore fails the sync instead of reporting success with nothing written
         val failures = try {
             graph.backupRestorerFactory.create(graph.backupNotifier, isSync = true, mangaRestorer = mangaRestorer)

@@ -224,6 +224,14 @@ internal fun filterSyncableAppPreferences(preferences: List<BackupPreference>, s
             (!syncPinnedSources && pref.key == SourcePreferences.PINNED_SOURCES_PREF_KEY)
     }
 
+/**
+ * Whether an entry a sync answer lists without categories is in none: only on a SyncYomi v2 server that keeps the
+ * fields an upload leaves out, so an entry last uploaded by a device that does not sync categories keeps them
+ * (TachiyomiSY c66aa2299).
+ */
+internal fun answerListsEveryCategory(protocolV2: Boolean, syncsCategories: Boolean, serverFeatures: Set<String>): Boolean =
+    protocolV2 && syncsCategories && "keeps-unstated-lists" in serverFeatures
+
 /** The deletions a response carries, split by what this client applies. */
 internal class DeletionPlan(
     val anime: List<AnimeTombstone>,
