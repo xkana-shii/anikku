@@ -387,6 +387,7 @@ Use it when another device keeps undoing your changes.</string>
     <string name="pref_sync_extra_headers">Extra headers</string>
     <string name="pref_sync_extra_headers_summ">Enter proxy headers as \"Name: value\", separated by commas</string>
     <string name="sync_extra_header_invalid">An extra sync header is not a valid \"Name: value\" pair. Check the extra headers in the sync settings.</string>
+    <string name="sync_extra_header_reserved">The extra sync header %1$s is set by Anikku itself. Remove it from the extra headers in the sync settings.</string>
     <string name="sync_part_progress">Syncing part %1$d of %2$d</string>
     <string name="save_search_rename">Rename</string>
     <string name="save_search_update">Update with current filters</string>

@@ -29,5 +29,12 @@ class SyncYomiHeadersTest {
         IOException("Not enough memory", OutOfMemoryError()).isConnectivityFailure() shouldBe false
         IllegalStateException("bad answer").isConnectivityFailure() shouldBe false
     }
+
+    @Test
+    fun `an extra header may not replace one the client sets`() {
+        reservedExtraHeader(listOf("CF-Access-Client-Id" to "id")) shouldBe null
+        reservedExtraHeader(listOf("CF-Access-Client-Id" to "id", "x-api-token" to "other")) shouldBe "x-api-token"
+        reservedExtraHeader(listOf("X-Sync-Known-Fields" to "manga=1")) shouldBe "X-Sync-Known-Fields"
+        reservedExtraHeader(listOf("Content-Encoding" to "gzip")) shouldBe "Content-Encoding"
+    }
 }
-// ANK <--

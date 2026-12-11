@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.sync.models.SyncSettings
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.backup.BackupDetector
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
@@ -129,11 +130,17 @@ class SyncYomiSyncService(
         .add("X-API-Token", syncPreferences.clientAPIKey().get().trim())
         .add("X-Device-ID", syncPreferences.uniqueDeviceID())
         .add("X-Device-Name", Build.MODEL ?: "Android")
+        // TachiyomiSY #1731: the server and its notifications name the app
+        .add("X-App-Name", SYNC_APP_NAME)
+        .add("X-App-Version", BuildConfig.VERSION_NAME)
         .apply {
             if (syncPreferences.clientExtraHeadersEnabled().get()) {
                 // The message never repeats the header: it may hold a secret
                 val extra = parseExtraHeaders(syncPreferences.clientExtraHeaders().get())
                     ?: throw SyncYomiException(context.stringResource(AMR.strings.sync_extra_header_invalid))
+                reservedExtraHeader(extra)?.let {
+                    throw SyncYomiException(context.stringResource(AMR.strings.sync_extra_header_reserved, it))
+                }
                 extra.forEach { (name, value) -> add(name, value) }
             }
         }
@@ -746,6 +753,32 @@ internal fun parseExtraHeaders(text: String): List<Pair<String, String>>? {
         null
     }
 }
+// ANK <--
+
+// ANK -->
+internal const val SYNC_APP_NAME = "Anikku"
+
+/** Headers the client sets itself, which an extra header must not send a second time or override. */
+private val CLIENT_HEADER_NAMES = setOf(
+    "X-API-Token",
+    "X-Device-ID",
+    "X-Device-Name",
+    "X-App-Name",
+    "X-App-Version",
+    "Content-Encoding",
+    "Content-Type",
+    "Content-Length",
+    "Accept-Encoding",
+    "If-Match",
+    "If-None-Match",
+    "Host",
+)
+private const val CLIENT_HEADER_PREFIX = "X-Sync-"
+
+/** The name of the first extra header the client sets itself, or null. Only the name is ever shown. */
+internal fun reservedExtraHeader(headers: List<Pair<String, String>>): String? = headers.firstOrNull { (name, _) ->
+    CLIENT_HEADER_NAMES.any { it.equals(name, ignoreCase = true) } || name.startsWith(CLIENT_HEADER_PREFIX, ignoreCase = true)
+}?.first
 // ANK <--
 
 // ANK -->
