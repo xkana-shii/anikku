@@ -22,6 +22,8 @@ import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import uy.kohesive.injekt.api.get
@@ -55,13 +57,14 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             }
         }
 
-        // KMK -->
-        syncStatus.start()
-        // KMK <--
-
-        setForegroundSafely()
+        // ANK: scheduled and one-off runs have different WorkManager names, so their runs are serialized here
+        if (!runMutex.tryLock()) return Result.retry()
 
         return try {
+            // KMK -->
+            syncStatus.start()
+            // KMK <--
+            setForegroundSafely()
             // ANK -->
             val outcome = SyncManager(context).syncData(
                 forceFull = inputData.getBoolean(KEY_FORCE_FULL, false),
@@ -69,20 +72,32 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             )
             // An incomplete transfer is retried with backoff; only a scheduled run, since a manual one
             // reports its error and the user decides (KNS)
-            if (outcome == SyncRunOutcome.RETRY && tags.contains(TAG_AUTO) && runAttemptCount < MAX_RETRIES) {
-                Result.retry()
-            } else {
-                Result.success()
+            // Only a completed apply is a success (Komikku fork): a failed run is never reported as one
+            when (outcome) {
+                SyncRunOutcome.SUCCESS -> Result.success()
+                SyncRunOutcome.RETRY ->
+                    if (tags.contains(TAG_AUTO) && runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
+                SyncRunOutcome.PERMANENT_FAILURE -> Result.failure()
             }
             // ANK <--
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: OutOfMemoryError) {
+            logcat(LogPriority.ERROR, e)
+            notifier.showSyncError(e.message)
+            Result.failure()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             notifier.showSyncError(e.message)
-            Result.success() // try again next time
+            if (tags.contains(TAG_AUTO) && runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         } finally {
-            // KMK -->
-            syncStatus.stop()
-            // KMK <--
+            try {
+                // KMK -->
+                syncStatus.stop()
+                // KMK <--
+            } finally {
+                runMutex.unlock()
+            }
         }
     }
 
@@ -105,6 +120,11 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         private const val MAX_RETRIES = 3
         private const val TAG_AUTO = "$TAG_JOB:auto"
         const val TAG_MANUAL = "$TAG_JOB:manual"
+
+        // ANK -->
+        private const val TAG_ONCE = "$TAG_JOB:once"
+        private val runMutex = Mutex()
+        // ANK <--
 
         fun isRunning(context: Context): Boolean {
             return context.workManager.isRunning(TAG_JOB)
@@ -144,20 +164,18 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             forcePush: Boolean = false,
             // ANK <--
         ) {
-            val wm = context.workManager
-            if (wm.isRunning(TAG_JOB)) {
-                // Already running either as a scheduled or manual job
-                return
-            }
-            val tag = if (manual) TAG_MANUAL else TAG_AUTO
+            // ANK: one-off automatic runs have their own name; under the periodic job's name KEEP dropped them
+            val tag = if (manual) TAG_MANUAL else TAG_ONCE
             val request = OneTimeWorkRequestBuilder<SyncDataJob>()
                 .addTag(TAG_JOB)
-                .addTag(tag)
+                .addTag(if (manual) TAG_MANUAL else TAG_AUTO)
                 // ANK -->
                 .setInputData(workDataOf(KEY_FORCE_FULL to forceFull, KEY_FORCE_PUSH to forcePush))
                 // ANK <--
                 .build()
-            context.workManager.enqueueUniqueWork(tag, ExistingWorkPolicy.KEEP, request)
+            // A force request is queued behind a run instead of being dropped for it (Komikku fork)
+            val policy = if (forceFull || forcePush) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
+            context.workManager.enqueueUniqueWork(tag, policy, request)
         }
 
         fun stop(context: Context) {
