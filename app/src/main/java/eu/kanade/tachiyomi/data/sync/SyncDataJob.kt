@@ -3,14 +3,18 @@ package eu.kanade.tachiyomi.data.sync
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkQuery
+import androidx.work.WorkRequest
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
@@ -124,6 +128,12 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         // ANK -->
         private const val TAG_ONCE = "$TAG_JOB:once"
         private val runMutex = Mutex()
+
+        // Komikku fork: an automatic run waits for a connection and backs off, instead of starting offline
+        // and burning its attempts; a manual run starts at once and reports what happened.
+        private fun <B : WorkRequest.Builder<B, *>> B.retryWhenConnected(): B =
+            setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1L, TimeUnit.MINUTES)
         // ANK <--
 
         fun isRunning(context: Context): Boolean {
@@ -141,6 +151,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
                     10,
                     TimeUnit.MINUTES,
                 )
+                    .retryWhenConnected()
                     .addTag(TAG_JOB)
                     .addTag(TAG_AUTO)
                     .build()
@@ -167,6 +178,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             // ANK: one-off automatic runs have their own name; under the periodic job's name KEEP dropped them
             val tag = if (manual) TAG_MANUAL else TAG_ONCE
             val request = OneTimeWorkRequestBuilder<SyncDataJob>()
+                .let { if (manual) it else it.retryWhenConnected() }
                 .addTag(TAG_JOB)
                 .addTag(if (manual) TAG_MANUAL else TAG_AUTO)
                 // ANK -->
