@@ -382,7 +382,6 @@ Use it when another device keeps undoing your changes.</string>
     <string name="sync_force_push_snapshot_unavailable">Could not read the server's library, so nothing was changed. Try again later.</string>
     <string name="sync_pinned_sources">Sync pinned sources</string>
     <string name="sync_pinned_sources_summary">Off keeps pinned sources on this device. On syncs them, and the merged set replaces the local pins on every device.</string>
-    <string name="sync_private_settings">Private settings. Credentials are never synced: tracker logins, passwords, webhook URLs and sync headers.</string>
     <string name="sync_force_full_started">Full sync started</string>
     <string name="sync_force_push_started">Force push started</string>
     <string name="sync_dedicated_account_hint">Use a SyncYomi account that only Anikku syncs with. Sharing it with a manga app mixes both libraries.</string>

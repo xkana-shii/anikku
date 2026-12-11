@@ -22,7 +22,6 @@ import eu.kanade.presentation.util.currentOrThrow
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.di.graphViewModel
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.update
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.ank.AMR
@@ -67,7 +66,9 @@ class SyncSettingsSelector : Screen() {
 
                 item {
                     SectionCard(MR.strings.label_settings) {
-                        Options(BackupOptions.settingsOptions, state, model)
+                        // ANK --> Not offered: credentials are never synced, so the choice would do nothing
+                        Options(BackupOptions.settingsOptions.filterNot { it.label == MR.strings.private_settings }, state, model)
+                        // ANK <--
                     }
                 }
             }
@@ -76,17 +77,13 @@ class SyncSettingsSelector : Screen() {
 
     @Composable
     private fun Options(
-        options: ImmutableList<BackupOptions.Entry>,
+        options: List<BackupOptions.Entry>,
         state: SyncSettingsSelectorModel.State,
         model: SyncSettingsSelectorModel,
     ) {
         options.forEach { option ->
             LabeledCheckbox(
-                label = stringResource(
-                    // ANK --> Credentials never sync, whatever this box says
-                    if (option.label == MR.strings.private_settings) AMR.strings.sync_private_settings else option.label,
-                    // ANK <--
-                ),
+                label = stringResource(option.label),
                 checked = option.getter(state.options),
                 onCheckedChange = {
                     model.toggle(option.setter, it)
