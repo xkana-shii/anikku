@@ -961,3 +961,9 @@ e2639f3247	Equivalent		Removal is already guarded by removeAfterSeenSlots != -1	
 3ba8b8d80e	Adapted	53b4bcd5c6	Backup names carry seconds; older names still match	Existing tests
 b1f39f8377	Adapted	bbbe3da5e7	Swipe on the bottom bar, right-to-left aware	Not tested on a device
 2cbc2895dc	Adapted	bbbe3da5e7	Episode header only; resets to the default settings	Not tested on a device
+b51717edc8	Adapted	37c2f40f4e	Edits made during a restore are sent next instead of recorded as agreed	SyncedSettingsTest
+c66aa22994	Adapted	18a55d581f	Gate only; Anikku already cleared empty category lists	SyncPlansTest
+1462f2300b	Adapted	50ab7380ed	X-App-Name Anikku	Compile only
+466583daac	Adapted	50ab7380ed	Same app headers	Compile only
+e83957222f	Adapted	50ab7380ed	Same app headers	Compile only
+7b837d3752	Adapted	4bf5ffc477	Drive lookup by name only; the rest of #44 not reviewed	Compile only

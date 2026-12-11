@@ -171,6 +171,8 @@ means the behavior can only be confirmed on real hardware.
 | S07 | Sync settings | Section selection | `d/sync/SyncPreferences.kt` | `fun getSyncSettings` | None |
 | S08 | Feed items | Feeds merge per record with tombstones on a SyncYomi server that lists `items` | `~/data/sync/syncyomi/FeedSyncItems.kt` | `object FeedSyncItems` | FeedSyncItemsTest, FeedSyncDeletionTest |
 | S09 | Tracker unlinks | An unlinked tracker stays unlinked on a SyncYomi server that lists `tracker-unlinks` | `~/data/sync/service/SyncYomiSyncService.kt` | `fun listHeaders` | SyncYomiListHeadersTest, TrackSyncDeletionTest |
+| S10 | Changed-only settings | A SyncYomi v2 sync uploads only settings changed since the last agreement | `~/data/sync/SyncedSettings.kt` | `fun settingsUpload` | SyncedSettingsTest |
+| S11 | Credentials stay local | Private preference keys never travel in a sync | `~/data/sync/SyncPlans.kt` | `fun filterSyncableSourcePreferences` | SyncPlansTest |
 | K01 | Backup creation | Selected sections are written | `~/data/backup/create/BackupCreator.kt` | `class BackupCreator` | BackupEntryFilterTest |
 | K02 | Backup restore | Parallel, selective restore | `~/data/backup/restore/BackupRestorer.kt` | `class BackupRestorer` | None |
 | K03 | Legacy backups | Older field layout still restores | `~/data/backup/models/Backup.kt` | `class LegacyBackup` | None |

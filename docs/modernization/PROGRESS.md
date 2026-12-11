@@ -3,6 +3,13 @@
 Working state for the multi-phase upstream integration. Update it with every batch so work can resume
 from a fresh session. Per-commit upstream status lives in [`cherrypick_log.md`](../../cherrypick_log.md).
 
+## 2026-12-11 sync batch (`feat/modernization-integration`)
+
+Sync only; the matrix, server facts and accepted limits are in [`SYNC_PARITY.md`](SYNC_PARITY.md). Nothing is
+live-tested. Commits `37c2f40f4e` (changed-only settings), `18a55d581f` (category clearing gate), `dd06ab5263`
+(deletion-only answers), `50ab7380ed` (app headers, reserved headers), `1a92404f66` (credentials), `ca55c38f04`
+(worker results and one-off runs), `4bf5ffc477` (Drive lookup, Drive and WebDAV overwrites).
+
 ## 2026-12-08 batch (`feat/modernization-integration`)
 
 Branch created from `masters` at `21586a6903`; the earlier modernization branches were already contained in it. Local only, not pushed.

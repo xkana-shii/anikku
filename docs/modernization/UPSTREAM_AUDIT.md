@@ -13,13 +13,13 @@ the title matched, which is not evidence of integration.
 |---|---|--:|
 | mihon | `0ea2a8a7f9` | 1940 |
 | aniyomi | `97414446b8` | 691 |
-| tachiyomisy | `012985ecf9` | 2100 |
+| tachiyomisy | `9a88e85a29` | 2103 |
 | komikku | `a4e8a62831` | 2291 |
 | animiru | `e2639f3247` | 1676 |
-| komi-kun | `79689c92c4` | 1252 |
-| komikku-fork | `99989a16e0` | 348 |
+| komi-kun | `2d0595bff8` | 1256 |
+| komikku-fork | `eae2cc854d` | 365 |
 
-**10298** commits scanned, **3291** excluded by rule, **4506** distinct changes tracked.
+**10322** commits scanned, **3292** excluded by rule, **4525** distinct changes tracked.
 
 ## Excluded by rule
 
@@ -29,7 +29,7 @@ the title matched, which is not evidence of integration.
 | translation update, managed by Weblate | 301 |
 | manga reader only, Anikku has no reader | 242 |
 | CI configuration of another repository | 240 |
-| documentation of another repository | 116 |
+| documentation of another repository | 117 |
 | no file changes | 15 |
 
 ## Status by phase
@@ -37,19 +37,19 @@ the title matched, which is not evidence of integration.
 | Phase | Subsystem | Adapted | Already present | Equivalent | Needs verification | Not applicable | Pending review | Ported | Total |
 |--:|---|--:|--:|--:|--:|--:|--:|--:|--:|
 | 3 | architecture | 2 | 21 | 5 | 10 | 4 | 83 | 0 | 125 |
-| 4 | database | 11 | 11 | 2 | 3 | 10 | 121 | 0 | 158 |
-| 5 | sync | 55 | 13 | 4 | 0 | 21 | 21 | 0 | 114 |
+| 4 | database | 11 | 11 | 2 | 3 | 10 | 122 | 0 | 159 |
+| 5 | sync | 59 | 13 | 4 | 0 | 21 | 19 | 0 | 116 |
 | 6 | extensions | 25 | 39 | 8 | 12 | 6 | 74 | 15 | 179 |
-| 7 | browse | 14 | 76 | 3 | 10 | 0 | 281 | 2 | 386 |
-| 7 | details | 5 | 48 | 0 | 15 | 2 | 215 | 2 | 287 |
-| 7 | history-updates | 3 | 21 | 1 | 2 | 1 | 73 | 0 | 101 |
+| 7 | browse | 14 | 76 | 3 | 10 | 0 | 284 | 2 | 389 |
+| 7 | details | 5 | 48 | 0 | 15 | 2 | 217 | 2 | 289 |
+| 7 | history-updates | 3 | 21 | 1 | 2 | 1 | 74 | 0 | 102 |
 | 7 | library | 3 | 37 | 0 | 8 | 2 | 98 | 3 | 151 |
 | 8 | player | 13 | 73 | 10 | 0 | 11 | 155 | 0 | 262 |
 | 10 | downloads | 42 | 34 | 6 | 8 | 20 | 45 | 3 | 158 |
-| 11 | backup | 10 | 26 | 15 | 2 | 9 | 102 | 0 | 164 |
+| 11 | backup | 10 | 26 | 15 | 2 | 9 | 103 | 0 | 165 |
 | 12 | network | 5 | 12 | 0 | 1 | 22 | 63 | 1 | 104 |
 | 13 | trackers | 3 | 43 | 0 | 13 | 12 | 187 | 2 | 260 |
-| 14 | build | 3 | 96 | 8 | 37 | 226 | 349 | 0 | 719 |
-| 14 | other | 6 | 81 | 10 | 36 | 233 | 549 | 3 | 918 |
-| 14 | settings-ui | 3 | 87 | 0 | 7 | 9 | 314 | 0 | 420 |
-| | **Total** | 203 | 718 | 72 | 164 | 588 | 2730 | 31 | 4506 |
+| 14 | build | 3 | 96 | 8 | 37 | 226 | 354 | 0 | 724 |
+| 14 | other | 6 | 81 | 10 | 36 | 233 | 552 | 3 | 921 |
+| 14 | settings-ui | 3 | 87 | 0 | 7 | 9 | 315 | 0 | 421 |
+| | **Total** | 207 | 718 | 72 | 164 | 588 | 2745 | 31 | 4525 |
