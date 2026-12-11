@@ -8,7 +8,9 @@ import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
+import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.backup.models.BooleanPreferenceValue
+import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.sync.service.acknowledgedDeletions
 import eu.kanade.tachiyomi.data.sync.service.deletionItems
 import eu.kanade.tachiyomi.data.sync.syncyomi.BackupDeletedItem
@@ -16,11 +18,34 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.sync.PendingDeletion
 import tachiyomi.domain.sync.SyncKind
 
 // ANK -->
 class SyncPlansTest {
+
+    @Test
+    fun `credentials never travel in a sync`() {
+        val secret = StringPreferenceValue("secret")
+        val prefs = listOf(
+            BackupPreference(Preference.privateKey("track_token_1"), secret),
+            BackupPreference(Preference.privateKey("pref_mangasync_password_2"), secret),
+            BackupPreference(Preference.privateKey("pref_webhook_discord_url"), secret),
+            BackupPreference(Preference.privateKey("sync_client_extra_headers"), secret),
+            BackupPreference("connection_sync_client_api_key", secret),
+            BackupPreference("pref_player_speed", secret),
+        )
+        filterSyncableAppPreferences(prefs, syncPinnedSources = true).map { it.key } shouldContainExactly
+            listOf("pref_player_speed")
+
+        val source = listOf(
+            BackupSourcePreferences("source_1", listOf(BackupPreference(Preference.privateKey("login"), secret))),
+            BackupSourcePreferences("source_2", listOf(BackupPreference("quality", secret), BackupPreference(Preference.privateKey("token"), secret))),
+        )
+        filterSyncableSourcePreferences(source).map { it.sourceKey to it.prefs.map { p -> p.key } } shouldContainExactly
+            listOf("source_2" to listOf("quality"))
+    }
 
     @Test
     fun `only a server that keeps unstated lists clears the categories of an entry`() {

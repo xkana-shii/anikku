@@ -359,7 +359,7 @@ class SyncManager(
             // a v2 delta only carries changed sources
             backupSources = remoteSettings.sources.ifEmpty { backup.backupSources },
             backupPreferences = filterSyncableAppPreferences(remoteSettings.preferences, syncOptions.syncPinnedSources),
-            backupSourcePreferences = remoteSettings.sourcePreferences,
+            backupSourcePreferences = filterSyncableSourcePreferences(remoteSettings.sourcePreferences),
             backupExtensionRepo = remoteSettings.extensionRepos,
             backupSavedSearches = savedSearches,
             backupFeeds = incomingFeeds.map { it.feed },
@@ -679,7 +679,7 @@ class SyncManager(
             syncOptions.syncPinnedSources,
         ),
         backupExtensionRepo = backupCreator.backupExtensionRepos(backupOptions),
-        backupSourcePreferences = backupCreator.backupSourcePreferences(backupOptions),
+        backupSourcePreferences = filterSyncableSourcePreferences(backupCreator.backupSourcePreferences(backupOptions)),
         backupSavedSearches = backupCreator.backupSavedSearches(backupOptions),
         backupFeeds = backupCreator.backupFeeds(backupOptions),
     )

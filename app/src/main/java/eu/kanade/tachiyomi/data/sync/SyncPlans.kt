@@ -8,7 +8,9 @@ import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
+import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.sync.syncyomi.BackupDeletedItem
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.sync.SyncKind
 
@@ -214,9 +216,16 @@ private val NON_SYNCABLE_PREFERENCE_PREFIXES = listOf(
     "pref_enable_cast",
 )
 
+/** Source settings without private keys, where extensions keep logins and tokens; both ways, so a copy left on a server is never restored. */
+internal fun filterSyncableSourcePreferences(preferences: List<BackupSourcePreferences>): List<BackupSourcePreferences> =
+    preferences.map { group -> group.copy(prefs = group.prefs.filterNot { Preference.isPrivate(it.key) }) }
+        .filter { it.prefs.isNotEmpty() }
+
 internal fun filterSyncableAppPreferences(preferences: List<BackupPreference>, syncPinnedSources: Boolean): List<BackupPreference> =
     preferences.filterNot { pref ->
-        pref.key in NON_SYNCABLE_PREFERENCE_KEYS ||
+        // Private keys hold credentials: tracker tokens and passwords, webhook URLs and sync headers
+        Preference.isPrivate(pref.key) ||
+            pref.key in NON_SYNCABLE_PREFERENCE_KEYS ||
             NON_SYNCABLE_PREFERENCE_PREFIXES.any { pref.key.startsWith(it) } ||
             pref.key in CategoryIdPreferenceKeys.all ||
             // Kept device-local as before, though source ids would be stable
