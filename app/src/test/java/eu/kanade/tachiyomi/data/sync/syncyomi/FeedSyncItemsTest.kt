@@ -23,6 +23,11 @@ class FeedSyncItemsTest {
     )
 
     @Test
+    fun `a blank filter list hashes like the empty list this device backs up`() {
+        val blank = search.copy(savedSearch = search.savedSearch!!.copy(filterList = ""))
+        FeedSyncItems.hash(protoBuf, blank) shouldBe FeedSyncItems.hash(protoBuf, search)
+    }
+
     fun `keys name the source, the scope and the saved search`() {
         FeedSyncItems.key(popular) shouldBe "1|7|-"
         FeedSyncItems.key(search) shouldBe "0|7|+Isekai"

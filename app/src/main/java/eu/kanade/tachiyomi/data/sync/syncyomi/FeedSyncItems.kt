@@ -28,7 +28,16 @@ object FeedSyncItems {
     fun isSendable(key: String) = key.toByteArray().size <= MAX_KEY_BYTES
 
     fun payload(protoBuf: ProtoBuf, feed: BackupFeed): ByteArray =
-        protoBuf.encodeToByteArray(BackupFeed.serializer(), feed)
+        protoBuf.encodeToByteArray(BackupFeed.serializer(), canonical(feed))
+
+    /**
+     * A blank filter list is stored as none and backed up as `[]`. Other clients send it blank, and the copy
+     * would then look changed here, outrank another device's deletion and come back on the server.
+     */
+    private fun canonical(feed: BackupFeed): BackupFeed {
+        val search = feed.savedSearch ?: return feed
+        return if (search.filterList.isBlank()) feed.copy(savedSearch = search.copy(filterList = "[]")) else feed
+    }
 
     /** Hashes the feed as this device encodes it, so a copy from another device compares equal. */
     fun hash(protoBuf: ProtoBuf, feed: BackupFeed): String = payload(protoBuf, feed).toByteString().sha256().hex()
