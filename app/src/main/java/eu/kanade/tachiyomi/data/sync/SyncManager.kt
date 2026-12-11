@@ -848,6 +848,35 @@ class SyncManager(
             }
         }
 
+        applyEpisodeDeletions(plan, syncOptions, localByKey)
+        if (syncOptions.categories && (plan.categoryUids.isNotEmpty() || plan.categoryNames.isNotEmpty())) {
+            val ids = graph.getCategories.await()
+                .filterNot { it.isSystemCategory }
+                .filter { (it.uid != 0L && it.uid in plan.categoryUids) || it.name in plan.categoryNames }
+                .map { it.id }
+            graph.categoryRepository.deleteFromSync(ids)
+        }
+        if (syncOptions.savedSearchesFeeds && plan.feeds.isNotEmpty()) {
+            val states = feedStates()
+            syncRepository.deleteFeedsFromSync(
+                plan.feeds.filter { (key, at) -> FeedSyncItems.tombstoneApplies(states[key], at) },
+            )
+        }
+        if (syncOptions.savedSearchesFeeds && plan.savedSearches.isNotEmpty()) {
+            plan.savedSearches.groupBy({ it.second }, { it.first }).forEach { (source, names) ->
+                graph.savedSearchRepository.getBySourceId(source)
+                    .filter { it.name in names }
+                    .forEach { graph.savedSearchRepository.delete(it.id) }
+            }
+        }
+    }
+
+    /** Episode and history deletions; returning early here never skips the other kinds (ANK). */
+    private suspend fun applyEpisodeDeletions(
+        plan: DeletionPlan,
+        syncOptions: SyncSettings,
+        localByKey: Map<Pair<Long, String>, Manga>,
+    ) {
         val episodeKeys = plan.episodes + plan.history.map { it.episode }
         if (episodeKeys.isEmpty()) return
         val animeIds = episodeKeys.mapNotNull { localByKey[it.source to it.animeUrl]?.id }.distinct()
@@ -877,26 +906,6 @@ class SyncManager(
             }
             // A plain reset: queueing it here would send the peer's deletion back as one of ours
             if (historyIds.isNotEmpty()) graph.historyRepository.resetHistory(historyIds, queueForSync = false)
-        }
-        if (syncOptions.categories && (plan.categoryUids.isNotEmpty() || plan.categoryNames.isNotEmpty())) {
-            val ids = graph.getCategories.await()
-                .filterNot { it.isSystemCategory }
-                .filter { (it.uid != 0L && it.uid in plan.categoryUids) || it.name in plan.categoryNames }
-                .map { it.id }
-            graph.categoryRepository.deleteFromSync(ids)
-        }
-        if (syncOptions.savedSearchesFeeds && plan.feeds.isNotEmpty()) {
-            val states = feedStates()
-            syncRepository.deleteFeedsFromSync(
-                plan.feeds.filter { (key, at) -> FeedSyncItems.tombstoneApplies(states[key], at) },
-            )
-        }
-        if (syncOptions.savedSearchesFeeds && plan.savedSearches.isNotEmpty()) {
-            plan.savedSearches.groupBy({ it.second }, { it.first }).forEach { (source, names) ->
-                graph.savedSearchRepository.getBySourceId(source)
-                    .filter { it.name in names }
-                    .forEach { graph.savedSearchRepository.delete(it.id) }
-            }
         }
     }
 
