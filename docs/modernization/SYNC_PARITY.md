@@ -2,7 +2,11 @@
 
 Working matrix for the sync phase started 2026-12-11. Each row says what was compared, what Anikku has and how
 it was checked. "Unit" means automated tests with fakes; "Live" means against a real stock server or account.
-Nothing here is live-tested yet.
+
+Live runs: `SyncYomiLiveTest` against an unmodified SyncYomi 1.9.1 (Windows release, SHA-256 checked against the
+release checksums) on 127.0.0.1, a throwaway user and key, two simulated devices on one library, 2026-12-11:
+5 of 5 passed. It drives the app's encoder, list headers and settings logic over HTTP, not the full app (no
+database, restore or worker).
 
 ## References
 
@@ -26,10 +30,10 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 
 | Area | Reference | Anikku before | Now | Checked |
 |---|---|---|---|---|
-| Changed-only settings upload | TachiyomiSY `b51717edc` | Every setting with each delta; a stale device won | Per-key record of agreed settings; only changes sent on SyncYomi v2. Drive, WebDAV and v1 send all, as their merge needs | Unit (`SyncedSettingsTest`, 9 cases incl. stale device, concurrent keys, lost answer, edit during restore) |
+| Changed-only settings upload | TachiyomiSY `b51717edc` | Every setting with each delta; a stale device won | Per-key record of agreed settings; only changes sent on SyncYomi v2. Drive, WebDAV and v1 send all, as their merge needs | Unit (`SyncedSettingsTest`, 9 cases); Live: server keeps the newer value, and a full stale upload overwrites it as assumed |
 | Edit made while an answer is restored | TachiyomiSY records it as agreed | n/a | Recorded as the server's value, so the edit is sent next | Unit |
-| Clearing an entry's categories from an answer | TachiyomiSY `c66aa2299` | Cleared on every provider | Only on a v2 server with `keeps-unstated-lists` | Unit (gate) |
-| Deletion-only answers | Brief §6 | Category, feed and saved-search deletions skipped when an answer had no episode or history deletions | Applied independently | Compile only |
+| Clearing an entry's categories from an answer | TachiyomiSY `c66aa2299` | Cleared on every provider | Only on a v2 server with `keeps-unstated-lists` | Unit (gate); Live: 1.9.1 keeps categories a device does not state |
+| Deletion-only answers | Brief §6 | Category, feed and saved-search deletions skipped when an answer had no episode or history deletions | Applied independently | Live: a category-only deletion answer is read by the client's plan; the apply step itself is compile-only |
 | App identity headers | TachiyomiSY `1462f2300`, Komikku fork `466583daac` | Missing | `X-App-Name: Anikku`, `X-App-Version` | Compile |
 | Reserved extra headers | TachiyomiSY #1711 | Any header accepted | Client and `X-Sync-` headers refused, by name only | Unit |
 | Credentials in synced settings | Brief §19 (Komikku syncs private keys by default) | Private keys synced when "private settings" was on (the default) | Never synced either way; manual backups unchanged | Unit |
@@ -55,8 +59,7 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 
 ## Still open
 
-1. Live runs against stock SyncYomi 1.9.1 and an older release, two clients. Blocked: no Go here; a server
-   release download needs permission.
+1. Live runs of the full app (two emulators against the local 1.9.1), and against an older release.
 2. Live WebDAV and Google Drive runs; needs a test server and an isolated Google account.
 3. Saved-search tombstones carry no time, so a newer recreation elsewhere can still be deleted.
 4. Settings sync UI: no toggle text explains that private settings no longer sync.
