@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import logcat.LogPriority
+import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import uy.kohesive.injekt.api.get
 import java.util.concurrent.TimeUnit
@@ -191,28 +192,22 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         }
 
         fun stop(context: Context) {
-            // KMK -->
-            val syncPreferences = context.appGraph.syncPreferences
-            val syncEnabled = syncPreferences.isSyncEnabled()
-            // KMK <--
+            val syncEnabled = context.appGraph.syncPreferences.isSyncEnabled()
             val wm = context.workManager
-            val workQuery = WorkQuery.Builder.fromTags(listOf(TAG_JOB, TAG_AUTO, TAG_MANUAL))
+            val runningQuery = WorkQuery.Builder.fromTags(listOf(TAG_JOB))
                 .addStates(listOf(WorkInfo.State.RUNNING))
                 .build()
-            wm.getWorkInfos(workQuery).get()
-                // Should only return one work but just in case
-                .forEach {
-                    wm.cancelWorkById(it.id)
-                    // KMK -->
-                    val syncStatus: SyncStatus = context.appGraph.syncStatus
+            // Off the UI thread: waiting on WorkManager here would freeze the caller
+            launchIO {
+                val syncStatus = context.appGraph.syncStatus
+                wm.getWorkInfos(runningQuery).get().forEach { info ->
+                    // Only the running run is cancelled; queued one-time requests stay queued
+                    wm.cancelWorkById(info.id).result.get()
                     syncStatus.stop()
-                    // KMK <--
-
-                    // Re-enqueue cancelled scheduled work
-                    if (/* KMK --> */ syncEnabled /* KMK <-- */ && it.tags.contains(TAG_AUTO)) {
-                        setupTask(context)
-                    }
+                    // Cancelling a periodic run also ends its schedule, so it is put back
+                    if (syncEnabled && info.tags.contains(TAG_AUTO)) setupTask(context)
                 }
+            }
         }
     }
 }
