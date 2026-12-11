@@ -123,8 +123,8 @@ class SyncPreferences(
 
     fun syncStateIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_state_identity"), "")
 
-    private val syncedSettingEntries = preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_record"), emptySet())
-    private val syncedSettingKinds = preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_kinds"), emptySet())
+    private val syncedSettingEntries by lazy { preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_record"), emptySet()) }
+    private val syncedSettingKinds by lazy { preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_kinds"), emptySet()) }
 
     /** The settings this device last agreed on with the server; null until a sync has settled them. */
     internal fun syncedSettings(): SettingsRecord? {
