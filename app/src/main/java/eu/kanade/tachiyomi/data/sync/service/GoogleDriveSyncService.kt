@@ -79,6 +79,9 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
     }
     // ANK <--
 
+    // ANK: the version of the sync file this sync downloaded; null when there was none
+    private var pulledVersion: Long? = null
+
     private suspend fun syncFile(syncData: SyncData): Backup? {
         beforeSync()
 
@@ -123,10 +126,12 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
         val fileList = getAppDataFileList(drive)
         if (fileList.isEmpty()) {
             logcat(LogPriority.INFO) { "No files found in app data" }
+            pulledVersion = null
             return null
         }
 
         val gdriveFileId = fileList[0].id
+        pulledVersion = fileList[0].getVersion()
         logcat(LogPriority.DEBUG) { "Google Drive File ID: $gdriveFileId" }
 
         try {
@@ -163,6 +168,11 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
 
         val fileList = getAppDataFileList(drive)
         val backup = syncData.backup ?: return
+        // ANK: Drive has no conditional write. A file written by another device since this sync downloaded it
+        // would be replaced without its changes, so the sync stops and is tried again from a fresh download.
+        if (fileList.firstOrNull()?.getVersion() != pulledVersion) {
+            throw IOException("Another device updated the Google Drive sync data during this sync")
+        }
 
         val byteArray = protoBuf.encodeToByteArray(Backup.serializer(), backup)
         if (byteArray.isEmpty()) {
@@ -213,20 +223,24 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
     private fun getAppDataFileList(drive: Drive): MutableList<File> {
         try {
             // Search for the existing file by name in the appData folder
-            val query = "mimeType='application/x-gzip' and name = '$remoteFileName'"
+            // ANK: by name only; the file is uploaded as application/octet-stream, so a gzip type never matched it
+            // and every sync created another file (Komikku fork 7b837d3752). Of those, the newest is the sync file.
+            val query = "name = '$remoteFileName' and trashed = false"
             val fileList = drive.files()
                 .list()
                 .setSpaces("appDataFolder")
                 .setQ(query)
-                .setFields("files(id, name, createdTime, appProperties)")
+                .setOrderBy("modifiedTime desc")
+                .setFields("files(id, name, createdTime, version, appProperties)")
                 .execute()
                 .files
             logcat { "AppData folder file list: $fileList" }
 
             return fileList
         } catch (e: Exception) {
-            logcat(LogPriority.ERROR, throwable = e) { "Error no sync data found in appData folder" }
-            return mutableListOf()
+            // ANK: an empty answer would make the sync create a second file or write without merging
+            logcat(LogPriority.ERROR, throwable = e) { "Error listing the appData folder" }
+            throw Exception("Failed to list the Google Drive sync data: ${e.message}", e)
         }
     }
 

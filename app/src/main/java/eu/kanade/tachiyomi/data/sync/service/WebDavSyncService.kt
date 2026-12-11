@@ -164,8 +164,9 @@ class WebDavSyncService(
                         // ANK <--
                         Pair(SyncData(backup = backup), newETag)
                     } catch (e: Exception) {
+                        // ANK: never written over: it may come from a newer app or be cut short
                         xLogE("Invalid backup format:", e)
-                        Pair(null, "")
+                        throw WebDavException("The remote sync file could not be read; it was left as it is")
                     }
                 } else {
                     val body = response.body.string()
@@ -185,7 +186,8 @@ class WebDavSyncService(
 
         val body = byteArray.toRequestBody("application/octet-stream".toMediaType())
         val headersBuilder = Headers.Builder().add("Authorization", credentials)
-        if (eTag.isNotEmpty()) headersBuilder.add("If-Match", eTag)
+        // ANK: a missing file is only created, never written over one another device created meanwhile
+        if (eTag.isNotEmpty()) headersBuilder.add("If-Match", eTag) else headersBuilder.add("If-None-Match", "*")
 
         val requestUrl = buildWebDavFileUrl()
         val request = PUT(requestUrl, headers = headersBuilder.build(), body = body)
@@ -201,7 +203,8 @@ class WebDavSyncService(
                 val message = "Sync conflict detected. Another device may have updated the remote backup. " +
                     "Please retry syncing or check your WebDAV folder."
                 xLogW(message)
-                notifier.showSyncError(message)
+                // ANK: nothing was uploaded, so the sync failed and is tried again from a fresh download
+                throw WebDavException(message)
             }
             else -> {
                 val bodyStr = response.body.string()
