@@ -8,6 +8,19 @@ release checksums) on 127.0.0.1, a throwaway user and key, two simulated devices
 5 of 5 passed. It drives the app's encoder, list headers and settings logic over HTTP, not the full app (no
 database, restore or worker).
 
+App runs, same day: the debug build (`app.anikku.kns.dev`) on a phone emulator (API 36, x86_64) and the TV
+emulator (x86), both read-only, against that server through 10.0.2.2, syncing on app start over protocol v2:
+
+1. The phone's first sync was a full sync in parts that uploaded no settings and recorded the server's; its second
+   uploaded `ank_live_probe=light`. The TV's first sync adopted `light`.
+2. The phone changed it to `dark` and synced; the TV, still holding `light`, set `ank_live_other=tv` and synced.
+3. Result: the server, the phone and the TV all hold `dark` and `tv`. The stale TV did not overwrite the newer
+   value, and each device's own change reached the other.
+
+Found on the way: a sync job cut off by a force-stop stays queued in WorkManager, and the next app-start request
+is dropped as a duplicate until the system runs the leftover job (it did, one launch later). The guard was the
+same before this phase; nothing is lost, but such a sync is late.
+
 ## References
 
 | Repository | Head used |
@@ -59,7 +72,8 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 
 ## Still open
 
-1. Live runs of the full app (two emulators against the local 1.9.1), and against an older release.
+1. Live app runs of categories, deletions, trackers, seasons and merged entries (only settings were run), and a
+   run against an older server release.
 2. Live WebDAV and Google Drive runs; needs a test server and an isolated Google account.
 3. Saved-search tombstones carry no time, so a newer recreation elsewhere can still be deleted.
 4. Settings sync UI: no toggle text explains that private settings no longer sync.
