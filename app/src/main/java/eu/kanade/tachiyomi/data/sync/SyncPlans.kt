@@ -241,6 +241,20 @@ internal fun filterSyncableAppPreferences(preferences: List<BackupPreference>, s
 internal fun answerListsEveryCategory(protocolV2: Boolean, syncsCategories: Boolean, serverFeatures: Set<String>): Boolean =
     protocolV2 && syncsCategories && "keeps-unstated-lists" in serverFeatures
 
+/**
+ * Entries a merged entry needs as members: those its references in [entries] name, and those a merged entry already
+ * here still waits for. A member is usually outside the library, so without this a sync never delivered it.
+ */
+internal fun mergeMemberKeys(entries: List<BackupManga>, waiting: List<Pair<Long, String>>): Set<Pair<Long, String>> =
+    buildSet {
+        entries.forEach { entry ->
+            entry.mergedMangaReferences.forEach { ref ->
+                if (ref.mangaSourceId != entry.source || ref.mangaUrl != entry.url) add(ref.mangaSourceId to ref.mangaUrl)
+            }
+        }
+        addAll(waiting)
+    }
+
 /** The deletions a response carries, split by what this client applies. */
 internal class DeletionPlan(
     val anime: List<AnimeTombstone>,

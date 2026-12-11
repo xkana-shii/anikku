@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
+import eu.kanade.tachiyomi.data.backup.models.BackupMergedMangaReference
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.backup.models.BooleanPreferenceValue
@@ -24,6 +25,17 @@ import tachiyomi.domain.sync.SyncKind
 
 // ANK -->
 class SyncPlansTest {
+
+    @Test
+    fun `the members of a merged entry are restored with it, and those a merged entry waits for`() {
+        val merged = BackupManga(source = 6969, url = "/m").apply {
+            mergedMangaReferences = listOf(
+                BackupMergedMangaReference(mergeUrl = "/m", mangaUrl = "/m", mangaSourceId = 6969),
+                BackupMergedMangaReference(mergeUrl = "/m", mangaUrl = "/a", mangaSourceId = 1),
+            )
+        }
+        mergeMemberKeys(listOf(merged), listOf(2L to "/b")) shouldBe setOf(1L to "/a", 2L to "/b")
+    }
 
     @Test
     fun `credentials never travel in a sync`() {

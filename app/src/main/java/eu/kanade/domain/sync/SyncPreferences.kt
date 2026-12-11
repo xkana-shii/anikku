@@ -123,6 +123,9 @@ class SyncPreferences(
 
     fun syncStateIdentity() = preferenceStore.getString(Preference.appStateKey("sync_v2_state_identity"), "")
 
+    /** Whether the one full sync that delivers merged members older versions left out has run. */
+    fun mergeMembersRefetched() = preferenceStore.getBoolean(Preference.appStateKey("sync_v2_merge_members_refetched"), false)
+
     private val syncedSettingEntries by lazy { preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_record"), emptySet()) }
     private val syncedSettingKinds by lazy { preferenceStore.getStringSet(Preference.appStateKey("sync_v2_settings_kinds"), emptySet()) }
 

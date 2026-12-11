@@ -158,6 +158,15 @@ class SyncManager(
             syncRepository.clearPendingDeletionsOfKinds(ALL_DELETION_KINDS)
         }
 
+        // Earlier versions never delivered merged members outside the library, and the server resends only what
+        // is newer than the cursor, even in a full sync: one sync from the start fetches the members a merged
+        // entry here still waits for. Unchanged entries are not restored again.
+        if (syncService is SyncYomiSyncService && !syncPreferences.mergeMembersRefetched().get()) {
+            val waiting = handler.awaitList { mergedQueries.selectAll() }.any { it.anime_id == null }
+            if (waiting) syncPreferences.syncCursor().set(0L)
+            syncPreferences.mergeMembersRefetched().set(true)
+        }
+
         // A force push resumes only on SyncYomi, where its raised versions mean something
         val effectiveForcePush = forcePush || (syncPreferences.forcePushPending().get() && syncService is SyncYomiSyncService)
         var forcePushV2 = false
@@ -998,12 +1007,18 @@ class SyncManager(
             // ANK: an entry is its source and URL; the title changes with every metadata update
             val localMangaMap = getAllMangaFromDB().associateBy { it.source to it.url }
             val seasonParents = backup.backupManga.mapNotNullTo(HashSet()) { it.parentId }
+            // ANK: members of a merged entry are outside the library, but the merged entry needs them
+            val waitingMembers = handler.awaitList { mergedQueries.selectAll() }
+                .filter { it.anime_id == null }
+                .map { it.anime_source to it.anime_url }
+            val mergeMembers = mergeMemberKeys(backup.backupManga, waitingMembers)
 
             backup.backupManga.forEach { remoteManga ->
                 val localManga = localMangaMap[remoteManga.source to remoteManga.url]
                 when {
                     // ANK: a season travels with its parent's restore, favorite or not
-                    remoteManga.favorite || remoteManga.parentId != null || remoteManga.id in seasonParents -> {
+                    remoteManga.favorite || remoteManga.parentId != null || remoteManga.id in seasonParents ||
+                        (remoteManga.source to remoteManga.url) in mergeMembers -> {
                         // ANK -->
                         // Removed from the library here more recently than the remote added it: keep it removed
                         val localFavTime = localManga?.favoriteModifiedAt
