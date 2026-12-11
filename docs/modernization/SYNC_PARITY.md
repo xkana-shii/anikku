@@ -30,6 +30,18 @@ link, one watched and one unwatched episode):
 3. Both apps removed the category and the link, and kept the entry, the other category and both episodes.
 4. A further sync from each app left the deleted category and the link absent on the server: nothing came back.
 
+Third app run, seasons, merged entries and history (a seeded third device again):
+
+1. A season listed before its parent in one answer was linked to it. A season whose parent was not on the
+   server yet was stored with a pending link; when the parent arrived in a later sync, both apps linked it and
+   cleared the pending link.
+2. A merged entry arrived with its references but without its two members, which are outside the library: sync
+   only kept library entries and seasons. Fixed in `94c7f96d2b` (members named by a merged entry are
+   restored with it). A fresh device then received and linked both members; a device that had synced before the
+   fix got them after a one-time sync from the beginning, since the server resends only entries newer than the
+   cursor, even in a full sync.
+3. A history deletion from the third device reset that episode's history on both apps.
+
 ## References
 
 | Repository | Head used |
