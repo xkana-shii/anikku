@@ -89,6 +89,33 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 | Tracker unlinks, known fields | SyncYomi 1.9 | Done earlier (`1ea406c01d`) | Unchanged | Unit |
 | Parts, 413, resume | TachiyomiSY #1706/#1710 | Done earlier | Unchanged; settings now ride part 0 as a delta | Unit (earlier) |
 
+## Settings parity with Komikku
+
+Compared against `xkana-shii/komikku` at `eae2cc854d`, file by file: `SettingsDataScreen`, `SyncSettingsSelector`,
+`SyncTriggerOptionsScreen`, `SyncPreferences`, `SyncSettings`, `SyncDataJob`, `BaseActivity`.
+
+| Setting or behavior | Komikku | Anikku before | Anikku now | Checked |
+|---|---|---|---|---|
+| Sync service list (Off, SyncYomi, Drive, WebDAV) | Same | Same | Unchanged | Compile |
+| Host, API key, scan button | Host, key, scan | Same | Scan button left out on TV (no camera) | Compile; TV run not done |
+| Extra headers toggle and value | Under SyncYomi | Under SyncYomi (v2 section) | Unchanged | Unit (`SyncYomiHeadersTest`) |
+| Choose what to sync | Same entries, plus source categories | Same entries, seasons instead | Unchanged; source categories do not exist in Anikku | Compile |
+| Private settings row | Same label as backup | Same label | Says credentials are never synced; the sync code excludes tracker tokens, passwords, webhook URLs and sync headers under either setting | Compile |
+| Pinned sources sync | Switch on the sync screen, shown with app settings and v2 | Checkbox on the choose-what-to-sync list | Switch on the sync screen with the same condition; the checkbox is removed | Compile; `SyncedSettingsTest` |
+| Sync now and trigger options | Same | Same | Unchanged | Compile |
+| Force full sync | Shown with library entries | Always shown, enabled after v2 confirmation | Also hidden without library entries; start toast added | Compile |
+| Force push | Shown with entries and chapters | Always shown, enabled after v2 confirmation | Hidden without entries and episodes; start toast added | Compile |
+| Automatic interval list and last sync | Same | Same | Unchanged | Compile |
+| Show syncing progress banner | Shown | Shown | Unchanged | Compile |
+| Leaving SyncYomi clears queued history deletions | Done in the screen | Not applicable: Anikku keeps no such queue (no table found) | Unchanged | Search only |
+| Theme after sync or restore | Activity recreated on theme or amoled change | Applied only on next launch | Activity recreated on the same change | Compile; device run not done |
+| Scheduled runs and connection | Constrained to a network, exponential backoff | Checked in code; retried at once offline | Constrained, backoff added | Compile; sync unit suite passes (83 run, 19 live skipped); device run not done |
+| Stop of a running sync | Cancels by tag without blocking | Blocks the main thread on a work query | Unchanged | Not changed |
+| Delayed sync after a force-stop | Same one-time policy (KEEP) for ordinary runs | Same | Unchanged; Komikku does not handle it better | Live run recorded above |
+
+Not fixed in this phase: `SyncDataJob.stop` (last but one row) still blocks the main thread on a work query, which
+Komikku has replaced with a non-blocking cancel. It cancels queued work too, so it needs its own change.
+
 ## Accepted limits
 
 - The first sync after this update adopts the server's settings before uploading any (TachiyomiSY behavior). A
@@ -106,6 +133,9 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 1. A run against an older server release.
 2. Live WebDAV and Google Drive runs; needs a test server and an isolated Google account.
 3. Saved-search tombstones carry no time, so a newer recreation elsewhere can still be deleted.
-4. Settings sync UI: no toggle text explains that private settings no longer sync.
-5. Large-library profiling (40,000 entries) and a no-change sync measurement.
-6. Instrumented test of a sync answer with only category deletions against a real database.
+4. Private settings: the sync toggle has no effect on uploads, since credentials are never synced; it only changes
+   which settings the fingerprint covers. Decide whether to drop the toggle from the sync list.
+5. Theme refresh after a sync or restore, and the TV settings path, are not yet run on a device or emulator.
+6. `SyncDataJob.stop` main-thread block (see the settings parity section).
+7. Large-library profiling (40,000 entries) and a no-change sync measurement.
+8. Instrumented test of a sync answer with only category deletions against a real database.
