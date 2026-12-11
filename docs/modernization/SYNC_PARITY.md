@@ -21,6 +21,15 @@ Found on the way: a sync job cut off by a force-stop stays queued in WorkManager
 is dropped as a duplicate until the system runs the leftover job (it did, one launch later). The guard was the
 same before this phase; nothing is lost, but such a sync is late.
 
+Second app run, same setup, with an entry seeded on the server by a third device (two categories, a MyAnimeList
+link, one watched and one unwatched episode):
+
+1. Both apps' first sync stored the entry, both categories and memberships, the tracker link and the watched state.
+2. The third device deleted one category and unlinked the tracker. The answer to each app carried those deletions
+   and no episode or history deletion (the case `dd06ab5263` fixed).
+3. Both apps removed the category and the link, and kept the entry, the other category and both episodes.
+4. A further sync from each app left the deleted category and the link absent on the server: nothing came back.
+
 ## References
 
 | Repository | Head used |
@@ -46,7 +55,7 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 | Changed-only settings upload | TachiyomiSY `b51717edc` | Every setting with each delta; a stale device won | Per-key record of agreed settings; only changes sent on SyncYomi v2. Drive, WebDAV and v1 send all, as their merge needs | Unit (`SyncedSettingsTest`, 9 cases); Live: server keeps the newer value, and a full stale upload overwrites it as assumed |
 | Edit made while an answer is restored | TachiyomiSY records it as agreed | n/a | Recorded as the server's value, so the edit is sent next | Unit |
 | Clearing an entry's categories from an answer | TachiyomiSY `c66aa2299` | Cleared on every provider | Only on a v2 server with `keeps-unstated-lists` | Unit (gate); Live: 1.9.1 keeps categories a device does not state |
-| Deletion-only answers | Brief §6 | Category, feed and saved-search deletions skipped when an answer had no episode or history deletions | Applied independently | Live: a category-only deletion answer is read by the client's plan; the apply step itself is compile-only |
+| Deletion-only answers | Brief §6 | Category, feed and saved-search deletions skipped when an answer had no episode or history deletions | Applied independently | Live app run: category deletion and tracker unlink applied on both emulators, nothing resurrected |
 | App identity headers | TachiyomiSY `1462f2300`, Komikku fork `466583daac` | Missing | `X-App-Name: Anikku`, `X-App-Version` | Compile |
 | Reserved extra headers | TachiyomiSY #1711 | Any header accepted | Client and `X-Sync-` headers refused, by name only | Unit |
 | Credentials in synced settings | Brief §19 (Komikku syncs private keys by default) | Private keys synced when "private settings" was on (the default) | Never synced either way; manual backups unchanged | Unit |
@@ -72,8 +81,8 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 
 ## Still open
 
-1. Live app runs of categories, deletions, trackers, seasons and merged entries (only settings were run), and a
-   run against an older server release.
+1. Live app runs of seasons, merged entries, feeds, saved searches and history deletions, and a run against an
+   older server release.
 2. Live WebDAV and Google Drive runs; needs a test server and an isolated Google account.
 3. Saved-search tombstones carry no time, so a newer recreation elsewhere can still be deleted.
 4. Settings sync UI: no toggle text explains that private settings no longer sync.
