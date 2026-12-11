@@ -42,6 +42,16 @@ Third app run, seasons, merged entries and history (a seeded third device again)
    cursor, even in a full sync.
 3. A history deletion from the third device reset that episode's history on both apps.
 
+Fourth app run, feeds and saved searches (a seeded third device again):
+
+1. Both apps received a saved search, a global feed of it and a global source feed.
+2. The third device replaced the search with a renamed one and deleted the old search and both old feeds.
+   The source feed went on both apps, but the old search and its feed survived and came back on the server:
+   the seeded search had a blank filter list, which the app backs up as `[]`, so the feed looked changed,
+   got a version newer than the deletion and was sent again. Fixed in `cf5dcb9c9d`.
+3. With the fix, from clean app data: feed versions stayed the same across repeated syncs; after the deletion
+   both apps kept only the renamed search and its feed, and the server no longer had the old search.
+
 ## References
 
 | Repository | Head used |
@@ -93,8 +103,7 @@ Read from SyncYomi `ebbaf80`, `internal/merge/types.go` and `internal/backup/ada
 
 ## Still open
 
-1. Live app runs of seasons, merged entries, feeds, saved searches and history deletions, and a run against an
-   older server release.
+1. A run against an older server release.
 2. Live WebDAV and Google Drive runs; needs a test server and an isolated Google account.
 3. Saved-search tombstones carry no time, so a newer recreation elsewhere can still be deleted.
 4. Settings sync UI: no toggle text explains that private settings no longer sync.
